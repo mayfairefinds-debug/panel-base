@@ -10,6 +10,7 @@ import {createWhatnotShowsView} from './whatnot-shows-view.js';
 import {createConnectionsView} from './connections-view.js';
 import { createShowsSource } from './shows-source.js';
 import { createShowsView } from './shows-view.js';
+import { createInvestigationStudio } from './investigation-studio-view.js';
 import {createCatalogRefresh} from './catalog-refresh.js';
 import { createCatalogSource } from './catalog-source.js';
 import { createCatalogView } from './catalog-view.js';
@@ -100,6 +101,8 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
   viewerPanel.addEventListener('keydown',event=>{if(event.key==='Escape'&&!hoverInfo.hidden){event.stopPropagation();clearHover();}});
   const showsPanel=element('base-panel',{id:'merchant-shows',title:'Shows',resizable:true,hidden:true,
     style:{'--x':'50px','--y':'30px','--w':'1120px','--h':'760px'}});
+  const studioPanel=element('base-panel',{id:'merchant-investigation-studio',title:'Investigation Studio',resizable:true,hidden:true,style:{'--x':'90px','--y':'50px','--w':'720px','--h':'700px'}});
+  const studioView=createInvestigationStudio();studioPanel.append(studioView.node);
   const connectionsPanel=element('base-panel',{id:'merchant-connections',title:'API & connectors',resizable:true,hidden:true,style:{'--x':'70px','--y':'40px','--w':'620px','--h':'650px'}});
   const settingsPanel=element('base-panel',{id:'merchant-panel-settings',title:'Panel settings',icon:'settings',hidden:true,style:{'--x':'60px','--y':'70px','--w':'340px','--h':'200px'}});
   const connections=workflowClient?createConnectionsView({client:workflowClient,onChanged:()=>source.refresh()}):null;
@@ -113,7 +116,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     const itemId=intake.state.draft.id,workspaceId=selectedWorkspace;
     functionView.setActions([{id:'send-to-ai',label:'Send current input to AI',disabled:intake.state.phase!=='ready'||intake.state.draft.frozen,run:async()=>{if(workspaceId!==selectedWorkspace||itemId!==intake.state.draft?.id)throw Error('The current input changed');await intake.send();if(itemId===intake.state.draft?.id)throw Error(intake.state.message||'Check the input before sending to AI');}}]);
   }
-  const businessPanels = [navigation, inventoryPanel, intakePanel, inputPanel, viewerPanel, queuePanel, showsPanel, connectionsPanel,settingsPanel,functionsPanel,tokensPanel];
+  const businessPanels = [navigation, inventoryPanel, intakePanel, inputPanel, viewerPanel, queuePanel, showsPanel, studioPanel, connectionsPanel,settingsPanel,functionsPanel,tokensPanel];
   const panelVisibility = new Map(businessPanels.map(panel => [panel, panel.hidden]));
   let workspaceVisible = false;
   function showWorkspace(visible) {
@@ -148,7 +151,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     element('strong',{},'Merchant’s Square'),
     ...(workflowClient?[button('Add inventory',{onClick:()=>{open(intakePanel,{focus:false});open(inputPanel);}}),button('Queue',{onClick:()=>{activeList='merchant-queue';open(queuePanel);queueView?.showPending();}})]:[]),
     button('Inventory',{onClick:()=>{activeList='merchant-inventory';open(inventoryPanel);}}),
-    ...(workflowClient?[button('Shows',{onClick:()=>{activeList='merchant-shows';open(showsPanel);whatnotShows?.loadAvailable();}})]:[]),toolButton,
+    ...(workflowClient?[button('Shows',{onClick:()=>{activeList='merchant-shows';open(showsPanel);whatnotShows?.loadAvailable();}}),button('Studio',{onClick:()=>{activeList='merchant-investigation-studio';open(studioPanel);}})]:[]),toolButton,
   ],{direction:'row',className:'merchant-nav'}),toolsMenu.node);
 
 
@@ -249,7 +252,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     showsPanel.append(whatnotShows,showsView);
   }
   updateInventory(source.state);
-  root.append(navigation, accountPanel, inventoryPanel,settingsPanel,functionsPanel, ...(workflowClient ? [intakePanel,inputPanel,viewerPanel, queuePanel, showsPanel, connectionsPanel,tokensPanel] : []));
+  root.append(navigation, accountPanel, inventoryPanel,settingsPanel,functionsPanel, ...(workflowClient ? [intakePanel,inputPanel,viewerPanel, queuePanel, showsPanel, studioPanel, connectionsPanel,tokensPanel] : []));
   const scopeObserver = new MutationObserver(() => {
     if(changedIds.size){clearTimeout(eventTimer);eventTimer=setTimeout(applyEvents,500);}
     inventory?.setVisible?.(!inventoryPanel.hidden&&!inventoryPanel.hasAttribute('minimized')&&(!inventoryPanel.hasAttribute('edge')||inventoryPanel.hasAttribute('open'))); 
@@ -283,7 +286,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     if (accountPanel.hasAttribute('minimized')) accountPanel.restore();
     if (accountPanel.hasAttribute('edge')) accountPanel.setAttribute('open', '');
     source.disconnect(); photos?.disconnect(); password.value = ''; email.value = ''; identity.textContent = '';
-    whatnotShows?.disconnect(); showsSource?.disconnect(); showsView?.disconnect(); inventoryEditor?.disconnect(); inventory?.disconnect?.(); intake?.disconnect(); queueView?.disconnect(); intakeView?.stopInputs();
+    whatnotShows?.disconnect(); showsSource?.disconnect(); showsView?.disconnect();studioView.disconnect(); inventoryEditor?.disconnect(); inventory?.disconnect?.(); intake?.disconnect(); queueView?.disconnect(); intakeView?.stopInputs();
     workspaceArea.replaceChildren(); connected.hidden = true; form.hidden = false;
     email.disabled = password.disabled = submit.disabled = switchMode.disabled = false; cancel.hidden = true;
   }
@@ -317,7 +320,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
         resetContext();eventGeneration++;clearTimeout(eventTimer);changedIds.clear();eventUpdates?.disconnect();
     layoutSettings?.disconnect();cache?.clear();functionView.clear();
         source.disconnect(); photos?.disconnect();
-        whatnotShows?.disconnect(); showsSource?.disconnect(); showsView?.disconnect(); inventoryEditor?.disconnect(); inventory?.disconnect?.(); intake?.disconnect(); queueView?.disconnect(); intakeView?.stopInputs();
+        whatnotShows?.disconnect(); showsSource?.disconnect(); showsView?.disconnect();studioView.disconnect(); inventoryEditor?.disconnect(); inventory?.disconnect?.(); intake?.disconnect(); queueView?.disconnect(); intakeView?.stopInputs();
         selectedWorkspace = null;handoff.clear();connections?.disconnect();
         if (session && session.expiresAt > now() && rows.some(row => row.id === id)) {
           selectedWorkspace = id;
@@ -325,7 +328,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
           layoutSettings?.connect({userId:session.user.id,workspaceId:id});updateFunctions();
           source.connect({ workspaceId: id, accessToken: session.accessToken });
           const scope = { workspaceId: id, userId: session.user.id, accessToken: session.accessToken };handoff.connect(scope);itemContext.connect(scope);
-          intakeCost?.connect(scope);reviewCost?.connect(scope);tokensView?.connect(scope);if(!tokensPanel.hidden)tokensView?.refresh();connections?.connect(scope);whatnotShows?.connect(scope);showsSource?.connect(scope);showsSource?.setInventory(source.state); showsView?.setVisible(!showsPanel.hidden&&!showsPanel.hasAttribute('minimized')); inventoryEditor?.connect(scope); inventory?.connect?.(scope); intake?.connect(scope); queueView?.connect(scope);
+          intakeCost?.connect(scope);reviewCost?.connect(scope);tokensView?.connect(scope);if(!tokensPanel.hidden)tokensView?.refresh();connections?.connect(scope);whatnotShows?.connect(scope);showsSource?.connect(scope);studioView.connect(scope);showsSource?.setInventory(source.state); showsView?.setVisible(!showsPanel.hidden&&!showsPanel.hasAttribute('minimized')); inventoryEditor?.connect(scope); inventory?.connect?.(scope); intake?.connect(scope); queueView?.connect(scope);
           accountPanel.hidden=true;panels?.layout();
           if(initialPurchaseId&&tokensView){const id=initialPurchaseId;initialPurchaseId=null;open(tokensPanel);tokensView.reconcile(id);}
           if(shopifyConnected&&connections){shopifyConnected=false;open(connectionsPanel);connections.refresh();}
@@ -382,6 +385,6 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     } finally { credentials.password = ''; }
   });
   root.dispose = () => { if (disposed) return; clear(); disposed = true; scopeObserver.disconnect();toolsMenu.dispose();clearTimeout(previewTimer);clearInterval(researchFallback);stopCachedUpdates?.();eventUpdates?.dispose(); stockRefresh?.dispose();visibility.abort();stopSignOutSync?.();
-    connections?.dispose();whatnotShows?.dispose();showsSource?.dispose(); showsView?.dispose(); inventoryEditor?.dispose(); inventory?.dispose?.(); source.dispose(); photos?.dispose(); photoView?.dispose(); intake?.dispose(); intakeView?.dispose(); queueView?.dispose(); functionView.dispose();settingsView?.dispose();layoutSettings?.dispose();tokensView?.dispose();cache?.dispose();panels?.dispose(); root.replaceChildren(); };
+    connections?.dispose();whatnotShows?.dispose();showsSource?.dispose(); showsView?.dispose();studioView.dispose(); inventoryEditor?.dispose(); inventory?.dispose?.(); source.dispose(); photos?.dispose(); photoView?.dispose(); intake?.dispose(); intakeView?.dispose(); queueView?.dispose(); functionView.dispose();settingsView?.dispose();layoutSettings?.dispose();tokensView?.dispose();cache?.dispose();panels?.dispose(); root.replaceChildren(); };
   return root;
 }
