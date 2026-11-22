@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-21",
+  "status": "commercial_theme_help_retired_owner_theme_preserved",
+  "worker": "panel-base-theme-support",
+  "deploymentId": "d727e29c61ee42b6ade1d1b3fc9f283b",
+  "source": "deployment/theme-support-closed.mjs",
+  "sha256": "f03fa6c204674f0b3a5450e761b86ed83237816fcf00de2972fb79e416cb6332",
+  "bindingsReadback": [],
+  "httpChecks": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/theme-guide.html",
+      "status": 410
+    },
+    {
+      "method": "GET",
+      "path": "/theme-quick-start.html",
+      "status": 410
+    },
+    {
+      "method": "GET",
+      "path": "/theme-support.html",
+      "status": 410
+    },
+    {
+      "method": "HEAD",
+      "path": "/theme-support.html",
+      "status": 410
+    },
+    {
+      "method": "POST",
+      "path": "/api/theme-support",
+      "status": 410
+    }
+  ],
+  "demoTheme": {
+    "id": "168963866882",
+    "role": "MAIN",
+    "changed": false
+  },
+  "themeStoreSubmitted": false,
+  "sourceAndBackupsPreserved": true,
+  "salesShopChanged": false,
+  "emailForwardingChanged": false,
+  "notes": [
+    "Original support implementation and prepared bundle retained offline.",
+    "Initial urllib request hit 403 filtering; live curl checks passed."
+  ]
+}

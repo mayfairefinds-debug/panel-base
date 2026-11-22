@@ -1,0 +1,17 @@
+<section class="shell section-space"><div class="section-heading"><div><h1>{{ collection.title | escape }}</h1><div class="rte">{{ collection.description }}</div></div></div>{% if collection.image %}{{ collection.image | image_url: width: 1600 | image_tag: widths: '400, 800, 1200, 1600', sizes: '100vw', class: 'collection-image', loading: 'eager' }}{% endif %}{% render 'catalog-controls', results: collection %}{% paginate collection.products by section.settings.page_size %}<div class="product-grid">{% for item in collection.products %}{% assign loading = 'lazy' %}{% if forloop.index <= 4 %}{% assign loading = 'eager' %}{% endif %}{% render 'card-product', item: item, loading: loading, heading_level: 2 %}{% else %}<p>{{ 'general.empty' | t }}</p>{% endfor %}</div>{% render 'pagination', paginate: paginate %}{% endpaginate %}</section>
+{% schema %}
+{
+  "name": "Collection",
+  "settings": [
+    {
+      "type": "range",
+      "id": "page_size",
+      "label": "Products per page",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "default": 24
+    }
+  ]
+}
+{% endschema %}

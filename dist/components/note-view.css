@@ -1,0 +1,18 @@
+[data-note-view]{display:block;min-width:0;padding:8px;font:12px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+[data-note-view] *{box-sizing:border-box}
+[data-note-view] textarea{display:block;width:100%;min-height:145px;resize:vertical;font:12px/1.6 ui-monospace,monospace}
+.note-view-actions{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:8px}
+.note-view-actions strong{flex:1;min-width:50px}
+.note-view-tree{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;max-height:150px;overflow:auto}
+.note-view-tree button{font-size:10px}.note-view-tree [aria-pressed=true]{border-color:var(--accent)}
+[data-note-view]>output:empty{display:none}[data-note-view]>output{display:block;color:var(--muted);padding:5px 0}
+.note-view-media{position:relative;touch-action:none;user-select:none;background:var(--canvas);border:1px solid var(--line);margin-bottom:8px;overflow:hidden}
+.note-view-media[hidden]{display:none}
+.note-view-media [data-selection]{position:absolute;pointer-events:none;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.note-view-media [data-region-open]{position:absolute;overflow:hidden;border:1px dashed var(--accent);background:color-mix(in srgb,var(--surface) 35%,transparent);color:var(--text);padding:2px;font-size:10px;min-height:0;min-width:0;touch-action:manipulation}
+.note-view-text-map{white-space:pre-wrap;padding:8px;border:1px solid var(--line);margin-bottom:8px;font:12px/1.8 ui-monospace,monospace}
+.note-view-text-map button{display:inline;white-space:pre-wrap;padding:1px 3px;min-height:0;font:inherit;border:1px dashed var(--accent);background:var(--subtle)}
+.note-view-coordinates{margin-bottom:8px}.note-view-coordinates input{display:block;width:65px}
+.note-view-original{max-width:min(90vw,800px);max-height:85dvh;color:var(--text);background:var(--surface);border:1px solid var(--line)}
+.note-view-original pre{white-space:pre-wrap}.note-view-original img,.note-view-original audio{max-width:100%}
+[data-note-view]>[hidden],.note-view-content>[hidden]{display:none!important}

@@ -1,0 +1,41 @@
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "header": {
+      "type": "header",
+      "settings": {},
+      "blocks": {
+        "brand": {
+          "type": "panel",
+          "settings": {
+            "content": "brand",
+            "share": "1"
+          }
+        },
+        "menu": {
+          "type": "panel",
+          "settings": {
+            "content": "menu",
+            "share": "1"
+          }
+        },
+        "actions": {
+          "type": "panel",
+          "settings": {
+            "content": "actions",
+            "share": "1"
+          }
+        }
+      },
+      "block_order": [
+        "brand",
+        "menu",
+        "actions"
+      ]
+    }
+  },
+  "order": [
+    "header"
+  ]
+}

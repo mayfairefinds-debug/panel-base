@@ -1,0 +1,96 @@
+/** Session-only profile/player shell and explicit communication handoffs. */
+export async function exercisePersonalPanels(page, baseURL, artifact) {
+  const assert = (value, message) => { if (!value) throw new Error(message); };
+  await page.goto(`${baseURL}/`);
+  await page.waitForFunction(() => document.querySelector('#startup-status').hidden);
+  const aligned = await page.locator('#bar-personal').boundingBox();
+  assert(aligned.y === 0 && Math.abs(aligned.x + aligned.width - 1432) < 2, 'Launcher is not at the top right');
+  const launcher = page.locator('#account-launcher');
+  await launcher.focus(); await launcher.press('Enter');
+  assert(await launcher.getAttribute('aria-expanded') === 'true', 'Account keyboard opener failed');
+  const profile = page.locator('[data-profile-editor]');
+  await profile.getByRole('textbox', { name: 'Display name', exact: true }).fill('Session Player');
+  await profile.getByRole('textbox', { name: 'Profile handle', exact: true }).fill('session_player');
+  await profile.getByRole('textbox', { name: 'About you', exact: true }).fill('Session-only bio sentinel');
+  assert(await profile.evaluate(node => node.value.name) === '', 'Draft wrote before Apply');
+  await profile.getByRole('button', { name: 'Apply profile', exact: true }).click();
+  assert(await profile.evaluate(node => node.value.name) === 'Session Player', 'Profile Apply failed');
+  assert(await launcher.getAttribute('aria-label') === 'Open profile for Session Player', 'Launcher profile label did not update');
+  await profile.getByRole('textbox', { name: 'Profile email', exact: true }).fill('invalid-email');
+  await profile.getByRole('button', { name: 'Apply profile', exact: true }).click();
+  assert(await profile.evaluate(node => node.value.email) === '', 'Native email validation failed');
+  await profile.getByRole('button', { name: 'Reset draft', exact: true }).click();
+  await profile.getByRole('textbox', { name: 'Display name', exact: true }).fill('Stale draft');
+  await profile.evaluate(node => node.update({ name: 'External source update' }));
+  await profile.getByRole('button', { name: 'Apply profile', exact: true }).click();
+  assert(await profile.evaluate(node => node.value.name) === 'External source update', 'Stale draft overwrote source');
+  await profile.getByRole('button', { name: 'Reset draft', exact: true }).click();
+  await profile.getByRole('textbox', { name: 'Display name', exact: true }).fill('Session Player');
+  await profile.getByRole('button', { name: 'Apply profile', exact: true }).click();
+  await page.evaluate(() => {
+    window.profileDraftNode = document.querySelector('[aria-label="Display name"]');
+    document.querySelector('#account-panel').dock('bar');
+    document.querySelector('#account-panel').dock('floating');
+    document.querySelector('#account-panel').dock('right');
+  });
+  assert(await page.evaluate(() => window.profileDraftNode === document.querySelector('[aria-label="Display name"]')), 'Placement replaced the profile input');
+  assert(await page.locator('.player-extension').innerText().then(text => text.includes('Player bag') && text.includes('Not configured')), 'Player extension areas missing');
+  await page.getByRole('button', { name: 'Open communications', exact: true }).click();
+  const communication = page.locator('[data-communication-methods]');
+  async function add(kind, label, address) {
+    await communication.getByRole('combobox', { name: 'Communication type', exact: true }).selectOption(kind);
+    await communication.getByRole('textbox', { name: 'Method label', exact: true }).fill(label);
+    await communication.getByRole('textbox', { name: 'Method address', exact: true }).fill(address);
+    await communication.getByRole('button', { name: 'Add method', exact: true }).click();
+  }
+  await add('email', 'Session mail', 'session@example.com');
+  assert(await communication.getByRole('link', { name: 'Open Session mail externally' }).getAttribute('href') === 'mailto:session%40example.com', 'Email handoff invalid');
+  await add('whatsapp', 'Session chat', '+1 (202) 555-0123');
+  const whatsapp = communication.getByRole('link', { name: 'Open Session chat externally' });
+  assert(await whatsapp.getAttribute('href') === 'https://wa.me/12025550123', 'WhatsApp handoff invalid');
+  assert(await whatsapp.getAttribute('rel') === 'noopener noreferrer', 'External handoff isolation missing');
+  await add('phone', 'Session phone', '+1 202 555 0123');
+  assert(await communication.getByRole('link', { name: 'Open Session phone externally' }).getAttribute('href') === 'tel:+12025550123', 'Phone handoff invalid');
+  await add('chat', 'Rejected secret', 'https://user:password@example.com');
+  assert(await communication.evaluate(node => node.value.length) === 3, 'Embedded credentials accepted');
+  await communication.getByRole('button', { name: 'Remove Session phone', exact: true }).click();
+  assert(await communication.evaluate(node => node.value.length) === 2, 'Remove method failed');
+  assert(await page.evaluate(() => !localStorage.getItem('base-workspace-v1').includes('Session-only bio sentinel') && !localStorage.getItem('base-workspace-v1').includes('session@example.com')), 'Personal data leaked into layout persistence');
+  if (artifact) await page.screenshot({ path: artifact('communications-desktop.png') });
+  await page.reload(); await page.waitForFunction(() => document.querySelector('#startup-status').hidden);
+  assert(await profile.evaluate(node => node.value.name) === '', 'Profile persisted despite session-only scope');
+  assert(await communication.evaluate(node => node.value.length) === 0, 'Communication methods persisted despite session-only scope');
+  await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(200);
+  const mobile = await page.locator('#bar-personal').boundingBox();
+  assert(mobile.y === 0 && mobile.x + mobile.width <= 391, 'Mobile launcher left the top-right bar');
+  await page.locator('#account-launcher').click();
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Personal panel mobile overflow');
+  if (artifact) await page.screenshot({ path: artifact('profile-mobile.png') });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  // A host can extend method kinds without changing profile or panel code.
+  await page.evaluate(async () => {
+    const { createCommunicationMethods } = await import('/components/communication-methods.js');
+    const { communicationMethod, communicationLink } = await import('/core/personal.js');
+    const node = createCommunicationMethods({ types: [{ id: 'team-chat', label: 'Team chat', hint: 'HTTPS room link', placeholder: 'https://example.com/room' }], normalize: value => ({ ...communicationMethod({ ...value, kind: 'chat' }), kind: 'team-chat' }), link: value => communicationLink({ ...value, kind: 'chat' }) });
+    const form = node.querySelector('form');
+    node.querySelector('[aria-label="Method label"]').value = 'Custom team'; node.querySelector('[aria-label="Method address"]').value = 'https://example.com/room';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    if (node.value[0]?.kind !== 'team-chat') throw new Error('Custom method adapter failed');
+    node.dispose();
+    const { createProfileEditor } = await import('/components/profile-editor.js');
+    let finish, callbackSignal;
+    const pending = createProfileEditor({ value: { name: 'Original' }, onApply: (proposal, context) => { callbackSignal = context.signal; return new Promise(resolve => { finish = resolve; }); } });
+    pending.querySelector('[aria-label="Display name"]').value = 'Pending proposal';
+    pending.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
+    pending.update({ name: 'Newer host value' }); finish({ name: 'Stale committed result' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    if (pending.value.name !== 'Newer host value') throw new Error('Late host callback overwrote newer profile');
+    pending.dispose();
+    if (!callbackSignal.aborted) throw new Error('Profile disposer did not abort host callback signal');
+    const invalid = createProfileEditor({ value: { name: 'Keep me' }, onApply: async () => undefined });
+    invalid.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    if (invalid.value.name !== 'Keep me') throw new Error('Invalid host result cleared profile');
+    invalid.dispose();
+  });
+}

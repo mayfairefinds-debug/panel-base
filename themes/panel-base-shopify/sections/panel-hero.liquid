@@ -1,0 +1,49 @@
+<section class="shell section-space">
+  <div class="panel hero"><div class="panel-caption"><span>{{ section.settings.eyebrow | escape }}</span><span aria-hidden="true">↗</span></div><div class="hero-grid"><div class="hero-copy"><h1>{{ section.settings.heading | escape }}</h1><div class="rte lead">{{ section.settings.text }}</div>{% if section.settings.button_label != blank %}<a class="button" href="{{ section.settings.button_link | default: routes.all_products_collection_url }}">{{ section.settings.button_label | escape }} <span aria-hidden="true">↗</span></a>{% endif %}</div><div class="hero-image">{% if section.settings.image %}{{ section.settings.image | image_url: width: 1600 | image_tag: widths: '400, 800, 1200, 1600', sizes: '(min-width: 800px) 50vw, 100vw', loading: 'eager', fetchpriority: 'high' }}{% else %}{{ 'collection-1' | placeholder_svg_tag: 'placeholder' }}{% endif %}</div></div></div>
+</section>
+{% schema %}
+{
+  "name": "Panel hero",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "A collection worth exploring"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Good things.\nA space of their own."
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>A thoughtful collection, brought together in one place. Find the piece that feels like you.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Explore the collection"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Panel hero"
+    }
+  ]
+}
+{% endschema %}

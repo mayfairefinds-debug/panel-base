@@ -1,0 +1,64 @@
+{
+  "status": "cancelled_not_submitted",
+  "themeName": "Panel Base",
+  "priceUSD": 100,
+  "priceApprovedByOwner": true,
+  "distribution": "Retained for owner shops; no commercial theme sale",
+  "supportEmail": "support@panel-base.site",
+  "documentationURL": null,
+  "supportURL": null,
+  "tagline": "Thoughtful layouts for collections with a character of their own",
+  "industry": "Jewelry and accessories",
+  "catalogSize": "Few (2-10)",
+  "highlights": [
+    {
+      "title": "Arrange your own storefront",
+      "description": "Choose rows or columns, then fill each panel with products, collections, images or your story."
+    },
+    {
+      "title": "Tell the story behind each find",
+      "description": "Pair an editable hero slideshow with expandable story chapters and flexible product details."
+    },
+    {
+      "title": "Let Shopify handle the sale",
+      "description": "Native product options, carts and checkout keep your catalog, pricing and stock in Shopify."
+    }
+  ],
+  "pending": [
+    "Final dedicated-demo simulated checkout and configured-provider acceptance",
+    "Physical device/screen-reader acceptance",
+    "Public automatic-receipt sending entitlement and inbox confirmation",
+    "Final listing images, name/rights/design review and Partner submission"
+  ],
+  "requirementsMatrix": "artifacts/shopify-theme/requirements.json",
+  "releaseNotes": {
+    "version": "0.2.1",
+    "summary": "Corrects predictive-search accessibility with progressively enhanced combobox/dialog semantics and restores native input semantics on disconnect. Retains the 0.2.0 commerce and editor features. Aligns the generic install preset with the demo section/block structure without shipping store resources."
+  },
+  "release": {
+    "version": "0.2.1",
+    "sha256": "4fb05e8cae1aaac9dfdd0f0e8f94ffdfbc12f78337a560685cbdedc61831124f",
+    "files": 73
+  },
+  "publication": "Customer help pages published 2026-11-21; demo theme MAIN confirmed. Official Theme Store submission remains after owner review and remaining acceptance.",
+  "pricingCheck": {
+    "date": "2026-11-21",
+    "ownerAskedAboutUSD": [
+      20,
+      40
+    ],
+    "officialThemeStoreRangeUSD": [
+      100,
+      500
+    ],
+    "incrementUSD": 10,
+    "source": "https://shopify.dev/docs/storefronts/themes/store/review-process/listings",
+    "priceChanged": false,
+    "note": "Existing approved $100 draft retained; $20/$40 cannot be selected for the official Theme Store."
+  },
+  "quickStartURL": "https://panel-base.site/theme-quick-start.html",
+  "commercialSaleActive": false,
+  "cancelledOn": "2026-11-21",
+  "cancellationReason": "Owner declined ongoing theme support; keep theme for own shop.",
+  "priceIsHistoricalDraftOnly": true
+}

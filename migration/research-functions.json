@@ -1,0 +1,27 @@
+{
+  "verifiedAt": "2026-11-13",
+  "targetProject": "yvhrbqtvvhjraetboawr",
+  "functions": [
+    {
+      "slug": "research-inventory-item",
+      "sourceProject": "pftuhfiasjmfilcdhguw",
+      "sourceVersion": 23,
+      "targetVersion": 1,
+      "fileCount": 8,
+      "exactSourceFiles": true,
+      "verifyJwt": false
+    },
+    {
+      "slug": "process-research-jobs",
+      "sourceProject": "pftuhfiasjmfilcdhguw",
+      "sourceVersion": 3,
+      "targetVersion": 1,
+      "fileCount": 2,
+      "exactSourceFiles": true,
+      "verifyJwt": false
+    }
+  ],
+  "credentialsTransferred": false,
+  "paidCallsRun": false,
+  "notes": "Source file read-back matches both original deployments exactly. verify_jwt=false uses the original in-handler Auth.getUser/membership checks and worker-only shared-secret checks for modern destination tokens."
+}

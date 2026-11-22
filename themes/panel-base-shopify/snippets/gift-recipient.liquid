@@ -1,0 +1,16 @@
+{% doc %}
+Collects Shopify gift card recipient properties inside the native product form.
+@param {string} id - Unique owning form identity
+@param {form} form - Native product form
+{% enddoc %}
+<gift-recipient>
+  <label class="check-label" for="RecipientToggle-{{ id }}"><input id="RecipientToggle-{{ id }}" type="checkbox" name="properties[__shopify_send_gift_card_to_recipient]" value="true" data-recipient-toggle>{{ 'product.gift_send' | t }}</label>
+  <div data-recipient-fields>
+    <p class="fine-print">{{ 'product.gift_help' | t }}</p>
+    <label for="RecipientEmail-{{ id }}">{{ 'product.recipient_email' | t }}</label><input id="RecipientEmail-{{ id }}" type="email" name="properties[Recipient email]" value="{{ form.email | escape }}" autocomplete="email" data-recipient-email>
+    <label for="RecipientName-{{ id }}">{{ 'product.recipient_name' | t }}</label><input id="RecipientName-{{ id }}" name="properties[Recipient name]" value="{{ form.name | escape }}" maxlength="255" autocomplete="name">
+    <label for="RecipientMessage-{{ id }}">{{ 'product.recipient_message' | t }}</label><textarea id="RecipientMessage-{{ id }}" name="properties[Message]" maxlength="200" rows="3">{{ form.message | escape }}</textarea>
+    <label for="RecipientDate-{{ id }}">{{ 'product.recipient_date' | t }}</label><input id="RecipientDate-{{ id }}" type="date" name="properties[Send on]" value="{{ form.send_on | escape }}" data-recipient-date>
+    <input type="hidden" name="properties[__shopify_offset]" data-recipient-offset>
+  </div>
+</gift-recipient>

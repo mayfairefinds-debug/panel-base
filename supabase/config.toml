@@ -1,0 +1,31 @@
+# User JWTs are verified with Auth.getUser inside the original research handler.
+# Worker calls additionally require its server-only shared secret.
+[functions.research-inventory-item]
+verify_jwt = false
+entrypoint = "./functions/research-inventory-item/index.ts"
+
+[functions.process-research-jobs]
+verify_jwt = false
+entrypoint = "./functions/process-research-jobs/index.ts"
+
+# These handlers verify Auth.getUser, membership and explicit server-side store/workspace binding.
+[functions.shopify-inventory]
+verify_jwt = false
+entrypoint = "./functions/shopify-inventory/index.ts"
+
+[functions.create-shopify-draft]
+verify_jwt = false
+entrypoint = "./functions/create-shopify-draft/index.ts"
+
+[functions.store-connections]
+verify_jwt = false
+entrypoint = "./functions/store-connections/index.ts"
+
+[functions.whatnot-shows]
+verify_jwt = false
+entrypoint = "./functions/whatnot-shows/index.ts"
+
+# Explicit user Auth checks; provider webhooks independently verify the raw-body HMAC.
+[functions.merchant-token-billing]
+verify_jwt = false
+entrypoint = "./functions/merchant-token-billing/index.ts"

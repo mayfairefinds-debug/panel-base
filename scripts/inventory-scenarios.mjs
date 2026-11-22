@@ -1,0 +1,30 @@
+export async function exerciseInventory(page, baseURL) {
+  const assert = (ok, message) => { if (!ok) throw new Error(message); };
+  await page.goto(`${baseURL}/inventory.html`);
+  const trigger = page.getByRole('button', { name: 'Inspect Studio headphones' });
+  const panel = page.locator('base-preview').first(), popup = panel.locator('.popup');
+  await trigger.hover(); await popup.waitFor({ state: 'visible' });
+  assert(await popup.getAttribute('role') === 'dialog', 'Interactive panel semantics');
+  const name = panel.getByRole('textbox', { name: 'Name', exact: true });
+  await name.fill('Draft headphones');
+  await page.mouse.move(5, 5); await popup.waitFor({ state: 'hidden' });
+  assert(await page.locator('.item-copy h2').first().textContent() === 'Studio headphones', 'Leaving applied draft');
+  await trigger.hover(); await popup.waitFor({ state: 'visible' });
+  assert(await name.inputValue() === 'Draft headphones', 'Draft discarded');
+  await panel.getByRole('button', { name: 'Apply', exact: true }).click();
+  assert(await page.locator('.item-copy h2').first().textContent() === 'Draft headphones', 'Apply failed');
+  await panel.getByRole('spinbutton', { name: 'Stock', exact: true }).fill('-1');
+  await panel.getByRole('button', { name: 'Apply', exact: true }).click();
+  assert((await page.locator('.item-copy p').first().textContent()).includes('12 in stock'), 'Invalid input applied');
+  await panel.getByRole('button', { name: 'Reset', exact: true }).click();
+  assert(await panel.getByRole('spinbutton', { name: 'Stock', exact: true }).inputValue() === '12', 'Reset failed');
+  await page.keyboard.press('Escape'); await popup.waitFor({ state: 'hidden' });
+  await trigger.focus(); await trigger.press('ArrowDown');
+  assert(await name.evaluate(node => node === document.activeElement), 'Keyboard entry failed');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`${baseURL}/inventory.html`);
+  await trigger.click(); await popup.waitFor({ state: 'visible' });
+  assert(await popup.evaluate(node => node.getBoundingClientRect().right <= innerWidth), 'Mobile overflow');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  console.log('PASS inventory hover/edit/draft/validation/reset/keyboard/mobile scenarios');
+}

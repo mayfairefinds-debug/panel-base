@@ -1,0 +1,403 @@
+﻿import { PanelWorkspace } from './components/workspace.js';
+import './components/panels.js';
+import {userFunctionArea} from './components/user-functions.js';
+import {workspaceSettings} from './components/workspace-settings.js';
+import {workspacePreferences} from './core/panel-settings.js';
+import './components/metric.js';
+import './components/display.js';
+import './components/content.js';
+import './components/tooltip.js';
+import { registerIcon } from './atoms/icon.js';
+import { createProfileEditor } from './components/profile-editor.js';
+import { createCommunicationMethods } from './components/communication-methods.js';
+import { createTokenPacks } from './components/token-packs.js';
+import { EXAMPLE_MONETIZATION_CATALOG } from './presets/monetization.js';
+import { DataChannel } from './core/data.js';
+import { normalizePanel } from './core/layout.js';
+import { createLocalRepository } from './platform/storage.js';
+import { element } from './atoms/ui.js';
+import { stat } from './display/values.js';
+import { measure } from './display/measures.js';
+import { sparkline } from './display/series.js';
+import { createShopifyStorefront } from './platform/shopify-storefront.js';
+import { STOREFRONT_CONFIG } from './storefront-config.js';
+import { mountPurchasePanel } from './purchase.js';
+
+const $ = selector => document.querySelector(selector);
+const workspace = $('#workspace');
+const purchasePanel = mountPurchasePanel($('#purchase-panel'), {
+  storefront: createShopifyStorefront(STOREFRONT_CONFIG), ...STOREFRONT_CONFIG,
+});
+// Public shop reads happen only after an explicit request, never on workspace load.
+document.addEventListener('click', event => {
+  if (event.target.closest('[data-open="purchase-panel"]')) purchasePanel.load();
+});
+// Application-owned sample data; never reads or writes Merchant records.
+const sampleForm = $('#atom-sample-form');
+function renderAtomSample(label, progress) {
+  $('#atom-sample-display').replaceChildren(
+    stat(progress, { label: `${label} · sample progress` }),
+    measure(progress, { label: `${label} sample progress` }),
+    element('div', { className: 'sample-trend' }, [
+      element('small', {}, 'Illustrative trend · last point follows progress'),
+      sparkline([12, 28, 24, 42, 38, progress], { width: 240, height: 32, label: `${label} sample trend` }),
+    ]),
+  );
+  $('#atom-showcase').summary = { label: 'Try the atoms', icon: 'grid', items: [{ id: 'progress', label, value: progress, format: 'number' }] };
+}
+sampleForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const values = new FormData(sampleForm), label = String(values.get('label')).trim(), progress = Number(values.get('progress'));
+  if (!sampleForm.reportValidity()) return;
+  if (!label || !Number.isFinite(progress) || progress < 0 || progress > 100) {
+    $('#atom-sample-feedback').value = 'Enter a label and progress from 0 to 100.';
+    return;
+  }
+  renderAtomSample(label, progress);
+  $('#atom-sample-feedback').value = `Applied ${label}: ${progress} of 100. Sample only; resets on reload.`;
+});
+renderAtomSample('Studio project', 64);
+registerIcon('account', 'M13 6a3 3 0 1 1-6 0a3 3 0 0 1 6 0M4 17v-2a6 6 0 0 1 12 0v2Z');
+registerIcon('communication', 'M3 3h14v10H8l-5 4V3Zm3 4h8M6 10h5');
+registerIcon('wallet', 'M3 5h13v12H3V5Zm0 0V3h11v2M13 9h4v5h-4V9Zm2 2v1');
+const profileEditor = createProfileEditor();
+const communicationMethods = createCommunicationMethods();
+$('#profile-host').append(profileEditor);
+$('#communications-host').append(communicationMethods);
+profileEditor.addEventListener('profile-change', event => {
+  const name = event.detail.value.name;
+  $('#account-launcher').setAttribute('aria-label', name ? `Open profile for ${name}` : 'Open player profile');
+  const initials = $('#account-launcher .profile-initials');
+  initials.textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join('').toUpperCase();
+  initials.hidden = !name; $('#account-launcher base-icon').hidden = Boolean(name);
+});
+const workspaceController = new PanelWorkspace(workspace);
+const panelSettingsView=workspaceSettings(workspaceController,workspace);
+$('#inspector .section-content').prepend(panelSettingsView);
+workspace.addEventListener('workspace-settings-change',()=>save());
+const functionView=userFunctionArea();$('#user-functions-host').append(functionView);
+const panels = () => workspaceController.panels;
+const repository = createLocalRepository();
+function defaultPanelState(panel) {
+  return { hidden:panel.hidden, w:panel.style.getPropertyValue('--w'),h:panel.style.getPropertyValue('--h'),flyoutWidth:panel.style.getPropertyValue('--flyout-width'),flyoutHeight:panel.style.getPropertyValue('--flyout-height'), x: panel.style.getPropertyValue('--x'), y: panel.style.getPropertyValue('--y'), edge: panel.getAttribute('edge'), placement: panel.getAttribute('placement'), barAlign: panel.getAttribute('bar-align'), barOrder: panel.getAttribute('bar-order') };
+}
+const defaults = new Map(panels().map(panel => [panel.id, defaultPanelState(panel)]));
+let monetizationPanel, tokenPacks;
+function ensureMonetizationPanel() {
+  if (monetizationPanel) return monetizationPanel;
+  tokenPacks = createTokenPacks({ catalog: EXAMPLE_MONETIZATION_CATALOG });
+  monetizationPanel = document.createElement('base-panel');
+  monetizationPanel.id = 'monetization-panel';
+  monetizationPanel.setAttribute('title', 'Tokens & packs / preview');
+  monetizationPanel.setAttribute('icon', 'wallet');
+  monetizationPanel.setAttribute('edge', 'right');
+  monetizationPanel.setAttribute('tab', 'Tokens & packs');
+  monetizationPanel.style.cssText = '--x:80px;--y:90px;--w:400px;--h:560px;--flyout-size:400px';
+  monetizationPanel.hidden = true;
+  const content = document.createElement('div'); content.className = 'section-content personal-content';
+  content.append(tokenPacks); monetizationPanel.append(content);
+  workspace.insertBefore(monetizationPanel, workspace.querySelector('.canvas-footer'));
+  defaults.set(monetizationPanel.id, defaultPanelState(monetizationPanel));
+  return monetizationPanel;
+}
+function configureMonetizationPreview(enabled) {
+  if (enabled) ensureMonetizationPanel();
+  tokenPacks?.configure({ enabled });
+  if (monetizationPanel) monetizationPanel.hidden = !enabled;
+  $('#wallet-launcher').hidden = !enabled;
+  $('#bar-personal').style.setProperty('--bar-preferred-width', enabled ? '144px' : '104px');
+  workspaceController.layout(); refreshPanelList(); refreshLaunchers();
+}
+const data = new DataChannel({ sales: 2840, orders: 24, visitors: 128 });
+const revenueHistory = [];
+let counter = 0;
+let restoring = true;
+let customAccent = null;
+let demoPaused = false;
+let demoTimer;
+let clockTimer;
+
+function snapshot() {
+  return {
+    version: 2,
+    workspaceRevision: 1,
+    note: $('#note').value,
+    theme: $('#theme').value,
+    density: $('#density').value,
+    grid: $('#grid').checked,
+    accent: customAccent,
+    accentRevision: 1,
+    motion: $('#motion').checked,
+    headerNote: $('#header-note').value,
+    demoPaused,
+    tileSize: $('#tile-size').value,
+    workspace:workspacePreferences(workspaceController.options),
+    groups:workspaceController.groups,
+    monetizationPreview: $('#monetization-preview').checked,
+    panels: panels().map(panel => ({
+      id: panel.id, title: panel.getAttribute('title'), edge: panel.getAttribute('edge'),
+      placement: panel.getAttribute('placement'), barAlign: panel.getAttribute('bar-align'), barOrder: Number(panel.getAttribute('bar-order')) || 0,
+      open: panel.hasAttribute('open'), hidden: panel.hidden,
+      minimized: panel.hasAttribute('minimized'),freeLayout:panel.hasAttribute('free-layout'),
+      w:panel.style.getPropertyValue('--w'),h:panel.style.getPropertyValue('--h'),flyoutWidth:panel.style.getPropertyValue('--flyout-width'),flyoutHeight:panel.style.getPropertyValue('--flyout-height'),
+      x: panel.style.getPropertyValue('--x'), y: panel.style.getPropertyValue('--y'),
+      custom: panel.dataset.custom === 'true',
+      text: panel.dataset.custom === 'true' ? panel.querySelector('textarea')?.value : undefined,
+    })),
+  };
+}
+function save() {
+  if (restoring) return;
+  const { error } = repository.write(snapshot());
+  $('#save-status').textContent = error ? 'Storage unavailable — not saved' : 'Saved on this device';
+}
+function refreshLaunchers() {
+  for (const button of workspace.querySelectorAll('[aria-controls][data-open]')) {
+    const target = document.getElementById(button.dataset.open);
+    button.setAttribute('aria-expanded', String(Boolean(target && !target.hidden && !target.hasAttribute('minimized') && (!target.hasAttribute('edge') || target.hasAttribute('open')))));
+  }
+}
+function refreshPanelList() {
+  const buttons = panels().filter(panel => panel.id !== 'tray' && (panel.id !== 'monetization-panel' || $('#monetization-preview').checked)).map(panel => {
+    const button = document.createElement('button');
+    button.dataset.atom = 'button';
+    button.type = 'button';
+    button.textContent = panel.getAttribute('title');
+    button.addEventListener('click', () => openPanel(panel.id));
+    return button;
+  });
+  $('#panel-list').replaceChildren(...buttons);
+}
+function createPanel(id, title) {
+  const panel = document.createElement('base-panel');
+  panel.id = id || `custom-${crypto.randomUUID()}`;
+  panel.dataset.custom = 'true';
+  panel.setAttribute('title', title || `Note ${++counter}`);
+  panel.style.setProperty('--x', `${80 + (counter % 8) * 20}px`);
+  panel.style.setProperty('--y', `${90 + (counter % 8) * 20}px`);
+  const content = document.createElement('div');
+  content.className = 'section-content';
+  const label = document.createElement('span');
+  label.textContent = 'YOUR NEXT IDEA';
+  label.className = 'eyebrow';
+  const input = document.createElement('textarea');
+  input.dataset.atom = 'textarea';
+  input.dataset.variant = 'quiet';
+  input.placeholder = 'Leave a note. Replace this space with a tool.';
+  input.setAttribute('aria-label', 'Panel notes');
+  const updateNote = () => { setNoteSummary(panel, input); save(); };
+  input.addEventListener('input', updateNote);
+  content.append(label, input);
+  panel.append(content);
+  workspace.insertBefore(panel, workspace.querySelector('.canvas-footer'));
+  setNoteSummary(panel, input);
+  panel.raise();
+  if (!restoring) { input.focus(); save(); refreshPanelList(); }
+  return panel;
+}
+function openPanel(id) {
+  if (id === 'monetization-panel' && !$('#monetization-preview').checked) return;
+  const panel = document.getElementById(id);
+  if (!panel || panel.localName !== 'base-panel') return;
+  panel.hidden = false;
+  if (panel.hasAttribute('minimized')) panel.restore();
+  else if (panel.hasAttribute('edge') && !panel.hasAttribute('open')) panel.toggle();
+  else {
+    panel.raise();
+    panel.focusTitle();
+    if (!panel.hasAttribute('edge')) panel.move(panel.offsetLeft, panel.offsetTop);
+    save();
+  }
+}
+function applySettings() {
+  document.documentElement.dataset.theme = $('#theme').value;
+  document.documentElement.dataset.density = $('#density').value;
+  workspace.style.backgroundImage = $('#grid').checked ? '' : 'none';
+  if (customAccent) document.documentElement.style.setProperty('--accent', customAccent);
+  else document.documentElement.style.removeProperty('--accent');
+  $('#accent').value = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  $('#header-message').value = $('#header-note').value;
+  document.querySelector('base-display').toggleAttribute('paused', !$('#motion').checked);
+  document.documentElement.style.setProperty('--summary-motion', $('#motion').checked ? 'running' : 'paused');
+  const tileSize = Number($('#tile-size').value);
+  workspace.style.setProperty('--minimized-width', `${tileSize}px`);
+  workspace.style.setProperty('--minimized-height', `${tileSize < 80 ? 64 : tileSize < 180 ? 96 : 116}px`);
+}
+function setSalesSummary(values, append = true) {
+  if (append) { revenueHistory.push(values.sales); if (revenueHistory.length > 60) revenueHistory.shift(); }
+  $('#welcome').summary = {
+    label: 'Sales overview', icon: 'chart',
+    status: { label: demoPaused ? 'Demo paused' : 'Demo feed', tone: demoPaused ? 'neutral' : 'success', live: !demoPaused },
+    items: [
+      { id: 'revenue', label: 'Revenue', value: values.sales, format: 'currency', currency: 'USD' },
+      { id: 'orders', label: 'Orders', value: values.orders, format: 'number' },
+      { id: 'visitors', label: 'Visitors', value: values.visitors, format: 'number' },
+    ],
+    tracker: { label: 'Recent demo revenue samples', values: revenueHistory },
+  };
+}
+function setNoteSummary(panel, input) {
+  panel.summary = {
+    label: panel.getAttribute('title'), icon: 'note',
+    status: { label: 'Local note', tone: 'neutral', live: false },
+    items: [{ id: 'note', label: 'First line', value: input.value.split('\n').find(line => line.trim()) || 'No note yet', format: 'text' }],
+  };
+}
+function updatePauseButton() {
+  $('#pause').textContent = demoPaused ? '▶ Resume demo' : 'Ⅱ Pause demo';
+  $('#pause').setAttribute('aria-pressed', String(demoPaused));
+  $('#feed-label').textContent = demoPaused ? '● DEMO PAUSED' : '● DEMO FEED';
+  setSalesSummary(data.snapshot, false);
+}
+function stopTimers() { clearInterval(demoTimer); clearInterval(clockTimer); }
+function startTimers() {
+  stopTimers();
+  if (document.hidden) return;
+  const updateClock = () => {
+    const now = new Date();
+    $('#clock').dateTime = now.toISOString();
+    $('#clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  };
+  updateClock();
+  clockTimer = setInterval(updateClock, 1000);
+  demoTimer = setInterval(() => {
+    if (demoPaused) return;
+    const order = Math.random() > .55;
+    data.update({ sales: data.snapshot.sales + (order ? 24 + Math.round(Math.random() * 100) : 0), orders: data.snapshot.orders + Number(order), visitors: Math.max(0, data.snapshot.visitors + Math.round(Math.random() * 8) - 3) });
+  }, 4000);
+}
+
+data.subscribe(values => {
+  document.querySelectorAll('[data-metric]').forEach(metric => { metric.value = values[metric.dataset.metric]; });
+  setSalesSummary(values);
+});
+$('#add').addEventListener('click', () => createPanel());
+workspace.addEventListener('click', event => {
+  const create = event.target.closest('[data-create]');
+  const opener = event.target.closest('[data-open]');
+  if (create) createPanel();
+  if (opener) openPanel(opener.dataset.open);
+});
+$('#note').addEventListener('input', () => { setNoteSummary($('#notes'), $('#note')); save(); });
+for (const selector of ['#theme', '#density', '#grid', '#motion', '#tile-size']) {
+  $(selector).addEventListener('change', () => { applySettings(); save(); });
+}
+$('#monetization-preview').addEventListener('change', () => {
+  const enabled = $('#monetization-preview').checked;
+  configureMonetizationPreview(enabled);
+  if (enabled) openPanel('monetization-panel');
+  save();
+});
+$('#header-note').addEventListener('input', () => { applySettings(); save(); });
+$('#accent').addEventListener('input', () => { customAccent = $('#accent').value; applySettings(); save(); });
+$('#reset-accent').addEventListener('click', () => { customAccent = null; applySettings(); save(); });
+$('#pause').addEventListener('click', () => { demoPaused = !demoPaused; updatePauseButton(); save(); });
+$('#display-mode').addEventListener('click', () => {
+  const display = document.querySelector('base-display');
+  display.setAttribute('mode', display.getAttribute('mode') === 'wave' ? 'orbit' : 'wave');
+});
+$('#close-all').addEventListener('click', () => panels().filter(panel => panel.hasAttribute('open')).forEach(panel => panel.close()));
+workspace.addEventListener('panel-closed', () => {
+  if (!$('#add').closest('base-panel').hidden) $('#add').focus({ preventScroll: true });
+  else $('#tray').tabElement.focus({ preventScroll: true });
+});
+workspace.addEventListener('panel-change', event => {
+  workspaceController.layout(); refreshLaunchers(); save();
+  const message = `${event.detail.action} ${event.detail.title}`;
+  $('#announcement').textContent = message;
+  const item = document.createElement('li');
+  item.textContent = message;
+  $('#events').prepend(item);
+  while ($('#events').children.length > 30) $('#events').lastElementChild.remove();
+});
+
+$('#reset').addEventListener('click', () => {
+  for (const panel of panels()) {
+    if (panel.id === 'monetization-panel' && !$('#monetization-preview').checked) { panel.hidden = true; continue; }
+    const initial = defaults.get(panel.id);
+    if (!initial) continue; // Keep custom notes and their positions.
+    panel.hidden = initial.hidden;
+    panel.removeAttribute('open');
+    panel.removeAttribute('minimized');panel.removeAttribute('free-layout');
+    for(const [key,token]of [['w','--w'],['h','--h'],['flyoutWidth','--flyout-width'],['flyoutHeight','--flyout-height']]){if(initial[key])panel.style.setProperty(token,initial[key]);else panel.style.removeProperty(token);}
+    if (initial.placement) panel.setAttribute('placement', initial.placement); else panel.removeAttribute('placement');
+    if (initial.barAlign) panel.setAttribute('bar-align', initial.barAlign); else panel.removeAttribute('bar-align');
+    if (initial.barOrder !== null) panel.setAttribute('bar-order', initial.barOrder);
+    if (initial.edge) panel.setAttribute('edge', initial.edge); else panel.removeAttribute('edge');
+    panel.style.setProperty('--x', initial.x);
+    panel.style.setProperty('--y', initial.y);
+    if (!initial.edge) panel.move(panel.offsetLeft, panel.offsetTop);
+  }
+  workspaceController.layout(); save();
+  $('#announcement').textContent = 'Default layout restored. Notes preserved.';
+});
+$('#embed-form').addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    $('#content-slot').embed($('#embed-url').value);
+    $('#embed-status').textContent = 'Embed requested. The destination controls whether it permits embedding.';
+  } catch (error) { $('#embed-status').textContent = error.message; }
+});
+$('#embed-demo').addEventListener('click', () => {
+  $('#content-slot').runHTML('<!doctype html><html lang="en"><meta charset="utf-8"><style>body{font:13px system-ui;background:#18251f;color:#b7efd0;padding:12px}button{background:#a8e5bd;color:#14251b;border:0;border-radius:4px;padding:7px 12px}</style><h3 style="margin:0 0 12px">An independent little tool.</h3><button id="count">Count: 0</button><script>let count=0;document.getElementById("count").onclick=()=>document.getElementById("count").textContent="Count: "+ ++count;</script></html>');
+  $('#embed-status').textContent = 'Local HTML + JavaScript, running in an isolated frame.';
+});
+$('#clear-embed').addEventListener('click', () => {
+  $('#content-slot').clear();
+  $('#embed-status').textContent = 'Placeholder restored.';
+});
+
+// Version 1 migration preserves user text but adopts the redesigned default layout.
+const stored = repository.read();
+try {
+  const saved = stored.value;
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    workspaceController.configure(workspacePreferences(saved.workspace));
+    if (typeof saved.note === 'string') $('#note').value = saved.note;
+    if (['light', 'graphite', 'midnight'].includes(saved.theme)) $('#theme').value = saved.theme;
+    if (['compact', 'comfortable'].includes(saved.density)) $('#density').value = saved.density;
+    if (typeof saved.grid === 'boolean') $('#grid').checked = saved.grid;
+    if (typeof saved.motion === 'boolean') $('#motion').checked = saved.motion;
+    if (typeof saved.headerNote === 'string') $('#header-note').value = saved.headerNote.slice(0, 100);
+    // Adopt frost blue for older snapshots; preserve new explicit accent choices.
+    if (saved.version === 2 && saved.accentRevision === 1 && /^#[0-9a-f]{6}$/i.test(saved.accent)) customAccent = saved.accent;
+    demoPaused = saved.demoPaused === true;
+    $('#monetization-preview').checked = saved.monetizationPreview === true;
+    if (Array.isArray(saved.panels) && saved.panels.some(panel => panel?.id === 'monetization-panel')) ensureMonetizationPanel();
+    configureMonetizationPreview($('#monetization-preview').checked);
+    const seen = new Set();
+    for (const raw of Array.isArray(saved.panels) ? saved.panels.slice(0, 200) : []) {
+      const state = normalizePanel(raw);
+      if (!state || seen.has(state.id)) continue;
+      seen.add(state.id);
+      let panel = document.getElementById(state.id);
+      if (panel && panel.localName !== 'base-panel') continue;
+      if (!panel && state.custom) { panel = createPanel(state.id, state.title); counter++; }
+      if (!panel) continue;
+      if (state.custom && panel.dataset.custom === 'true') panel.querySelector('textarea').value = state.text;
+      if (saved.version !== 2 && !state.custom) continue;
+      if (state.placement && !state.edge) panel.setAttribute('placement', state.placement); else panel.removeAttribute('placement');
+      if (state.barAlign) panel.setAttribute('bar-align', state.barAlign); else panel.removeAttribute('bar-align');
+      panel.setAttribute('bar-order', String(state.barOrder));
+      if (state.edge) panel.setAttribute('edge', state.edge); else panel.removeAttribute('edge');
+      panel.toggleAttribute('open', state.open); panel.hidden = state.hidden || panel.id === 'monetization-panel' && !$('#monetization-preview').checked;
+      panel.toggleAttribute('minimized', state.minimized);
+      panel.toggleAttribute('free-layout',state.freeLayout);
+      for(const [key,token]of [['w','--w'],['h','--h'],['flyoutWidth','--flyout-width'],['flyoutHeight','--flyout-height']])if(state[key])panel.style.setProperty(token,state[key]);
+      if (state.x) panel.style.setProperty('--x', state.x);
+      if (state.y) panel.style.setProperty('--y', saved.workspaceRevision === 1 ? state.y : `${Number.parseFloat(state.y) + 40}px`);
+    }
+    try{workspaceController.setGroups((saved.groups||[]).map(group=>({...group,members:group.members.filter(id=>panels().some(panel=>panel.id===id))})).filter(group=>group.members.length));}catch{}
+    if (['48', '104', '192'].includes(saved.tileSize)) $('#tile-size').value = saved.tileSize;
+  }
+} finally {
+  restoring = false;
+  applySettings(); updatePauseButton(); workspaceController.layout(); refreshPanelList(); refreshLaunchers(); startTimers();
+  setNoteSummary($('#notes'), $('#note'));
+  for (const panel of panels().filter(panel => panel.dataset.custom === 'true')) setNoteSummary(panel, panel.querySelector('textarea'));
+  if (stored.error) $('#save-status').textContent = 'Saved workspace unavailable';
+}
+window.addEventListener('pagehide', stopTimers);
+window.addEventListener('pagehide', event => { if (!event.persisted) { functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
+window.addEventListener('pageshow', startTimers);
+document.addEventListener('visibilitychange', startTimers);

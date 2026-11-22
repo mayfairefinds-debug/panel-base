@@ -1,0 +1,12 @@
+{% doc %}
+Renders native Shopify newsletter consent signup, including provider feedback.
+@param {string} id - Unique section identity
+{% enddoc %}
+{% assign form_id = 'Newsletter-' | append: id %}
+{% form 'customer', id: form_id %}
+  {{ form.errors | default_errors }}
+  {% if form.posted_successfully? %}<p role="status">{{ 'newsletter.success' | t }}</p>{% endif %}
+  <input type="hidden" name="contact[tags]" value="newsletter">
+  <label for="NewsletterEmail-{{ id }}">{{ 'content.email' | t }}</label><input id="NewsletterEmail-{{ id }}" type="email" name="contact[email]" value="{{ form.email | escape }}" autocomplete="email" required>
+  <p class="fine-print">{{ 'newsletter.consent' | t }}</p><button class="button" type="submit">{{ 'newsletter.subscribe' | t }}</button>
+{% endform %}

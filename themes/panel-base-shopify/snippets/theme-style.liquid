@@ -1,0 +1,9 @@
+{% doc %}Renders merchant-selected fonts and colors without changing shared token files.{% enddoc %}
+{% assign body_bold = settings.body_font | font_modify: 'weight', 'bold' %}{% assign body_italic = settings.body_font | font_modify: 'style', 'italic' %}{% assign body_bold_italic = body_bold | font_modify: 'style', 'italic' %}
+{% assign heading_bold = settings.heading_font | font_modify: 'weight', 'bold' %}{% assign heading_italic = settings.heading_font | font_modify: 'style', 'italic' %}{% assign heading_bold_italic = heading_bold | font_modify: 'style', 'italic' %}
+{% style %}
+{{ settings.body_font | font_face: font_display: 'swap' }}{{ body_bold | font_face: font_display: 'swap' }}{{ body_italic | font_face: font_display: 'swap' }}{{ body_bold_italic | font_face: font_display: 'swap' }}
+{{ settings.heading_font | font_face: font_display: 'swap' }}{{ heading_bold | font_face: font_display: 'swap' }}{{ heading_italic | font_face: font_display: 'swap' }}{{ heading_bold_italic | font_face: font_display: 'swap' }}
+:root{--accent:{{ settings.accent }};--on-accent:{{ settings.on_accent }};--page-width:{{ settings.page_width }}px;--font-body:{{ settings.body_font.family }},{{ settings.body_font.fallback_families }};--font-heading:{{ settings.heading_font.family }},{{ settings.heading_font.fallback_families }};--body-weight:{{ settings.body_font.weight }};--heading-weight:{{ settings.heading_font.weight }}}
+{% if settings.color_scheme == 'custom' %}:root{--canvas:{{ settings.canvas }};--text:{{ settings.text }};--surface:{{ settings.surface }};--line:{{ settings.line }};--subtle:{{ settings.canvas }}}{% endif %}
+{% endstyle %}

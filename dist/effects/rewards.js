@@ -1,0 +1,17 @@
+import { element, emoji } from '../atoms/ui.js';
+import { svg, svgElement } from '../atoms/svg.js';
+import { animate, reducedMotion } from './motion.js';
+export function confetti(node, { count = 24 } = {}) {
+  if (reducedMotion(node)) return () => {};
+  const rect = node.getBoundingClientRect(), particles = [], animations = [];
+  for (let i = 0; i < Math.min(60, count); i++) { const angle = i * 2.39996, distance = 35 + i % 7 * 12, particle = element('span', { 'aria-hidden': 'true', style: { position: 'fixed', left: `${rect.left + rect.width / 2}px`, top: `${rect.top + rect.height / 2}px`, width: '4px', height: '7px', background: `var(--chart-${i % 6 + 1},#8bd9b2)`, pointerEvents: 'none', zIndex: '999' } }); document.body.append(particle); particles.push(particle); animations.push(animate(particle, [{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(angle) * distance}px,${Math.sin(angle) * distance + 60}px) rotate(${i * 37}deg)`, opacity: 0 }], { duration: 800, easing: 'cubic-bezier(.15,.65,.4,1)' })); }
+  const dispose = () => { animations.forEach(cancel => cancel()); particles.forEach(particle => particle.remove()); clearTimeout(timer); }; const timer = setTimeout(dispose, 850); return dispose;
+}
+export const badgePop = node => animate(node, [{ scale: '.6', opacity: 0 }, { scale: '1.15', opacity: 1, offset: .65 }, { scale: '1', opacity: 1 }]);
+export function clickRipple(node) {
+  const handler = event => { if (reducedMotion(node)) return; const rect = node.getBoundingClientRect(), ripple = element('span', { 'aria-hidden': 'true', style: { position: 'fixed', left: `${event.clientX || rect.left + rect.width / 2}px`, top: `${event.clientY || rect.top + rect.height / 2}px`, width: '8px', height: '8px', border: '1px solid var(--accent,#8bd9b2)', borderRadius: '50%', pointerEvents: 'none', zIndex: '999' } }); document.body.append(ripple); const cancel = animate(ripple, [{ transform: 'translate(-50%,-50%) scale(0)', opacity: .8 }, { transform: 'translate(-50%,-50%) scale(7)', opacity: 0 }]); const timer = setTimeout(() => { cancel(); ripple.remove(); active.delete(cleanup); }, 450); const cleanup = () => { clearTimeout(timer); cancel(); ripple.remove(); }; active.add(cleanup); };
+  const active = new Set(); node.addEventListener('click', handler); return () => { node.removeEventListener('click', handler); active.forEach(cleanup => cleanup()); };
+}
+export const streakFlame = (days = 1) => element('span', { 'aria-label': `${days} day streak` }, [emoji('🔥', 'Streak'), ` ${days}`]);
+export function medal(label = 'Milestone') { return svg([svgElement('path', { d: 'M10 2h10l6 18-11-4-11 4Z', fill: 'var(--accent,#8bd9b2)', opacity: .6 }), svgElement('circle', { cx: 15, cy: 26, r: 10, fill: 'var(--warning,#dcb576)' }), svgElement('path', { d: 'm15 19 2 4 4 1-3 3 .5 4-3.5-2-3.5 2 .5-4-3-3 4-1Z', fill: 'var(--surface,#fff)' })], { width: 30, height: 38, label, style: 'width:38px;height:48px' }); }
+export function emojiReaction({ value = '✨', label = 'Appreciate', count = 0, onChange = () => {} } = {}) { let reacted = false; const node = element('button', { type: 'button', 'aria-label': label, 'aria-pressed': 'false' }, `${value} ${count}`); node.addEventListener('click', () => { reacted = !reacted; node.textContent = `${value} ${count + (reacted ? 1 : 0)}`; node.setAttribute('aria-pressed', String(reacted)); onChange(reacted); badgePop(node); }); return node; }

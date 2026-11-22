@@ -1,0 +1,26 @@
+{% doc %}
+Renders product content blocks with a compatible default for older templates.
+@param {product} product - Current Shopify product
+@param {section} section - Owning product section
+@param {boolean} [featured] - Use a linked h2 for a featured product
+{% enddoc %}
+{% assign variant = product.selected_or_first_available_variant %}
+{% assign default_kinds = 'vendor,title,price,options,buy_buttons,pickup,description' | split: ',' %}
+{% assign has_content_blocks = false %}{% for block in section.blocks %}{% if block.type == 'title' or block.type == 'buy_buttons' %}{% assign has_content_blocks = true %}{% endif %}{% endfor %}{% if has_content_blocks %}{% assign content_blocks = section.blocks %}{% else %}{% assign content_blocks = default_kinds | concat: section.blocks %}{% endif %}
+{% for block in content_blocks %}
+  {% assign kind = block.type | default: block %}
+  <div class="product-block product-block--{{ kind }}" {% if block.type %}{{ block.shopify_attributes }}{% endif %}>
+    {% case kind %}
+      {% when 'vendor' %}{% if section.settings.show_vendor or block.type %}<p class="eyebrow">{{ product.vendor | escape }}</p>{% endif %}
+      {% when 'title' %}{% if featured %}<h2><a href="{{ product.url }}">{{ product.title | escape }}</a></h2>{% else %}<h1>{{ product.title | escape }}</h1>{% endif %}
+      {% when 'price' %}{% if variant %}{% render 'price', item: variant %}{% endif %}
+      {% when 'options' %}{% render 'product-options', product: product, section_id: section.id %}<p class="availability">{% if variant == blank %}{{ 'product.unavailable' | t }}{% elsif variant.available %}{{ 'product.available' | t }}{% else %}{{ 'product.sold_out' | t }}{% endif %}</p>
+      {% when 'buy_buttons' %}{% render 'product-buy', product: product, variant: variant, id: section.id, accelerated: block.settings.show_accelerated %}
+      {% when 'pickup' %}{% render 'pickup-availability', variant: variant %}
+      {% when 'description' %}<div class="rte description">{{ product.description }}</div>
+      {% when 'detail' %}<details class="product-detail"><summary>{{ block.settings.heading | escape }}</summary><div class="rte">{{ block.settings.text }}</div></details>
+      {% when 'custom_liquid' %}<div class="rte">{{ block.settings.liquid }}</div>
+      {% when '@app' %}{% render block %}
+    {% endcase %}
+  </div>
+{% endfor %}

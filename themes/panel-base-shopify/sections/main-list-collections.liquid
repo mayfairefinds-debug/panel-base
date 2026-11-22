@@ -1,0 +1,7 @@
+<section class="shell section-space"><h1>{{ 'general.collections' | t }}</h1>{% paginate collections by 24 %}<div class="product-grid">{% for item in collections %}<article class="panel product-card"><a class="card-image" href="{{ item.url }}">{% if item.featured_image %}{{ item.featured_image | image_url: width: 900 | image_tag: widths: '300, 600, 900', sizes: '(min-width: 800px) 25vw, 50vw', loading: 'eager' }}{% endif %}</a><h2 class="card-copy"><a href="{{ item.url }}">{{ item.title | escape }}</a></h2></article>{% else %}<p>{{ 'general.empty' | t }}</p>{% endfor %}</div>{% render 'pagination', paginate: paginate %}{% endpaginate %}</section>
+{% schema %}
+{
+  "name": "Collections",
+  "settings": []
+}
+{% endschema %}

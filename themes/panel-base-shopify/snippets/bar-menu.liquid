@@ -1,0 +1,13 @@
+{% doc %}
+Renders a native desktop/phone navigation menu.
+@param {linklist} menu - Merchant-selected menu
+@param {string} [display] - adaptive, links or hamburger
+@param {string} [alignment] - start, center or end
+@param {string} [button_style] - icon_label, icon or label
+@param {string} [button_shape] - plain, outline or pill
+@param {string} [menu_layout] - list or grid
+{% enddoc %}
+<div class="bar-navigation bar-navigation--{{ display | default: 'adaptive' }} bar-navigation--align-{{ alignment | default: 'start' }} bar-navigation--button-{{ button_style | default: 'icon_label' }} bar-navigation--shape-{{ button_shape | default: 'plain' }} bar-navigation--menu-{{ menu_layout | default: 'list' }}">
+<nav class="desktop-nav" aria-label="{{ 'general.menu' | t }}">{% for link in menu.links %}{% if link.links != blank %}<details><summary>{{ link.title | escape }}</summary><div class="nav-dropdown"><a href="{{ link.url }}">{{ link.title | escape }}</a>{% for child in link.links %}<a href="{{ child.url }}">{{ child.title | escape }}</a>{% for grandchild in child.links %}<a class="nested-link" href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a>{% endfor %}{% endfor %}</div></details>{% else %}<a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title | escape }}</a>{% endif %}{% endfor %}</nav>
+<details class="mobile-nav"><summary aria-label="{{ 'general.menu' | t }}"><span class="hamburger-icon" aria-hidden="true"><span></span><span></span><span></span></span><span class="hamburger-label">{{ 'general.menu' | t }}</span></summary><nav class="hamburger-links" aria-label="{{ 'general.menu' | t }}">{% for link in menu.links %}<a href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>{{ link.title | escape }}</a>{% for child in link.links %}<a class="nested-link" href="{{ child.url }}">{{ child.title | escape }}</a>{% for grandchild in child.links %}<a class="nested-link" href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a>{% endfor %}{% endfor %}{% endfor %}</nav></details>
+</div>

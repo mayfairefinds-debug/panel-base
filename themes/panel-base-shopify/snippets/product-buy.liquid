@@ -1,0 +1,19 @@
+{% doc %}
+Renders native product submission and provider-controlled payment buttons.
+@param {product} product - Selected Shopify product
+@param {variant} variant - Selected variant
+@param {string} id - Unique form identity
+@param {boolean} [accelerated] - Render provider accelerated checkout unless false
+{% enddoc %}
+{% assign product_form_id = 'ProductForm-' | append: id %}
+{% form 'product', product, id: product_form_id %}
+  {{ form.errors | default_errors }}
+  <input type="hidden" name="id" value="{{ variant.id }}">
+  {% if product.gift_card? %}{% render 'gift-recipient', id: id, form: form %}{% endif %}
+  {% if product.selling_plan_groups.size > 0 %}<label for="SellingPlan-{{ id }}">{{ 'product.selling_plan' | t }}</label><select id="SellingPlan-{{ id }}" name="selling_plan">{% unless product.requires_selling_plan %}<option value="">{{ 'product.one_time' | t }}</option>{% endunless %}{% for allocation in variant.selling_plan_allocations %}<option value="{{ allocation.selling_plan.id }}">{{ allocation.selling_plan.name | escape }} — {{ allocation.price | money_with_currency }}</option>{% endfor %}</select>{% endif %}
+  <label for="Quantity-{{ id }}">{{ 'product.quantity' | t }}</label><input id="Quantity-{{ id }}" type="number" name="quantity" value="{{ variant.quantity_rule.min | default: 1 }}" min="{{ variant.quantity_rule.min | default: 1 }}" step="{{ variant.quantity_rule.increment | default: 1 }}" {% if variant.quantity_rule.max %}max="{{ variant.quantity_rule.max }}"{% endif %} required>
+  <button class="button add-button" type="submit" {% unless variant.available %}disabled{% endunless %}>{{ 'product.add' | t }} <span aria-hidden="true">+</span></button>
+  {% unless accelerated == false %}{% if variant.available %}<div class="accelerated-checkout">{{ form | payment_button }}</div>{% endif %}{% endunless %}
+  {{ form | payment_terms }}
+{% endform %}
+<p class="fine-print">{% if cart.taxes_included %}{{ 'product.tax_included' | t }}{% else %}{{ 'product.tax' | t }}{% endif %}</p>

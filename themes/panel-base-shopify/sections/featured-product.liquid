@@ -1,0 +1,131 @@
+{{ 'commerce.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'gift-recipient.js' | asset_url }}" defer></script>
+{% assign selected_product = product %}
+{% assign selected_product = section.settings.product %}{% if selected_product != blank %}
+{% assign current_variant = selected_product.selected_or_first_available_variant %}
+{% assign selected_media = current_variant.featured_media | default: selected_product.featured_media %}
+<section class="shell section-space"><div class="product-layout"><div class="product-gallery panel">
+{% if selected_media %}{% render 'product-media', media: selected_media, eager: true, id: section.id %}{% endif %}
+{% for media in selected_product.media %}{% unless media.id == selected_media.id %}{% render 'product-media', media: media, id: section.id %}{% endunless %}{% endfor %}
+{% if selected_product.media.size == 0 %}<div class="missing-image">{{ 'general.image' | t }}</div>{% endif %}
+</div><div class="product-info panel"><div class="panel-caption"><span>{{ selected_product.type | default: shop.name | escape }}</span><span aria-hidden="true">↗</span></div><div class="product-info-body">{% render 'product-content', product: selected_product, section: section, featured: true %}</div></div></div></section>
+{% else %}<section class="shell section-space panel story-panel"><p>{{ 'general.select_product' | t }}</p></section>{% endif %}
+{% schema %}
+{
+  "name": "Featured product",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "vendor",
+      "name": "Vendor",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "title",
+      "name": "Heading",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "price",
+      "name": "Price",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "options",
+      "name": "Variant picker",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "buy_buttons",
+      "name": "Buy buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_accelerated",
+          "label": "Show accelerated checkout",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "pickup",
+      "name": "Pickup availability",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "description",
+      "name": "Description",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "detail",
+      "name": "Collapsible text",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Product details"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text"
+        }
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "Custom Liquid",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "liquid",
+          "label": "Liquid code"
+        }
+      ]
+    },
+    {
+      "type": "@app"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured product",
+      "blocks": [
+        {
+          "type": "title"
+        },
+        {
+          "type": "price"
+        },
+        {
+          "type": "options"
+        },
+        {
+          "type": "buy_buttons"
+        },
+        {
+          "type": "pickup"
+        },
+        {
+          "type": "description"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

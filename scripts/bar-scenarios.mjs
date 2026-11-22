@@ -1,0 +1,69 @@
+/** Real pointer, keyboard, identity and persistence checks for panel bar placement. */
+export async function exercisePanelBars(page, baseURL) {
+  const assert = (condition, message) => { if (!condition) throw new Error(message); };
+  await page.goto(`${baseURL}/`);
+  await page.waitForFunction(() => document.querySelector('#bar-clock')?.shadowRoot && document.querySelector('#panel-list')?.children.length > 0);
+  assert(await page.locator('base-panel[placement=bar]').count() === 6, 'First-run bar defaults missing');
+  await page.evaluate(() => { window.barClockNode = document.querySelector('#clock'); window.barNoteNode = document.querySelector('#note'); });
+  // Closed edge tabs remain reachable with the new bar-reserved canvas.
+  for (const id of ['library', 'inspector', 'activity', 'help', 'tray']) {
+    const tab = page.locator(`#${id}`).locator('base-tab');
+    const bounds = await tab.boundingBox();
+    assert(bounds && bounds.x >= -1 && bounds.y >= -1 && bounds.x + bounds.width <= 1441 && bounds.y + bounds.height <= 1001, `Unreachable ${id} flyout tab`);
+  }
+  await page.locator('#inspector').locator('base-tab').click();
+  assert(await page.locator('#inspector').getAttribute('open') !== null, 'Existing flyout failed to open');
+  await page.keyboard.press('Escape');
+  assert(await page.locator('#inspector').getAttribute('open') === null, 'Scoped Escape failed');
+  await page.locator('#bar-controls .handle').focus();
+  await page.locator('#bar-controls .close').click();
+  assert(await page.locator('#bar-controls').getAttribute('hidden') !== null, 'Bar close failed');
+  await page.locator('#tray').locator('base-tab').click();
+  await page.locator('#panel-list').getByRole('button', { name: 'Workspace controls', exact: true }).click();
+  assert(await page.locator('#bar-controls').getAttribute('hidden') === null, 'Tools failed to reopen bar panel');
+  await page.keyboard.press('Escape');
+  const clock = page.locator('#bar-clock'), handle = clock.locator('.handle');
+  await handle.focus(); await handle.press('ArrowLeft');
+  assert(await clock.getAttribute('bar-order') === '1', 'Keyboard bar ordering failed');
+  await handle.press('ArrowDown');
+  assert(await clock.getAttribute('placement') === null, 'Keyboard detach failed');
+  assert(await page.evaluate(() => document.querySelector('#clock') === window.barClockNode), 'Detach replaced clock content');
+  await clock.locator('select.location').selectOption('right');
+  await clock.locator('select.location').selectOption('bar');
+  assert(await page.evaluate(() => document.querySelector('#clock') === window.barClockNode), 'Flyout/bar transition replaced clock');
+  const bounds = await handle.boundingBox();
+  await page.mouse.move(bounds.x + 4, bounds.y + 15); await page.mouse.down();
+  await page.mouse.move(bounds.x + 50, 260, { steps: 8 }); await page.mouse.up();
+  assert(await clock.getAttribute('placement') === null, 'Pointer detach failed');
+  const floating = await handle.boundingBox();
+  await page.mouse.move(floating.x + 8, floating.y + 8); await page.mouse.down();
+  await page.mouse.move(60, 18, { steps: 10 }); await page.mouse.up();
+  assert(await clock.getAttribute('placement') === 'bar', 'Pointer drop into bar failed');
+  const note = page.locator('#note'); await note.fill('Panel bar persistence fixture');
+  await page.locator('#notes select.location').selectOption('bar');
+  assert(await page.evaluate(() => document.querySelector('#note') === window.barNoteNode), 'Moving a form replaced its content');
+  await page.reload(); await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
+  assert(await page.locator('#notes').getAttribute('placement') === 'bar', 'Reload lost bar placement');
+  assert(await note.inputValue() === 'Panel bar persistence fixture', 'Reload lost note content');
+  await page.locator('#notes .handle').focus(); await page.locator('#notes .handle').press('ArrowDown');
+  const desktopPosition = await page.locator('#welcome').getAttribute('style');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Mobile overflow');
+  assert(await page.locator('#welcome').evaluate(node => node.getBoundingClientRect().top >= Number.parseFloat(document.querySelector('#workspace').style.getPropertyValue('--panel-bar-height'))), 'Mobile stack overlaps the top bar');
+  const boxes = await page.locator('base-panel[placement=bar]:not([hidden])').evaluateAll(nodes => nodes.map(node => { const b = node.getBoundingClientRect(); return { x: b.x, right: b.right, y: b.y }; }));
+  assert(boxes.every(box => box.x >= 0 && box.right <= 391), 'Mobile bar panel exceeds owner');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.waitForTimeout(200);
+  assert(await page.locator('#welcome').getAttribute('style') === desktopPosition, 'Responsive stack overwrote floating coordinates');
+  // Legacy snapshots retain their content and layout while new header panels get defaults.
+  await page.evaluate(() => localStorage.setItem('base-workspace-v1', JSON.stringify({ version: 2, note: 'Legacy draft', panels: [{ id: 'notes', x: '600px', y: '100px', hidden: false }] })));
+  await page.reload(); await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
+  assert(await page.locator('base-panel[placement=bar]').count() === 6, 'Legacy snapshot lost new header defaults');
+  assert(await note.inputValue() === 'Legacy draft', 'Legacy draft lost');
+  assert(await page.locator('#notes').evaluate(node => node.style.getPropertyValue('--y')) === '140px', 'Legacy owner coordinates not migrated');
+  await note.fill('Legacy draft saved'); await page.reload();
+  await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
+  assert(await page.locator('#notes').evaluate(node => node.style.getPropertyValue('--y')) === '140px', 'Legacy offset applied more than once');
+}
+

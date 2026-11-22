@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MayFaire Fire — From the Earth. Through My Hands.</title>
+<meta name="description" content="Natural gemstones, hand-treated silk, copper and hand-knotted creations. Explore the materials, the process and one-of-a-kind pieces from MayFaire Fire.">
+<link rel="stylesheet" href="mayfaire-fire/shop.css"><link rel="icon" href="mayfaire-fire/mark.svg" type="image/svg+xml">
+<script type="module" src="mayfaire-fire/main.js"></script></head>
+<body><main data-mayfaire-shop>
+<header class="shop-header"><a class="wordmark" href="#story" data-story aria-label="MayFaire Fire home"><span>MayFaire</span><em>Fire</em></a>
+<nav aria-label="Shop navigation"><button type="button" data-browse>Creations</button><button type="button" data-story>The making</button><button type="button" data-open-cart aria-controls="fire-cart">Your bag <span data-cart-count>0</span></button></nav>
+<a class="sister-shop" href="https://mayfairefinds.myshopify.com" target="_blank" rel="noopener noreferrer">Mayfaire Finds ↗</a></header>
+<div class="shop-workspace" id="fire-workspace">
+  <base-panel id="fire-inventory" title="The creations" tab="Creations" pinned resizable="false">
+    <section class="inventory-content" aria-labelledby="creations-heading"><div class="inventory-heading"><span class="kicker">THE CREATIONS</span><h2 id="creations-heading">Find your piece.</h2><p>Natural materials. Individual character.</p></div>
+    <label class="search-label">Search pieces<input data-atom="input" data-search type="search" placeholder="Stone, silk, copper…"></label>
+    <p data-catalog-status class="quiet" role="status">Opening the collection…</p><ul data-product-list class="product-list"></ul>
+    <div data-empty class="collection-empty" hidden><span class="empty-mark" aria-hidden="true">✦</span><h3>Good things take time.</h3><p>New creations will appear here when they’re ready. Until then, discover the materials and the hands behind them.</p><button type="button" data-story>Read the making story</button></div>
+    <button data-atom="button" type="button" data-load-more hidden>More creations</button><button data-atom="button" type="button" data-retry hidden>Try again</button>
+    <aside class="software-note"><span class="kicker">THE WEBSITE IS HANDMADE, TOO.</span><p>This shop is made with Panel Base—the same foundation you can build with.</p><a href="https://panel-base.site" target="_blank" rel="noopener noreferrer">Explore Panel Base · $19 starter ↗</a></aside>
+    </section>
+  </base-panel>
+  <base-panel id="fire-viewer" title="MayFaire Fire" pinned resizable="false"><div data-viewer></div></base-panel>
+  <base-panel id="fire-cart" title="Your bag" edge="right" tab="Your bag" pinned resizable="false" style="--flyout-size:min(430px,calc(100vw - 44px));--flyout-span:calc(100% - 24px)">
+    <section class="cart-content" aria-labelledby="bag-heading"><div class="cart-heading"><div><span class="kicker">A LITTLE MAYFAIRE MAGIC</span><h2 id="bag-heading">Your bag.</h2></div><button type="button" data-close-cart aria-label="Close your bag">×</button></div>
+    <p class="quiet">Each physical piece exists once. Your bag does not reserve it; availability is checked again at checkout.</p>
+    <ul data-cart-list class="cart-list"></ul><p data-cart-empty>Your next favorite is waiting to be found.</p>
+    <div class="cart-subtotal"><span>Pieces subtotal</span><strong data-subtotal>$0.00</strong></div><p class="quiet">Shipping and taxes are calculated by Shopify.</p>
+    <p data-cart-status role="status" aria-live="polite"></p><button data-atom="button" data-variant="primary" type="button" data-checkout disabled>Checkout with Shopify</button>
+    <a data-checkout-link class="checkout-link" target="_blank" rel="noopener noreferrer" hidden>Continue to secure Shopify checkout ↗</a>
+    <p class="quiet">The shop stays open here while you pay with Shopify. No card details are collected by this website.</p><button class="text-button" type="button" data-close-cart>Keep exploring</button>
+    </section>
+  </base-panel>
+</div>
+<footer class="shop-footer"><span>From the Earth. Through My Hands. Unlike Anything Else.</span><a href="https://panel-base.site" target="_blank" rel="noopener noreferrer">Made with Panel Base ↗</a></footer>
+</main></body></html>

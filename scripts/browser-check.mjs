@@ -1,0 +1,69 @@
+import { exerciseMonetizationPreview } from './monetization-scenarios.mjs';
+import { spawn } from 'node:child_process';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { mkdir, readFile } from 'node:fs/promises';
+import { CHECKLIST } from '../dist/checklist.js';
+import { EXTENSIONS } from '../dist/extensions.js';
+import { exerciseNotes } from './notes-scenarios.mjs';
+import { exerciseInformationInput } from './input-scenarios.mjs';
+import { exercisePersonalPanels } from './personal-scenarios.mjs';
+import { exerciseStartupRecovery } from './startup-scenarios.mjs';
+import { exercisePanelBars } from './bar-scenarios.mjs';
+import { exerciseInventory } from './inventory-scenarios.mjs';
+const modulePath = process.env.BASE_PLAYWRIGHT_MODULE;
+let chromium;
+try { ({ chromium } = await import(modulePath ? pathToFileURL(resolve(modulePath)).href : 'playwright')); } catch { throw new Error('Browser checks require a development Playwright installation. Set BASE_PLAYWRIGHT_MODULE to its index.mjs; runtime code has no dependency.'); }
+const baseURL = process.env.BASE_URL || 'http://127.0.0.1:4174'; let server;
+if (!process.env.BASE_URL) { server = spawn(process.execPath, ['serve.mjs'], { cwd: new URL('../', import.meta.url), env: { ...process.env, BASE_PORT: '4174' }, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true }); await new Promise((resolve, reject) => { server.stdout.once('data', resolve); server.once('error', reject); server.once('exit', code => reject(new Error(`Preview server exited ${code}`))); }); }
+let browser;
+const assert = (condition, message) => { if (!condition) throw new Error(message); };
+const artifact = name => fileURLToPath(new URL(`../.local/browser/${name}`, import.meta.url));
+try {
+  browser = await chromium.launch({ headless: true, executablePath: process.env.BASE_BROWSER_EXECUTABLE || undefined, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] }), page = await context.newPage(), errors = [];
+  page.on('pageerror', error => errors.push(error.message)); await mkdir(new URL('../.local/browser/', import.meta.url), { recursive: true });
+  for (const path of ['library-checks.html', 'atom-checks.html', 'verify.html', 'notes-checks.html', 'input-checks.html']) {
+    await page.goto(`${baseURL}/${path}`); await page.waitForFunction(() => document.title.startsWith('PASS') || document.title.startsWith('FAIL') || document.title.includes(' passed, ') && document.title.includes(' failed'), {}, { timeout: 60000 });
+    const failures = (await page.locator('li').allTextContents()).filter(text => text.startsWith('FAIL'));
+    console.log(await page.title()); assert(!failures.length, failures.join('\n')); assert(!errors.length, errors.join('\n'));
+  }
+  await page.goto(`${baseURL}/library.html`); await page.waitForFunction(() => document.documentElement.dataset.libraryReady === 'true');
+  assert(await page.locator('.atom-card').count() === CHECKLIST.length + EXTENSIONS.length, 'Gallery lost checklist/extension entries');
+  await page.locator('#search').fill('combobox'); const combo = page.getByRole('combobox', { name: 'Search options' }); await combo.fill('So'); await combo.press('ArrowDown'); await combo.press('Enter'); assert(await combo.inputValue() === 'South', 'Real keyboard combobox selection failed');
+  await page.locator('#search').fill('Modal'); await page.locator('.atom-card:visible button').first().click(); await page.getByRole('dialog').waitFor({ state: 'visible' }); await page.keyboard.press('Escape'); await page.getByRole('dialog').waitFor({ state: 'hidden' });
+  await page.locator('#search').fill(''); await page.locator('#theme').selectOption('midnight'); assert(await page.locator('html').getAttribute('data-theme') === 'midnight', 'Runtime theme update failed'); await page.locator('#theme').selectOption('graphite');
+  await page.screenshot({ path: artifact('library-desktop.png') });
+  await page.locator('#workspace-bench').scrollIntoViewIfNeeded(); const panel = page.locator('#bench-chart'); const size = await panel.boundingBox();
+  const handle = panel.locator('.resize-handle'); await handle.focus(); await handle.press('ArrowRight'); assert((await panel.boundingBox()).width > size.width, 'Keyboard resize failed');
+  await page.getByRole('button', { name: 'Minimize overview', exact: true }).click(); assert(await panel.getAttribute('minimized') !== null, 'Minimize failed'); await page.getByRole('button', { name: 'Restore overview', exact: true }).click();
+  await page.getByRole('button', { name: 'Dock overview left', exact: true }).click(); assert(await panel.getAttribute('edge') === 'left', 'Dock failed'); await page.getByRole('button', { name: 'Float overview', exact: true }).click();
+  for (const format of ['PNG', 'PDF']) {
+    const pending = page.waitForEvent('download'); await panel.getByRole('button', { name: format, exact: true }).click(); const file = await pending, bytes = await readFile(await file.path());
+    if (format === 'PNG') assert(bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), 'PNG download signature invalid');
+    else { const text = bytes.toString('latin1'), xref = Number(text.match(/startxref\s+(\d+)/)?.[1]); assert(text.startsWith('%PDF-1.4') && text.slice(xref, xref + 4) === 'xref', 'PDF cross-reference invalid'); const offsets = [...text.slice(xref).matchAll(/^(\d{10}) 00000 n /gm)].map(match => Number(match[1])); assert(offsets.length === 5 && offsets.every((offset, i) => text.slice(offset).startsWith(`${i + 1} 0 obj`)), 'PDF object offsets invalid'); }
+  }
+  await panel.getByRole('button', { name: 'Copy link', exact: true }).click(); const sharedURL = await page.evaluate(() => navigator.clipboard.readText()); assert(sharedURL.includes('/layers.html#view='), 'Share URL did not target its reader');
+  await page.locator('#bench-note textarea').fill('Same node, same thought'); await page.getByRole('textbox', { name: 'Layout name', exact: true }).fill('Browser check'); await page.getByRole('button', { name: 'Save', exact: true }).click(); await page.getByRole('button', { name: 'Load', exact: true }).click(); assert(await page.locator('#bench-note textarea').inputValue() === 'Same node, same thought', 'Layout load replaced note');
+  const world = page.locator('[data-ui=canvas] > div').first(), beforeMap = await world.getAttribute('style');
+  await page.locator('[data-ui=canvas] > svg').first().click({ position: { x: 80, y: 50 } }); assert(await world.getAttribute('style') !== beforeMap, 'Minimap navigation did not pan');
+  await page.locator('#workspace-host').getByRole('button', { name: 'Undo', exact: true }).click(); assert(await world.getAttribute('style') === beforeMap, 'Undo did not restore the view transform');
+  await page.getByRole('button', { name: 'Zoom out', exact: true }).click(); const titleHandle = panel.locator('.handle'), titleBox = await titleHandle.boundingBox(), beforeDrag = await panel.boundingBox();
+  await page.mouse.move(titleBox.x + 12, titleBox.y + 8); await page.mouse.down(); await page.mouse.move(titleBox.x + 60, titleBox.y + 24, { steps: 5 }); await page.mouse.up(); assert((await panel.boundingBox()).x > beforeDrag.x + 10, 'Scaled pointer drag failed');
+  await page.screenshot({ path: artifact('workspace-desktop.png') });
+  await page.goto(sharedURL); await page.waitForFunction(() => document.documentElement.dataset.assemblyReady === 'true'); assert(await page.locator('#assembly-content svg').count() > 0, 'Shared descriptor did not restore a graph');
+  for (const option of await page.locator('#assembly-preset option').evaluateAll(nodes => nodes.map(node => node.value))) { await page.locator('#assembly-preset').selectOption(option); assert(await page.locator('#assembly-content').textContent() !== null, `Preset ${option} failed`); }
+  await page.locator('#assembly-preset').selectOption('revenue'); await page.locator('#assembly-step').click(); assert((await page.locator('#assembly-revision').textContent()).includes('1'), 'Source did not step'); assert((await page.locator('#assembly-chart').textContent()).includes('28,595'), 'Panel did not consume the same source revision');
+  await page.screenshot({ path: artifact('layers-desktop.png'), fullPage: true });
+  await exerciseNotes(page, baseURL, artifact);
+  await exerciseInformationInput(page, baseURL, artifact);
+  await exerciseInventory(page, baseURL);
+  await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto(`${baseURL}/library.html`); await page.waitForFunction(() => document.documentElement.dataset.libraryReady === 'true'); assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Mobile page overflows horizontally');
+  await page.screenshot({ path: artifact('library-mobile.png') });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await exerciseStartupRecovery(page, baseURL);
+  await exercisePanelBars(page, baseURL);
+  await exercisePersonalPanels(page, baseURL, artifact);
+  await exerciseMonetizationPreview(page, baseURL, artifact);
+  assert(!errors.length, errors.join('\n')); console.log('PASS complete browser scenarios: keyboard/theme, panels/canvas/exports, 17 presets, Notes/input/inventory, startup recovery, bar placement, profile/communications, optional monetization and mobile reduced motion.');
+} finally { await browser?.close(); server?.kill(); }

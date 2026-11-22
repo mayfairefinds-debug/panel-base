@@ -1,0 +1,5 @@
+{% doc %}
+Renders the Shopify unit price and reference measure, when present.
+@param {variant} item - A variant or line item with unit pricing
+{% enddoc %}
+{% if item.unit_price_measurement %}<span class="unit-price">{{ item.unit_price | money_with_currency }} / {% if item.unit_price_measurement.reference_value != 1 %}{{ item.unit_price_measurement.reference_value }}{% endif %}{{ item.unit_price_measurement.reference_unit | escape }}</span>{% endif %}

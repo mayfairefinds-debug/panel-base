@@ -1,0 +1,27 @@
+{% doc %}
+Renders one header/footer panel using merchant-owned settings and Shopify links.
+@param {block} [block] - Editable panel block
+@param {string} [content] - Fallback content for older sections without blocks
+@param {linklist} menu - Existing section menu fallback
+@param {image} [logo] - Existing section logo fallback
+@param {boolean} [footer] - Render menu expanded in footer
+{% enddoc %}
+{% assign kind = block.settings.content | default: content %}
+{% assign chosen_menu = block.settings.menu | default: menu %}
+{% assign chosen_logo = block.settings.logo | default: logo %}
+{% assign brand_name = block.settings.brand_name | default: shop.name %}
+<div class="panel bar-panel bar-panel--{{ kind }}" style="--panel-share: {{ block.settings.share | default: '1' }}" {{ block.shopify_attributes }}>
+  {% if block.settings.caption != blank %}<div class="panel-caption">{{ block.settings.caption | escape }}</div>{% endif %}
+  <div class="bar-panel-body">
+    {% case kind %}
+      {% when 'brand' %}
+        <a class="brand" href="{{ routes.root_url }}">{% if chosen_logo %}{{ chosen_logo | image_url: width: 320 | image_tag: widths: '160, 320', class: 'brand-logo', loading: 'eager', alt: brand_name }}{% else %}<span class="brand-mark" aria-hidden="true">▧</span>{{ brand_name | escape }}{% endif %}</a>
+      {% when 'menu' %}
+        {% if footer %}<nav class="bar-footer-menu" aria-label="{{ 'general.menu' | t }}">{% for link in chosen_menu.links %}<a href="{{ link.url }}">{{ link.title | escape }}</a>{% for child in link.links %}<a href="{{ child.url }}">{{ child.title | escape }}</a>{% for grandchild in child.links %}<a href="{{ grandchild.url }}">{{ grandchild.title | escape }}</a>{% endfor %}{% endfor %}{% endfor %}</nav>{% else %}{% render 'bar-menu', menu: chosen_menu, display: block.settings.menu_display, alignment: block.settings.menu_alignment, button_style: block.settings.menu_button_style, button_shape: block.settings.menu_button_shape, menu_layout: block.settings.menu_layout %}{% endif %}
+      {% when 'actions' %}
+        <div class="header-actions"><a href="{{ routes.search_url }}">{{ 'general.search' | t }}</a>{% if shop.customer_accounts_enabled %}<shopify-account menu="customer-account-main-menu"><span slot="signed-out-avatar">{{ 'general.account' | t }}</span></shopify-account><noscript><a href="{{ routes.account_url }}">{{ 'general.account' | t }}</a></noscript>{% endif %}<a class="bag-link" href="{{ routes.cart_url }}">{{ 'general.cart' | t: count: cart.item_count }}</a></div>
+      {% when 'text' %}
+        <div class="rte">{{ block.settings.text }}</div>
+    {% endcase %}
+  </div>
+</div>

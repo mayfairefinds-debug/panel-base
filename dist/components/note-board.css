@@ -1,0 +1,11 @@
+[data-note-board]{display:block;min-width:0;max-width:100%;padding:8px;overflow:auto}
+[data-note-board][hidden]{display:none}
+.note-board-toolbar,.note-board-choices{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.note-board-toolbar input,.note-board-toolbar select{max-width:200px;min-width:0}
+.note-board-choices>span{display:flex;gap:4px;align-items:center;border:1px solid var(--line);padding:4px;max-width:100%;overflow-wrap:anywhere;font-size:11px}
+.note-board-choices label{display:flex;gap:4px;align-items:center}.note-board-help{font-size:11px;color:var(--muted)}
+.note-board-owner{position:relative;width:100%;min-height:550px;isolation:isolate;background-image:radial-gradient(var(--grid) .7px,transparent .7px);background-size:18px 18px}
+.note-board-lines{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:visible}
+.note-board-connections>div{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:11px;margin:4px 0}
+.note-sheet-member{border-bottom:1px solid var(--line)}.note-sheet-member h3{font-size:12px;padding:8px;margin:0}
+[data-note-board]>output:empty{display:none}

@@ -1,0 +1,150 @@
+{{ 'panel-bars.css' | asset_url | stylesheet_tag }}
+<footer class="site-footer shell bar-shell">
+  <div class="bar-layout bar-layout--{{ section.settings.direction | default: 'row' }}" style="--bar-gap: {{ section.settings.gap | default: 16 }}px">
+    {% if section.blocks.size > 0 %}
+      {% for block in section.blocks %}{% render 'bar-panel', block: block, menu: section.settings.menu, logo: section.settings.logo, footer: true %}{% endfor %}
+    {% else %}
+      {% render 'bar-panel', content: 'brand', menu: section.settings.menu, logo: section.settings.logo, footer: true %}
+      {% render 'bar-panel', content: 'menu', menu: section.settings.menu, logo: section.settings.logo, footer: true %}
+    {% endif %}
+  </div>
+  <div class="panel bar-metadata"><nav class="bar-policies" aria-label="{{ 'general.policies' | t }}">{% for policy in shop.policies %}{% if policy != blank %}<a href="{{ policy.url }}">{{ policy.title | escape }}</a>{% endif %}{% endfor %}</nav>
+  {% if localization.available_countries.size > 1 or localization.available_languages.size > 1 %}
+    {% form 'localization', class: 'localization-form' %}
+      {% if localization.available_countries.size > 1 %}<label for="FooterCountry-{{ section.id }}">{{ 'general.country' | t }}</label><select id="FooterCountry-{{ section.id }}" name="country_code">{% for country in localization.available_countries %}<option value="{{ country.iso_code }}" {% if country.iso_code == localization.country.iso_code %}selected{% endif %}>{{ country.name | escape }} ({{ country.currency.iso_code }})</option>{% endfor %}</select>{% endif %}
+      {% if localization.available_languages.size > 1 %}<label for="FooterLanguage-{{ section.id }}">{{ 'general.language' | t }}</label><select id="FooterLanguage-{{ section.id }}" name="language_code">{% for language in localization.available_languages %}<option value="{{ language.iso_code }}" {% if language.iso_code == localization.language.iso_code %}selected{% endif %}>{{ language.endonym_name | escape }}</option>{% endfor %}</select>{% endif %}
+      <button class="button secondary">{{ 'general.update' | t }}</button>
+    {% endform %}
+  {% endif %}
+  {% render 'social-links' %}{% if section.settings.show_follow %}<div class="follow-shop">{{ shop | login_button: action: 'follow' }}</div>{% endif %}<div class="footer-bottom"><small>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</small><span>{{ powered_by_link }}</span></div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "row",
+          "label": "Row \u2014 side by side"
+        },
+        {
+          "value": "column",
+          "label": "Column \u2014 stacked"
+        }
+      ],
+      "default": "row"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Space between panels",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "footer"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_follow",
+      "label": "Show Follow on Shop",
+      "default": true
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "panel",
+      "name": "Panel",
+      "settings": [
+        {
+          "type": "select",
+          "id": "content",
+          "label": "Content",
+          "options": [
+            {
+              "value": "brand",
+              "label": "Brand / logo"
+            },
+            {
+              "value": "menu",
+              "label": "Menu"
+            },
+            {
+              "value": "actions",
+              "label": "Search, account and bag"
+            },
+            {
+              "value": "text",
+              "label": "Text"
+            }
+          ],
+          "default": "text"
+        },
+        {
+          "type": "text",
+          "id": "brand_name",
+          "label": "Brand name",
+          "info": "For Brand / logo. Uses the Shopify store name when blank."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Panel caption"
+        },
+        {
+          "type": "select",
+          "id": "share",
+          "label": "Row width share",
+          "options": [
+            {
+              "value": "1",
+              "label": "1 part"
+            },
+            {
+              "value": "2",
+              "label": "2 parts"
+            },
+            {
+              "value": "3",
+              "label": "3 parts"
+            }
+          ],
+          "default": "1"
+        },
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Logo",
+          "info": "For Brand / logo. Uses the section logo when unset."
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu",
+          "info": "For Menu. Uses the section menu when unset.",
+          "default": "footer"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "info": "Shown when Content is Text."
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

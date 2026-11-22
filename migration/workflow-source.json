@@ -1,0 +1,226 @@
+{
+  "source": "Right2Inv v0.33.0",
+  "reason": "User requested moving the existing intake/Send to AI/review workflow, retaining the working rules and payloads.",
+  "adaptation": "Base UI; explicit bearer + workspace host binding; no remembered-session or donor configuration loading; migrated API routes only.",
+  "files": [
+    {
+      "file": "src/measurements.mjs",
+      "sha256": "0ed9ce0718ce48c6869b05c4c9a09284e4e0048887af7bed49cf6ff168eab6e2",
+      "normalizedSourceSha256": "0ed9ce0718ce48c6869b05c4c9a09284e4e0048887af7bed49cf6ff168eab6e2",
+      "target": "dist/merchant/legacy/src/measurements.mjs",
+      "targetSha256": "0ed9ce0718ce48c6869b05c4c9a09284e4e0048887af7bed49cf6ff168eab6e2",
+      "adapted": false
+    },
+    {
+      "file": "src/feedback-options.mjs",
+      "sha256": "5bf6fbc0e90b7b75666270c30834a4c13d0a1eee86c131f4724c1047f011c16b",
+      "normalizedSourceSha256": "77a0e3d11dcdc8ea0ceafa1fa66782c0c9af9b1cabf195818c159952983951a1",
+      "target": "dist/merchant/legacy/src/feedback-options.mjs",
+      "targetSha256": "77a0e3d11dcdc8ea0ceafa1fa66782c0c9af9b1cabf195818c159952983951a1",
+      "adapted": false
+    },
+    {
+      "file": "src/permissions.mjs",
+      "sha256": "a1e13de97a16b96d4835bf35305c13e3524d1806284934519e3412c5eb5979e3",
+      "normalizedSourceSha256": "a1e13de97a16b96d4835bf35305c13e3524d1806284934519e3412c5eb5979e3",
+      "target": "dist/merchant/legacy/src/permissions.mjs",
+      "targetSha256": "a1e13de97a16b96d4835bf35305c13e3524d1806284934519e3412c5eb5979e3",
+      "adapted": false
+    },
+    {
+      "file": "src/pricing-policy.mjs",
+      "sha256": "b48752e408ef4525687499158ba8faf1043b866fa82ede186884c3745ef9b857",
+      "normalizedSourceSha256": "6c53412a5a425e64f4dd13b7c59d0860640c4598efe4b4653325a31ce82398e1",
+      "target": "dist/merchant/legacy/src/pricing-policy.mjs",
+      "targetSha256": "6c53412a5a425e64f4dd13b7c59d0860640c4598efe4b4653325a31ce82398e1",
+      "adapted": false
+    },
+    {
+      "file": "backend/_shared/pricing-policy.mjs",
+      "sha256": "d8601eeeead8c38b6ca8ca7adfbdb827864f90a3670d794bf5dfa264e4796ea1",
+      "normalizedSourceSha256": "d8601eeeead8c38b6ca8ca7adfbdb827864f90a3670d794bf5dfa264e4796ea1",
+      "target": "dist/merchant/legacy/backend/_shared/pricing-policy.mjs",
+      "targetSha256": "d8601eeeead8c38b6ca8ca7adfbdb827864f90a3670d794bf5dfa264e4796ea1",
+      "adapted": false
+    },
+    {
+      "file": "backend/_shared/auction-pricing.mjs",
+      "sha256": "46d91b00bd9d9b2a0e2364676e007402f855306f1fb12b45bf0669df021661f6",
+      "normalizedSourceSha256": "e79edd8c30da5f532ceeda19c3cc64918b08cfdc946d85da0f489b0064cec31b",
+      "target": "dist/merchant/legacy/backend/_shared/auction-pricing.mjs",
+      "targetSha256": "e79edd8c30da5f532ceeda19c3cc64918b08cfdc946d85da0f489b0064cec31b",
+      "adapted": false
+    },
+    {
+      "file": "backend/_shared/sales_plan.mjs",
+      "sha256": "d21a23dd060f735779155656cbc1e2d2d39a76deb1cf0475d858d83dd20cadaa",
+      "normalizedSourceSha256": "21aa76a12cecd3a7a2370fcb2a75f2153f378ef95e509e5e2f730cae3a6e7cc4",
+      "target": "dist/merchant/legacy/backend/_shared/sales_plan.mjs",
+      "targetSha256": "21aa76a12cecd3a7a2370fcb2a75f2153f378ef95e509e5e2f730cae3a6e7cc4",
+      "adapted": false
+    },
+    {
+      "file": "src/local-schedule.mjs",
+      "sha256": "0b768d855063e4a67cfcfdefd4b5f5ed06fcabd8085b9da4a6cf615c8201eed7",
+      "normalizedSourceSha256": "0b768d855063e4a67cfcfdefd4b5f5ed06fcabd8085b9da4a6cf615c8201eed7",
+      "target": "dist/merchant/legacy/src/local-schedule.mjs",
+      "targetSha256": "0b768d855063e4a67cfcfdefd4b5f5ed06fcabd8085b9da4a6cf615c8201eed7",
+      "adapted": false
+    },
+    {
+      "file": "src/item-types.js",
+      "sha256": "8378ce92347317322b170035f645a8f665d685aa9e0016057474a37dc57c7793",
+      "normalizedSourceSha256": "8519e7bd626ec441895745780d64809377c261de14da6287ee02404253576d7e",
+      "target": "dist/merchant/legacy/src/item-types.js",
+      "targetSha256": "18aea224536704e9028d31b94a0600012a0f134f8d1b93d2bf256701350a30af",
+      "adapted": true
+    },
+    {
+      "file": "backend/_shared/listing-evidence.mjs",
+      "sha256": "cd777cead2b2235f036eb689a86a6aa56d900b3edc143642611eae3d2aac4473",
+      "normalizedSourceSha256": "f99cece456f31e4c6eeed140d41f4a32246db2f8fa5b170635e98188b1e83802",
+      "target": "dist/merchant/legacy/backend/_shared/listing-evidence.mjs",
+      "targetSha256": "f99cece456f31e4c6eeed140d41f4a32246db2f8fa5b170635e98188b1e83802",
+      "adapted": false
+    },
+    {
+      "file": "backend/research-inventory-item/seller-facts.mjs",
+      "sha256": "e0e2cf4cb0d11778c8417ff28f9259dbd511c9d3475dda172dcafbaca7e406b7",
+      "normalizedSourceSha256": "fa96ffd24b5ff7f0d5dfebec94aa8c6030be45d7126228581ce4bb7f7adef3f4",
+      "target": "dist/merchant/legacy/backend/research-inventory-item/seller-facts.mjs",
+      "targetSha256": "fa96ffd24b5ff7f0d5dfebec94aa8c6030be45d7126228581ce4bb7f7adef3f4",
+      "adapted": false
+    },
+    {
+      "file": "domain.mjs",
+      "sha256": "21178d0a71228dae33cffb99579a1c9657c05e7b2cd3a18ab949fcf013c5298b",
+      "normalizedSourceSha256": "70b7e8bde9fb7344fc70139f5b3614b10e1da43727079f72b233f1eb7e02a519",
+      "target": "dist/merchant/legacy/domain.mjs",
+      "targetSha256": "0b6f4ae5c393641642d733db6a29277b114c88bdb3aa80e7cf70b45570d1b923",
+      "adapted": true
+    },
+    {
+      "file": "src/size.js",
+      "sha256": "dc770650537045386ce31fba62cd9209ace532925734804f7c7d17a6a742a367",
+      "normalizedSourceSha256": "739dbf2da54ac9fb796a7aa4da6fe9db388b30ae3a2af2bbf41fe998a15885a1",
+      "target": "dist/merchant/legacy/src/size.js",
+      "targetSha256": "739dbf2da54ac9fb796a7aa4da6fe9db388b30ae3a2af2bbf41fe998a15885a1",
+      "adapted": false
+    },
+    {
+      "file": "preferences.mjs",
+      "sha256": "23e98bdab5b14e33efa614bc381a7669b6dfae404393b60630af763a3732baaa",
+      "normalizedSourceSha256": "2df1d45550cfffff8b7035de338e6a5c98e1f030517ba227a5a3e125bf1d73e2",
+      "target": "dist/merchant/legacy/preferences.mjs",
+      "targetSha256": "2df1d45550cfffff8b7035de338e6a5c98e1f030517ba227a5a3e125bf1d73e2",
+      "adapted": false
+    },
+    {
+      "file": "src/intake-options.js",
+      "sha256": "d33077b4c063f0c164e8edfcd7f4098ce4478da580989e6af96c73dea541acf8",
+      "normalizedSourceSha256": "993df60cbd3be92ef60a8527b4235f2d2c61704d89385a72cc8b535ac6fbb994",
+      "target": "dist/merchant/legacy/src/intake-options.js",
+      "targetSha256": "993df60cbd3be92ef60a8527b4235f2d2c61704d89385a72cc8b535ac6fbb994",
+      "adapted": false
+    },
+    {
+      "file": "src/inventory-view.mjs",
+      "sha256": "d0b864e008a38fa5b718b2c46faf54f1b62c26b4aeea67918426a311a1297839",
+      "normalizedSourceSha256": "d0b864e008a38fa5b718b2c46faf54f1b62c26b4aeea67918426a311a1297839",
+      "target": "dist/merchant/legacy/src/inventory-view.mjs",
+      "targetSha256": "d0b864e008a38fa5b718b2c46faf54f1b62c26b4aeea67918426a311a1297839",
+      "adapted": false
+    },
+    {
+      "file": "src/show-plan.mjs",
+      "sha256": "a651b5977965baf5ca32b12d5574d12083726cff3628fc7e21df8170a1e25722",
+      "normalizedSourceSha256": "23b953015d8fa22fad7d9d265086e72c3367e8f10bbeaf640d61131f7e506494",
+      "target": "dist/merchant/legacy/src/show-plan.mjs",
+      "targetSha256": "23b953015d8fa22fad7d9d265086e72c3367e8f10bbeaf640d61131f7e506494",
+      "adapted": false
+    },
+    {
+      "file": "src/show-preparations.mjs",
+      "sha256": "85ee4b3c4833cbfdcd53a3a307e2556064c24a913ea150edb6d37aa356be454f",
+      "normalizedSourceSha256": "85ee4b3c4833cbfdcd53a3a307e2556064c24a913ea150edb6d37aa356be454f",
+      "target": "dist/merchant/legacy/src/show-preparations.mjs",
+      "targetSha256": "85ee4b3c4833cbfdcd53a3a307e2556064c24a913ea150edb6d37aa356be454f",
+      "adapted": false
+    },
+    {
+      "file": "src/branding.js",
+      "sha256": "343640151453854f727297616d96e40ee0a73b2c74475d296405bd1b5b3ad9d6",
+      "normalizedSourceSha256": "903a1ca644e89a0b25390be60d373da8a1c8189e30add02ad918fdaf0ebedee0",
+      "target": "dist/merchant/legacy/src/branding.js",
+      "targetSha256": "903a1ca644e89a0b25390be60d373da8a1c8189e30add02ad918fdaf0ebedee0",
+      "adapted": false
+    },
+    {
+      "file": "src/overlay-registry.mjs",
+      "sha256": "c41112c72a7f9ac4067c4ec0b1b0c3239071ade44ffce951514ac4eccaefab82",
+      "normalizedSourceSha256": "c41112c72a7f9ac4067c4ec0b1b0c3239071ade44ffce951514ac4eccaefab82",
+      "target": "dist/merchant/legacy/src/overlay-registry.mjs",
+      "targetSha256": "c41112c72a7f9ac4067c4ec0b1b0c3239071ade44ffce951514ac4eccaefab82",
+      "adapted": false
+    },
+    {
+      "file": "src/adventure/rules.mjs",
+      "sha256": "4d731f5a6e074cd5414bfe1849e78fd1ef26a7a26a2e556ca544c36f864e0207",
+      "normalizedSourceSha256": "4d731f5a6e074cd5414bfe1849e78fd1ef26a7a26a2e556ca544c36f864e0207",
+      "target": "dist/merchant/legacy/src/adventure/rules.mjs",
+      "targetSha256": "4d731f5a6e074cd5414bfe1849e78fd1ef26a7a26a2e556ca544c36f864e0207",
+      "adapted": false
+    },
+    {
+      "file": "src/adventure/feedback-context.mjs",
+      "sha256": "1b96aac3879b9ba93738be60f1befea1a1af6519660d0b60306e76b5c18f2edc",
+      "normalizedSourceSha256": "1b96aac3879b9ba93738be60f1befea1a1af6519660d0b60306e76b5c18f2edc",
+      "target": "dist/merchant/legacy/src/adventure/feedback-context.mjs",
+      "targetSha256": "1b96aac3879b9ba93738be60f1befea1a1af6519660d0b60306e76b5c18f2edc",
+      "adapted": false
+    },
+    {
+      "file": "src/camera.js",
+      "sha256": "152f93d09d4f87362c46244f00ec420d7fa0b41bd0d2eb3e0913659e02ac0950",
+      "normalizedSourceSha256": "da58a7776e63c00eb872c6a4bdc23368d27122597b9dc60d3dbb92fa4efb3434",
+      "target": "dist/merchant/legacy/src/camera.js",
+      "targetSha256": "da58a7776e63c00eb872c6a4bdc23368d27122597b9dc60d3dbb92fa4efb3434",
+      "adapted": false
+    },
+    {
+      "file": "src/drafts.js",
+      "sha256": "7af8dce761a6cde2b52fc2eaa4e719de6a137be38b2cdbe829122dc57a07ee30",
+      "normalizedSourceSha256": "e1c6e290ca89d8488ec96d24b1313114834932abcc47a55142be3bd87bab93b5",
+      "target": "dist/merchant/legacy/src/drafts.js",
+      "targetSha256": "1575cf79be0126eea4ce0e7ce5100f502ec7ee4167a5b776d5a23b2ec4a76396",
+      "adapted": true
+    },
+    {
+      "file": "src/settings-sync.mjs",
+      "sha256": "3190c36e5f91acfbcd350414f8fd612a95cb3b8dc00d3dc1d2e311117e8fed9a",
+      "normalizedSourceSha256": "3190c36e5f91acfbcd350414f8fd612a95cb3b8dc00d3dc1d2e311117e8fed9a",
+      "target": "dist/merchant/legacy/src/settings-sync.mjs",
+      "targetSha256": "65f33c6e1cc05bf71d5b38726afba45ee1d81a2c615c4647b2e631c789bec743",
+      "adapted": true
+    },
+    {
+      "file": "src/working-item.mjs",
+      "sha256": "d75a58b3fd0336428dd2443dff228d288082d92cb38624bddc88d5210e6b0678",
+      "normalizedSourceSha256": "d75a58b3fd0336428dd2443dff228d288082d92cb38624bddc88d5210e6b0678",
+      "target": "dist/merchant/legacy/src/working-item.mjs",
+      "targetSha256": "6333ec3a5fc3495e0f018b4d795fe84ba5bb669258b086f63fecf6e59d54ff8f",
+      "adapted": true
+    }
+  ],
+  "routerSourceSha256": "434c2d40c19561fc4b9c4b0767280ead51c4a882716644ece30fdd0b5999a7c1",
+  "routerTarget": "server/merchant/router.mjs",
+  "routerTargetSha256": "044e34f9015201d37da3e7f21f27be1d4d8c38b8d12d1f43df18f2c03f8899b8",
+  "adaptations": [
+    "Host bearer/workspace binding; current temporary-session contract; no donor config/session migration",
+    "Only migrated API routes mounted; no publication/billing endpoints",
+    "Company defaults precede private per-user settings",
+    "Custom tab category plus explicit intake_form_id lineage; never guess an ambiguous old form",
+    "Save acknowledgement includes category; IndexedDB opens lazily",
+    "Private photos load via authenticated blobs rather than durable signed display URLs"
+  ]
+}

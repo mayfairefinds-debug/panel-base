@@ -1,0 +1,6 @@
+{% doc %}
+Renders actual pickup locations for the selected variant. Navigation refreshes this data.
+@param {variant} variant - Selected Shopify variant
+{% enddoc %}
+{% assign locations = variant.store_availabilities | where: 'pick_up_enabled', true %}
+{% if locations.size > 0 %}<div class="pickup-availability"><h3>{{ 'product.pickup' | t }}</h3>{% for availability in locations %}<details class="product-detail"><summary>{{ availability.location.name | escape }} — {% if availability.available %}{{ 'product.pickup_available' | t }}{% else %}{{ 'product.pickup_unavailable' | t }}{% endif %}</summary>{% if availability.available %}<p>{{ availability.pick_up_time | escape }}</p>{% endif %}<address>{{ availability.location.address | format_address }}</address>{% if availability.location.address.phone != blank %}<p>{{ availability.location.address.phone | escape }}</p>{% endif %}</details>{% endfor %}</div>{% endif %}

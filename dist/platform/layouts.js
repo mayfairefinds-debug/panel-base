@@ -1,0 +1,4 @@
+export function layoutRepository({ key = 'base-canvas-layouts-v1', storage = () => localStorage } = {}) {
+  const read = () => { const value = JSON.parse(storage().getItem(key) || '{}'); if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Invalid layout store'); return value; };
+  return { names() { return Object.keys(read()); }, save(name, snapshot) { if (!name.trim()) throw new TypeError('Name required'); const layouts = read(); Object.defineProperty(layouts, name.trim(), { value: structuredClone(snapshot), enumerable: true, configurable: true, writable: true }); storage().setItem(key, JSON.stringify(layouts)); }, load(name) { const layouts = read(); if (!Object.hasOwn(layouts, name)) throw new Error('Layout not found'); return structuredClone(layouts[name]); } };
+}

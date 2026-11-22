@@ -1,0 +1,42 @@
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {},
+      "blocks": {
+        "brand": {
+          "type": "panel",
+          "settings": {
+            "content": "brand",
+            "share": "1"
+          }
+        },
+        "menu": {
+          "type": "panel",
+          "settings": {
+            "content": "menu",
+            "share": "1"
+          }
+        },
+        "about": {
+          "type": "panel",
+          "settings": {
+            "content": "text",
+            "share": "1",
+            "text": "<p>Thoughtful pieces, distinctive details, and a collection to make your own.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "brand",
+        "menu",
+        "about"
+      ]
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

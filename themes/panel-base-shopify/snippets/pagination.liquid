@@ -1,0 +1,5 @@
+{% doc %}
+Renders localized links supplied by Shopify pagination.
+@param {paginate} paginate - Current pagination object
+{% enddoc %}
+{% if paginate.pages > 1 %}<nav class="pagination" aria-label="{{ 'general.page' | t: number: paginate.current_page }}">{% if paginate.previous %}<a class="button secondary" href="{{ paginate.previous.url }}">{{ 'general.previous' | t }}</a>{% endif %}{% for part in paginate.parts %}{% if part.is_link %}<a href="{{ part.url }}">{{ part.title }}</a>{% else %}<span {% if part.title == paginate.current_page %}aria-current="page"{% endif %}>{{ part.title }}</span>{% endif %}{% endfor %}{% if paginate.next %}<a class="button secondary" href="{{ paginate.next.url }}">{{ 'general.next' | t }}</a>{% endif %}</nav>{% endif %}

@@ -1,0 +1,24 @@
+{% doc %}
+Renders option links resolved by Shopify, without enumerating variants.
+@param {product} product - Current Shopify product
+@param {string} section_id - Owning section identity
+{% enddoc %}
+{% unless product.has_only_default_variant %}
+  {% capture current_ids %}{% for option in product.options_with_values %}{% assign selected_value = option.values | where: 'selected', true | first %}{{ selected_value.id }}{% unless forloop.last %},{% endunless %}{% endfor %}{% endcapture %}
+  {% assign current_value_ids = current_ids | strip | split: ',' %}
+  <div class="product-options" id="ProductOptions-{{ section_id }}">
+    {% for option in product.options_with_values %}
+      <fieldset>
+        <legend>{{ 'product.options' | t: name: option.name }}</legend>
+        <div class="option-values">
+          {% for value in option.values %}
+            {% capture selected_ids %}{% for selected_id in current_value_ids %}{% if forloop.index == option.position %}{{ value.id }}{% else %}{{ selected_id }}{% endif %}{% unless forloop.last %},{% endunless %}{% endfor %}{% endcapture %}
+            <a class="option-value{% if value.selected %} is-selected{% endif %}" href="{{ value.product_url | default: product.url }}?option_values={{ selected_ids | strip | url_encode }}#ProductOptions-{{ section_id }}" {% if value.selected %}aria-current="true"{% endif %}>
+              {% if value.swatch.image %}{{ value.swatch.image | image_url: width: 64 | image_tag: class: 'option-swatch', loading: 'lazy', alt: '' }}{% elsif value.swatch.color %}<span class="option-swatch" style="background-color:{{ value.swatch.color }}" aria-hidden="true"></span>{% endif %}{{ value.name | escape }}{% unless value.available %}<span class="visually-hidden"> — {{ 'product.unavailable_option' | t }}</span>{% endunless %}
+            </a>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endfor %}
+  </div>
+{% endunless %}

@@ -1,0 +1,151 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Panel Base",
+    "theme_version": "0.2.1",
+    "theme_author": "Panel Base",
+    "theme_documentation_url": "https://panel-base.site/theme-guide.html",
+    "theme_support_url": "https://panel-base.site/theme-support.html"
+  },
+  {
+    "name": "Appearance",
+    "settings": [
+      {
+        "type": "select",
+        "id": "color_scheme",
+        "label": "Color scheme",
+        "options": [
+          {
+            "value": "light",
+            "label": "Light"
+          },
+          {
+            "value": "graphite",
+            "label": "Graphite"
+          },
+          {
+            "value": "midnight",
+            "label": "Midnight"
+          },
+          {
+            "value": "custom",
+            "label": "Custom colors"
+          }
+        ],
+        "default": "light"
+      },
+      {
+        "type": "color",
+        "id": "accent",
+        "label": "Accent",
+        "default": "#b6ddc6"
+      },
+      {
+        "type": "color",
+        "id": "on_accent",
+        "label": "Text on accent",
+        "default": "#14392b"
+      },
+      {
+        "type": "range",
+        "id": "page_width",
+        "label": "Page width",
+        "min": 1000,
+        "max": 1600,
+        "step": 100,
+        "unit": "px",
+        "default": 1300
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon"
+      },
+      {
+        "type": "color",
+        "id": "canvas",
+        "label": "Page background",
+        "default": "#eff3f1"
+      },
+      {
+        "type": "color",
+        "id": "text",
+        "label": "Page text",
+        "default": "#25312c"
+      },
+      {
+        "type": "color",
+        "id": "surface",
+        "label": "Panel background",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "line",
+        "label": "Panel border",
+        "default": "#7c8b83"
+      }
+    ]
+  },
+  {
+    "name": "Search and sharing",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "social_image",
+        "label": "Default sharing image"
+      },
+      {
+        "type": "paragraph",
+        "content": "Page titles and descriptions come from Shopify\u2019s search engine listing fields. Product data and inventory remain in Shopify."
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "body_font",
+        "label": "Body font",
+        "default": "assistant_n4"
+      },
+      {
+        "type": "font_picker",
+        "id": "heading_font",
+        "label": "Heading font",
+        "default": "assistant_n6"
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "url",
+        "id": "social_instagram",
+        "label": "Instagram"
+      },
+      {
+        "type": "url",
+        "id": "social_facebook",
+        "label": "Facebook"
+      },
+      {
+        "type": "url",
+        "id": "social_pinterest",
+        "label": "Pinterest"
+      },
+      {
+        "type": "url",
+        "id": "social_youtube",
+        "label": "YouTube"
+      },
+      {
+        "type": "url",
+        "id": "social_tiktok",
+        "label": "TikTok"
+      }
+    ]
+  }
+]

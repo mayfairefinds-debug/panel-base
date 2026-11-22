@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createInventoryEvents} from '../dist/merchant/platform/inventory-events.js';
+const sid='d7300000-0000-0000-0000-000000000001',workspaceId='b7300000-0000-0000-0000-000000000001',id='c7300000-0000-0000-0000-000000000001',accessToken='x.'+Buffer.from(JSON.stringify({session_id:sid})).toString('base64url')+'.x';
+class Socket extends EventTarget{static instances=[];constructor(url){super();this.url=url;this.readyState=0;this.sent=[];Socket.instances.push(this);}send(value){this.sent.push(JSON.parse(value));}open(){this.readyState=1;this.dispatchEvent(new Event('open'));}message(value){this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify(value)}));}close(){this.readyState=3;this.dispatchEvent(new Event('close'));}}
+test('private change feed sends tokens only in frames, validates metadata, rejects old scopes and renews auth',()=>{
+ Socket.instances=[];const timers=new Map(),changes=[],statuses=[];let seq=0;const feed=createInventoryEvents({url:'https://fixture.supabase.co',publishableKey:'fixture-public',WebSocket:Socket,schedule:(fn)=>{const id=++seq;timers.set(id,fn);return id;},cancel:id=>timers.delete(id),onChange:value=>changes.push(value),onStatus:value=>statuses.push(value)});
+ try{feed.connect({workspaceId,accessToken});const first=Socket.instances[0];assert(!first.url.includes(accessToken));first.open();const join=first.sent[0];assert.equal(join.payload.config.private,true);assert.equal(join.payload.access_token,accessToken);
+ first.message({topic:join.topic,event:'phx_reply',payload:{status:'ok'}});assert.equal(statuses.at(-1),'connected');assert.equal(changes.length,0);
+ first.message({topic:join.topic,event:'broadcast',payload:{event:'change',payload:{id,version:2,operation:'UPDATE',private:'ignored'}}});assert.deepEqual(changes,[{id,version:2,operation:'UPDATE'}]);
+ first.message({topic:'foreign',event:'broadcast',payload:{event:'change',payload:{id,version:3,operation:'UPDATE'}}});assert.equal(changes.length,1);
+ feed.renew(accessToken);assert.equal(first.sent.at(-1).event,'access_token');feed.connect({workspaceId:'b7300000-0000-0000-0000-000000000002',accessToken});first.message({topic:join.topic,event:'broadcast',payload:{event:'change',payload:{id,version:4,operation:'UPDATE'}}});assert.equal(changes.length,1);
+ }finally{feed.dispose();assert.equal(timers.size,0);}
+});

@@ -1,0 +1,199 @@
+{
+  "status": "demo_main_simulated_gateway_cart_checkout_verified",
+  "publication": "Owner theme retained as demo MAIN; Theme Store preparation cancelled without submission.",
+  "targetStore": "panel-base-demo-yc70cski.myshopify.com",
+  "requiredStoreType": "Client transfer store for the Theme Store demo; confirm before configuration.",
+  "signupURL": "https://www.shopify.com/partners",
+  "dashboardURL": "https://dev.shopify.com/dashboard",
+  "storeSteps": [
+    "Create or use your Shopify Partner account.",
+    "In Dev Dashboard, choose Stores > Create store > Client transfer store.",
+    "Choose the name Panel Base Demo or another available name, and your actual country/region.",
+    "Send the resulting .myshopify.com address; confirm the store type before installing."
+  ],
+  "boundaries": [
+    "Do not change the Mayfaire sales-shop payments, inventory or live theme.",
+    "Use only simulated payments in the dedicated test store.",
+    "Do not issue monetary gift cards or paid orders on the sales shop for testing.",
+    "Keep all theme/site/listing publication deferred.",
+    "Review demo imagery ownership and product claims before use."
+  ],
+  "acceptancePlan": [
+    {
+      "case": "Clean installation and editor persistence",
+      "steps": [
+        "Upload the reviewed generic ZIP to the dedicated store.",
+        "Select a collection, hero imagery and menu in Customize.",
+        "Change Row/Column, reorder panels and product blocks; save, reload and verify exact choices.",
+        "Verify fresh install has no Mayfaire owner data or secrets."
+      ]
+    },
+    {
+      "case": "Authoritative catalog and stock",
+      "steps": [
+        "Create clearly labeled demo products: one available, one sold out, a sale product and a two-option product with an unavailable combination.",
+        "Verify selected price/media/availability, native quantity changes and checkout stock enforcement.",
+        "Place only a simulated order, verify decrement, then cancel/restock and verify recovery."
+      ]
+    },
+    {
+      "case": "Provider-dependent features",
+      "steps": [
+        "Configure actual pickup location, unit-price data and supported selling plans as applicable.",
+        "Test native gift recipient delivery/scheduled delivery and issued gift-card QR/Wallet using test-store capabilities.",
+        "Add owned video/external video/model media and verify native playback and keyboard behavior.",
+        "Test facets, related/complementary recommendations, comments/moderation and enabled languages/Markets."
+      ]
+    },
+    {
+      "case": "Final submission assets",
+      "steps": [
+        "Capture final listing images from the dedicated demo at current Shopify-required sizes.",
+        "Confirm official theme name availability, asset rights and theme distinctiveness.",
+        "Review all remaining requirements; obtain owner instruction before hosting support routes, publishing or submitting."
+      ]
+    }
+  ],
+  "notEvidence": "This plan does not establish a configured demo or completed Shopify provider acceptance.",
+  "observed": {
+    "name": "Panel Base Demo",
+    "plan": "Development",
+    "currency": "USD",
+    "country": "United States",
+    "themes": [
+      {
+        "id": "168963309826",
+        "name": "Horizon",
+        "role": "MAIN"
+      },
+      {
+        "id": "168963866882",
+        "name": "Panel Base \u2014 Demo 0.2.1",
+        "role": "UNPUBLISHED"
+      }
+    ],
+    "clientTransferType": "Confirmed Client transfer in owner-provided dashboard screenshot on 2026-11-20."
+  },
+  "installation": {
+    "themeId": "168963866882",
+    "name": "Panel Base \u2014 Demo 0.2.1",
+    "role": "MAIN",
+    "release": "4d040d57116227c7c41fdf75ddc096879c2c3da9a8a2f99cfda2bcf086cec01a",
+    "transport": "Shopify temporary staged upload, HTTP 201; themeCreate returned no user errors. No public file asset created.",
+    "processing": false,
+    "processingFailed": false,
+    "readback": {
+      "totalFiles": 73,
+      "exactSHA256Matches": 57,
+      "JSONSemanticMatches": 16,
+      "mismatches": 0,
+      "pendingEdits": []
+    },
+    "screenshots": {
+      "homeDesktop": 1440,
+      "homeMobile": 390,
+      "observed": "Generic starter renders successfully; collection remains intentionally unselected and no merchant imagery/catalog was imported."
+    }
+  },
+  "content": {
+    "themeCommit": "81084fe6e18ce64adf4a2645f93576b46b58dd65",
+    "products": [
+      {
+        "id": "10503694745858",
+        "handle": "hand-knotted-bracelet-with-copper-details",
+        "samplePriceUSD": 42
+      },
+      {
+        "id": "10503694975234",
+        "handle": "green-beaded-necklace-with-dark-pendant",
+        "samplePriceUSD": 68
+      },
+      {
+        "id": "10503695073538",
+        "handle": "blue-oval-statement-ring",
+        "samplePriceUSD": 36
+      },
+      {
+        "id": "10503695204610",
+        "handle": "orange-and-blue-beaded-brooch",
+        "samplePriceUSD": 28
+      }
+    ],
+    "collections": [
+      {
+        "id": "501554741506",
+        "handle": "the-mayfaire-edit",
+        "productCount": 4
+      },
+      {
+        "id": "501554774274",
+        "handle": "mayfaire-fire",
+        "productCount": 2
+      }
+    ],
+    "imageProvenance": "Four owner-provided jewelry images already hosted on the Mayfaire Shopify CDN, copied into this separate demo store through native product media. No third-party stock images or generated product claims.",
+    "scope": "Sample prices and original descriptions explicitly labeled as demo content. No Mayfaire sales-shop product, price or inventory edits.",
+    "configurationFiles": [
+      "templates/index.json",
+      "sections/header-group.json",
+      "sections/footer-group.json"
+    ],
+    "runtimeCodeChanged": false,
+    "savedJSONReadbackMatches": true,
+    "localThemeCheck": {
+      "loadedFiles": 62,
+      "findings": 0
+    },
+    "visualVerification": [
+      "Populated home: 1440/390 px",
+      "Necklace product: 1440/390 px",
+      "Collection: desktop screenshot returned",
+      "Existing Contact page: 390 px"
+    ],
+    "interactionVerification": "Anonymous browser stopped at native storefront password page; zero interaction checks claimed. No cart/order/payment/contact submission performed.",
+    "editorURL": "https://admin.shopify.com/store/panel-base-demo-yc70cski/themes/168963866882/editor"
+  },
+  "publishAttempt": {
+    "date": "2026-11-21",
+    "themeId": "168963866882",
+    "userConfirmed": true,
+    "published": false,
+    "pending": [],
+    "rejectedReason": "publish_refused",
+    "message": "Only agent-created themes can be published here",
+    "handoffURL": "https://admin.shopify.com/store/panel-base-demo-yc70cski/themes",
+    "noBypassAttempted": true
+  },
+  "gatewayAcceptance": {
+    "checkedOn": "2026-11-21",
+    "store": "panel-base-demo-yc70cski.myshopify.com",
+    "browserRun": "https://agent.tinyfish.ai/runs/2e0c2bde-a77d-4b58-a65a-d9f4a5ae888a",
+    "gateway": "(for testing) Bogus Gateway",
+    "active": true,
+    "before": "No active real or manual payment provider; Shopify Payments not configured. Method logos were not treated as active providers.",
+    "checks": [
+      "Correct demo store identity",
+      "No active real payment providers",
+      "Native test gateway activated",
+      "Owner-authorized storefront accessed",
+      "One necklace added",
+      "Title, quantity 1 and USD 68 subtotal confirmed",
+      "Checkout loaded with simulated payment path",
+      "Item removed and cart confirmed empty"
+    ],
+    "completedOrder": false,
+    "buyerDetailsSubmitted": false,
+    "realPayment": false,
+    "salesShopChanged": false
+  },
+  "customerHelp": {
+    "guideURL": "https://panel-base.site/theme-guide.html",
+    "quickStartURL": "https://panel-base.site/theme-quick-start.html",
+    "supportURL": "https://panel-base.site/theme-support.html",
+    "published": false,
+    "liveOwnerRequestAndReceiptAccepted": true,
+    "retiredOn": "2026-11-21",
+    "httpStatus": 410
+  },
+  "ownerUseRetained": true
+}

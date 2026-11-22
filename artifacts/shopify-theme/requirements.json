@@ -1,0 +1,199 @@
+{
+  "checkedOn": "2026-11-21",
+  "source": "https://shopify.dev/docs/storefronts/themes/store/requirements",
+  "priceUSD": 100,
+  "officialApproval": false,
+  "groups": [
+    {
+      "number": 1,
+      "group": "Distribution",
+      "evidence": "Owner chose official Theme Store and $100; no theme sale/listing exists.",
+      "state": "policy_ready",
+      "remaining": "Exclusive distribution must be maintained if listed."
+    },
+    {
+      "number": 2,
+      "group": "Originality",
+      "evidence": "Original independent theme source; no Dawn/Horizon implementation imported.",
+      "state": "review_needed",
+      "remaining": "Shopify makes the final distinctiveness decision; authorship/asset rights and name still need review."
+    },
+    {
+      "number": 3,
+      "group": "Design and UX",
+      "evidence": "Actual home/product/search/collection screenshots and Chrome desktop/phone interactions inspected.",
+      "state": "partly_verified",
+      "remaining": "Dedicated demo and broader visual/editor review remain."
+    },
+    {
+      "number": 4,
+      "group": "Required features",
+      "evidence": "Native discounts, accelerated product/cart checkout, facets, gifts, localization, nested menus, newsletter, pickup, both recommendations, media, suggestions, plans, installments, unit prices, variant media, Follow on Shop and account component are implemented.",
+      "state": "implemented_mixed_verification",
+      "remaining": "Real product/payment terms/search/account confirmed; unconfigured commerce features use labeled fixtures. Rich media/provider recipient/subscription/pickup scenarios still require suitable demo data."
+    },
+    {
+      "number": 5,
+      "group": "Templates and blocks",
+      "evidence": "All required template formats, section groups, Custom Liquid and main/featured product blocks/app slots are present.",
+      "state": "source_and_fixture_verified",
+      "remaining": "Clean-install/editor save/reorder acceptance with apps remains."
+    },
+    {
+      "number": 6,
+      "group": "Performance and accessibility",
+      "evidence": "Six populated real-preview Lighthouse runs exceed published thresholds; raw reports retained. Local 0.2.1 extracted-ZIP Chromium/Firefox/WebKit checks report zero automated WCAG violations on the five tested routes at three widths.",
+      "state": "preview_verified",
+      "remaining": "Not the prescribed dedicated benchmark/demo dataset; provider preview iframe remains outside theme ownership."
+    },
+    {
+      "number": 7,
+      "group": "Page requirements",
+      "evidence": "Unit/line prices, taxes, options, collection images, comments, issued gift-card QR/Wallet and password content are implemented.",
+      "state": "implemented_mixed_verification",
+      "remaining": "Actual issued gift card, video/model and comment moderation/Markets scenarios need dedicated test content."
+    },
+    {
+      "number": 8,
+      "group": "Consistency and functionality",
+      "evidence": "Native provider commerce, same RTE styles, localized routes, Shopify-hosted assets, no theme app dependency/fake urgency or data.",
+      "state": "source_and_fixture_verified",
+      "remaining": "Real full catalog and all content permutations not exhaustively audited."
+    },
+    {
+      "number": 9,
+      "group": "Browsers and webviews",
+      "evidence": "Extracted 0.2.1 ZIP passed 204 fixture checks across Linux Chromium 159, Firefox 159 and WebKit 27.2 at three widths.",
+      "state": "engine_fixture_verified",
+      "remaining": "Physical Safari/iOS, Edge, Samsung browsers and social webviews remain; Linux WebKit is not physical Safari."
+    },
+    {
+      "number": 10,
+      "group": "Assets",
+      "evidence": "Native CSS/unminified source JS; original icons; documented Shopify QR utility only.",
+      "state": "source_verified",
+      "remaining": "Final distribution/license/rights review remains."
+    },
+    {
+      "number": 11,
+      "group": "SEO",
+      "evidence": "Native titles/descriptions/canonical, Shopify structured product/article data, no custom robots template.",
+      "state": "source_and_preview_verified",
+      "remaining": "Google rich-results review and all Markets metadata remain."
+    },
+    {
+      "number": 12,
+      "group": "Accessibility",
+      "evidence": "Native labeled forms, keyboard controls, bounded touch targets, swatch text, reduced motion; corrected account slot and collection heading order. Search combobox/dialog semantics corrected; five-route Axe scans across three engines and widths found zero violations.",
+      "state": "automated_and_chrome_verified",
+      "remaining": "Manual screen-reader/assistive technology audit remains; no WCAG certification claimed."
+    },
+    {
+      "number": 13,
+      "group": "Social media",
+      "evidence": "Configured-only original icons plus Open Graph and Twitter metadata.",
+      "state": "source_verified",
+      "remaining": "Merchant links/images need checking in the dedicated demo."
+    },
+    {
+      "number": 14,
+      "group": "Settings",
+      "evidence": "Merchant-native resource pickers, defaults, schema, terminology, block attributes and controller cleanup.",
+      "state": "source_and_fixture_verified",
+      "remaining": "Final terminology/dynamic source and editor persistence audit remains."
+    },
+    {
+      "number": 15,
+      "group": "Fonts",
+      "evidence": "Shopify body/heading pickers; normal/bold/italic variants and font-display swap; defaults use available Assistant fonts.",
+      "state": "source_and_preview_verified",
+      "remaining": "Check representative merchant font choices."
+    },
+    {
+      "number": 16,
+      "group": "Colors",
+      "evidence": "Four explicit custom palette inputs plus accent/on-accent; native color settings; existing light/dark presets retained.",
+      "state": "source_verified",
+      "remaining": "Merchant-selected color combinations still need contrast review."
+    },
+    {
+      "number": 17,
+      "group": "Responsive images",
+      "evidence": "Shopify responsive image tags, widths/sizes/loading; provider focal point support retained.",
+      "state": "source_and_preview_verified",
+      "remaining": "Dedicated demo imagery, focal-point selection and adverse aspect-ratio acceptance remain."
+    },
+    {
+      "number": 18,
+      "group": "Names and presets",
+      "evidence": "Panel Base is two words; one preset uses the same name.",
+      "state": "draft",
+      "remaining": "Official name availability is not established."
+    },
+    {
+      "number": 19,
+      "group": "Version and release notes",
+      "evidence": "Unreleased 0.2.1 deterministic 73-file ZIP 4fb05e8cae1aaac9dfdd0f0e8f94ffdfbc12f78337a560685cbdedc61831124f; generic preset structure aligned with demo and locally checked. Two neutral changed JSON files passed stateless hosted validation, artifact revisions 12/13. Earlier private full-source upload was not retried.",
+      "state": "prepared",
+      "remaining": "Not submitted to Shopify."
+    },
+    {
+      "number": 20,
+      "group": "Demo stores",
+      "evidence": "Owner screenshot confirms Client transfer for Panel Base Demo. Installed generic Panel Base 0.2.1 as theme 168963866882 UNPUBLISHED; processing complete, all 73 files match (57 exact SHA-256, 16 JSON-equivalent after Shopify comments/formatting). Home previews inspected at 1440/390px. Horizon remains MAIN. Added four owner-photo demo products, full-edit and handmade collections, three-slide hero, collection/story panels, craft chapters and demo footer; saved three configuration files, verified readback and actual screenshots. On 2026-11-21 Panel Base MAIN confirmed. Generic install preset now has the same section/block structure and default proportions as the populated four-product demo; listing tag corrected to Few (2-10). Saved-browser check activated only the Bogus Gateway after finding no active real provider; one necklace add, USD 68 cart, simulated checkout-entry and empty-cart cleanup passed. No buyer details/order/payment submitted.",
+      "state": "installed_demo_configuration_open",
+      "remaining": "Final visual/editor preset parity, advanced configured-provider cases, physical-device/assistive-technology acceptance and final listing assets/review remain. Completed test order and stock decrement not repeated in this demo."
+    },
+    {
+      "number": 21,
+      "group": "Documentation and contact",
+      "evidence": "Published full guide with FAQ, beginner walkthrough and public contact form. 27 live browser checks and 33 fixture support checks passed, zero Axe findings. Two screenshot uploads, auto receipt, native validation, fixed owner destination and safe partial failure implemented. One owner-authorized live request with screenshot and receipt accepted by Cloudflare.",
+      "state": "published_and_live_browser_verified",
+      "remaining": "Owner inbox receipt and arbitrary customer-recipient sending eligibility remain unconfirmed; Email Sending management API returns 401."
+    },
+    {
+      "number": 22,
+      "group": "Ongoing support",
+      "evidence": "Public policy explicitly includes theme questions/bug fixes, replies within Shopify-required two business days, urgent critical bug fixes and clear customization/privacy boundaries.",
+      "state": "policy_documented_operations_required",
+      "remaining": "Owner must monitor the support inbox and fulfill response/fix obligations; publishing policy is not evidence of staffing or actual future replies."
+    }
+  ],
+  "previewLighthouse": {
+    "mobile": {
+      "home": {
+        "performance": 93,
+        "accessibility": 96
+      },
+      "collection": {
+        "performance": 98,
+        "accessibility": 96
+      },
+      "product": {
+        "performance": 98,
+        "accessibility": 96
+      }
+    },
+    "desktop": {
+      "home": {
+        "performance": 98,
+        "accessibility": 96
+      },
+      "collection": {
+        "performance": 100,
+        "accessibility": 96
+      },
+      "product": {
+        "performance": 97,
+        "accessibility": 96
+      }
+    }
+  },
+  "verifiedThemeFiles": 73,
+  "realBrowserChecks": 14,
+  "fixtureBrowserChecks": 257,
+  "crossBrowserAcceptance": "artifacts/shopify-theme/cross-browser-acceptance.json",
+  "publication": "Demo theme MAIN and public customer-help pages verified. No Theme Store listing submission.",
+  "currentReadinessReport": "artifacts/shopify-theme/readiness-2026-11-21.json",
+  "liveDemoCartCheckoutChecks": 8
+}

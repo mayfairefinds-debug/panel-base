@@ -1,0 +1,10 @@
+{% if predictive_search.performed %}
+<div data-predictive-content>
+  {% assign result_types = 'queries,products,collections,articles,pages' | split: ',' %}
+  {% for result_type in result_types %}{% assign results = predictive_search.resources[result_type] %}{% if results.size > 0 %}<h3>{{ result_type | prepend: 'search.' | t }}</h3><ul>{% for result in results %}<li><a href="{{ result.url }}">{{ result.title | default: result.text | escape }}{% if result.price %} — {{ result.price | money_with_currency }}{% endif %}</a></li>{% endfor %}</ul>{% endif %}{% endfor %}
+  <a class="text-link" href="{{ routes.search_url }}?q={{ predictive_search.terms | url_encode }}">{{ 'search.all_results' | t: terms: predictive_search.terms }}</a>
+</div>
+{% endif %}
+{% schema %}
+{"name":"Search suggestions","settings":[]}
+{% endschema %}

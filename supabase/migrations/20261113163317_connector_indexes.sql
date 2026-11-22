@@ -1,0 +1,2 @@
+create index credentials_workspace_connection on connector_private.credentials(workspace_id,connection_id);
+create index mayfaire_preferences_workspace on public.mayfaire_preferences(workspace_id);

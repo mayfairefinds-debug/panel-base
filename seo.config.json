@@ -1,0 +1,14 @@
+{
+  "siteName": "Panel Base",
+  "siteUrl": "",
+  "language": "en",
+  "socialImage": "",
+  "pages": [
+    {
+      "file": "index.html",
+      "title": "Panel Base — Editable Website & Dashboard Starter",
+      "description": "Build websites, dashboards and custom tools with original, editable code, portable panels and a dependency-free component kit.",
+      "index": true
+    }
+  ]
+}

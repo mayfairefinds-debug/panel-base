@@ -1,0 +1,16 @@
+{
+  "current": {
+    "color_scheme": "light",
+    "accent": "#b6ddc6",
+    "on_accent": "#14392b",
+    "page_width": 1300
+  },
+  "presets": {
+    "Panel Base": {
+      "color_scheme": "light",
+      "accent": "#b6ddc6",
+      "on_accent": "#14392b",
+      "page_width": 1300
+    }
+  }
+}

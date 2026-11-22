@@ -1,0 +1,7 @@
+<section class="shell section-space"><h1>{{ blog.title | escape }}</h1>{% paginate blog.articles by 12 %}<div class="product-grid">{% for item in blog.articles %}<article class="panel product-card">{% if item.image %}<a class="card-image" href="{{ item.url }}">{{ item.image | image_url: width: 900 | image_tag: widths: '300, 600, 900', sizes: '(min-width: 800px) 25vw, 50vw', loading: 'eager' }}</a>{% endif %}<div class="card-copy"><p class="eyebrow">{{ item.published_at | time_tag: format: 'date' }}</p><h2><a href="{{ item.url }}">{{ item.title | escape }}</a></h2><p>{{ item.excerpt_or_content | strip_html | truncatewords: 30 }}</p></div></article>{% else %}<p>{{ 'general.empty' | t }}</p>{% endfor %}</div>{% render 'pagination', paginate: paginate %}{% endpaginate %}</section>
+{% schema %}
+{
+  "name": "Blog",
+  "settings": []
+}
+{% endschema %}

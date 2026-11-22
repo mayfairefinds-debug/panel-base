@@ -1,0 +1,15 @@
+/* Public theme contract. Components use fallbacks when this file is omitted. */
+:root{color-scheme:light;--canvas:#f1f3f1;--surface:#fff;--subtle:#f7f8f6;--hover:#eaf0eb;--text:#25312c;--muted:#748078;--line:#dce3dd;--accent:#a9d6ef;--on-accent:#163247;--grid:#b9c8bc65;--radius:5px;--space:10px;--panel-bar:26px;--panel-cut:12px;--flyout-duration:280ms;--shadow:0 6px 22px #1830240a}
+[data-theme=graphite]{color-scheme:dark;--canvas:#121719;--surface:#191f22;--subtle:#1b2427;--hover:#29363a;--text:#e1e9e7;--muted:#94a7a6;--line:#303d40;--accent:#a9d6ef;--on-accent:#163247;--grid:#49596155;--shadow:0 8px 24px #0003}
+[data-theme=midnight]{color-scheme:dark;--canvas:#111425;--surface:#191d32;--subtle:#20253d;--hover:#2a3150;--text:#e4e6fb;--muted:#939cbe;--line:#313957;--accent:#a9d6ef;--on-accent:#163247;--grid:#4d548655;--shadow:0 8px 24px #0003}
+[data-density=comfortable]{--space:16px;--panel-bar:30px}
+/* Atomic control contract: shared by light DOM and shadow components. */
+:root{--control-height:28px;--control-gap:6px;--control-pad:9px;--control-font:11px;--icon-size:16px;--focus-width:2px;--atom-cut:12px;--success:#39835b;--warning:#996509;--danger:#bb3c44}
+[data-density=comfortable]{--control-height:32px;--control-gap:8px;--control-pad:11px}
+[data-theme=graphite],[data-theme=midnight]{--success:#93d8af;--warning:#e5be75;--danger:#ff949c}
+
+:root{--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--radius-sm:3px;--radius-lg:10px;--font-xs:10px;--font-sm:11px;--font-md:12px;--font-lg:18px;--font-xl:26px;--motion-fast:120ms;--motion-normal:260ms;--motion-slow:500ms;--ease-standard:cubic-bezier(.2,.7,.2,1);--ease-spring:cubic-bezier(.2,1.4,.4,1);--z-canvas:0;--z-panel:10;--z-flyout:30;--z-popover:100;--z-modal:200;--z-toast:300;--chart-1:var(--accent);--chart-2:#7aaff0;--chart-3:#dcb576;--chart-4:#cb94dc;--chart-5:#e18c93;--chart-6:#80c4cc}
+
+[data-theme=light]{color-scheme:light;--canvas:#f1f3f1;--surface:#fff;--subtle:#f7f8f6;--hover:#eaf0eb;--text:#25312c;--muted:#748078;--line:#dce3dd;--accent:#a9d6ef;--on-accent:#163247;--grid:#b9c8bc65;--radius:5px;--space:10px;--panel-bar:26px;--panel-cut:12px;--flyout-duration:280ms;--shadow:0 6px 22px #1830240a}
+[data-theme=light]{--success:#39835b;--warning:#996509;--danger:#bb3c44}
+[data-reduced-motion=true]{--flyout-duration:0ms;--motion-fast:0ms;--motion-normal:0ms;--motion-slow:0ms;--summary-motion:paused}

@@ -1,0 +1,31 @@
+{
+  "name": "base-panel-workspace",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test",
+    "test:browser": "node scripts/browser-check.mjs",
+    "start:base": "node apps/panel-base/serve.mjs",
+    "start:mayfaire": "node apps/mayfaire-fire/serve.mjs",
+    "prepare:mayfaire": "node scripts/prepare-mayfaire-fire.mjs",
+    "verify:mayfaire": "node scripts/mayfaire-package-browser-check.mjs",
+    "start:merchant": "node apps/merchant-corner/serve.mjs",
+    "start:all": "node scripts/start-programs.mjs",
+    "package:base": "node scripts/package-panel-base.mjs",
+    "seo:preview": "node scripts/site-seo.mjs --directory dist",
+    "seo:apply": "node scripts/site-seo.mjs --directory dist --apply",
+    "verify:package": "node scripts/distribution-browser-check.mjs",
+    "prepare:deploy": "node scripts/cloudflare-release.mjs",
+    "deploy:base": "node scripts/cloudflare-release.mjs --publish",
+    "verify:live": "node scripts/verify-live-base.mjs",
+    "publish:status": "node scripts/publishing-status.mjs",
+    "storefront:status": "node scripts/storefront-status.mjs",
+    "package:shopify": "node scripts/build-shopify-theme.mjs",
+    "check:shopify": "node scripts/check-shopify-theme.mjs",
+    "verify:shopify": "node scripts/shopify-theme-browser-check.mjs",
+    "start:shopify-fixture": "node scripts/shopify/fixture-preview.mjs"
+  }
+}

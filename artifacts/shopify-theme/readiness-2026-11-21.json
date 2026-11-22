@@ -1,0 +1,311 @@
+{
+  "checkedOn": "2026-11-21",
+  "source": "https://shopify.dev/docs/storefronts/themes/store/requirements",
+  "officialApproval": false,
+  "readyToSubmit": false,
+  "release": {
+    "version": "0.2.1",
+    "id": "4fb05e8cae1aaac9dfdd0f0e8f94ffdfbc12f78337a560685cbdedc61831124f",
+    "fileCount": 73
+  },
+  "checks": {
+    "syntaxFiles": 340,
+    "nodeTests": {
+      "passed": 287,
+      "failed": 0,
+      "skipped": 1
+    },
+    "localThemeCheck": {
+      "files": 62,
+      "findings": 0
+    },
+    "themeFixtureBrowserChecks": 257,
+    "extractedZIP": {
+      "checks": 204,
+      "results": [
+        {
+          "engine": "chromium",
+          "version": "159.0.8154.6",
+          "width": 1440,
+          "javaScript": true,
+          "passed": 19
+        },
+        {
+          "engine": "chromium",
+          "version": "159.0.8154.6",
+          "width": 1440,
+          "javaScript": false,
+          "passed": 3
+        },
+        {
+          "engine": "chromium",
+          "version": "159.0.8154.6",
+          "width": 390,
+          "javaScript": true,
+          "passed": 20
+        },
+        {
+          "engine": "chromium",
+          "version": "159.0.8154.6",
+          "width": 390,
+          "javaScript": false,
+          "passed": 3
+        },
+        {
+          "engine": "chromium",
+          "version": "159.0.8154.6",
+          "width": 320,
+          "javaScript": true,
+          "passed": 20
+        },
+        {
+          "engine": "chromium",
+          "version": "159.0.8154.6",
+          "width": 320,
+          "javaScript": false,
+          "passed": 3
+        },
+        {
+          "engine": "firefox",
+          "version": "159.0",
+          "width": 1440,
+          "javaScript": true,
+          "passed": 19
+        },
+        {
+          "engine": "firefox",
+          "version": "159.0",
+          "width": 1440,
+          "javaScript": false,
+          "passed": 3
+        },
+        {
+          "engine": "firefox",
+          "version": "159.0",
+          "width": 390,
+          "javaScript": true,
+          "passed": 20
+        },
+        {
+          "engine": "firefox",
+          "version": "159.0",
+          "width": 390,
+          "javaScript": false,
+          "passed": 3
+        },
+        {
+          "engine": "firefox",
+          "version": "159.0",
+          "width": 320,
+          "javaScript": true,
+          "passed": 20
+        },
+        {
+          "engine": "firefox",
+          "version": "159.0",
+          "width": 320,
+          "javaScript": false,
+          "passed": 3
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "width": 1440,
+          "javaScript": true,
+          "passed": 19
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "width": 1440,
+          "javaScript": false,
+          "passed": 3
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "width": 390,
+          "javaScript": true,
+          "passed": 20
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "width": 390,
+          "javaScript": false,
+          "passed": 3
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "width": 320,
+          "javaScript": true,
+          "passed": 20
+        },
+        {
+          "engine": "webkit",
+          "version": "27.2",
+          "width": 320,
+          "javaScript": false,
+          "passed": 3
+        }
+      ],
+      "errors": [],
+      "violations": [],
+      "provider": "explicit Shopify fixtures",
+      "packagedRelease": "4fb05e8cae1aaac9dfdd0f0e8f94ffdfbc12f78337a560685cbdedc61831124f",
+      "realPayments": false
+    },
+    "publicHelpBrowser": {
+      "mode": "live read-only",
+      "checks": 27,
+      "details": [
+        "theme-guide.html heading and viewport 1440",
+        "theme-guide.html skip navigation 1440",
+        "theme-support.html heading and viewport 1440",
+        "theme-support.html skip navigation 1440",
+        "theme-quick-start.html heading and viewport 1440",
+        "theme-quick-start.html skip navigation 1440",
+        "FAQ disclosure 1440",
+        "Native required validation 1440",
+        "Native shop URL validation 1440",
+        "theme-guide.html heading and viewport 390",
+        "theme-guide.html skip navigation 390",
+        "theme-support.html heading and viewport 390",
+        "theme-support.html skip navigation 390",
+        "theme-quick-start.html heading and viewport 390",
+        "theme-quick-start.html skip navigation 390",
+        "FAQ disclosure 390",
+        "Native required validation 390",
+        "Native shop URL validation 390",
+        "theme-guide.html heading and viewport 320",
+        "theme-guide.html skip navigation 320",
+        "theme-support.html heading and viewport 320",
+        "theme-support.html skip navigation 320",
+        "theme-quick-start.html heading and viewport 320",
+        "theme-quick-start.html skip navigation 320",
+        "FAQ disclosure 320",
+        "Native required validation 320",
+        "Native shop URL validation 320"
+      ],
+      "violations": [],
+      "fixtureOwnerSends": 0,
+      "fixtureReceiptSends": 0,
+      "externalEmailsSent": 0
+    },
+    "supportFixtureBrowser": {
+      "mode": "local email fixture",
+      "checks": 33,
+      "details": [
+        "theme-guide.html heading and viewport 1440",
+        "theme-guide.html skip navigation 1440",
+        "theme-support.html heading and viewport 1440",
+        "theme-support.html skip navigation 1440",
+        "theme-quick-start.html heading and viewport 1440",
+        "theme-quick-start.html skip navigation 1440",
+        "FAQ disclosure 1440",
+        "Native required validation 1440",
+        "Native shop URL validation 1440",
+        "Failed multipart request keeps text and resets files 1440",
+        "Accepted request with failed receipt is not retried 1440",
+        "theme-guide.html heading and viewport 390",
+        "theme-guide.html skip navigation 390",
+        "theme-support.html heading and viewport 390",
+        "theme-support.html skip navigation 390",
+        "theme-quick-start.html heading and viewport 390",
+        "theme-quick-start.html skip navigation 390",
+        "FAQ disclosure 390",
+        "Native required validation 390",
+        "Native shop URL validation 390",
+        "Failed multipart request keeps text and resets files 390",
+        "Accepted request with failed receipt is not retried 390",
+        "theme-guide.html heading and viewport 320",
+        "theme-guide.html skip navigation 320",
+        "theme-support.html heading and viewport 320",
+        "theme-support.html skip navigation 320",
+        "theme-quick-start.html heading and viewport 320",
+        "theme-quick-start.html skip navigation 320",
+        "FAQ disclosure 320",
+        "Native required validation 320",
+        "Native shop URL validation 320",
+        "Failed multipart request keeps text and resets files 320",
+        "Accepted request with failed receipt is not retried 320"
+      ],
+      "violations": [],
+      "fixtureOwnerSends": 3,
+      "fixtureReceiptSends": 0,
+      "externalEmailsSent": 0
+    },
+    "liveDemoCartCheckout": {
+      "checkedOn": "2026-11-21",
+      "store": "panel-base-demo-yc70cski.myshopify.com",
+      "browserRun": "https://agent.tinyfish.ai/runs/2e0c2bde-a77d-4b58-a65a-d9f4a5ae888a",
+      "gateway": "(for testing) Bogus Gateway",
+      "active": true,
+      "before": "No active real or manual payment provider; Shopify Payments not configured. Method logos were not treated as active providers.",
+      "checks": [
+        "Correct demo store identity",
+        "No active real payment providers",
+        "Native test gateway activated",
+        "Owner-authorized storefront accessed",
+        "One necklace added",
+        "Title, quantity 1 and USD 68 subtotal confirmed",
+        "Checkout loaded with simulated payment path",
+        "Item removed and cart confirmed empty"
+      ],
+      "completedOrder": false,
+      "buyerDetailsSubmitted": false,
+      "realPayment": false,
+      "salesShopChanged": false
+    },
+    "hostedPresetValidation": {
+      "files": [
+        "templates/index.json",
+        "sections/footer-group.json"
+      ],
+      "artifact": "panel-base-theme-prototype",
+      "revisions": [
+        12,
+        13
+      ],
+      "passed": true,
+      "scope": "Stateless validation of only neutral, resource-free starter JSON. No Liquid/JS/CSS, merchant content, full private tree or credentials uploaded."
+    }
+  },
+  "support": {
+    "documentationURL": "https://panel-base.site/theme-guide.html",
+    "beginnerURL": "https://panel-base.site/theme-quick-start.html",
+    "contactURL": "https://panel-base.site/theme-support.html",
+    "worker": "panel-base-theme-support",
+    "deploymentId": "caae9b25048a454ca401001d61522027",
+    "sha256": "a800c977e3b2103ff737f11bd65d47a8486478537fc99a28261747233bd93ab5",
+    "liveDeliveryTest": {
+      "status": 200,
+      "ownerAccepted": true,
+      "receiptAccepted": true,
+      "error": null,
+      "reference": "0883295a-249b-40de-a2f1-e630a1113989",
+      "recipient": "mayfairefinds@gmail.com",
+      "attempts": 1,
+      "attachment": "public support-page screenshot",
+      "inboxReceiptConfirmed": false
+    },
+    "features": [
+      "FAQ",
+      "Beginner walkthrough",
+      "Two-business-day support standard",
+      "Two bounded screenshot uploads",
+      "Automatic receipt with safe partial-failure handling",
+      "Explicit support/privacy policy",
+      "No budget/phone/project qualification fields"
+    ],
+    "sendingCapabilityLimit": "Live request and receipt tested only to verified owner Gmail; arbitrary-recipient entitlement and sending-domain onboarding cannot be inspected because Email Sending API returns 401. No paid plan upgrade was made."
+  },
+  "preset": "Generic source now matches demo section/block structure: three hero slides, 2:1 four-product/story row, featured collection, three story chapters, three footer panels. Owner resource references/images/copy remain excluded.",
+  "unresolved": [
+    "Dedicated demo now has only the simulated gateway active; live add/cart/checkout-entry/cleanup verified. Completed-order/stock-decrement and configured advanced provider cases remain unverified in this demo.",
+    "Advanced configured-provider scenarios (issued gift card, subscription, pickup, video/model) and physical-device/screen-reader checks remain separate from fixture passes.",
+    "Final listing screenshots, official name/rights/design review and human support operations must be confirmed before submission."
+  ],
+  "priorValidationNote": "The earlier rejected private full-source upload was not retried. Current two-file JSON change passed the safer reduced-scope checks."
+}

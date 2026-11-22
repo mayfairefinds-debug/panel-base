@@ -1,0 +1,49 @@
+/* Reusable layout responds to its container, including inside moved/docked panels. */
+[data-ui=stack],[data-ui=grid],[data-ui=field],[data-collection-results]{min-width:0;max-width:100%}
+[data-ui=stack][data-direction=row]{flex-wrap:wrap;align-items:center}
+[data-ui=field] :is(input,textarea,select){min-width:0;max-width:100%;box-sizing:border-box}
+[data-ui=field] textarea{resize:vertical}
+[data-ui=item-collection],[data-record-table]{container:collection / inline-size}
+[data-collection-scroll] .collection-card-content{display:none}
+[data-ui=item-collection] [data-collection-scroll] td input{width:90px;max-width:90px}
+@container collection (width < 800px){
+ [data-collection-compact=cards] [data-collection-scroll]{overflow-x:hidden}
+ [data-collection-compact=cards] [data-collection-scroll] table,[data-collection-compact=cards] [data-collection-scroll] tbody{display:block;width:100%;min-width:0}
+ [data-collection-compact=cards] [data-collection-scroll] caption{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:normal}
+ [data-collection-compact=cards] [data-collection-scroll] thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ [data-collection-compact=cards] [data-collection-scroll] thead:focus-within{position:static;width:auto;height:auto;clip-path:none;display:block}
+ [data-collection-compact=cards] [data-collection-scroll] thead:focus-within tr{display:flex;flex-wrap:wrap}
+ [data-collection-compact=cards] [data-collection-scroll] tbody tr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+ [data-collection-compact=cards] [data-collection-scroll] td{display:flex;flex-direction:column;min-width:0;padding:2px 4px;white-space:normal;overflow-wrap:anywhere;border:0}
+ [data-collection-compact=cards] [data-collection-scroll] td[data-label]::before{content:attr(data-label);font-size:10px;color:var(--muted)}
+ [data-collection-compact=cards] [data-collection-scroll] td:first-child,[data-collection-compact=cards] [data-collection-scroll] td[data-column=actions],[data-collection-compact=cards] [data-collection-scroll] .collection-card-content{grid-column:1 / -1}
+ [data-collection-compact=cards] [data-collection-scroll] .collection-card-content{display:block}
+ [data-collection-compact=cards] [data-collection-scroll] [data-column=actions]>[data-ui=stack]{flex-wrap:wrap}
+ [data-collection-compact=cards] [data-collection-scroll] .collection-title{max-width:100%;white-space:normal}
+ [data-collection-compact=cards] [data-collection-scroll] td input{width:100%;max-width:100%}
+}
+@container panel (width < 480px){
+ [data-ui=split]{grid-template-columns:minmax(0,1fr)!important}
+ [data-ui=panel-shell]>header,[data-ui=panel-shell]>footer{flex-wrap:wrap}
+ [data-ui=grid]{gap:8px}
+}
+
+[data-ui=item-collection] caption{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@container collection (width < 800px){
+ [data-collection-compact=rows] [data-collection-scroll]{overflow-x:auto}
+ [data-collection-compact=rows] th{white-space:nowrap}
+ [data-collection-compact=rows] td{padding:3px 5px;white-space:nowrap}
+ [data-collection-compact=rows] .collection-title{max-width:16ch;white-space:nowrap}
+ [data-collection-compact=rows] [data-column=actions]>[data-ui=stack]{flex-wrap:nowrap;gap:4px}
+ [data-collection-compact=rows] [data-column=actions] button{padding-inline:6px}
+ [data-ui=item-collection][data-collection-compact=rows] [data-collection-scroll] [data-column=price] input{width:76px;max-width:76px}
+}
+.collection-column-nav{margin-left:auto;gap:4px}
+[data-row-actions-trigger]{display:none}
+[data-ui=item-collection] [data-row-actions]>[data-ui=stack]{flex-wrap:nowrap;gap:4px}
+@container collection (width < 600px){
+ [data-collection-compact=rows] [data-row-actions]{display:none}
+ [data-collection-compact=rows] [data-row-actions-trigger]{display:inline-flex;min-width:30px;justify-content:center}
+ [data-collection-compact=rows] [data-column=actions],[data-collection-compact=rows] th:last-child{position:sticky;right:0;background:var(--surface);z-index:2;width:40px;min-width:40px;text-align:center}
+ [data-collection-compact=rows] .collection-title{max-width:14ch}
+}

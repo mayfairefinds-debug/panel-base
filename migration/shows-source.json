@@ -1,0 +1,34 @@
+{
+  "source": "Existing Right2Inv Shows documentation, ShowBoard/Sh\u200b\u200bows composition and pure rules inspected on 2026-11-13",
+  "sourceRootAtDiscovery": "/home/finds/Downloads/Right2Inv-Prod",
+  "adaptations": [
+    "Native Base application composition, no React.",
+    "Existing per-user/workspace shows preferences preserved with atomic version/request-ID writes.",
+    "Catalog calls route through existing Base Shopify connector.",
+    "Mutations are scoped to selected channel to preserve another channel's membership.",
+    "No source credentials, publishing jobs, rewards, events or streaming operations migrated."
+  ],
+  "retainedRules": [
+    {
+      "target": "dist/merchant/legacy/src/show-plan.mjs",
+      "sha256": "23b953015d8fa22fad7d9d265086e72c3367e8f10bbeaf640d61131f7e506494"
+    },
+    {
+      "target": "dist/merchant/legacy/src/show-preparations.mjs",
+      "sha256": "85ee4b3c4833cbfdcd53a3a307e2556064c24a913ea150edb6d37aa356be454f"
+    },
+    {
+      "target": "dist/merchant/legacy/src/inventory-lineups.mjs",
+      "sha256": "e12f65069377ac41340e4d034a28666542a3700648c89a3728abf70345cfaa37"
+    },
+    {
+      "target": "dist/merchant/legacy/src/pricing-policy.mjs",
+      "sha256": "6c53412a5a425e64f4dd13b7c59d0860640c4598efe4b4653325a31ce82398e1"
+    },
+    {
+      "target": "dist/merchant/legacy/src/local-schedule.mjs",
+      "sha256": "0b768d855063e4a67cfcfdefd4b5f5ed06fcabd8085b9da4a6cf615c8201eed7"
+    }
+  ],
+  "sourceTests": "Inspected during discovery; originals became unavailable before copying. Current behavior checks are authored in tests/merchant-shows.test.mjs."
+}

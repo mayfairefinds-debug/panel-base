@@ -1,0 +1,121 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-carousel",
+      "settings": {},
+      "blocks": {
+        "first": {
+          "type": "slide",
+          "settings": {
+            "caption": "The collection",
+            "heading": "Find your next favorite",
+            "text": "<p>A thoughtful collection, brought together in one place.</p>"
+          }
+        },
+        "second": {
+          "type": "slide",
+          "settings": {
+            "caption": "A closer look",
+            "heading": "Every piece has a story.",
+            "text": "<p>Discover something with a little character.</p>"
+          }
+        },
+        "third": {
+          "type": "slide",
+          "settings": {
+            "caption": "A little character",
+            "heading": "Details worth a closer look.",
+            "text": "<p>Explore the shapes, colors and textures in our collection.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "first",
+        "second",
+        "third"
+      ]
+    },
+    "panels": {
+      "type": "panel-layout",
+      "settings": {
+        "direction": "row",
+        "gap": 24
+      },
+      "blocks": {
+        "collection": {
+          "type": "panel",
+          "settings": {
+            "content": "collection",
+            "caption": "The collection",
+            "heading": "Find your next favorite",
+            "share": "2",
+            "count": 4
+          }
+        },
+        "story": {
+          "type": "panel",
+          "settings": {
+            "content": "text",
+            "caption": "Behind the collection",
+            "heading": "Every piece has a story.",
+            "text": "<p>Share what makes your shop special: your materials, your process, or the people behind it.</p>",
+            "share": "1"
+          }
+        }
+      },
+      "block_order": [
+        "collection",
+        "story"
+      ]
+    },
+    "featured_collection": {
+      "type": "panel-featured-collection",
+      "settings": {
+        "eyebrow": "A closer look",
+        "heading": "Explore the collection",
+        "count": 4
+      }
+    },
+    "story": {
+      "type": "story-chapters",
+      "settings": {
+        "caption": "Behind the collection",
+        "heading": "Every detail has a story"
+      },
+      "blocks": {
+        "beginning": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Where the collection begins",
+            "text": "<p>We look for pieces with individual character: an interesting shape, a distinctive color, or a detail that deserves a closer look.</p>"
+          }
+        },
+        "details": {
+          "type": "chapter",
+          "settings": {
+            "heading": "A closer look at the details",
+            "text": "<p>Photography and clear descriptions help you get to know each piece before choosing a favorite.</p>"
+          }
+        },
+        "favorites": {
+          "type": "chapter",
+          "settings": {
+            "heading": "Find a favorite of your own",
+            "text": "<p>Explore the collection and discover the pieces that speak to your own sense of style.</p>"
+          }
+        }
+      },
+      "block_order": [
+        "beginning",
+        "details",
+        "favorites"
+      ]
+    }
+  },
+  "order": [
+    "hero",
+    "panels",
+    "featured_collection",
+    "story"
+  ]
+}

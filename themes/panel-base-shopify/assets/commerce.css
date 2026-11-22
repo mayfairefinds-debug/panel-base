@@ -1,0 +1,32 @@
+[hidden]{display:none!important}
+.product-block + .product-block{margin-top:18px}
+.product-block--title h1{margin-bottom:0}
+.option-swatch{width:24px;height:24px;object-fit:cover;border-radius:50%;border:1px solid currentColor;flex-shrink:0}
+.option-value{gap:8px}
+.unit-price{display:block;font-size:.8rem;line-height:1.5;width:100%}
+.accelerated-checkout{margin-top:16px}
+.recommendations{display:block;min-height:1px}
+.recommendations:has([data-recommendations-content]:empty){margin-block:0}
+.pickup-availability{margin-top:24px}
+.pickup-availability h3{font-size:1.1rem}
+.pickup-availability address{font-style:normal}
+gift-recipient{display:block}
+gift-recipient .check-label{align-items:start}
+gift-recipient input[type=checkbox]{flex-shrink:0}
+gift-recipient [data-recipient-fields]{padding:12px;border:1px solid var(--line);border-radius:var(--radius)}
+predictive-search{display:block;position:relative}
+.search-suggestions{padding:20px;margin-bottom:24px}
+.search-suggestions h3{margin-bottom:6px}
+.search-suggestions ul{list-style:none;padding:0;margin:0 0 16px}
+.search-suggestions a{display:block;padding:9px 0}
+.collection-image{width:100%;height:auto;max-height:480px;object-fit:contain;margin-bottom:24px}
+.social-links{display:flex;gap:12px;list-style:none;padding:0;flex-wrap:wrap}
+.social-links:empty{display:none}
+.social-links a{display:grid;place-items:center;min-width:44px;min-height:44px}
+.follow-shop{margin-block:16px}
+shopify-account{display:inline-block;min-width:44px;min-height:44px}
+.article-comments{margin-top:40px}
+.article-comments article{padding-block:20px;border-top:1px solid var(--line)}
+.rte h4{font-size:1.15rem}.rte h5{font-size:1rem}.rte h6{font-size:.9rem}
+.rte blockquote{margin:24px 0;padding-left:20px;border-left:3px solid var(--line)}
+.gift-qr{margin-block:24px}

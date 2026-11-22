@@ -1,0 +1,7 @@
+<section class="shell section-space"><div class="panel story-panel prose"><h1>{{ page.title | default: shop.name | escape }}</h1><div class="rte">{{ page.content }}</div>{% assign form_id = 'Contact-' | append: section.id %}{% form 'contact', id: form_id %}{{ form.errors | default_errors }}{% if form.posted_successfully? %}<p role="status">{{ 'content.sent' | t }}</p>{% endif %}<label for="ContactName-{{ section.id }}">{{ 'content.name' | t }}</label><input id="ContactName-{{ section.id }}" name="contact[name]" autocomplete="name" value="{{ form.name | default: customer.name | escape }}"><label for="ContactEmail-{{ section.id }}">{{ 'content.email' | t }}</label><input id="ContactEmail-{{ section.id }}" name="contact[email]" type="email" autocomplete="email" value="{{ form.email | default: customer.email | escape }}" required><label for="ContactBody-{{ section.id }}">{{ 'content.message' | t }}</label><textarea id="ContactBody-{{ section.id }}" name="contact[body]" rows="6" required>{{ form.body | escape }}</textarea><button class="button">{{ 'content.send' | t }}</button>{% endform %}</div></section>
+{% schema %}
+{
+  "name": "Contact",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,149 @@
+{
+  "checkedOn": "2026-11-20",
+  "checks": 204,
+  "results": [
+    {
+      "engine": "chromium",
+      "version": "159.0.8154.6",
+      "width": 1440,
+      "javaScript": true,
+      "passed": 19
+    },
+    {
+      "engine": "chromium",
+      "version": "159.0.8154.6",
+      "width": 1440,
+      "javaScript": false,
+      "passed": 3
+    },
+    {
+      "engine": "chromium",
+      "version": "159.0.8154.6",
+      "width": 390,
+      "javaScript": true,
+      "passed": 20
+    },
+    {
+      "engine": "chromium",
+      "version": "159.0.8154.6",
+      "width": 390,
+      "javaScript": false,
+      "passed": 3
+    },
+    {
+      "engine": "chromium",
+      "version": "159.0.8154.6",
+      "width": 320,
+      "javaScript": true,
+      "passed": 20
+    },
+    {
+      "engine": "chromium",
+      "version": "159.0.8154.6",
+      "width": 320,
+      "javaScript": false,
+      "passed": 3
+    },
+    {
+      "engine": "firefox",
+      "version": "159.0",
+      "width": 1440,
+      "javaScript": true,
+      "passed": 19
+    },
+    {
+      "engine": "firefox",
+      "version": "159.0",
+      "width": 1440,
+      "javaScript": false,
+      "passed": 3
+    },
+    {
+      "engine": "firefox",
+      "version": "159.0",
+      "width": 390,
+      "javaScript": true,
+      "passed": 20
+    },
+    {
+      "engine": "firefox",
+      "version": "159.0",
+      "width": 390,
+      "javaScript": false,
+      "passed": 3
+    },
+    {
+      "engine": "firefox",
+      "version": "159.0",
+      "width": 320,
+      "javaScript": true,
+      "passed": 20
+    },
+    {
+      "engine": "firefox",
+      "version": "159.0",
+      "width": 320,
+      "javaScript": false,
+      "passed": 3
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 1440,
+      "javaScript": true,
+      "passed": 19
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 1440,
+      "javaScript": false,
+      "passed": 3
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 390,
+      "javaScript": true,
+      "passed": 20
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 390,
+      "javaScript": false,
+      "passed": 3
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 320,
+      "javaScript": true,
+      "passed": 20
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "width": 320,
+      "javaScript": false,
+      "passed": 3
+    }
+  ],
+  "errors": [],
+  "violations": [],
+  "provider": "explicit Shopify fixtures",
+  "packagedRelease": "4d040d57116227c7c41fdf75ddc096879c2c3da9a8a2f99cfda2bcf086cec01a",
+  "realPayments": false,
+  "scope": "Extracted, hash-verified standalone ZIP rendered by explicit Shopify fixtures on Linux. WebKit is not physical Safari/iOS. No real payments or storefront mutations.",
+  "hostedValidation": "Revision 11 blocked by automatic approval review; four private source files would be uploaded to Shopify. Awaiting owner choice.",
+  "localThemeCheck": {
+    "loadedFiles": 62,
+    "findings": 0
+  },
+  "syntaxCheckedFiles": 339,
+  "nodeTests": {
+    "passed": 285,
+    "failed": 0,
+    "skipped": 1
+  }
+}

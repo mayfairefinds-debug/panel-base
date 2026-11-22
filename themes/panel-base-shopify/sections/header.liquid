@@ -1,0 +1,243 @@
+{{ 'panel-bars.css' | asset_url | stylesheet_tag }}
+<header class="site-header shell bar-shell">
+  <div class="bar-layout bar-layout--{{ section.settings.direction | default: 'row' }}" style="--bar-gap: {{ section.settings.gap | default: 16 }}px">
+    {% if section.blocks.size > 0 %}
+      {% for block in section.blocks %}{% render 'bar-panel', block: block, menu: section.settings.menu, logo: section.settings.logo, footer: false %}{% endfor %}
+    {% else %}
+      {% render 'bar-panel', content: 'brand', menu: section.settings.menu, logo: section.settings.logo, footer: false %}
+      {% render 'bar-panel', content: 'menu', menu: section.settings.menu, logo: section.settings.logo, footer: false %}
+      {% render 'bar-panel', content: 'actions', menu: section.settings.menu, logo: section.settings.logo, footer: false %}
+    {% endif %}
+  </div>
+</header>
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "select",
+      "id": "direction",
+      "label": "Layout",
+      "options": [
+        {
+          "value": "row",
+          "label": "Row \u2014 side by side"
+        },
+        {
+          "value": "column",
+          "label": "Column \u2014 stacked"
+        }
+      ],
+      "default": "row"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Space between panels",
+      "min": 8,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "panel",
+      "name": "Panel",
+      "settings": [
+        {
+          "type": "select",
+          "id": "content",
+          "label": "Content",
+          "options": [
+            {
+              "value": "brand",
+              "label": "Brand / logo"
+            },
+            {
+              "value": "menu",
+              "label": "Menu"
+            },
+            {
+              "value": "actions",
+              "label": "Search, account and bag"
+            },
+            {
+              "value": "text",
+              "label": "Text"
+            }
+          ],
+          "default": "text"
+        },
+        {
+          "type": "text",
+          "id": "brand_name",
+          "label": "Brand name",
+          "info": "For Brand / logo. Uses the Shopify store name when blank."
+        },
+        {
+          "type": "text",
+          "id": "caption",
+          "label": "Panel caption"
+        },
+        {
+          "type": "select",
+          "id": "share",
+          "label": "Row width share",
+          "options": [
+            {
+              "value": "1",
+              "label": "1 part"
+            },
+            {
+              "value": "2",
+              "label": "2 parts"
+            },
+            {
+              "value": "3",
+              "label": "3 parts"
+            }
+          ],
+          "default": "1"
+        },
+        {
+          "type": "image_picker",
+          "id": "logo",
+          "label": "Logo",
+          "info": "For Brand / logo. Uses the section logo when unset."
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu",
+          "info": "For Menu. Uses the section menu when unset.",
+          "default": "main-menu"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "info": "Shown when Content is Text."
+        },
+        {
+          "type": "header",
+          "content": "Navigation appearance"
+        },
+        {
+          "type": "paragraph",
+          "content": "For Menu panels. Reorder the panels to place navigation before or after your brand and shopping links."
+        },
+        {
+          "type": "select",
+          "id": "menu_display",
+          "label": "Navigation display",
+          "options": [
+            {
+              "value": "adaptive",
+              "label": "Links on desktop, hamburger on phones"
+            },
+            {
+              "value": "links",
+              "label": "Always show page links"
+            },
+            {
+              "value": "hamburger",
+              "label": "Always use hamburger"
+            }
+          ],
+          "default": "adaptive"
+        },
+        {
+          "type": "select",
+          "id": "menu_alignment",
+          "label": "Navigation position in panel",
+          "options": [
+            {
+              "value": "start",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Center"
+            },
+            {
+              "value": "end",
+              "label": "Right"
+            }
+          ],
+          "default": "start"
+        },
+        {
+          "type": "select",
+          "id": "menu_button_style",
+          "label": "Hamburger button content",
+          "options": [
+            {
+              "value": "icon_label",
+              "label": "Icon and Menu label"
+            },
+            {
+              "value": "icon",
+              "label": "Icon only"
+            },
+            {
+              "value": "label",
+              "label": "Menu label only"
+            }
+          ],
+          "default": "icon_label"
+        },
+        {
+          "type": "select",
+          "id": "menu_button_shape",
+          "label": "Hamburger button appearance",
+          "options": [
+            {
+              "value": "plain",
+              "label": "Plain"
+            },
+            {
+              "value": "outline",
+              "label": "Outlined"
+            },
+            {
+              "value": "pill",
+              "label": "Pill"
+            }
+          ],
+          "default": "plain"
+        },
+        {
+          "type": "select",
+          "id": "menu_layout",
+          "label": "Opened hamburger layout",
+          "options": [
+            {
+              "value": "list",
+              "label": "Vertical list"
+            },
+            {
+              "value": "grid",
+              "label": "Wrapping grid"
+            }
+          ],
+          "default": "list"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
