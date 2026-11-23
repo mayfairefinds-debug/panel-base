@@ -335,6 +335,27 @@ export function createApp({ config, fetchImpl = fetch, sessionStore, authSession
         if (!target || target.origin !== new URL(config.url).origin) throw new AppError('Could not load your business logo.', 502);
         return json(res, { logoKey, url: target.href });
       }
+      if(path==='/api/studio/layout' && ['GET','PUT'].includes(req.method)){
+        const query=scoped('studio_overlay_layouts',s,'select=workspace_id,config,updated_at&limit=1');
+        if(req.method==='GET'){
+          const rows=await s.request(query);
+          return json(res,{config:rows[0]?.config||null,updatedAt:rows[0]?.updated_at||null});
+        }
+        const request=await bodyOf(req,100000);
+        if(!request?.config||typeof request.config!=='object'||request.config.layout?.version!==1)throw new AppError('Invalid Studio canvas.');
+        const {sanitizeLayout}=await import('../../dist/merchant/studio-layout.js');
+        const brand=['fire','finds','plain'].includes(request.config.brand)?request.config.brand:'finds';
+        const config={layout:sanitizeLayout(request.config.layout),brand};
+        const record={workspace_id:s.workspaceId,config,updated_by:s.userId,updated_at:new Date().toISOString()};
+        const existing=await s.request(query);
+        const rows=existing.length?await s.request(scoped('studio_overlay_layouts',s,'select=config,updated_at'),{
+          method:'PATCH',body:{config,updated_by:s.userId,updated_at:record.updated_at},headers:{Prefer:'return=representation'}
+        }):await s.request('/rest/v1/studio_overlay_layouts?on_conflict=workspace_id&select=config,updated_at',{
+          method:'POST',body:record,headers:{Prefer:'resolution=merge-duplicates,return=representation'}
+        });
+        if(!rows?.length)throw new AppError('Studio layout was not saved.',409);
+        return json(res,{config:rows[0].config,updatedAt:rows[0].updated_at});
+      }
       if(path==='/api/studio/investigations' && ['GET','POST','PUT','DELETE'].includes(req.method)){
         const pathBase=scoped('studio_investigations',s,'select=id,title,item_type,is_template,sort_order,episode,updated_at,created_at,created_by&order=sort_order.asc,updated_at.desc&limit=250');
         if(req.method==='GET')return json(res,{records:await s.request(pathBase)});
