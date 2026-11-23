@@ -75,3 +75,17 @@ Current limitations: One browser-local draft per workspace (creating another rep
 ## Episode library
 
 Studio stores multiple locally saved episode drafts per signed-in user/workspace (up to 250 loaded from the browser). The selector switches episodes, and **Create another mystery** opens a fresh template without deleting the earlier one. A previous one-draft local save is read as a legacy fallback. This is browser-local and does not yet synchronize across devices or save to Supabase. Because draft records may contain personal preparation notes, the OBS bridge receives only the stage-specific allowlisted presentation fields. No automatic external publication or product pricing updates occur.
+
+## Studio entry and navigation (no forced creation)
+
+Opening Studio now lands on **Overview**, regardless of whether any episodes have been created. The global Studio tabs are Overview, Investigations, Templates, OBS & Preview, and Settings. Existing-episode-specific Prepare and Recording desk tabs appear once an episode is selected. Creating a mystery is a voluntary action available from Overview or Investigations.
+
+- Overview summarizes the selected episode and gives clear links to exploration.
+- Investigations lists locally saved episodes with Select, Prepare and Recording desk actions.
+- Templates shows the equipment lineup for each supported jewelry type without saving a draft.
+- OBS & Preview embeds the current local display and offers a copyable Browser Source URL; it does not create a show or switch OBS scenes.
+- Settings provides persistent browser-local Recording Desk options: show/hide the host cue and full evidence recap. Connection information and honest unavailable-feature notices also live here.
+- Create investigation is a separate optional screen with Cancel.
+
+Acceptance checks: opening Studio with an empty workspace must display Overview without asking to create anything; all four exploration areas remain navigable; changing preferences should persist after reload; preview should not force a new episode; existing episode controls remain reachable; switching workspaces must isolate episodes and preferences.
+
