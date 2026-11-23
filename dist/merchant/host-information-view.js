@@ -66,7 +66,7 @@ export function createHostInformation({source}){
     values[key]=el;form.append(node);
    }
    const status=select(STATUSES.map(value=>({value,label:value.replaceAll('-',' ')})),{label:'Result status',value:'not-tested'});
-   values.status=status;form.append(field('Result status',status),button('Save test and evidence',{submit:true}));
+   values.status=status;form.append(field('Result status',status),button('Save test and evidence',{type:'submit'}));
    selected.addEventListener('change',sync);
    form.addEventListener('submit',event=>{
     event.preventDefault();const patch=Object.fromEntries(Object.entries(values).map(([key,el])=>[key,el.value]));
@@ -89,7 +89,7 @@ export function createHostInformation({source}){
   ]));
   const clipName=fieldInput('Clip note','',120),clipSeconds=input({type:'number',min:0,max:86400,value:'0','aria-label':'Recording seconds'});
   const clipForm=element('form',{className:'studio-host-clip-form'},[
-   clipName.node,field('Recording seconds (manual)',clipSeconds),button('Mark clip',{submit:true}),
+   clipName.node,field('Recording seconds (manual)',clipSeconds),button('Mark clip',{type:'submit'}),
    element('small',{},(e.clips?.length||0)+' clip markers saved')
   ]);
   clipForm.addEventListener('submit',event=>{
