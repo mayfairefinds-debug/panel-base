@@ -15,6 +15,8 @@ export function createStudioControl({source,client,onOpenInvestigations=()=>{},o
  let menu=null;
  const storageKey=()=>scope?'studio-overlay-layout-v1:'+scope.userId+':'+scope.workspaceId:null;
  const brandKey=()=>scope?'studio-overlay-brand-v1:'+scope.userId+':'+scope.workspaceId:null;
+ root.addEventListener('pointerdown',event=>{if(menu&&!menu.contains(event.target))closeMenu();});
+ root.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu){event.preventDefault();closeMenu();}});
  const widgets=()=>layout.scenes[layout.activeScene];
  const live=()=>source.state.selected?{...episodeOverlay(source.state.selected.episode),display:{brand}}:{title:'STUDIO',subtitle:'No investigation selected',stageLabel:'Production standby',display:{brand}};
  function closeMenu(){menu?.remove();menu=null;}
