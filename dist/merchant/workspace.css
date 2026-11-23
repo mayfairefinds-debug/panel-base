@@ -262,3 +262,13 @@
 .merchant-studio-editor .studio-context-menu hr{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}
 @container panel (max-width:740px){.merchant-studio-editor .studio-editor-shell{grid-template-columns:minmax(145px,185px) minmax(0,1fr)}}
 @media(max-width:650px){.merchant-studio-editor .studio-editor-shell{grid-template-columns:minmax(110px,35%) minmax(0,1fr)}.merchant-studio-editor .studio-layers{max-height:65dvh}}
+
+/* Matching visual fidelity inside the Studio canvas. */
+.merchant-studio-editor .studio-edit-widget{background:linear-gradient(120deg,#09252ae8,#122f34d8);color:#f2e1c4;border:1px solid #caa46c;box-shadow:0 4px 12px #0007;font-family:Georgia,serif}
+.merchant-studio-editor .studio-edit-widget[data-type=frame]{border:0;box-shadow:none;background:url('/merchant/brand/antique-frame.svg') center/100% 100% no-repeat;pointer-events:auto}
+.merchant-studio-editor .studio-edit-widget[data-type=frame] .studio-widget-content,.merchant-studio-editor .studio-edit-widget[data-type=emblem] .studio-widget-content{display:none}
+.merchant-studio-editor .studio-edit-widget[data-type=emblem]{border:0;background:url('/merchant/brand/treasure-mark.svg') center/contain no-repeat;box-shadow:none}
+.merchant-studio-editor .studio-edit-widget[data-type=brand]{padding-left:min(17%,60px);background:linear-gradient(90deg,#0d3235,#0b2227e8)}
+.merchant-studio-editor .studio-edit-widget[data-type=brand]::before{content:'';position:absolute;left:3%;top:9%;height:82%;aspect-ratio:1;background:url('/merchant/brand/treasure-mark.svg') center/contain no-repeat}
+.merchant-studio-editor .studio-edit-widget[data-type=tagline]{background:transparent;border:0;box-shadow:none;color:#e8c590;justify-content:center;text-align:center;font-style:italic}
+.merchant-studio-editor .studio-edit-widget[data-type=box]{background:#15333878;border:1px solid #bb9259}
