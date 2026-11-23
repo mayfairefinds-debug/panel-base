@@ -2,7 +2,7 @@
 export const CANVAS={width:1920,height:1080};
 export const SCENE_NAMES={mystery:'Mystery',bench:'Testing bench',evidence:'Evidence board',verdict:'Verdict'};
 export const TYPES={
- brand:'Brand',stage:'Stage title',case:'Mystery number',item:'Item name',
+ brand:'Brand',series:'Series title',stage:'Stage title',case:'Mystery number',item:'Item name',
  test:'Active test',evidence:'Evidence summary',poll:'Audience prediction',
  compare:'Before / after',text:'Text label',box:'Decoration panel',frame:'Antique border',emblem:'Treasure emblem',tagline:'Show motto'
 };
@@ -13,6 +13,7 @@ export function defaultLayout(){
   mystery:[
    base('frame','frame',0,0,1920,1080,{z:0}),
    base('brand','brand',55,46,650,80),
+   base('series','series',650,55,650,85),
    base('stage','stage',55,142,820,80),
    base('case','case',1495,65,360,98),
    base('poll','poll',430,830,1060,155),
@@ -35,6 +36,7 @@ export function defaultLayout(){
    base('frame','frame',0,0,1920,1080,{z:0}),
    base('brand','brand',55,46,650,80),
    base('case','case',1495,65,360,98),
+   base('series','series',650,55,650,85),
    base('stage','stage',420,300,1080,130),
    base('poll','poll',420,790,1080,160),
    base('tagline','tagline',460,1000,1000,50)
@@ -78,6 +80,7 @@ export function elementLabel(e,live){
   case 'emblem':return '';
   case 'tagline':return 'We’re not here to be right. We’re here to find out.';
   case 'brand':return live?.display?.brand==='fire'?'MAYFAIRE FIRE':live?.display?.brand==='plain'?'STUDIO':'MAYFAIRE FINDS';
+  case 'series':return 'REAL, FAKE, OR WHO KNOWS?';
   case 'stage':return live?.stageLabel||'Show stage';
   case 'case':return live?.title||'MYSTERY #001';
   case 'item':return live?.subtitle||'Mystery item';
