@@ -151,7 +151,8 @@ export function createStudioControl({source,client,onOpenInvestigations=()=>{},o
   closeMenu();root.replaceChildren();
   const head=element('header',{className:'studio-editor-toolbar'},[
    element('strong',{},'STUDIO'),
-   select(scenes,{label:'Scene',value:layout.activeScene,onChange:scene=>{
+   select(scenes,{label:'Scene',value:layout.activeScene,onChange:event=>{
+    const scene=event.currentTarget.value;
     layout={...layout,activeScene:scene};selected=expanded=null;persist();render();
    }})
   ]);
