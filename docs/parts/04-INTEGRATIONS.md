@@ -11,3 +11,11 @@
 **Detailed contracts:** [CONNECTORS](../CONNECTORS.md), [MARKETPLACE-ARCHITECTURE](../MARKETPLACE-ARCHITECTURE.md), [WORKSPACE-CONNECTIONS](../WORKSPACE-CONNECTIONS.md), [ETSY-SETUP](../ETSY-SETUP.md). External library/API documentation (for example Context7) can support implementing an adapter, but **this repository is the source of truth for PanelBase's APIs**.
 
 **Verify:** `tests/connectors.test.mjs`, Merchant connector/publishing tests and server authorization scenarios. Record exact provider calls/fixtures separately.
+
+## Future PanelBase MCP / resolver direction (not implemented)
+
+The owner proposes an **existing-project extension workflow**, not a second PanelBase implementation: an authorized AI client discovers an existing component, reads its verified contract, proposes configuration, previews a bounded change, and applies it only after approval. A human visual editor should issue the **same validated operations** (for example position, dock, visibility or style) through one deterministic resolver; do not generate replacement CSS/JS for operations the kit already supports.
+
+Proposed operations are discovery, schema/configuration lookup, dry-run/preview, apply, versioned change record, and rollback. These are a **design direction**, not current exported APIs. The plain HTML adapter is the initial external-host pilot; React, WordPress and Shopify adapters require separate contracts and real-project acceptance. Some capabilities will require new code, not configuration alone. Untrusted site/project content must not grant operations or override policy. Remote MCP authentication and customer permissions remain explicit decisions.
+
+The separately proposed **Agent Guild** is development tooling, not part of the customer MCP runtime: the owner publishes narrow tickets, workers voluntarily claim/pass, request specialist help, obey versioned contracts, and submit changes to independent verification. Do not conflate worker XP or orchestration policies with PanelBase customer permissions or component APIs. Keep detailed Guild planning in its own project rather than copying its task history here.
