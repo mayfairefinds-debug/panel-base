@@ -335,6 +335,32 @@ export function createApp({ config, fetchImpl = fetch, sessionStore, authSession
         if (!target || target.origin !== new URL(config.url).origin) throw new AppError('Could not load your business logo.', 502);
         return json(res, { logoKey, url: target.href });
       }
+      if(path==='/api/studio/investigations' && ['GET','POST','PUT','DELETE'].includes(req.method)){
+        const pathBase=scoped('studio_investigations',s,'select=id,title,item_type,is_template,sort_order,episode,updated_at,created_at,created_by&order=sort_order.asc,updated_at.desc&limit=250');
+        if(req.method==='GET')return json(res,{records:await s.request(pathBase)});
+        const data=await bodyOf(req,160000);
+        if(req.method==='DELETE'){
+          const id=uuid(data.id);
+          await s.request(scoped('studio_investigations',s,`id=eq.${id}`),{method:'DELETE'});
+          return json(res,{ok:true});
+        }
+        const title=typeof data.title==='string'?data.title.trim().slice(0,150):'';
+        if(!title)throw new AppError('Name the investigation or template.');
+        const allowedTypes=['ring','necklace','bracelet','brooch','loose-stone','other'];
+        if(!allowedTypes.includes(data.itemType))throw new AppError('Choose a valid jewelry type.');
+        if(typeof data.episode!=='object'||!data.episode||Array.isArray(data.episode)||data.episode.schemaVersion!==1)throw new AppError('Invalid investigation draft.');
+        const size=Buffer.byteLength(JSON.stringify(data.episode));
+        if(size>110000)throw new AppError('Investigation is too large. Shorten the notes.');
+        const values={title,item_type:data.itemType,is_template:data.isTemplate===true,sort_order:Number.isSafeInteger(data.sortOrder)&&Math.abs(data.sortOrder)<1000000?data.sortOrder:0,episode:data.episode,updated_at:new Date().toISOString()};
+        if(req.method==='POST'){
+          const inserted=await s.request('/rest/v1/studio_investigations',{method:'POST',body:{...values,workspace_id:s.workspaceId,created_by:s.userId},headers:{Prefer:'return=representation'}});
+          return json(res,{record:inserted[0]},201);
+        }
+        const id=uuid(data.id);
+        const updated=await s.request(scoped('studio_investigations',s,`id=eq.${id}`),{method:'PATCH',body:values,headers:{Prefer:'return=representation'}});
+        if(!updated.length)throw new AppError('Investigation not found or access changed.',404);
+        return json(res,{record:updated[0]});
+      }
       if(path==='/api/shows' && ['GET','PUT'].includes(req.method)) {
         if(req.method==='GET'){
           const [personal,company]=await Promise.all([
