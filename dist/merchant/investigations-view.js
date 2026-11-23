@@ -21,7 +21,7 @@ export function createInvestigationsView({source,onSelected=()=>{}}){
   ]));
   const q=input({type:'search',value:search,placeholder:'Search mysteries and templates','aria-label':'Search investigations'});
   q.addEventListener('input',()=>{search=q.value;renderList();});
-  const order=select([{value:'updated',label:'Recently updated'},{value:'name',label:'Name A–Z'},{value:'episode',label:'Episode number'},{value:'manual',label:'Custom order'}],{label:'Sort investigations',value:sort,onChange:()=>{sort=order.value;renderList();}});
+  const order=select([{value:'updated',label:'Recently updated'},{value:'name',label:'Name A–Z'},{value:'episode',label:'Episode number'}],{label:'Sort investigations',value:sort,onChange:()=>{sort=order.value;renderList();}});
   const tabs=row([button('Investigations',{'aria-pressed':!showTemplates,onClick:()=>{showTemplates=false;editing=null;render();}}),button('Templates',{'aria-pressed':showTemplates,onClick:()=>{showTemplates=true;editing=null;render();}})]);
   root.append(q,field('Sort',order),tabs);
   const list=element('div',{className:'studio-library-list'});root.append(list);
@@ -30,7 +30,6 @@ export function createInvestigationsView({source,onSelected=()=>{}}){
    let values=current.rows.filter(r=>r.is_template===showTemplates&&[r.title,r.item_type,r.episode?.claim].join(' ').toLowerCase().includes(search.toLowerCase()));
    if(sort==='name')values.sort((a,b)=>a.title.localeCompare(b.title));
    else if(sort==='episode')values.sort((a,b)=>(a.episode?.number||0)-(b.episode?.number||0));
-   else if(sort==='manual')values.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
    else values.sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
    list.replaceChildren(...values.map(r=>{
     const selected=current.selectedId===r.id;
@@ -57,7 +56,7 @@ export function createInvestigationsView({source,onSelected=()=>{}}){
  function renderEditor(entry){
   const existing=entry.record,template=entry.kind==='from-template';
   const initial=existing?.episode?clone(existing.episode):newInvestigation();
-  if(template){initial.id=crypto.randomUUID();initial.number=source.state.rows.reduce((m,r)=>Math.max(m,r.is_template?0:r.episode?.number||0),0)+1;initial.clips=[];}
+  if(template){initial.id=crypto.randomUUID();initial.number=source.state.rows.reduce((m,r)=>Math.max(m,r.is_template?0:r.episode?.number||0),0)+1;initial.stage=1;initial.clips=[];initial.activeTestId=initial.tests?.[0]?.id||null;initial.tests=(initial.tests||[]).map(t=>({...t,status:t.status==='not-applicable'?'not-applicable':'not-tested',reading:'',observation:'',hypothesis:''}));initial.finalAssessment={identity:'',valueRange:'',confidence:'',sources:[]};}
   const title=input({value:template?'':existing?.title||initial.title,required:true,maxLength:150,'aria-label':'Investigation title'});
   const type=select(typeOptions,{label:'Jewelry type',value:initial.itemType});
   const num=input({type:'number',min:1,max:999999,value:String(initial.number||1),'aria-label':'Episode number'});
