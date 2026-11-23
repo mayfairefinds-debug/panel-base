@@ -9,7 +9,7 @@ const section=(title,children)=>element('section',{className:'studio-card'},[ele
 export function createStudioControl({source,onOpenInvestigations=()=>{},onOpenHost=()=>{}}){
  const root=element('section',{className:'merchant-studio-control','aria-label':'Studio control center'});
  const notice=element('output',{'aria-live':'polite'});
- let prefs={logo:true,title:true,details:true,scene:'auto'},scope=null;
+ let prefs={logo:true,title:true,details:true,scene:'auto',brand:'finds'},scope=null;
  const prefKey=()=>scope?'studio-control-v1:'+scope.userId+':'+scope.workspaceId:null;
  function savePrefs(){try{localStorage.setItem(prefKey(),JSON.stringify(prefs));}catch{}void broadcast();}
  async function broadcast(){
@@ -35,13 +35,14 @@ export function createStudioControl({source,onOpenInvestigations=()=>{},onOpenHo
    ])
   );
   const scene=select([{value:'auto',label:'Follow show stage'},{value:'mystery',label:'Mystery graphic layout'},{value:'bench',label:'Testing bench graphic layout'},{value:'evidence',label:'Evidence graphic layout'},{value:'verdict',label:'Verdict graphic layout'}],{label:'Overlay graphics layout',value:prefs.scene});
+  const brand=select([{value:'finds',label:'MayFaire Finds'},{value:'fire',label:'MayFaire Fire'},{value:'plain',label:'No brand name'}],{label:'Studio branding',value:prefs.brand});
   const logo=element('input',{type:'checkbox',checked:prefs.logo,'aria-label':'Show studio branding'});
   const title=element('input',{type:'checkbox',checked:prefs.title,'aria-label':'Show mystery title'});
   const details=element('input',{type:'checkbox',checked:prefs.details,'aria-label':'Show information panels'});
-  const change=()=>{prefs={logo:logo.checked,title:title.checked,details:details.checked,scene:scene.value};savePrefs();render();};
-  for(const control of [scene,logo,title,details])control.addEventListener('change',change);
+  const change=()=>{prefs={logo:logo.checked,title:title.checked,details:details.checked,scene:scene.value,brand:brand.value};savePrefs();render();};
+  for(const control of [scene,brand,logo,title,details])control.addEventListener('change',change);
   root.append(section('On-screen layout & branding',[
-   field('Graphics layout',scene),
+   field('Graphics layout',scene),field('Studio brand',brand),
    element('label',{className:'studio-setting'},[logo,'Show MayFaire Studio branding']),
    element('label',{className:'studio-setting'},[title,'Show mystery/case title']),
    element('label',{className:'studio-setting'},[details,'Show stage-specific info panels']),
@@ -74,5 +75,5 @@ export function createStudioControl({source,onOpenInvestigations=()=>{},onOpenHo
   const episode={...record.episode,stage};
   try{await source.write({title:record.title,episode,sort_order:record.sort_order},{id:record.id});notice.textContent='Show stage saved to Supabase.';render();}catch(error){notice.textContent=error.message;}
  }
- return Object.freeze({node:root,connect(value){scope={userId:value.userId,workspaceId:value.workspaceId};try{const stored=JSON.parse(localStorage.getItem(prefKey())||'null');if(stored&&typeof stored==='object')prefs={logo:stored.logo!==false,title:stored.title!==false,details:stored.details!==false,scene:['auto','mystery','bench','evidence','verdict'].includes(stored.scene)?stored.scene:'auto'};}catch{}render();},update(){render();void broadcast();},disconnect(){scope=null;render();},dispose(){scope=null;root.replaceChildren();}});
+ return Object.freeze({node:root,connect(value){scope={userId:value.userId,workspaceId:value.workspaceId};try{const stored=JSON.parse(localStorage.getItem(prefKey())||'null');if(stored&&typeof stored==='object')prefs={logo:stored.logo!==false,title:stored.title!==false,details:stored.details!==false,scene:['auto','mystery','bench','evidence','verdict'].includes(stored.scene)?stored.scene:'auto',brand:['finds','fire','plain'].includes(stored.brand)?stored.brand:'finds'};}catch{}render();},update(){render();void broadcast();},disconnect(){scope=null;render();},dispose(){scope=null;root.replaceChildren();}});
 }
