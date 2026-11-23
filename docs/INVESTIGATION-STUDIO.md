@@ -56,3 +56,18 @@ The overlay projection intentionally contains presentation data only; later inte
 Run `npm run start:merchant`, then open the Merchant Studio panel. In OBS add a **Browser Source** with URL `http://127.0.0.1:4173/merchant/studio-overlay.html`, size 1920×1080, placed above the camera sources. The page is transparent and refreshes its presentation data every 500 ms. Studio saves drafts locally on the regular browser; it sends presentation-only updates to the same local server. The feed is in memory, resets on server restart, clears on sign-out/workspace change, and intentionally does not replicate private notes, full assessments, credentials or inventory. Hosted deployment has the endpoint disabled when `MERCHANT_PUBLIC_ORIGIN` is set. OBS's browser must be able to reach the local server on the recording PC. No automatic OBS scene changes, camera control or remote/mobile synchronization are provided.
 
 Run `node --test tests/investigation-episode.test.mjs tests/studio-bridge.test.mjs` and the repository's existing check/tests and relevant browser checks. They have not been executed through GitHub connector tools.
+
+## Studio UI — current branch
+
+The application now separates **Prepare** from **Recording desk** rather than forcing all 8 stages into one giant edit form.
+
+1. Create a single mystery by number, jewelry type, and title.
+2. Prepare with three small steps: item/claim/private notes, testing lineup, initial assessment.
+3. Open Recording desk: large host cue, previous/next stage, optional stage jump, and only the relevant test/comparison/poll controls.
+4. Save a test: the active result panel updates in OBS automatically. Observation and hypothesis remain distinct.
+5. At Stage 7 show before/after; at Stage 8 show poll graphics. The poll does **not** collect votes; it only hides or enables the audience-prediction presentation.
+6. Mark useful clips with manually entered recording time. Studio does not start/stop recording, switch OBS scenes, or read an OBS clock.
+
+Display behavior: stages 1–3 use the mystery layout; 4–5 use bench; 6–7 evidence; 8 verdict. This changes which transparent panels are shown, not the OBS scene itself. For camera changes, OBS remains in charge.
+
+Current limitations: One browser-local draft per workspace (creating another replaces it after confirmation), no cross-device sync, no inventory picker, no captured vote totals, and no guaranteed persistence of the in-memory OBS feed after restart. On live/published hosts the overlay endpoint is disabled. Run actual camera/OBS acceptance before merging.
