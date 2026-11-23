@@ -1,6 +1,6 @@
 # Real, Fake, or Who Knows? — Merchant Studio foundation
 
-Status: a local Studio panel and OBS Browser Source feed are implemented on a draft feature branch; not merged, locally acceptance-tested, or deployed. Studio drafts remain browser-local, while the on-screen presentation feed is in the loopback Node server's memory.
+**Current status (November 2026):** Separate workspace-scoped Supabase Investigations flyout, private Host Desk and visual Studio overlay canvas exist on a draft branch. A local OBS Browser Source receives presentation-only data. The branch is not merged/deployed or fully acceptance-tested. This document retains earlier design history below; for current specifications see [show master](REAL-FAKE-WHO-KNOWS-SHOW-MASTER.md), [host desk](SHOW-HOST-DESK.md), [asset inventory](SHOW-GRAPHICS-ASSETS.md), and [document audit](SHOW-DOCUMENT-AUDIT.md).
 
 ## Ownership
 
@@ -48,7 +48,7 @@ The output should be lightweight, transparent 1920×1080 graphics with a 9:16-sa
 
 `dist/merchant/investigation-episode.js` exports `newInvestigation`, `setStage`, `recordTest`, `addClipMarker`, `evidenceCounts`, `episodeOverlay`, `INVESTIGATION_STAGES`, and `TEST_CATALOG`.
 
-The overlay projection intentionally contains presentation data only; later integration must explicitly control when poll results and private assessments become visible. This model is not wired to account data or OBS yet.
+The overlay projection intentionally contains presentation data only; later integration must explicitly control when poll results and private assessments become visible. This model is now used by the workspace-scoped UI and local OBS bridge; the remainder of this file contains historical notes.
 
 
 ## Local setup and current limits
