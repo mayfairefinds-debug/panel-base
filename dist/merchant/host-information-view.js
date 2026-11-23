@@ -11,7 +11,7 @@ const CUES=[
  'We started with a baseline. What can we support now, and what remains uncertain?',
  'Leave your reasoning, not just your vote. What would you test next?'
 ];
-const STATUSES=['not-tested','observation','supports','contradicts','inconclusive','not-applicable'];
+const STATUSES=['not-tested','observation','supports','contradicts','inconclusive','unavailable','not-applicable'];
 const fieldInput=(label,value='',maxLength=1000)=>{const el=input({value:value??'',maxLength,'aria-label':label});return {el,node:field(label,el)};};
 /** A pinnable private run sheet; never adds private notes to the OBS payload. */
 export function createHostInformation({source}){
@@ -46,7 +46,7 @@ export function createHostInformation({source}){
   ]));
   const results=evidenceCounts(e);
   root.append(element('p',{className:'studio-host-evidence-total'},results.tested+' tests recorded · '+results.inconclusive+' inconclusive'));
-  const options=(e.tests||[]).filter(t=>t.status!=='not-applicable');
+  const options=(e.tests||[]).filter(t=>t.status!=='not-applicable'&&t.status!=='unavailable');
   if(options.length){
    const selected=select(options.map(t=>({value:t.id,label:t.label})),{label:'Current test',value:options.some(t=>t.id===e.activeTestId)?e.activeTestId:options[0].id});
    const values={};
