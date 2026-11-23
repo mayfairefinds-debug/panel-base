@@ -25,7 +25,7 @@ export function newInvestigation({number:episodeNumber=1,itemType='ring',title='
  return {
   schemaVersion:1,id:globalThis.crypto?.randomUUID?.()??`mystery-${episodeNumber}`,
   series:'Real, Fake, or Who Knows?',number:episodeNumber,itemType,title:str(title,120),
-  itemId:itemId==null?null:str(itemId,100),stage:1,
+  itemId:itemId==null?null:str(itemId,100),stage:1,activeTestId:'visual',
   claim:'',purchasePrice:'',intro:'I make and research jewelry. I am not a certified gemologist.',
   initialAssessment:{identity:'',valueRange:'',confidence:'',sources:[]},
   finalAssessment:{identity:'',valueRange:'',confidence:'',sources:[]},
@@ -48,7 +48,7 @@ export function recordTest(episode,id,change){
  for(const key of ['status','reading','unit','observation','hypothesis','safetyNote']){
   if(change[key]!==undefined)patch[key]=key==='status'?change[key]:str(change[key],2000);
  }
- return {...episode,tests:episode.tests.map(t=>t.id===id?{...t,...patch}:t)};
+ return {...episode,activeTestId:id,tests:episode.tests.map(t=>t.id===id?{...t,...patch}:t)};
 }
 export function addClipMarker(episode,{label='',atSeconds=0,stage=episode.stage}={}){
  if(!Number.isFinite(atSeconds)||atSeconds<0||atSeconds>86400)throw Error('Invalid clip time.');
@@ -64,7 +64,7 @@ export function evidenceCounts(episode){
  return counts;
 }
 export function episodeOverlay(episode){
- const active=episode.tests.find(t=>t.status==='observation')??episode.tests.find(t=>t.status==='not-tested')??null;
+ const active=episode.tests.find(t=>t.id===episode.activeTestId)??episode.tests[0]??null;
  return {
   title:`Mystery #${String(episode.number).padStart(3,'0')}`,
   subtitle:episode.title||episode.itemType,stage:episode.stage,
