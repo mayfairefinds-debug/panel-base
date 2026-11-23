@@ -144,3 +144,16 @@ Actual OBS WebSocket scene switching, file/image uploads, uploaded logo assets, 
 - Switch all four scenes; verify independent layouts and OBS browser-source refresh.
 - Reload page, confirm persistence in Supabase, then sign in on a second device and verify same workspace scene data.
 - Check different-workspace isolation and sign-out clears private drafts and editor state.
+
+## Current editor interaction — context menu and expandable layers (supersedes prior palette/inspector)
+
+Studio now shows the current scene selector, a **left Layers list**, and the editable canvas. The former add-element palette, properties column, and action/footer toolbars have been removed.
+
+- Use **+ Add layer…** once at the top of the Layers list to choose an element type.
+- Each existing layer is a native expandable `<details>` row: opening its caret shows only its relevant inline settings (visibility, brand/text where supported, X/Y/W/H).
+- Right-click a widget for edit, duplicate, show/hide, layer order or delete. Right-click empty canvas space to add an element at that position, access relevant shortcuts or reset the current graphic scene.
+- Click and drag a widget to move it; drag its bottom-right corner to resize; arrow keys move it in small increments and Shift+arrows in larger increments. Keyboard users can use Shift+F10 to open the context menu and Delete on a focused widget.
+- Menus close on outside pointer-down or Escape.
+- Canvas changes still update the local OBS Browser Source and are debounced to the signed-in Supabase workspace layout.
+
+This is intentionally a low-control-density interface. Any future logo, animation or media-widget settings should live in their corresponding expanded layer rather than in a new long configuration form.
