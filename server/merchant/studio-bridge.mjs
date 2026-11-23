@@ -1,3 +1,4 @@
+import {sanitizeLayout} from '../../dist/merchant/studio-layout.js';
 /** Local OBS bridge: presentation-only memory, never inventory, notes, or credentials. */
 const empty=Object.freeze({title:'Real, Fake, or Who Knows?',subtitle:'No active mystery',stage:0,stageLabel:'Studio offline',test:null,evidence:{tested:0,supports:0,contradicts:0,inconclusive:0},poll:{question:'Real, Fake, or Who Knows?',choices:['Real','Fake','Who Knows?'],votesHidden:true}});
 const short=(v,n=160)=>typeof v==='string'?v.slice(0,n):'';
@@ -19,13 +20,14 @@ export function createStudioBridge(){
   }
   (async()=>{
    let size=0,parts=[];
-   for await(const part of req){size+=part.length;if(size>8192){json(res,413,{error:'Overlay too large'});return;}parts.push(part);}
+   for await(const part of req){size+=part.length;if(size>65536){json(res,413,{error:'Overlay too large'});return;}parts.push(part);}
    let payload;try{payload=JSON.parse(Buffer.concat(parts).toString());}catch{json(res,400,{error:'Bad JSON'});return;}
    if(payload?.clear===true){current=empty;revision++;json(res,200,{revision});return;}
    if(!payload?.overlay||typeof payload.overlay!=='object'){json(res,400,{error:'Missing overlay'});return;}
    const o=payload.overlay;
    const stage=Number.isInteger(o.stage)&&o.stage>=1&&o.stage<=8?o.stage:0;
    current={
+    layout:o.layout?sanitizeLayout(o.layout):null,
     title:short(o.title,80),subtitle:short(o.subtitle,120),stage,scene:['mystery','bench','evidence','verdict'].includes(o.scene)?o.scene:'mystery',
     stageLabel:short(o.stageLabel,80),
     display:{logo:o.display?.logo!==false,title:o.display?.title!==false,details:o.display?.details!==false,scene:['auto','mystery','bench','evidence','verdict'].includes(o.display?.scene)?o.display.scene:'auto',brand:['finds','fire','plain'].includes(o.display?.brand)?o.display.brand:'finds'},
