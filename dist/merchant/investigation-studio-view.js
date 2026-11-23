@@ -35,8 +35,9 @@ const section=(title,children)=>element('section',{className:'studio-card'},[hea
 export function createInvestigationStudio(){
  const root=element('section',{className:'merchant-investigation-studio','aria-label':'Investigation Studio'});
  const status=element('output',{'aria-live':'polite',className:'studio-status'});
- let episode=null,scope=null,mode='prepare',prepStep=0,preview=false;
- const scopedKey=()=>scope?'merchant-studio-draft-v1:'+scope.userId+':'+scope.workspaceId:null;
+ let episode=null,episodes=[],scope=null,mode='prepare',prepStep=0;
+ const scopedKey=()=>scope?'merchant-studio-episodes-v1:'+scope.userId+':'+scope.workspaceId:null;
+ const legacyKey=()=>scope?'merchant-studio-draft-v1:'+scope.userId+':'+scope.workspaceId:null;
  async function sendOverlay(){
   try{
    const response=await fetch('/merchant/studio-live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(episode?{overlay:episodeOverlay(episode)}:{clear:true})});
@@ -45,7 +46,11 @@ export function createInvestigationStudio(){
  }
  function persist(){
   if(!episode||!scope)return;
-  try{localStorage.setItem(scopedKey(),JSON.stringify(episode));status.textContent='Saved on this device';}
+  try{
+   const i=episodes.findIndex(e=>e.id===episode.id);
+   if(i>=0)episodes[i]=episode;else episodes.push(episode);
+   localStorage.setItem(scopedKey(),JSON.stringify(episodes));status.textContent='Saved on this device';
+  }
   catch{status.textContent='Unable to save locally; leave Studio open.';}
   void sendOverlay();
  }
@@ -56,7 +61,6 @@ export function createInvestigationStudio(){
   const numberInput=root.querySelector('[aria-label="Mystery number"]'),type=root.querySelector('[aria-label="Item type"]');
   const title=root.querySelector('[aria-label="Item title"]');
   try{
-   if(episode&&!confirm('Replace the current local draft with a new mystery? This cannot be undone.'))return;
    episode=newInvestigation({number:Number(numberInput.value),itemType:type.value,title:title.value});
    mode='prepare';prepStep=1;persist();render();
   }catch(error){status.textContent=error.message;}
@@ -72,8 +76,14 @@ export function createInvestigationStudio(){
    ])]:[])
   ]);
   root.append(header);
+  if(episodes.length){
+   const picker=select([{value:'',label:'Create another mystery'},...episodes.map(e=>({value:e.id,label:'#'+String(e.number).padStart(3,'0')+' · '+(e.title||e.itemType)}))],{label:'Choose episode',value:episode?.id||''});
+   picker.addEventListener('change',()=>{episode=episodes.find(e=>e.id===picker.value)||null;mode='prepare';prepStep=0;render();if(episode)void sendOverlay();});
+   root.append(field('Saved investigations ('+episodes.length+')',picker));
+  }
   if(!episode){
-   const num=input({type:'number',min:1,max:999999,value:'1','aria-label':'Mystery number'});
+   const nextNumber=episodes.reduce((n,e)=>Math.max(n,e.number||0),0)+1;
+   const num=input({type:'number',min:1,max:999999,value:String(nextNumber),'aria-label':'Mystery number'});
    const type=select(ITEM_TYPES.map(v=>({value:v,label:v.replace('-',' ')})),{label:'Item type',value:'ring'});
    type.setAttribute('aria-label','Item type');
    const title=textBox('','Item title',120);
@@ -198,15 +208,19 @@ export function createInvestigationStudio(){
  }
  function disconnect(){
   if(scope)void fetch('/merchant/studio-live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clear:true})}).catch(()=>{});
-  episode=null;scope=null;mode='prepare';render();
+  episode=null;episodes=[];scope=null;mode='prepare';render();
  }
  return Object.freeze({node:root,connect(value){
-  scope={userId:value.userId,workspaceId:value.workspaceId};episode=null;mode='prepare';prepStep=0;
+  scope={userId:value.userId,workspaceId:value.workspaceId};episode=null;episodes=[];mode='prepare';prepStep=0;
   try{
    const saved=localStorage.getItem(scopedKey());
-   if(saved){const parsed=JSON.parse(saved);
-    if(parsed?.schemaVersion===1&&Array.isArray(parsed.tests)&&Number.isInteger(parsed.stage)&&parsed.stage>=1&&parsed.stage<=8)episode=parsed;
+   const parsed=saved?JSON.parse(saved):[];
+   if(Array.isArray(parsed))episodes=parsed.filter(e=>e?.schemaVersion===1&&Array.isArray(e.tests)&&Number.isInteger(e.stage)&&e.stage>=1&&e.stage<=8).slice(0,250);
+   if(!episodes.length){
+    const old=localStorage.getItem(legacyKey()),prior=old?JSON.parse(old):null;
+    if(prior?.schemaVersion===1&&Array.isArray(prior.tests))episodes=[prior];
    }
+   episode=episodes[0]||null;
   }catch{}
   render();if(episode)void sendOverlay();
  },disconnect,dispose(){disconnect();root.replaceChildren();}});
