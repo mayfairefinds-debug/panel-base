@@ -35,9 +35,10 @@ const section=(title,children)=>element('section',{className:'studio-card'},[hea
 export function createInvestigationStudio(){
  const root=element('section',{className:'merchant-investigation-studio','aria-label':'Investigation Studio'});
  const status=element('output',{'aria-live':'polite',className:'studio-status'});
- let episode=null,episodes=[],scope=null,mode='prepare',prepStep=0;
+ let episode=null,episodes=[],scope=null,mode='home',prepStep=0,settings={showCues:true,showRecap:true};
  const scopedKey=()=>scope?'merchant-studio-episodes-v1:'+scope.userId+':'+scope.workspaceId:null;
  const legacyKey=()=>scope?'merchant-studio-draft-v1:'+scope.userId+':'+scope.workspaceId:null;
+ const settingsKey=()=>scope?'merchant-studio-settings-v1:'+scope.userId+':'+scope.workspaceId:null;
  async function sendOverlay(){
   try{
    const response=await fetch('/merchant/studio-live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(episode?{overlay:episodeOverlay(episode)}:{clear:true})});
@@ -57,45 +58,142 @@ export function createInvestigationStudio(){
  function change(patch){episode={...episode,...patch};persist();render();}
  function stageTo(n){episode=setStage(episode,n);persist();render();}
  function storeTest(test,patch){episode=recordTest(episode,test.id,patch);persist();render();}
+ function saveSettings(){try{localStorage.setItem(settingsKey(),JSON.stringify(settings));status.textContent='Studio preferences saved on this device.';}catch{status.textContent='Unable to save Studio preferences.';}}
  function create(){
   const numberInput=root.querySelector('[aria-label="Mystery number"]'),type=root.querySelector('[aria-label="Item type"]');
   const title=root.querySelector('[aria-label="Item title"]');
   try{
    episode=newInvestigation({number:Number(numberInput.value),itemType:type.value,title:title.value});
-   mode='prepare';prepStep=1;persist();render();
+   mode='prepare';prepStep=0;persist();render();
   }catch(error){status.textContent=error.message;}
  }
  function render(){
   root.replaceChildren();
   if(!scope){root.append(element('p',{},'Sign in and select a workspace to use Studio.'));return;}
   const header=element('header',{className:'studio-header'},[
-   element('div',{},[element('strong',{},'REAL, FAKE, OR WHO KNOWS?'),element('p',{},episode?'Mystery #'+String(episode.number).padStart(3,'0')+' · '+(episode.title||episode.itemType):'Prepare one piece, then record.')]),
-   ...(episode?[row([
-    button('Prepare',{onClick:()=>{mode='prepare';render();},'aria-pressed':mode==='prepare'}),
-    button('Recording desk',{variant:mode==='record'?'primary':undefined,onClick:()=>{mode='record';render();},'aria-pressed':mode==='record'})
-   ])]:[])
+   element('div',{},[element('strong',{},'STUDIO'),element('p',{},episode?'Selected · Mystery #'+String(episode.number).padStart(3,'0')+' · '+(episode.title||episode.itemType):'Explore your production workspace. No episode required.')])
   ]);
   root.append(header);
-  if(episodes.length){
-   const picker=select([{value:'',label:'Create another mystery'},...episodes.map(e=>({value:e.id,label:'#'+String(e.number).padStart(3,'0')+' · '+(e.title||e.itemType)}))],{label:'Choose episode',value:episode?.id||''});
-   picker.addEventListener('change',()=>{episode=episodes.find(e=>e.id===picker.value)||null;mode='prepare';prepStep=0;render();if(episode)void sendOverlay();});
-   root.append(field('Saved investigations ('+episodes.length+')',picker));
-  }
-  if(!episode){
-   const nextNumber=episodes.reduce((n,e)=>Math.max(n,e.number||0),0)+1;
-   const num=input({type:'number',min:1,max:999999,value:String(nextNumber),'aria-label':'Mystery number'});
-   const type=select(ITEM_TYPES.map(v=>({value:v,label:v.replace('-',' ')})),{label:'Item type',value:'ring'});
-   type.setAttribute('aria-label','Item type');
-   const title=textBox('','Item title',120);
-   root.append(section('New investigation',[
-    element('p',{},'Choose the item. Studio builds the eight-stage show, tests and OBS panels.'),
-    field('Mystery number',num),field('Item type',type),field('Item title',title),
-    button('Create investigation',{variant:'primary',onClick:create})
-   ]),status);
-   return;
-  }
-  if(mode==='prepare')renderPreparation();else renderDesk();
+  const nav=[
+   ['home','Overview'],['library','Investigations'],['templates','Templates'],['obs','OBS & Preview'],['settings','Settings'],
+   ...(episode?[['prepare','Prepare'],['record','Recording desk']]:[])
+  ];
+  root.append(element('nav',{className:'studio-tabs','aria-label':'Studio areas'},nav.map(([id,label])=>button(label,{
+   'aria-current':mode===id?'page':undefined,'aria-pressed':mode===id,
+   variant:mode===id?'primary':undefined,onClick:()=>{mode=id;render();}
+  }))));
+  if(mode==='home')renderHome();
+  else if(mode==='library')renderLibrary();
+  else if(mode==='templates')renderTemplates();
+  else if(mode==='obs')renderObs();
+  else if(mode==='settings')renderSettings();
+  else if(mode==='create')renderCreate();
+  else if(!episode){mode='home';renderHome();}
+  else if(mode==='prepare')renderPreparation();
+  else if(mode==='record')renderDesk();
   root.append(status);
+ }
+ function renderHome(){
+  root.append(section('Your Studio',[
+   element('p',{},'This is your production workspace, not a required setup wizard. Explore the tools, graphics, and preferences before making an episode.'),
+   element('p',{},episodes.length+' locally saved investigation'+(episodes.length===1?'':'s')+' · OBS uses your existing cameras'),
+   row([
+    button('Browse investigations',{onClick:()=>{mode='library';render();}}),
+    button('Explore templates',{onClick:()=>{mode='templates';render();}}),
+    button('OBS setup & preview',{onClick:()=>{mode='obs';render();}}),
+    button('Studio settings',{onClick:()=>{mode='settings';render();}})
+   ])
+  ]));
+  if(episode)root.append(section('Continue current mystery',[
+   labelValue('Selected',episode.title||episode.itemType),
+   element('p',{},'Stage '+episode.stage+' of 8 · '+INVESTIGATION_STAGES[episode.stage-1]),
+   row([
+    button('Open recording desk',{variant:'primary',onClick:()=>{mode='record';render();}}),
+    button('Edit preparation',{onClick:()=>{mode='prepare';render();}})
+   ])
+  ]));
+  root.append(section('Start when you are ready',[
+   element('p',{},'Creating a mystery is optional. You can come back to Studio without starting a show.'),
+   button('Create a new investigation',{onClick:()=>{mode='create';render();}})
+  ]));
+ }
+ function renderLibrary(){
+  const list=element('div',{className:'studio-library'});
+  if(!episodes.length)list.append(element('p',{},'No investigations yet. You can still inspect all Studio tools and settings.'));
+  for(const item of episodes){
+   list.append(element('div',{className:'studio-library-item'},[
+    element('strong',{},'#'+String(item.number).padStart(3,'0')+' · '+(item.title||item.itemType)),
+    element('small',{},'Stage '+item.stage+' · '+item.tests.filter(t=>!['not-tested','not-applicable'].includes(t.status)).length+' tests recorded'),
+    row([
+     button(item.id===episode?.id?'Selected':'Select',{disabled:item.id===episode?.id,onClick:()=>{episode=item;mode='home';void sendOverlay();render();}}),
+     button('Prepare',{onClick:()=>{episode=item;mode='prepare';prepStep=0;void sendOverlay();render();}}),
+     button('Recording desk',{onClick:()=>{episode=item;mode='record';void sendOverlay();render();}})
+    ])
+   ]));
+  }
+  root.append(section('Saved investigations',[list,button('Create another mystery',{variant:'primary',onClick:()=>{mode='create';render();}})]));
+ }
+ function renderTemplates(){
+  const content=element('div',{className:'studio-library'});
+  for(const type of ITEM_TYPES){
+   const sample=newInvestigation({itemType:type});
+   content.append(element('div',{className:'studio-library-item'},[
+    element('strong',{},type.replace('-',' ').replace(/^./,x=>x.toUpperCase())),
+    element('small',{},sample.tests.length+' suggested tools: '+sample.tests.map(t=>t.label).join(' · ')),
+    button('Use this template',{onClick:()=>{mode='create';render();const choice=root.querySelector('[aria-label="Item type"]');if(choice)choice.value=type;}})
+   ]));
+  }
+  root.append(section('Explore investigation templates',[
+   element('p',{},'See what each template includes without creating an investigation. Tests are suggestions, not a guarantee of identification.'),
+   content
+  ]));
+ }
+ function renderObs(){
+  const frame=element('iframe',{title:'Local OBS overlay preview',src:'/merchant/studio-overlay.html',loading:'lazy',className:'studio-obs-frame'});
+  root.append(section('OBS browser overlay',[
+   element('p',{},'The preview below shows the current local overlay feed. It does not create an episode, start recording, or change an OBS scene.'),
+   frame,labelValue('Browser Source URL',OBS_URL),
+   labelValue('Recommended source size','1920 × 1080 · transparent background'),
+   row([
+    button('Copy OBS URL',{onClick:()=>navigator.clipboard?.writeText(OBS_URL).then(()=>status.textContent='OBS URL copied').catch(()=>status.textContent='Copy unavailable')}),
+    button('Open overlay in new tab',{onClick:()=>window.open('/merchant/studio-overlay.html','_blank','noopener,noreferrer')})
+   ]),
+   element('p',{},'Camera scenes stay in OBS. This Browser Source sits above your cameras and updates when the selected episode changes. The local overlay can be blank until you select an investigation.'),
+   element('p',{},'Use the same PC for Studio and OBS. The local bridge is disabled on the published site.')
+  ]));
+ }
+ function renderSettings(){
+  const cue=element('input',{type:'checkbox',checked:settings.showCues,'aria-label':'Show host script cues'});
+  const recap=element('input',{type:'checkbox',checked:settings.showRecap,'aria-label':'Show evidence recap on recording desk'});
+  const apply=()=>{settings={showCues:cue.checked,showRecap:recap.checked};saveSettings();render();};
+  root.append(section('Recording desk preferences',[
+   element('p',{},'These options change your Studio control desk, not your recorded video. You can change them without starting an episode.'),
+   element('label',{className:'studio-setting'},[cue,element('span',{},'Show speaking/script cues on Recording Desk')]),
+   element('label',{className:'studio-setting'},[recap,element('span',{},'Show the full testing recap during recording')]),
+   button('Save Studio preferences',{variant:'primary',onClick:apply})
+  ]));
+  root.append(section('Current connection details',[
+   labelValue('OBS graphics','Local transparent Browser Source'),
+   labelValue('OBS address',OBS_URL),
+   labelValue('Draft storage','This browser, separated by signed-in user and workspace'),
+   labelValue('Recording control','OBS handles recording and cameras. Studio does not start or stop OBS.'),
+   element('p',{},'Planned, not yet available: scene-switching integration, remotely synced drafts, automatic clip timestamps, and actual viewer vote collection.')
+  ]));
+ }
+ function renderCreate(){
+  const nextNumber=episodes.reduce((n,e)=>Math.max(n,e.number||0),0)+1;
+  const num=input({type:'number',min:1,max:999999,value:String(Math.min(nextNumber,999999)),'aria-label':'Mystery number'});
+  const type=select(ITEM_TYPES.map(v=>({value:v,label:v.replace('-',' ')})),{label:'Item type',value:'ring'});
+  type.setAttribute('aria-label','Item type');
+  const title=textBox('','Item title',120);
+  root.append(section('Create a new investigation',[
+   element('p',{},'Only create one when you have an item to prepare. Browse the other Studio areas at any time.'),
+   field('Mystery number',num),field('Item type',type),field('Item title',title),
+   row([
+    button('Create investigation',{variant:'primary',onClick:create}),
+    button('Cancel',{onClick:()=>{mode='home';render();}})
+   ])
+  ]));
  }
  function renderPreparation(){
   const names=['1 · Item and story','2 · Testing plan','3 · Before we begin'];
@@ -135,7 +233,7 @@ export function createInvestigationStudio(){
  }
  function renderDesk(){
   root.append(section('ON AIR · Host controls',[
-   element('p',{className:'studio-cue'},CUES[episode.stage-1]),
+   ...(settings.showCues?[element('p',{className:'studio-cue'},CUES[episode.stage-1])]:[]),
    element('p',{},'Stage '+episode.stage+' of 8 — '+INVESTIGATION_STAGES[episode.stage-1]),
    row([
     button('← Previous',{disabled:episode.stage===1,onClick:()=>stageTo(episode.stage-1)}),
@@ -179,7 +277,7 @@ export function createInvestigationStudio(){
   ]));
   const summary=element('ol',{className:'studio-summary'});
   for(const t of episode.tests)summary.append(element('li',{},t.label+' — '+t.status+(t.reading?' · '+t.reading:'')));
-  root.append(section('Evidence recap',[summary]));
+  if(settings.showRecap)root.append(section('Evidence recap',[summary]));
  }
  function renderComparison(){
   const side=episode.stage===3?'initialAssessment':'finalAssessment';
@@ -208,10 +306,10 @@ export function createInvestigationStudio(){
  }
  function disconnect(){
   if(scope)void fetch('/merchant/studio-live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clear:true})}).catch(()=>{});
-  episode=null;episodes=[];scope=null;mode='prepare';render();
+  episode=null;episodes=[];scope=null;mode='home';render();
  }
  return Object.freeze({node:root,connect(value){
-  scope={userId:value.userId,workspaceId:value.workspaceId};episode=null;episodes=[];mode='prepare';prepStep=0;
+  scope={userId:value.userId,workspaceId:value.workspaceId};episode=null;episodes=[];mode='home';prepStep=0;settings={showCues:true,showRecap:true};
   try{
    const saved=localStorage.getItem(scopedKey());
    const parsed=saved?JSON.parse(saved):[];
@@ -222,6 +320,7 @@ export function createInvestigationStudio(){
    }
    episode=episodes[0]||null;
   }catch{}
+  try{const savedSettings=JSON.parse(localStorage.getItem(settingsKey())||'null');if(savedSettings&&typeof savedSettings==='object'){settings.showCues=savedSettings.showCues!==false;settings.showRecap=savedSettings.showRecap!==false;}}catch{}
   render();if(episode)void sendOverlay();
  },disconnect,dispose(){disconnect();root.replaceChildren();}});
 }
