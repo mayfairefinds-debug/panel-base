@@ -16,7 +16,7 @@ export const TEST_CATALOG=Object.freeze([
   {id:'acid',label:'Precious-metal acid test (optional, destructive)',applies:['ring','necklace','bracelet','brooch','other'],measures:'Reaction of tested metal surface; requires safety precautions'}
 ]);
 const ITEM_TYPES=new Set(['ring','necklace','bracelet','brooch','loose-stone','other']);
-const RESULT_TYPES=new Set(['not-tested','observation','supports','contradicts','inconclusive','not-applicable']);
+const RESULT_TYPES=new Set(['not-tested','observation','supports','contradicts','inconclusive','unavailable','not-applicable']);
 const str=(v,max=500)=>String(v??'').trim().slice(0,max);
 const number=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max?v:null;
 export function newInvestigation({number:episodeNumber=1,itemType='ring',title='',itemId=null}={}){
@@ -58,7 +58,7 @@ export function addClipMarker(episode,{label='',atSeconds=0,stage=episode.stage}
 export function evidenceCounts(episode){
  const counts={tested:0,supports:0,contradicts:0,inconclusive:0};
  for(const test of episode.tests){
-  if(!['not-tested','not-applicable'].includes(test.status))counts.tested++;
+  if(!['not-tested','unavailable','not-applicable'].includes(test.status))counts.tested++;
   if(test.status in counts)counts[test.status]++;
  }
  return counts;
