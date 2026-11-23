@@ -28,7 +28,7 @@ export function createStudioBridge(){
    current={
     title:short(o.title,80),subtitle:short(o.subtitle,120),stage,scene:['mystery','bench','evidence','verdict'].includes(o.scene)?o.scene:'mystery',
     stageLabel:short(o.stageLabel,80),
-    display:{logo:o.display?.logo!==false,title:o.display?.title!==false,details:o.display?.details!==false,scene:['auto','mystery','bench','evidence','verdict'].includes(o.display?.scene)?o.display.scene:'auto'},
+    display:{logo:o.display?.logo!==false,title:o.display?.title!==false,details:o.display?.details!==false,scene:['auto','mystery','bench','evidence','verdict'].includes(o.display?.scene)?o.display.scene:'auto',brand:['finds','fire','plain'].includes(o.display?.brand)?o.display.brand:'finds'},
     test:o.test&&typeof o.test==='object'?{
      label:short(o.test.label,100),reading:short(o.test.reading,80),
      unit:short(o.test.unit,30),observation:short(o.test.observation,240)
