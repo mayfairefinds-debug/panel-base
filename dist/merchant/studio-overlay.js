@@ -9,7 +9,8 @@ async function refresh(){
   if(rev===revision)return;revision=rev;
   const display=o.display||{};
   el('overlay').dataset.scene=display.scene&&display.scene!=='auto'?display.scene:o.scene||'mystery';
-  el('brand').hidden=display.logo===false;
+  el('brand').hidden=display.logo===false||display.brand==='plain';
+  el('brand-name').textContent=display.brand==='fire'?'MAYFAIRE FIRE · STUDIO':'MAYFAIRE FINDS · STUDIO';
   el('case').hidden=display.title===false;
   el('bottom').hidden=display.details===false;
   el('case').textContent=o.title||'STUDIO';
