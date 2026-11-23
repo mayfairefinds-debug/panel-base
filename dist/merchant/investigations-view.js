@@ -6,7 +6,6 @@ import {newInvestigation,INVESTIGATION_STAGES} from './investigation-episode.js'
 const types=['ring','necklace','bracelet','brooch','loose-stone','other'];
 const typeOptions=types.map(value=>({value,label:value.replace('-',' ')}));
 const row=nodes=>stack(nodes,{direction:'row',className:'studio-actions'});
-const fieldText=(label,value='')=>field(label,input({value:String(value||''),'aria-label':label,maxLength:2000}));
 export function createInvestigationsView({source,onSelected=()=>{}}){
  const root=element('section',{className:'merchant-investigations','aria-label':'Investigation library'});
  let search='',sort='updated',showTemplates=false,editing=null,busy=false;const status=element('output',{'aria-live':'polite'});
@@ -17,13 +16,14 @@ export function createInvestigationsView({source,onSelected=()=>{}}){
   const state=source.state;
   root.replaceChildren(element('header',{className:'studio-library-head'},[
    element('strong',{},'Investigations'),
-   button('Refresh',{onClick:()=>action(()=>source.load())})
+   button('↻',{title:'Reload from Supabase','aria-label':'Refresh investigations',onClick:()=>void source.load()})
   ]));
   const q=input({type:'search',value:search,placeholder:'Search mysteries and templates','aria-label':'Search investigations'});
   q.addEventListener('input',()=>{search=q.value;renderList();});
   const order=select([{value:'updated',label:'Recently updated'},{value:'name',label:'Name A–Z'},{value:'episode',label:'Episode number'}],{label:'Sort investigations',value:sort,onChange:()=>{sort=order.value;renderList();}});
-  const tabs=row([button('Investigations',{'aria-pressed':!showTemplates,onClick:()=>{showTemplates=false;editing=null;render();}}),button('Templates',{'aria-pressed':showTemplates,onClick:()=>{showTemplates=true;editing=null;render();}})]);
-  root.append(q,field('Sort',order),tabs);
+  const category=select([{value:'episodes',label:'Investigations'},{value:'templates',label:'Saved templates'}],{label:'Library category',value:showTemplates?'templates':'episodes'});
+  category.addEventListener('change',()=>{showTemplates=category.value==='templates';editing=null;render();});
+  root.append(q,row([category,order]));
   const list=element('div',{className:'studio-library-list'});root.append(list);
   function renderList(){
    const current=source.state;
@@ -33,29 +33,49 @@ export function createInvestigationsView({source,onSelected=()=>{}}){
    else values.sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
    list.replaceChildren(...values.map(r=>{
     const selected=current.selectedId===r.id;
-    return element('article',{className:'studio-library-row','data-selected':selected?'true':'false'},[
-     button((r.is_template?'◇ ':'#'+String(r.episode?.number||1).padStart(3,'0')+' · ')+r.title,{onClick:()=>{if(r.is_template){editing={kind:'from-template',record:r};render();}else{source.select(r.id);editing=null;update();}}}),
-     element('small',{},r.item_type+' · '+new Date(r.updated_at).toLocaleDateString()),
-     row([
-      button('Edit',{onClick:()=>{editing={kind:'edit',record:r};render();}}),
-      ...(r.is_template?[button('Use template',{onClick:()=>{editing={kind:'from-template',record:r};render();}})]:[
-       button('Save as template',{onClick:()=>action(()=>source.write({...r,episode:clone(r.episode),title:r.title+' template'},{isTemplate:true}))})
-      ])
-     ])
-    ]);
+    const item=element('details',{className:'studio-library-row','data-selected':selected?'true':'false'});
+    const number=r.is_template?'◇':('#'+String(r.episode?.number||1).padStart(3,'0'));
+    const count=(r.episode?.tests||[]).filter(t=>!['not-tested','not-applicable'].includes(t.status)).length;
+    item.append(element('summary',{},[
+     element('span',{className:'studio-library-number'},number),
+     element('span',{className:'studio-library-name'},r.title),
+     element('small',{},r.is_template?'Template':count+' tests · '+(r.episode?.stage||1)+'/8')
+    ]));
+    const actions=select([{value:'',label:'Choose action…'},
+      ...(r.is_template?[{value:'use',label:'Create from template'}]:[{value:'select',label:selected?'Selected for Studio':'Use in Studio'},{value:'template',label:'Save as template'}]),
+      {value:'edit',label:'Edit details'},{value:'delete',label:'Delete permanently'}
+    ],{label:'Actions for '+r.title,value:''});
+    actions.addEventListener('change',()=>{
+     const op=actions.value;actions.value='';
+     if(op==='select'){source.select(r.id);editing=null;update();}
+     if(op==='use'||op==='edit'){editing={kind:op==='use'?'from-template':'edit',record:r};render();}
+     if(op==='template')action(()=>source.write({...r,episode:clone(r.episode),title:r.title+' template'},{isTemplate:true}));
+     if(op==='delete'&&confirm('Delete '+r.title+'? This cannot be undone.'))action(()=>source.remove(r.id));
+    });
+    item.append(element('div',{className:'studio-library-detail'},[
+     element('small',{},r.item_type.replaceAll('-',' ')+' · Updated '+new Date(r.updated_at).toLocaleDateString()),
+     element('p',{},(r.episode?.claim||'No opening claim yet').slice(0,240)),
+     actions
+    ]));
+    return item;
    }));
    if(!values.length)list.append(element('p',{},current.phase==='loading'?'Loading from Supabase…':current.error||'No matching records. Use + below to add one.'));
   }
   renderList();
   if(editing)renderEditor(editing);
-  root.append(element('footer',{className:'studio-library-footer'},[
-   button('+ New investigation',{variant:'primary',onClick:()=>{editing={kind:'new'};render();}}),
-   button('+ From template',{onClick:()=>{showTemplates=true;editing=null;render();}})
-  ]),status);
+  const addMenu=select([{value:'',label:'+ Add…'},{value:'new',label:'New investigation'},{value:'template',label:'Create from saved template'}],{label:'Add to investigations',value:''});
+  addMenu.addEventListener('change',()=>{
+   if(addMenu.value==='new'){editing={kind:'new'};render();}
+   if(addMenu.value==='template'){showTemplates=true;editing=null;render();}
+  });
+  root.append(element('footer',{className:'studio-library-footer'},addMenu),status);
+  if(editing){list.hidden=true;root.querySelector('[aria-label="Edit investigation"]')?.scrollIntoView({block:'start'});}
+
  }
  function renderEditor(entry){
   const existing=entry.record,template=entry.kind==='from-template';
-  const initial=existing?.episode?clone(existing.episode):newInvestigation();
+  const nextNumber=source.state.rows.reduce((m,r)=>Math.max(m,r.is_template?0:r.episode?.number||0),0)+1;
+  const initial=existing?.episode?clone(existing.episode):newInvestigation({number:Math.min(nextNumber,999999)});
   if(template){initial.id=crypto.randomUUID();initial.number=source.state.rows.reduce((m,r)=>Math.max(m,r.is_template?0:r.episode?.number||0),0)+1;initial.stage=1;initial.clips=[];initial.activeTestId=initial.tests?.[0]?.id||null;initial.tests=(initial.tests||[]).map(t=>({...t,status:t.status==='not-applicable'?'not-applicable':'not-tested',reading:'',observation:'',hypothesis:''}));initial.finalAssessment={identity:'',valueRange:'',confidence:'',sources:[]};}
   const title=input({value:template?'':existing?.title||initial.title,required:true,maxLength:150,'aria-label':'Investigation title'});
   const type=select(typeOptions,{label:'Jewelry type',value:initial.itemType});
@@ -95,6 +115,7 @@ export function createInvestigationsView({source,onSelected=()=>{}}){
    await source.write({title:title.value,episode,sort_order:existing?.sort_order||0},{id:entry.kind==='edit'?existing.id:null,isTemplate:entry.kind==='edit'?existing.is_template:false});
   });});
   root.append(form);
+  form.scrollIntoView({block:'nearest'});
  }
  return Object.freeze({node:root,update,connect(){update();},disconnect(){editing=null;search='';render();},dispose(){root.replaceChildren();}});
 }
