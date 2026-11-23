@@ -2,7 +2,7 @@
 
 Next architecture: [Universal Auction Hold](MARKETPLACE-ARCHITECTURE.md) belongs to central inventory across selling events, with required competing-channel confirmations. This is accepted direction; the existing planning/read-only connector behavior below does not yet reserve stock or confirm cross-marketplace readiness.
 
-Shows is real account-scoped planning capability in `/merchant.html`, opened from the Shows navigation button. It migrates Right2Inv's show board into existing Base panels, native controls and lists. Studio is deliberately later; there is no simulated broadcasting, Whatnot event creation or platform reservation here.
+Shows is real account-scoped planning capability in `/merchant.html`, opened from the Shows navigation button. It migrates Right2Inv's show board into existing Base panels, native controls and lists. Studio is a separate visual OBS graphics editor and investigation workflow; Shows remains a Whatnot/eBay running-order planner, not a broadcast control or reservation system. See [Investigation Studio](INVESTIGATION-STUDIO.md).
 
 ## Trigger, result and layers
 
