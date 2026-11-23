@@ -5,9 +5,9 @@ import {CANVAS,TYPES,SCENES,SCENE_NAMES,defaultLayout,sanitizeLayout,addElement,
 
 const OBS_URL='http://127.0.0.1:4173/merchant/studio-overlay.html';
 const numberField=(name,value,min,max)=>field(name,input({type:'number',min,max,step:1,value:String(value),'aria-label':name}));
-export function createStudioControl({source,onOpenInvestigations=()=>{},onOpenHost=()=>{}}){
+export function createStudioControl({source,client,onOpenInvestigations=()=>{},onOpenHost=()=>{}}){
  const root=element('section',{className:'merchant-studio-editor','aria-label':'Visual Studio overlay editor'});
- let scope=null,layout=defaultLayout(),selected=null,mode='edit',brand='finds',sending=false;
+ let scope=null,layout=defaultLayout(),selected=null,mode='edit',brand='finds',saveTimer=null,loadingGeneration=0;
  const notice=element('output',{'aria-live':'polite',className:'studio-status'});
  const key=()=>scope?'studio-overlay-layout-v1:'+scope.userId+':'+scope.workspaceId:null;
  const brandKey=()=>scope?'studio-overlay-brand-v1:'+scope.userId+':'+scope.workspaceId:null;
@@ -25,8 +25,16 @@ export function createStudioControl({source,onOpenInvestigations=()=>{},onOpenHo
   }catch{if(own===seq)notice.textContent='Saved locally. OBS bridge unavailable on this host.';}
  }
  function publish(){
-  if(scope)try{localStorage.setItem(key(),JSON.stringify(layout));localStorage.setItem(brandKey(),brand);}catch{notice.textContent='Unable to persist layout in this browser.';}
+  if(scope)try{localStorage.setItem(key(),JSON.stringify(layout));localStorage.setItem(brandKey(),brand);}catch{notice.textContent='Unable to cache layout in this browser.';}
   clearTimeout(pending);pending=setTimeout(()=>void broadcast(),100);
+  clearTimeout(saveTimer);saveTimer=setTimeout(()=>void saveRemote(),650);
+ }
+ async function saveRemote(){
+  if(!scope||!client)return;
+  const snapshot={layout:structuredClone(layout),brand},target={...scope};
+  try{await client.call('/studio/layout',{...target,method:'PUT',body:{config:snapshot}});
+   if(scope?.workspaceId===target.workspaceId)notice.textContent='Layout saved to Supabase.';
+  }catch(error){if(scope?.workspaceId===target.workspaceId)notice.textContent='Layout cached locally. Supabase save failed: '+error.message;}
  }
  function alterElement(id,patch,{renderAll=true}={}){
   layout=sanitizeLayout({...layout,scenes:{...layout.scenes,[layout.activeScene]:active().map(w=>w.id===id?{...w,...patch}:w)}});
@@ -152,9 +160,18 @@ export function createStudioControl({source,onOpenInvestigations=()=>{},onOpenHo
   root.append(toolbar,tabs,shell,footer);
  }
  return Object.freeze({
-  node:root,connect(value){scope={userId:value.userId,workspaceId:value.workspaceId};selected=null;try{layout=sanitizeLayout(JSON.parse(localStorage.getItem(key())));brand=localStorage.getItem(brandKey())||'finds';}catch{layout=defaultLayout();}render();void broadcast();},
+  node:root,connect(value){
+   clearTimeout(saveTimer);const token=++loadingGeneration;
+   scope={userId:value.userId,workspaceId:value.workspaceId,accessToken:value.accessToken};selected=null;
+   try{layout=sanitizeLayout(JSON.parse(localStorage.getItem(key())));brand=localStorage.getItem(brandKey())||'finds';}catch{layout=defaultLayout();}
+   render();void broadcast();
+   void client?.call('/studio/layout',{...scope}).then(result=>{
+    if(token!==loadingGeneration||!scope)return;
+    if(result.config?.layout){layout=sanitizeLayout(result.config.layout);brand=result.config.brand||'finds';selected=null;render();void broadcast();}
+   }).catch(error=>{if(token===loadingGeneration)notice.textContent='Using locally cached layout: '+error.message;});
+  },
   update(){render();void broadcast();},
-  disconnect(){clearTimeout(pending);scope=null;selected=null;layout=defaultLayout();root.replaceChildren();},
-  dispose(){clearTimeout(pending);scope=null;root.replaceChildren();}
+  disconnect(){loadingGeneration++;clearTimeout(pending);clearTimeout(saveTimer);scope=null;selected=null;layout=defaultLayout();root.replaceChildren();},
+  dispose(){loadingGeneration++;clearTimeout(pending);clearTimeout(saveTimer);scope=null;root.replaceChildren();}
  });
 }
