@@ -210,3 +210,29 @@
 .merchant-studio-control .studio-actions,.merchant-investigations .studio-actions{display:flex;gap:6px;flex-wrap:wrap}
 .merchant-studio-control .studio-actions button{min-height:42px}
 .merchant-host-information .studio-cue{font-size:1.1rem;line-height:1.5}
+
+/* Overlay editor: a visual workspace, not a vertically stacked form. */
+.merchant-studio-editor{display:grid;grid-template-rows:auto auto minmax(370px,1fr) auto;gap:8px;height:100%;min-height:580px;min-width:0}
+.merchant-studio-editor .studio-editor-toolbar,.merchant-studio-editor .studio-editor-actions,.merchant-studio-editor .studio-scene-tabs,.merchant-studio-editor .studio-editor-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.merchant-studio-editor .studio-editor-toolbar{justify-content:space-between}
+.merchant-studio-editor .studio-editor-toolbar strong{font-size:15px}
+.merchant-studio-editor .studio-editor-actions button,.merchant-studio-editor .studio-scene-tabs button,.merchant-studio-editor .studio-editor-footer button{min-height:30px;font-size:12px}
+.merchant-studio-editor .studio-editor-shell{display:grid;grid-template-columns:minmax(125px,175px) minmax(0,1fr) minmax(150px,205px);gap:8px;min-height:0}
+.merchant-studio-editor .studio-palette,.merchant-studio-editor .studio-inspector{display:flex;flex-direction:column;gap:8px;min-width:0;overflow:auto;max-height:70dvh;background:var(--surface);border:1px solid var(--line);padding:10px}
+.merchant-studio-editor .studio-palette button{text-align:left;font-size:12px;padding:8px;min-height:30px}
+.merchant-studio-editor .studio-palette small{font-size:11px;color:var(--muted)}
+.merchant-studio-editor .studio-canvas-stage{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.merchant-studio-editor .studio-canvas-stage>small{text-align:center;color:var(--muted);font-size:10px}
+.merchant-studio-editor .studio-edit-canvas{width:100%;user-select:none;touch-action:none}
+.merchant-studio-editor .studio-edit-widget{position:absolute;display:flex;align-items:center;justify-content:flex-start;padding:1%;overflow:visible;background:rgba(8,29,29,.83);color:#eee2c8;border:1px solid #a57e4c;border-left:3px solid #a57e4c;cursor:grab;touch-action:none;box-sizing:border-box}
+.merchant-studio-editor .studio-edit-widget[data-selected=true]{outline:2px solid #e5b261;outline-offset:1px}
+.merchant-studio-editor .studio-widget-content{font-size:clamp(8px,1.4vw,25px);line-height:1.15;overflow:hidden;word-break:break-word}
+.merchant-studio-editor .studio-widget-resize{position:absolute;bottom:-2px;right:-2px;background:#b58c58;color:#081a1b;width:18px;height:18px;display:grid;place-items:center;cursor:nwse-resize;font-size:12px;touch-action:none}
+.merchant-studio-editor .studio-inspector h3{font-size:14px;margin:2px 0}
+.merchant-studio-editor .studio-inspector [data-ui=field]{display:grid;gap:3px;font-size:11px}
+.merchant-studio-editor .studio-inspector input,.merchant-studio-editor .studio-inspector select{max-width:100%;min-width:0}
+.merchant-studio-editor .studio-property-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.merchant-studio-editor .studio-setting{display:flex;align-items:center;gap:7px;font-size:12px}
+.merchant-studio-editor .studio-editor-footer{justify-content:flex-end}
+@container panel (max-width:740px){.merchant-studio-editor .studio-editor-shell{grid-template-columns:110px minmax(0,1fr)}.merchant-studio-editor .studio-inspector{grid-column:1/-1;max-height:220px}.merchant-studio-editor .studio-palette{max-height:460px}}
+@media(max-width:650px){.merchant-studio-editor .studio-editor-shell{grid-template-columns:1fr}.merchant-studio-editor .studio-palette{flex-direction:row;flex-wrap:wrap;max-height:130px}.merchant-studio-editor .studio-palette button{flex:0 0 auto}.merchant-studio-editor .studio-inspector{max-height:240px}}
