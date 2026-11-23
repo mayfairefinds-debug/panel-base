@@ -257,7 +257,17 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     investigationsView=createInvestigationsView({source:investigationSource,onSelected:()=>{}});
     studioView=createStudioControl({source:investigationSource,onOpenInvestigations:openInvestigations,onOpenHost:openHost});
     hostView=createHostInformation({source:investigationSource});
-    investigationPanel.append(investigationsView.node);studioPanel.append(studioView.node);hostPanel.append(hostView.node);
+    const makePinAction=panel=>{
+      const control=button('Pin open',{onClick:()=>{
+        const pinned=panel.toggleAttribute('pinned');
+        if(pinned){panel.hidden=false;panel.setAttribute('open','');}
+        control.textContent=pinned?'Unpin':'Pin open';
+      }});
+      return control;
+    };
+    investigationPanel.append(makePinAction(investigationPanel),investigationsView.node);
+    studioPanel.append(studioView.node);
+    hostPanel.append(makePinAction(hostPanel),hostView.node);
     showsSource=createShowsSource({client:workflowClient,sharedInventory:true,refreshInventory:()=>source.refresh(),isVisible:()=>!showsPanel.hidden,onChange:state=>{showsView?.update(state);inventory?.refreshTargets?.();}});
     showsView=createShowsView({source:showsSource,loadThumbnail,onOpenInventory:()=>open(inventoryPanel),resolveDrop:event=>handoff.resolve(event),onInspect:item=>inspectContext({id:item.id,kind:'inventory',item},{reason:'activate'})});
     whatnotShows=createWhatnotShowsView({client:workflowClient,onPlan:show=>showsView.openWhatnotShow(show)});
