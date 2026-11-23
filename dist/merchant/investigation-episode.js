@@ -30,7 +30,7 @@ export function newInvestigation({number:episodeNumber=1,itemType='ring',title='
   initialAssessment:{identity:'',valueRange:'',confidence:'',sources:[]},
   finalAssessment:{identity:'',valueRange:'',confidence:'',sources:[]},
   hypotheses:[],notes:'',tests:TEST_CATALOG.filter(t=>t.applies.includes(itemType)).map(t=>({
-   id:t.id,label:t.label,measures:t.measures,status:'not-tested',reading:'',unit:'',observation:'',hypothesis:'',safetyNote:''
+   id:t.id,label:t.label,measures:t.measures,status:'not-tested',reading:'',unit:'',conditions:'',reference:'',observation:'',interpretation:'',hypothesis:'',confidence:'',followUp:'',safetyNote:''
   })),
   poll:{question:'Real, Fake, or Who Knows?',choices:['Real','Fake','Who Knows?'],votesHidden:true,results:null},
   clips:[],nextMystery:''
@@ -45,7 +45,7 @@ export function recordTest(episode,id,change){
  if(!target)throw Error('Unknown test.');
  if(change.status!==undefined&&!RESULT_TYPES.has(change.status))throw Error('Invalid result status.');
  const patch={};
- for(const key of ['status','reading','unit','observation','hypothesis','safetyNote']){
+ for(const key of ['status','reading','unit','conditions','reference','observation','interpretation','hypothesis','confidence','followUp','safetyNote']){
   if(change[key]!==undefined)patch[key]=key==='status'?change[key]:str(change[key],2000);
  }
  return {...episode,activeTestId:id,tests:episode.tests.map(t=>t.id===id?{...t,...patch}:t)};
