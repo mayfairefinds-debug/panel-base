@@ -255,7 +255,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
   if(workflowClient){
     investigationSource=createInvestigationSource({client:workflowClient,onChange:()=>{investigationsView?.update();studioView?.update();hostView?.update();}});
     investigationsView=createInvestigationsView({source:investigationSource,onSelected:()=>{}});
-    studioView=createStudioControl({source:investigationSource,onOpenInvestigations:openInvestigations,onOpenHost:openHost});
+    studioView=createStudioControl({source:investigationSource,client:workflowClient,onOpenInvestigations:openInvestigations,onOpenHost:openHost});
     hostView=createHostInformation({source:investigationSource});
     const makePinAction=panel=>{
       const control=button('Pin open',{onClick:()=>{
