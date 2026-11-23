@@ -71,3 +71,7 @@ The application now separates **Prepare** from **Recording desk** rather than fo
 Display behavior: stages 1–3 use the mystery layout; 4–5 use bench; 6–7 evidence; 8 verdict. This changes which transparent panels are shown, not the OBS scene itself. For camera changes, OBS remains in charge.
 
 Current limitations: One browser-local draft per workspace (creating another replaces it after confirmation), no cross-device sync, no inventory picker, no captured vote totals, and no guaranteed persistence of the in-memory OBS feed after restart. On live/published hosts the overlay endpoint is disabled. Run actual camera/OBS acceptance before merging.
+
+## Episode library
+
+Studio stores multiple locally saved episode drafts per signed-in user/workspace (up to 250 loaded from the browser). The selector switches episodes, and **Create another mystery** opens a fresh template without deleting the earlier one. A previous one-draft local save is read as a legacy fallback. This is browser-local and does not yet synchronize across devices or save to Supabase. Because draft records may contain personal preparation notes, the OBS bridge receives only the stage-specific allowlisted presentation fields. No automatic external publication or product pricing updates occur.
