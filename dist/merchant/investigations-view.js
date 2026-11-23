@@ -76,7 +76,7 @@ export function createInvestigationsView({source,onSelected=()=>{}}){
   const existing=entry.record,template=entry.kind==='from-template';
   const nextNumber=source.state.rows.reduce((m,r)=>Math.max(m,r.is_template?0:r.episode?.number||0),0)+1;
   const initial=existing?.episode?clone(existing.episode):newInvestigation({number:Math.min(nextNumber,999999)});
-  if(template){initial.id=crypto.randomUUID();initial.number=source.state.rows.reduce((m,r)=>Math.max(m,r.is_template?0:r.episode?.number||0),0)+1;initial.stage=1;initial.clips=[];initial.activeTestId=initial.tests?.[0]?.id||null;initial.tests=(initial.tests||[]).map(t=>({...t,status:t.status==='not-applicable'?'not-applicable':'not-tested',reading:'',observation:'',hypothesis:''}));initial.finalAssessment={identity:'',valueRange:'',confidence:'',sources:[]};}
+  if(template){initial.id=crypto.randomUUID();initial.number=source.state.rows.reduce((m,r)=>Math.max(m,r.is_template?0:r.episode?.number||0),0)+1;initial.stage=1;initial.clips=[];initial.activeTestId=initial.tests?.[0]?.id||null;initial.tests=(initial.tests||[]).map(t=>({...t,status:t.status==='not-applicable'?'not-applicable':'not-tested',reading:'',unit:'',conditions:'',reference:'',observation:'',interpretation:'',hypothesis:'',confidence:'',followUp:''}));initial.finalAssessment={identity:'',valueRange:'',confidence:'',sources:[]};}
   const title=input({value:template?'':existing?.title||initial.title,required:true,maxLength:150,'aria-label':'Investigation title'});
   const type=select(typeOptions,{label:'Jewelry type',value:initial.itemType});
   const num=input({type:'number',min:1,max:999999,value:String(initial.number||1),'aria-label':'Episode number'});
