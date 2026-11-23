@@ -158,3 +158,24 @@
 .merchant-publication-progress{max-height:120px;overflow:auto}
 
 .merchant-queue-approval{flex-wrap:wrap}.merchant-queue [data-approval-message]{display:flex;flex-wrap:wrap;gap:4px;max-width:30ch;white-space:normal;font-size:11px;line-height:1.4}.merchant-queue [data-approval-message] progress{width:72px;height:6px;accent-color:var(--accent)}
+
+
+/* Investigation Studio: preparation wizard + readable, low-distraction recording desk. */
+.merchant-investigation-studio{display:grid;gap:14px;min-width:0;max-width:100%;padding-bottom:20px}
+.merchant-investigation-studio .studio-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.merchant-investigation-studio .studio-header strong{font-size:1.1rem;letter-spacing:.035em}
+.merchant-investigation-studio .studio-header p{margin:4px 0;color:var(--muted)}
+.merchant-investigation-studio .studio-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.merchant-investigation-studio .studio-actions button{min-height:42px;flex:1 1 130px}
+.merchant-investigation-studio .studio-card{border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:12px;min-width:0}
+.merchant-investigation-studio .studio-card h3{margin:0;font-size:1.05rem}
+.merchant-investigation-studio .studio-card p{margin:0;overflow-wrap:anywhere}
+.merchant-investigation-studio .studio-card [data-ui=field]{display:grid;gap:5px;min-width:0}
+.merchant-investigation-studio input:not([type=checkbox]),.merchant-investigation-studio select,.merchant-investigation-studio textarea{max-width:100%;width:100%;box-sizing:border-box;min-height:38px}
+.merchant-investigation-studio .studio-test-list{display:grid;gap:8px}
+.merchant-investigation-studio .studio-test-option{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
+.merchant-investigation-studio .studio-test-option small{display:block;color:var(--muted);margin-top:4px}
+.merchant-investigation-studio .studio-cue{font-size:clamp(1.15rem,2vw,1.5rem);line-height:1.45;font-weight:600;max-width:65ch}
+.merchant-investigation-studio .studio-summary{margin:0;padding-left:24px;display:grid;gap:7px}
+.merchant-investigation-studio .studio-status{font-size:.85rem;color:var(--muted);min-height:1.2em}
+@media(max-width:700px){.merchant-investigation-studio .studio-card{padding:12px}.merchant-investigation-studio .studio-actions button{flex:1 1 100%}}
