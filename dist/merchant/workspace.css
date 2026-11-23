@@ -265,7 +265,7 @@
 
 /* Matching visual fidelity inside the Studio canvas. */
 .merchant-studio-editor .studio-edit-widget{background:linear-gradient(120deg,#09252ae8,#122f34d8);color:#f2e1c4;border:1px solid #caa46c;box-shadow:0 4px 12px #0007;font-family:Georgia,serif}
-.merchant-studio-editor .studio-edit-widget[data-type=frame]{border:0;box-shadow:none;background:url('/merchant/brand/antique-frame.svg') center/100% 100% no-repeat;pointer-events:auto}
+.merchant-studio-editor .studio-edit-widget[data-type=frame]{border:0;box-shadow:none;background:url('/merchant/brand/antique-frame.svg') center/100% 100% no-repeat;pointer-events:none}
 .merchant-studio-editor .studio-edit-widget[data-type=frame] .studio-widget-content,.merchant-studio-editor .studio-edit-widget[data-type=emblem] .studio-widget-content{display:none}
 .merchant-studio-editor .studio-edit-widget[data-type=emblem]{border:0;background:url('/merchant/brand/treasure-mark.svg') center/contain no-repeat;box-shadow:none}
 .merchant-studio-editor .studio-edit-widget[data-type=brand]{padding-left:min(17%,60px);background:linear-gradient(90deg,#0d3235,#0b2227e8)}
@@ -303,3 +303,20 @@
 .merchant-investigations .studio-library-editor .studio-test-option{display:flex;align-items:start;gap:7px;font-size:11px}
 .merchant-investigations .studio-library-editor .studio-test-option small{display:block;color:var(--muted);margin-top:2px}
 .merchant-investigations .studio-library-editor [data-ui=field] label{font-size:11px;color:var(--muted)}
+
+/* Host desk: readable cue first; optional details don't dominate the flyout. */
+.merchant-host-information{gap:10px;font-size:12px}
+.merchant-host-information .studio-host-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.merchant-host-information .studio-host-heading strong{font:600 16px Georgia,serif}
+.merchant-host-information .studio-host-heading small{color:var(--muted)}
+.merchant-host-information .studio-host-cue{display:grid;gap:6px;background:linear-gradient(135deg,#0e3335,#0b2428);border-left:3px solid #bc9256;border-radius:5px;padding:13px;color:#f5e7d0}
+.merchant-host-information .studio-host-cue small{color:#d5b782;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.merchant-host-information .studio-host-cue p{margin:0;line-height:1.5;font:500 15px/1.5 Georgia,serif}
+.merchant-host-information>details{border:1px solid var(--line);border-radius:6px;padding:9px;min-width:0;display:block}
+.merchant-host-information>details summary{cursor:pointer;font-weight:600;padding:3px 0}
+.merchant-host-information>details[open]{display:grid;gap:9px}
+.merchant-host-information>details [data-ui=field]{display:grid;gap:3px}
+.merchant-host-information input,.merchant-host-information textarea,.merchant-host-information select{min-height:32px;max-width:100%;box-sizing:border-box}
+.merchant-host-information .studio-host-test-form,.merchant-host-information .studio-host-clip-form{display:grid;gap:8px;margin-top:9px}
+.merchant-host-information .studio-host-evidence-total{color:var(--muted);margin:0;font-size:11px}
+.merchant-host-information button{min-height:30px}
