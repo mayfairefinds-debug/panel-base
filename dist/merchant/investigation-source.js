@@ -26,7 +26,7 @@ export function createInvestigationSource({client,onChange=()=>{}}){
   select(id){if(id!==null&&!rows.some(r=>r.id===id&&!r.is_template))throw Error('Investigation not found.');selectedId=id;notify();},
   load,write,remove,
   async create({itemType='ring',number=1,title=''}={}){return write(newInvestigation({itemType,number,title}));},
-  async fromTemplate(record,{number=1,title=''}={}){const episode=structuredClone(record.episode);episode.id=crypto.randomUUID();episode.number=number;episode.title=title||episode.title||record.title;episode.stage=1;episode.clips=[];episode.tests=(episode.tests||[]).map(t=>({...t,status:t.status==='not-applicable'?'not-applicable':'not-tested',reading:'',observation:'',hypothesis:''}));episode.finalAssessment={identity:'',valueRange:'',confidence:'',sources:[]};return write(episode);},
+  async fromTemplate(record,{number=1,title=''}={}){const episode=structuredClone(record.episode);episode.id=crypto.randomUUID();episode.number=number;episode.title=title||episode.title||record.title;episode.stage=1;episode.clips=[];episode.tests=(episode.tests||[]).map(t=>({...t,status:t.status==='not-applicable'?'not-applicable':'not-tested',reading:'',unit:'',conditions:'',reference:'',observation:'',interpretation:'',hypothesis:'',confidence:'',followUp:''}));episode.finalAssessment={identity:'',valueRange:'',confidence:'',sources:[]};return write(episode);},
   dispose(){generation++;scope=null;rows=[];selectedId=null;}
  });
 }
