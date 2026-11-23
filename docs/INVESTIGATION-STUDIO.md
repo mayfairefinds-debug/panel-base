@@ -89,3 +89,29 @@ Opening Studio now lands on **Overview**, regardless of whether any episodes hav
 
 Acceptance checks: opening Studio with an empty workspace must display Overview without asking to create anything; all four exploration areas remain navigable; changing preferences should persist after reload; preview should not force a new episode; existing episode controls remain reachable; switching workspaces must isolate episodes and preferences.
 
+
+## Current architecture — separate dockable panels (supersedes earlier combined wizard)
+
+- **Investigations** (`merchant-investigations`): left PanelBase flyout, resize/pin/dock with the native PanelBase controls. Its searchable, sortable list includes a bottom **+ New investigation** and **+ From template**. An investigation includes item background, claims, testing lineup, notes, assessments and stage. **Save as template** makes a reusable, workspace-scoped Supabase record; using one resets test results and the final assessment.
+- **Studio · Production** (`merchant-investigation-studio`): the main panel opens straight to a 16:9 OBS overlay preview and control surface. Branding/title/info-panel visibility toggles, graphic layout override, Copy OBS URL, and current stage controls are here. There is no forced show-creation flow.
+- **Host information** (`merchant-host-information`): separate right PanelBase flyout for speaking cues, private notes, current test observations and before/after evidence. Future transcript tools belong in this side panel, not the production preview. Current transcripts are *not* captured automatically.
+- **Shows**: original Whatnot/eBay running-order planning remains entirely separate.
+
+## Supabase persistence
+
+Merchant's Corner stores investigation records in `public.studio_investigations`, created by applied migration `20261123014107_studio_investigations_library.sql`. Additional applied migration `20261123014422_studio_investigation_protect_scope.sql` prevents direct authenticated client updates to ownership and workspace columns. Workspace-member RLS covers SELECT, INSERT, UPDATE and DELETE, and the Merchant backend routes `GET/POST/PUT/DELETE /api/merchant/studio/investigations` through the authenticated session and workspace authorization. No direct public table API is exposed to anonymous visitors.
+
+The former browser-local wizard is no longer mounted. Existing browser drafts are **not automatically migrated to Supabase**; users should preserve any important old drafts for manual import. This matters if someone tested the previous draft UI before switching branches.
+
+The local OBS overlay remains an in-memory, bounded presentation-only bridge, not an authoritative record. Studio sends an allowlisted projection derived from the selected Supabase investigation. It does not transmit raw private notes, full episode contents, credentials or inventory data.
+
+## Acceptance checks needed on user's computer
+
+1. Studio opens its preview without an investigation.
+2. Investigations opens as a left flyout and can be pinned open with PanelBase's existing pin/dock controls; Host information opens separately on the right.
+3. Create, save, reload, search, sort, save as template and create from template. Test results should not be copied into fresh episodes.
+4. Open an episode, edit an assessment or test in a side panel and confirm it persists after browser refresh and is visible in a second authenticated session.
+5. Stage and graphic-display toggles update the OBS Browser Source. Verify stage differences and settings persistence.
+6. Verify signed-out and second-workspace users cannot access the first workspace's investigations.
+7. Run `npm run check`, `npm test` and browser interaction checks on the feature branch, then evaluate any regressions before merging.
+
