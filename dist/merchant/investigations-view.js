@@ -63,14 +63,35 @@ export function createInvestigationsView({source,onSelected=()=>{}}){
   const claim=input({value:initial.claim||'','aria-label':'What is the claim?',maxLength:500});
   const notes=element('textarea',{'aria-label':'Preparation notes',rows:3,maxLength:6000});notes.value=initial.notes||'';
   const stage=select(INVESTIGATION_STAGES.map((name,i)=>({value:String(i+1),label:name})),{label:'Current stage',value:String(initial.stage||1)});
+  const beforeId=input({value:initial.initialAssessment?.identity||'','aria-label':'Opening identification',maxLength:300});
+  const beforeValue=input({value:initial.initialAssessment?.valueRange||'','aria-label':'Opening price estimate',maxLength:300});
+  const afterId=input({value:initial.finalAssessment?.identity||'','aria-label':'Final identification',maxLength:300});
+  const afterValue=input({value:initial.finalAssessment?.valueRange||'','aria-label':'Final price estimate',maxLength:300});
+  const tests=element('div',{className:'studio-test-list'});
+  const enabledTests=[];
+  for(const t of initial.tests||[]){
+   const check=element('input',{type:'checkbox',checked:t.status!=='not-applicable','aria-label':'Include '+t.label});
+   enabledTests.push([t,check]);
+   tests.append(element('label',{className:'studio-test-option'},[check,element('span',{},[element('strong',{},t.label),element('small',{},t.measures)])]));
+  }
+  const assessment=element('details',{},[
+   element('summary',{},'Opening and final assessments'),
+   field('Opening identification',beforeId),field('Opening price estimate',beforeValue),
+   field('Final identification',afterId),field('Final price estimate',afterValue)
+  ]);
+  const testSettings=element('details',{},[
+   element('summary',{},'Tests included in the investigation'),
+   element('p',{},'Unchecked tools stay in the record but are excluded from the current show.'),
+   tests
+  ]);
   const form=element('form',{className:'studio-library-editor','aria-label':'Edit investigation'},[
    element('h3',{},entry.kind==='new'?'New investigation':template?'Create from template':'Edit investigation'),
    field('Investigation title',title),field('Jewelry type',type),field('Episode number',num),
-   field('Starting claim',claim),field('Preparation notes',notes),field('Current stage',stage),
+   field('Starting claim',claim),field('Preparation notes',notes),field('Current stage',stage),assessment,testSettings,
    row([button('Save to Supabase',{variant:'primary',type:'submit'}),button('Cancel',{onClick:()=>{editing=null;render();}})])
   ]);
   form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;action(async()=>{
-   const episode={...initial,itemType:type.value,number:Number(num.value),title:title.value,claim:claim.value,notes:notes.value,stage:Number(stage.value)};
+   const episode={...initial,itemType:type.value,number:Number(num.value),title:title.value,claim:claim.value,notes:notes.value,stage:Number(stage.value),initialAssessment:{...initial.initialAssessment,identity:beforeId.value,valueRange:beforeValue.value},finalAssessment:{...initial.finalAssessment,identity:afterId.value,valueRange:afterValue.value},tests:enabledTests.map(([test,checkbox])=>({...test,status:checkbox.checked?(test.status==='not-applicable'?'not-tested':test.status):'not-applicable'}))};
    await source.write({title:title.value,episode,sort_order:existing?.sort_order||0},{id:entry.kind==='edit'?existing.id:null,isTemplate:entry.kind==='edit'?existing.is_template:false});
   });});
   root.append(form);
