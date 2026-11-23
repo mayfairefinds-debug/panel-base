@@ -9,7 +9,8 @@ export function createInvestigationStudio(){
  const status=element('output',{'aria-live':'polite'});
  let episode=null,scope=null;
  function storeKey(){return scope?`merchant-studio-draft-v1:${scope.userId}:${scope.workspaceId}`:null;}
- function save(){const key=storeKey();if(!key||!episode)return;try{localStorage.setItem(key,JSON.stringify(episode));status.textContent='Draft saved on this device.';}catch{status.textContent='Local save unavailable; keep the editor open.';}}
+ async function broadcast(){try{const response=await fetch('/merchant/studio-live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(episode?{overlay:episodeOverlay(episode)}:{clear:true})});if(!response.ok)throw Error('Local Studio bridge unavailable');}catch{status.textContent='Draft saved; OBS live overlay is unavailable on this host.';}}
+ function save(){const key=storeKey();if(!key||!episode)return;try{localStorage.setItem(key,JSON.stringify(episode));status.textContent='Draft saved on this device.';void broadcast();}catch{status.textContent='Local save unavailable; keep the editor open.';}}
  function update(patch){episode={...episode,...patch};save();render();}
  function render(){
   root.replaceChildren();if(!scope){root.append(element('p',{},'Select your workspace to edit a private investigation draft.'));return;}
@@ -57,7 +58,7 @@ export function createInvestigationStudio(){
   }
   const markerName=input({value:'','aria-label':'Clip description'}),markerSeconds=input({type:'number',value:'0',min:0,max:86400,'aria-label':'Seconds into recording'});
   assessment.append(element('h3',{},'Recording markers'),field('Clip note',markerName),field('Seconds since start',markerSeconds),button('Mark clip',{onClick:()=>{try{episode=addClipMarker(episode,{label:markerName.value,atSeconds:Number(markerSeconds.value)});save();render();}catch(error){status.textContent=error.message;}}}),element('p',{},`${episode.clips.length} clip markers recorded`));
-  root.append(assessment,button('Copy OBS overlay data',{onClick:()=>navigator.clipboard?.writeText(JSON.stringify(episodeOverlay(episode),null,2)).then(()=>status.textContent='Presentation data copied.').catch(()=>status.textContent='Clipboard unavailable.')}),status);
+  root.append(assessment,element('p',{},'OBS Browser Source: http://127.0.0.1:4173/merchant/studio-overlay.html (1920 × 1080, transparent). Updates appear as you save tests and switch stages.'),button('Copy OBS overlay URL',{onClick:()=>navigator.clipboard?.writeText('http://127.0.0.1:4173/merchant/studio-overlay.html')}),button('Copy OBS overlay data',{onClick:()=>navigator.clipboard?.writeText(JSON.stringify(episodeOverlay(episode),null,2)).then(()=>status.textContent='Presentation data copied.').catch(()=>status.textContent='Clipboard unavailable.')}),status);
  }
- return Object.freeze({node:root,connect(value){scope={userId:value.userId,workspaceId:value.workspaceId};episode=null;try{const saved=localStorage.getItem(storeKey());if(saved){const parsed=JSON.parse(saved);if(parsed?.schemaVersion===1&&Array.isArray(parsed.tests)&&Number.isInteger(parsed.stage)&&parsed.stage>=1&&parsed.stage<=8)episode=parsed;}}catch{}render();},disconnect(){scope=null;episode=null;render();},dispose(){scope=null;episode=null;root.replaceChildren();}});
+ return Object.freeze({node:root,connect(value){scope={userId:value.userId,workspaceId:value.workspaceId};episode=null;try{const saved=localStorage.getItem(storeKey());if(saved){const parsed=JSON.parse(saved);if(parsed?.schemaVersion===1&&Array.isArray(parsed.tests)&&Number.isInteger(parsed.stage)&&parsed.stage>=1&&parsed.stage<=8)episode=parsed;}}catch{}render();if(episode)void broadcast();},disconnect(){if(scope)void fetch('/merchant/studio-live',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({clear:true})}).catch(()=>{});scope=null;episode=null;render();},dispose(){scope=null;episode=null;root.replaceChildren();}});
 }
