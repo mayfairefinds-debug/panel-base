@@ -4,34 +4,40 @@ export const SCENE_NAMES={mystery:'Mystery',bench:'Testing bench',evidence:'Evid
 export const TYPES={
  brand:'Brand',stage:'Stage title',case:'Mystery number',item:'Item name',
  test:'Active test',evidence:'Evidence summary',poll:'Audience prediction',
- compare:'Before / after',text:'Text label',box:'Decoration panel'
+ compare:'Before / after',text:'Text label',box:'Decoration panel',frame:'Antique border',emblem:'Treasure emblem',tagline:'Show motto'
 };
 export const SCENES=['mystery','bench','evidence','verdict'];
 const base=(id,type,x,y,w,h,extra={})=>({id,type,x,y,w,h,z:1,visible:true,text:'',...extra});
 export function defaultLayout(){
  return {version:1,activeScene:'mystery',scenes:{
   mystery:[
+   base('frame','frame',0,0,1920,1080,{z:0}),
    base('brand','brand',55,46,650,80),
    base('stage','stage',55,142,820,80),
    base('case','case',1495,65,360,98),
-   base('poll','poll',430,830,1060,155)
+   base('poll','poll',430,830,1060,155),
+   base('tagline','tagline',590,1010,740,46)
   ],
   bench:[
+   base('frame','frame',0,0,1920,1080,{z:0}),
    base('brand','brand',55,46,650,80),
    base('stage','stage',55,142,820,80),
    base('test','test',65,822,890,190)
   ],
   evidence:[
+   base('frame','frame',0,0,1920,1080,{z:0}),
    base('brand','brand',55,46,650,80),
    base('stage','stage',55,142,820,80),
    base('evidence','evidence',65,813,820,200),
    base('compare','compare',1010,804,830,225)
   ],
   verdict:[
+   base('frame','frame',0,0,1920,1080,{z:0}),
    base('brand','brand',55,46,650,80),
    base('case','case',1495,65,360,98),
    base('stage','stage',420,300,1080,130),
-   base('poll','poll',420,790,1080,160)
+   base('poll','poll',420,790,1080,160),
+   base('tagline','tagline',460,1000,1000,50)
   ]
  }};
 }
@@ -68,6 +74,9 @@ export function addElement(layout,scene,type){
 }
 export function elementLabel(e,live){
  switch(e.type){
+  case 'frame':return '';
+  case 'emblem':return '';
+  case 'tagline':return 'We’re not here to be right. We’re here to find out.';
   case 'brand':return live?.display?.brand==='fire'?'MAYFAIRE FIRE':live?.display?.brand==='plain'?'STUDIO':'MAYFAIRE FINDS';
   case 'stage':return live?.stageLabel||'Show stage';
   case 'case':return live?.title||'MYSTERY #001';
