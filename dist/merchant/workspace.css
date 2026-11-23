@@ -272,3 +272,34 @@
 .merchant-studio-editor .studio-edit-widget[data-type=brand]::before{content:'';position:absolute;left:3%;top:9%;height:82%;aspect-ratio:1;background:url('/merchant/brand/treasure-mark.svg') center/contain no-repeat}
 .merchant-studio-editor .studio-edit-widget[data-type=tagline]{background:transparent;border:0;box-shadow:none;color:#e8c590;justify-content:center;text-align:center;font-style:italic}
 .merchant-studio-editor .studio-edit-widget[data-type=box]{background:#15333878;border:1px solid #bb9259}
+
+/* Compact readable investigation library: one summary per record, details on demand. */
+.merchant-investigations{gap:9px}
+.merchant-investigations .studio-library-head{padding:2px 0 8px;border-bottom:1px solid var(--line)}
+.merchant-investigations .studio-library-head strong{font:600 14px Georgia,serif;letter-spacing:.04em}
+.merchant-investigations .studio-library-head button{min-height:24px;padding:2px 8px;border:0;background:transparent}
+.merchant-investigations [type=search]{width:100%;min-width:0;padding:9px 11px}
+.merchant-investigations>[data-ui=stack]{display:flex;gap:6px;min-width:0}
+.merchant-investigations>[data-ui=stack]>select{flex:1 1 0;min-width:0;max-width:100%;font-size:11px}
+.merchant-investigations .studio-library-list{max-height:min(66dvh,750px);gap:5px;scrollbar-gutter:stable}
+.merchant-investigations details.studio-library-row{display:block;min-width:0;padding:0;border-radius:8px;background:var(--surface);overflow:visible}
+.merchant-investigations .studio-library-row[data-selected=true]{border-left:3px solid #b18b54}
+.merchant-investigations .studio-library-row summary{display:flex;align-items:center;gap:7px;padding:10px 8px;cursor:pointer;list-style-position:inside}
+.merchant-investigations .studio-library-row summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.merchant-investigations .studio-library-row summary::marker{color:#b38c54}
+.merchant-investigations .studio-library-number{font:600 11px Georgia,serif;color:#b58e57;white-space:nowrap}
+.merchant-investigations .studio-library-name{font-size:12px;font-weight:600;overflow-wrap:anywhere;flex:1;min-width:0}
+.merchant-investigations .studio-library-row summary small{font-size:10px;color:var(--muted);white-space:nowrap}
+.merchant-investigations .studio-library-detail{border-top:1px solid var(--line);display:grid;gap:8px;padding:8px 10px 12px}
+.merchant-investigations .studio-library-detail p{font-size:11px;line-height:1.45;margin:0;color:var(--muted)}
+.merchant-investigations .studio-library-detail select{min-height:30px;width:100%;font-size:11px}
+.merchant-investigations .studio-library-footer{background:var(--surface);border-top:1px solid var(--line);padding:9px 0 0;bottom:0}
+.merchant-investigations .studio-library-footer>select{width:100%;min-height:36px;border-color:#b48c58}
+.merchant-investigations .studio-library-editor{padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);gap:10px}
+.merchant-investigations .studio-library-editor h3{font:600 16px Georgia,serif;margin:0}
+.merchant-investigations .studio-library-editor>details{border:1px solid var(--line);padding:9px;border-radius:7px;display:grid;gap:8px}
+.merchant-investigations .studio-library-editor>details>summary{cursor:pointer}
+.merchant-investigations .studio-library-editor .studio-test-list{display:grid;gap:6px}
+.merchant-investigations .studio-library-editor .studio-test-option{display:flex;align-items:start;gap:7px;font-size:11px}
+.merchant-investigations .studio-library-editor .studio-test-option small{display:block;color:var(--muted);margin-top:2px}
+.merchant-investigations .studio-library-editor [data-ui=field] label{font-size:11px;color:var(--muted)}
