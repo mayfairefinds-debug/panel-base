@@ -61,9 +61,13 @@ export function createStudioControl({source,client,onOpenInvestigations=()=>{},o
   const palette=element('aside',{className:'studio-palette'},[
    element('strong',{},'ELEMENTS'),
    element('small',{},'Click to add. Drag elements on the canvas to position them.'),
-   ...Object.entries(TYPES).map(([type,label])=>button('+ '+label,{onClick:()=>{
-    layout=addElement(layout,layout.activeScene,type);selected=active().at(-1).id;publish();render();
-   },disabled:mode!=='edit'}))
+   ...Object.entries(TYPES).map(([type,label])=>button('+ '+label,{
+    draggable:mode==='edit',
+    onDragStart:event=>{if(mode==='edit')event.dataTransfer.setData('application/x-studio-widget',type);},
+    onClick:()=>{
+     layout=addElement(layout,layout.activeScene,type);selected=active().at(-1).id;publish();render();
+    },disabled:mode!=='edit'
+   }))
   ]);
   const stage=element('div',{className:'studio-canvas-stage'});
   const canvas=element('div',{className:'studio-edit-canvas',role:'region','aria-label':'Drag and resize OBS overlay elements'});
@@ -73,6 +77,20 @@ export function createStudioControl({source,client,onOpenInvestigations=()=>{},o
   canvas.style.overflow='hidden';
   canvas.style.background='linear-gradient(145deg,#09191b,#1a3234)';
   canvas.style.border='1px solid #627371';
+  canvas.addEventListener('dragover',event=>{if(mode==='edit'&&event.dataTransfer.types.includes('application/x-studio-widget'))event.preventDefault();});
+  canvas.addEventListener('drop',event=>{
+   if(mode!=='edit')return;
+   const type=event.dataTransfer.getData('application/x-studio-widget');
+   if(!Object.hasOwn(TYPES,type))return;
+   event.preventDefault();
+   const rect=canvas.getBoundingClientRect();
+   layout=addElement(layout,layout.activeScene,type);
+   const latest=active().at(-1);
+   const x=(event.clientX-rect.left)/rect.width*CANVAS.width-latest.w/2;
+   const y=(event.clientY-rect.top)/rect.height*CANVAS.height-latest.h/2;
+   layout=sanitizeLayout({...layout,scenes:{...layout.scenes,[layout.activeScene]:active().map(w=>w.id===latest.id?{...w,x,y}:w)}});
+   selected=latest.id;publish();render();
+  });
   const live=currentLive();
   for(const widget of [...active()].sort((a,b)=>a.z-b.z)){
    const wrapper=element('div',{className:'studio-edit-widget','data-selected':widget.id===selected?'true':'false',role:'button',tabIndex:0,'aria-label':TYPES[widget.type]});
