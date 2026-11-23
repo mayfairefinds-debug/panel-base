@@ -26,14 +26,15 @@ export function createStudioBridge(){
    const o=payload.overlay;
    const stage=Number.isInteger(o.stage)&&o.stage>=1&&o.stage<=8?o.stage:0;
    current={
-    title:short(o.title,80),subtitle:short(o.subtitle,120),stage,
+    title:short(o.title,80),subtitle:short(o.subtitle,120),stage,scene:['mystery','bench','evidence','verdict'].includes(o.scene)?o.scene:'mystery',
     stageLabel:short(o.stageLabel,80),
     test:o.test&&typeof o.test==='object'?{
      label:short(o.test.label,100),reading:short(o.test.reading,80),
      unit:short(o.test.unit,30),observation:short(o.test.observation,240)
     }:null,
-    evidence:Object.fromEntries(['tested','supports','contradicts','inconclusive'].map(key=>[key,safeCount(o.evidence?.[key])])),
-    poll:{question:short(o.poll?.question,120),choices:Array.isArray(o.poll?.choices)?o.poll.choices.slice(0,3).map(x=>short(x,50)):[],votesHidden:o.poll?.votesHidden!==false}
+    evidence:o.evidence&&typeof o.evidence==='object'?Object.fromEntries(['tested','supports','contradicts','inconclusive'].map(key=>[key,safeCount(o.evidence?.[key])])):null,
+    comparison:o.comparison&&typeof o.comparison==='object'?{before:short(o.comparison.before,120),beforeValue:short(o.comparison.beforeValue,120),after:short(o.comparison.after,120),afterValue:short(o.comparison.afterValue,120)}:null,
+    poll:o.poll&&typeof o.poll==='object'?{question:short(o.poll.question,120),choices:Array.isArray(o.poll.choices)?o.poll.choices.slice(0,3).map(x=>short(x,50)):[],votesHidden:o.poll.votesHidden!==false}:null
    };
    revision++;json(res,200,{revision});
   })().catch(()=>{if(!res.headersSent)json(res,400,{error:'Invalid request'});});
