@@ -7,7 +7,11 @@ async function refresh(){
   if(!response.ok)throw Error('Disconnected');
   const {overlay:o,revision:rev}=await response.json();
   if(rev===revision)return;revision=rev;
-  el('overlay').dataset.scene=o.scene||'mystery';
+  const display=o.display||{};
+  el('overlay').dataset.scene=display.scene&&display.scene!=='auto'?display.scene:o.scene||'mystery';
+  el('brand').hidden=display.logo===false;
+  el('case').hidden=display.title===false;
+  el('bottom').hidden=display.details===false;
   el('case').textContent=o.title||'STUDIO';
   el('stage').textContent=o.stageLabel||'Ready for an investigation';
   const test=o.test,comparison=o.comparison,poll=o.poll,evidence=o.evidence;
