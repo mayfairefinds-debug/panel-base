@@ -65,11 +65,21 @@ export function evidenceCounts(episode){
 }
 export function episodeOverlay(episode){
  const active=episode.tests.find(t=>t.id===episode.activeTestId)??episode.tests[0]??null;
+ const stage=episode.stage;
+ const scene=stage<=3?'mystery':stage<=5?'bench':stage<=7?'evidence':'verdict';
+ const initial=episode.initialAssessment||{},final=episode.finalAssessment||{};
+ const comparison=stage===7?{
+  before:initial.identity||'Unknown',beforeValue:initial.valueRange||'Not estimated',
+  after:final.identity||'Unknown',afterValue:final.valueRange||'Not estimated'
+ }:null;
  return {
   title:`Mystery #${String(episode.number).padStart(3,'0')}`,
-  subtitle:episode.title||episode.itemType,stage:episode.stage,
-  stageLabel:INVESTIGATION_STAGES[episode.stage-1],
-  test:active?{label:active.label,reading:active.reading,unit:active.unit,observation:active.observation}:null,
-  evidence:evidenceCounts(episode),poll:episode.poll
+  subtitle:episode.title||episode.itemType,stage,scene,
+  stageLabel:INVESTIGATION_STAGES[stage-1],
+  test:stage>=4&&stage<=6&&active?{label:active.label,reading:active.reading,unit:active.unit,observation:active.observation}:null,
+  evidence:stage>=6?evidenceCounts(episode):null,
+  comparison,poll:(stage===3||stage===8)?{
+   question:episode.poll.question,choices:episode.poll.choices,votesHidden:episode.poll.votesHidden
+  }:null
  };
 }
