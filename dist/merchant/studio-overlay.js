@@ -7,13 +7,30 @@ async function refresh(){
   if(!response.ok)throw Error('Disconnected');
   const {overlay:o,revision:rev}=await response.json();
   if(rev===revision)return;revision=rev;
+  el('overlay').dataset.scene=o.scene||'mystery';
   el('case').textContent=o.title||'STUDIO';
   el('stage').textContent=o.stageLabel||'Ready for an investigation';
-  el('test-label').textContent=o.test?.label||'Current test';
-  el('reading').textContent=[o.test?.reading,o.test?.unit].filter(Boolean).join(' ')||o.subtitle||'Waiting for Studio';
-  el('observation').textContent=o.test?.observation||'';
-  el('evidence').textContent=`${o.evidence?.tested||0} tested · ${o.evidence?.inconclusive||0} inconclusive`;
-  el('poll').textContent=o.poll?.votesHidden?'Prediction poll: results hidden':'Prediction poll: reveal enabled';
+  const test=o.test,comparison=o.comparison,poll=o.poll,evidence=o.evidence;
+  el('test-panel').hidden=!test;
+  el('evidence-panel').hidden=!(evidence||comparison||poll);
+  if(test){
+   el('test-label').textContent=test.label||'Current test';
+   el('reading').textContent=[test.reading,test.unit].filter(Boolean).join(' ')||o.subtitle||'Not tested yet';
+   el('observation').textContent=test.observation||'';
+  }
+  if(comparison){
+   el('evidence-label').textContent='Before → After';
+   el('evidence').textContent=(comparison.before||'Unknown')+' → '+(comparison.after||'Unknown');
+   el('poll').textContent=(comparison.beforeValue||'')+' / '+(comparison.afterValue||'');
+  }else if(evidence){
+   el('evidence-label').textContent='Evidence recap';
+   el('evidence').textContent=(evidence.tested||0)+' tests recorded · '+(evidence.inconclusive||0)+' inconclusive';
+   el('poll').textContent='';
+  }else if(poll){
+   el('evidence-label').textContent=poll.votesHidden?'Your prediction':'Audience prediction';
+   el('evidence').textContent=(poll.choices||[]).join(' · ');
+   el('poll').textContent=poll.votesHidden?'Results hidden — explain your reasoning':'Reveal enabled (no vote tally connected)';
+  }
  }catch{el('stage').textContent='Studio disconnected';}
 }
 await refresh();setInterval(refresh,500);
