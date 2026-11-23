@@ -115,3 +115,32 @@ The local OBS overlay remains an in-memory, bounded presentation-only bridge, no
 6. Verify signed-out and second-workspace users cannot access the first workspace's investigations.
 7. Run `npm run check`, `npm test` and browser interaction checks on the feature branch, then evaluate any regressions before merging.
 
+
+## Visual overlay editor — PanelBase-style canvas
+
+The Studio main panel is now a three-part editor, **not a scrolling setup page**:
+
+- **Left palette:** draggable live widgets (MayFaire brand, stage, mystery number, item title, active test, evidence, poll, before/after, free text, decoration).
+- **Middle canvas:** exact 1920×1080 logical coordinate system, scaled responsively in the editor. Drag elements into place, drag the lower-right handle to resize, use arrow keys for fine positioning, select elements directly.
+- **Right inspector:** properties of selected widget: X/Y, width/height, visibility, custom label text, layer depth, duplicate and delete.
+- **Top tabs:** four separately designed visual graphic scenes: Mystery, Bench, Evidence and Verdict. These are OBS overlay *layouts*, not OBS scene-collection controls. Each retains its own element positions.
+- **Bottom:** Reset current scene and Push live.
+
+The transparent OBS browser source now renders the same element layout from the saved scene, using text-only fields from a presentation projection. The legacy fixed overlay remains as a fallback when no layout has been pushed. Opening Studio without a selected investigation shows the layout editor and standby fields.
+
+### Persistence and scope
+
+Layouts are cached immediately in localStorage and asynchronously saved per workspace to Supabase via authenticated `GET/PUT /api/merchant/studio/layout`. The backend validates geometry and restricts writes to members of the active workspace. The migration `20261123015623_studio_overlay_workspace_layouts.sql` has been applied and is committed to this branch. Reloading loads the server's saved layout when present, falling back to the local cache if offline. This initial implementation uses last-write-wins for simultaneous editors in one workspace; it does **not** offer collaborative presence/conflict resolution yet.
+
+### Not built yet
+
+Actual OBS WebSocket scene switching, file/image uploads, uploaded logo assets, audio mixing, transitions/animation, stream event alerts, embedding video in the browser source, and transcript automation are not part of this commit. The composition still runs above ordinary OBS camera sources.
+
+### Required local validation
+
+- `npm run check`, `npm test`, and `node --test tests/studio-layout.test.mjs tests/studio-bridge.test.mjs`
+- Open Studio with no selected episode and verify palette and canvas visible.
+- Drag a widget from the palette, move, resize, modify properties, show/hide, duplicate, re-layer and delete.
+- Switch all four scenes; verify independent layouts and OBS browser-source refresh.
+- Reload page, confirm persistence in Supabase, then sign in on a second device and verify same workspace scene data.
+- Check different-workspace isolation and sign-out clears private drafts and editor state.
