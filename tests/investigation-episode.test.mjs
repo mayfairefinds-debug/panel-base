@@ -30,3 +30,30 @@ test('overlay projection contains no hidden assessment changes',()=>{
  assert.equal(view.stageLabel,'Run and record tests');
  assert.equal(e.clips.length,1);
 });
+
+test('OBS projection shows relevant graphics without leaking premature assessments',()=>{
+ const initial=newInvestigation({number:55,itemType:'ring',title:'Mystery ring'});
+ initial.initialAssessment.identity='Possible gold';
+ initial.initialAssessment.valueRange='$30–$100';
+ initial.finalAssessment.identity='Not confirmed';
+ initial.finalAssessment.valueRange='Unknown';
+ let view=episodeOverlay(initial);
+ assert.equal(view.scene,'mystery');
+ assert.equal(view.test,null);
+ assert.equal(view.comparison,null);
+ assert.equal(view.evidence,null);
+ assert.equal(JSON.stringify(view).includes('Possible gold'),false);
+ view=episodeOverlay(setStage(initial,5));
+ assert.equal(view.scene,'bench');
+ assert.equal(view.test.label,'Visual and hallmark inspection');
+ assert.equal(view.comparison,null);
+ view=episodeOverlay(setStage(initial,7));
+ assert.equal(view.scene,'evidence');
+ assert.equal(view.comparison.before,'Possible gold');
+ assert.equal(view.comparison.after,'Not confirmed');
+ assert.equal(view.test,null);
+ view=episodeOverlay(setStage(initial,8));
+ assert.equal(view.scene,'verdict');
+ assert.equal(view.comparison,null);
+ assert.ok(view.poll);
+});
