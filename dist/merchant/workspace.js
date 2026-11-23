@@ -158,7 +158,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     element('strong',{},'Merchant’s Square'),
     ...(workflowClient?[button('Add inventory',{onClick:()=>{open(intakePanel,{focus:false});open(inputPanel);}}),button('Queue',{onClick:()=>{activeList='merchant-queue';open(queuePanel);queueView?.showPending();}})]:[]),
     button('Inventory',{onClick:()=>{activeList='merchant-inventory';open(inventoryPanel);}}),
-    ...(workflowClient?[button('Shows',{onClick:()=>{activeList='merchant-shows';open(showsPanel);whatnotShows?.loadAvailable();}}),button('Studio',{onClick:()=>{activeList='merchant-investigation-studio';open(studioPanel);}}),button('Investigations',{onClick:()=>open(investigationPanel);})]:[]),toolButton,
+    ...(workflowClient?[button('Shows',{onClick:()=>{activeList='merchant-shows';open(showsPanel);whatnotShows?.loadAvailable();}}),button('Studio',{onClick:()=>{activeList='merchant-investigation-studio';open(studioPanel);}}),button('Investigations',{onClick:()=>open(investigationPanel)})]:[]),toolButton,
   ],{direction:'row',className:'merchant-nav'}),toolsMenu.node);
 
 
