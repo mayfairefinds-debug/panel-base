@@ -179,3 +179,13 @@
 .merchant-investigation-studio .studio-summary{margin:0;padding-left:24px;display:grid;gap:7px}
 .merchant-investigation-studio .studio-status{font-size:.85rem;color:var(--muted);min-height:1.2em}
 @media(max-width:700px){.merchant-investigation-studio .studio-card{padding:12px}.merchant-investigation-studio .studio-actions button{flex:1 1 100%}}
+
+/* Studio is navigable before any episode exists. */
+.merchant-investigation-studio .studio-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.merchant-investigation-studio .studio-tabs button{min-height:36px}
+.merchant-investigation-studio .studio-library{display:grid;gap:10px;min-width:0}
+.merchant-investigation-studio .studio-library-item{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius)}
+.merchant-investigation-studio .studio-library-item strong,.merchant-investigation-studio .studio-library-item small{overflow-wrap:anywhere}
+.merchant-investigation-studio .studio-library-item small{color:var(--muted);line-height:1.5}
+.merchant-investigation-studio .studio-setting{display:flex;align-items:center;gap:12px;min-height:40px}
+.merchant-investigation-studio .studio-obs-frame{width:100%;height:auto;aspect-ratio:16/9;min-height:180px;border:1px solid var(--line);background:linear-gradient(135deg,#071619,#13292c);border-radius:var(--radius)}
