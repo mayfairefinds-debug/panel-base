@@ -1,3 +1,4 @@
+import {CANVAS,elementLabel,sanitizeLayout} from './studio-layout.js';
 // OBS Browser Source has a separate browser profile; sync via the local host, not localStorage.
 const el=id=>document.getElementById(id);
 let revision=-1;
@@ -8,6 +9,26 @@ async function refresh(){
   const {overlay:o,revision:rev}=await response.json();
   if(rev===revision)return;revision=rev;
   const display=o.display||{};
+  const layer=el('studio-dynamic-layer');
+  if(o.layout?.version===1){
+   const layout=sanitizeLayout(o.layout);
+   const widgets=layout.scenes[layout.activeScene]||[];
+   const content=[];
+   for(const widget of [...widgets].sort((a,b)=>a.z-b.z)){
+    if(!widget.visible)continue;
+    const w=document.createElement('div');
+    w.className='live-widget';w.dataset.type=widget.type;
+    w.textContent=elementLabel(widget,o);
+    w.style.left=widget.x/CANVAS.width*100+'%';w.style.top=widget.y/CANVAS.height*100+'%';
+    w.style.width=widget.w/CANVAS.width*100+'%';w.style.height=widget.h/CANVAS.height*100+'%';
+    w.style.zIndex=String(widget.z+1);
+    content.push(w);
+   }
+   layer.replaceChildren(...content);layer.hidden=false;
+   el('brand').hidden=true;el('case').hidden=true;el('bottom').hidden=true;
+   return;
+  }
+  layer.hidden=true;layer.replaceChildren();
   el('overlay').dataset.scene=display.scene&&display.scene!=='auto'?display.scene:o.scene||'mystery';
   el('brand').hidden=display.logo===false||display.brand==='plain';
   el('brand-name').textContent=display.brand==='fire'?'MAYFAIRE FIRE · STUDIO':'MAYFAIRE FINDS · STUDIO';
