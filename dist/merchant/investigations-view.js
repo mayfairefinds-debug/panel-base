@@ -35,7 +35,7 @@ export function createInvestigationsView({source,onSelected=()=>{}}){
     const selected=current.selectedId===r.id;
     const item=element('details',{className:'studio-library-row','data-selected':selected?'true':'false'});
     const number=r.is_template?'◇':('#'+String(r.episode?.number||1).padStart(3,'0'));
-    const count=(r.episode?.tests||[]).filter(t=>!['not-tested','not-applicable'].includes(t.status)).length;
+    const count=(r.episode?.tests||[]).filter(t=>!['not-tested','not-applicable','unavailable'].includes(t.status)).length;
     item.append(element('summary',{},[
      element('span',{className:'studio-library-number'},number),
      element('span',{className:'studio-library-name'},r.title),
