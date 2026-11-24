@@ -99,3 +99,8 @@ Open Merchant's Square at `http://127.0.0.1:4173/merchant.html` on this branch a
 The lab requires a current selected workspace and is disposed on sign-out and workspace teardown. No network endpoint, token, file or product state is exposed. A browser-side identity is strictly demonstration-only and cannot authorize a remote caller; a server must independently authenticate and authorize a future MCP transport.
 
 The existing `npm test` suite verifies the capability registry with non-browser fixtures. **Browser inspection and end-to-end acceptance remain manual** until an automated browser test is added. No changes are published simply by opening or testing the lab.
+
+
+### Compact inspector presentation
+
+The local Merchant face now organizes capabilities into small groups with **icon + text action controls** and reusable PanelBase tooltips. Hovering or focusing an action explains its exact effect and whether it changes state; the bounded result area shows one requested outcome rather than a huge initial JSON document. The discover action can list all permitted operations on demand. Buttons remain keyboard-focusable with accessible labels, and tooltip listeners are disposed when the lab refreshes or the workspace is torn down. No permissions or data behavior change with this visual refinement.
