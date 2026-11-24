@@ -84,3 +84,18 @@ This file is the registry contract, not evidence that the later connections are 
 ## Verification
 
 `tests/atom-capabilities.test.mjs` covers explicit discovery, read/write policy, denied principals, native events, invalid edits, sensitive field exclusions, display source update, panel actions, lifecycle disposal and permission revocation. Real browser and remote transport acceptance tests remain outstanding.
+
+
+## Local Merchant acceptance face (this branch)
+
+Open Merchant's Square at `http://127.0.0.1:4173/merchant.html` on this branch and sign in to an authorized workspace. Choose **Tools → Atom capability lab**. This is an in-browser diagnostic face, not an MCP endpoint or remote API.
+
+- **Discover capabilities**: lists the three explicitly registered local instances and permitted operations.
+- **Read Paid each**: reads the existing input's native value; does not write it or save inventory. The input is registered only if its existing intake form is currently mounted.
+- **Read inventory count**: reads the connected catalog source's loaded row count and phase, never the item records.
+- **Read Item Viewer**: inspects the existing `base-panel` instance.
+- **Open / Close Item Viewer**: invokes that panel's real `restore()` and `close()` APIs; these are the only allowed lab mutations.
+
+The lab requires a current selected workspace and is disposed on sign-out and workspace teardown. No network endpoint, token, file or product state is exposed. A browser-side identity is strictly demonstration-only and cannot authorize a remote caller; a server must independently authenticate and authorize a future MCP transport.
+
+The existing `npm test` suite verifies the capability registry with non-browser fixtures. **Browser inspection and end-to-end acceptance remain manual** until an automated browser test is added. No changes are published simply by opening or testing the lab.
