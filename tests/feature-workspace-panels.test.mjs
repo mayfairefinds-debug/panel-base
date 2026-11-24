@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {isBaseAsset} from '../apps/panel-base/serve.mjs';
+const root=new URL('../dist/',import.meta.url);
+const read=name=>readFile(new URL(name,root),'utf8');
+
+test('PanelBase main workspace owns separate Library, Capability and Feature panels',async()=>{
+ const html=await read('index.html');
+ const app=await read('app.js');
+ const script=await read('feature-workspace.js');
+ const ids=['feature-library','feature-capabilities','feature-host'];
+ for(const id of ids){
+  assert.match(html,new RegExp('<base-panel id="'+id+'"'));
+  assert.match(html,new RegExp('data-open="'+id+'"'));
+  assert.match(app,new RegExp("'#"+id+"'"));
+ }
+ assert.match(app,/mountFeatureWorkspace\(/);
+ assert.match(script,/libraryPanel\.append\(root\)/);
+ assert.match(script,/capabilityPanel\.append\(capabilityRoot\)/);
+ assert.match(script,/featuresPanel\.append\(featureRoot\)/);
+ assert.match(script,/demoFor\(original\)/);
+ assert.match(script,/extensionDemo\(ext\)/);
+ assert.match(script,/new FeatureHost\(/);
+ assert.match(script,/new AtomCapabilityRegistry\(/);
+ assert(isBaseAsset('/feature-workspace.js'));
+});
+test('PanelBase feature surfaces use app lifecycle and existing panel workspace',async()=>{
+ const app=await read('app.js');
+ const html=await read('index.html');
+ const library=await read('feature-workspace.js');
+ assert.match(app,/featureWorkspace\.dispose\(\)/);
+ assert.match(app,/new PanelWorkspace\(workspace\)/);
+ assert.match(library,/host\.dispose\(\)/);
+ assert.match(library,/uninstall\(\)/);
+ assert.doesNotMatch(html,/iframe[^>]*feature-host-demo/i);
+});
