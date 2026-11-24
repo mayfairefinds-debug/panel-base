@@ -5,8 +5,8 @@ import { element } from '../atoms/ui.js';
 
 // Local diagnostic face only. Its principal is established by the in-page
 // authenticated workspace owner; nothing is served as a network/MCP endpoint.
-export function createAtomBridgeLab({ formHost, viewerPanel, inventorySource, isActive, showViewer }) {
-  let registered=[], registry, inventoryRecord;
+export function createAtomBridgeLab({ formHost, viewerPanel, inventorySource, isActive }) {
+  let registered=[], registry;
   const feedback=element('pre',{style:{whiteSpace:'pre-wrap',overflowWrap:'anywhere',maxHeight:'260px',overflowY:'auto'},role:'status'});
   const controls=element('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap'}});
   const root=element('section',{'aria-label':'Atom capability lab'});
@@ -58,7 +58,12 @@ export function createAtomBridgeLab({ formHost, viewerPanel, inventorySource, is
     });
     registered.push(unregInventory);
     const available=await registry.list(principal);
-    control('Discover capabilities','workspace/item_viewer','read_state');
+    controls.append(button('Discover capabilities',{onClick:async()=>{
+      if(!isActive()){reset();feedback.textContent='Choose a signed-in workspace first.';return;}
+      try{const all=await registry.list(principal);
+        feedback.textContent=JSON.stringify({discovered:all.map(item=>({id:item.id,kind:item.kind,operations:item.operations.map(op=>op.id)}))},null,2);
+      }catch{feedback.textContent='Capability discovery failed';}
+    }}));
     if(cost)control('Read Paid each','workspace/paid_each','read_state');
     control('Read inventory count','workspace/inventory_count','read_state');
     control('Read Item Viewer','workspace/item_viewer','read_state');
