@@ -7,7 +7,8 @@ Decision record: 2026-11-23. Confirmed by the owner. This is target architecture
 ```mermaid
 flowchart TD
  H[Human] --> D[Do it myself]
- H --> P[Talk to Planner]
+ H --> T[Talker — Guild conversational interface]
+ T --> P[Planner — Guild planning role]
  D --> U[PanelBase UI]
  U --> L[Library / Capability Explorer]
  U --> W[User-composed workspace]
@@ -20,7 +21,7 @@ flowchart TD
  F --> R[Data, resources and connectors]
 ```
 
-Human owns intent, decisions and composition. AI is an optional delegated route under the human, not a parallel authority or a prerequisite for PanelBase. Planner organizes intent; Guild executes delegated work. Human can switch between direct action and delegation at any point. Both routes use the same underlying operations, with appropriate authorization. Guild does not own PanelBase composition.
+Human owns intent, decisions and composition. AI is an optional delegated route under the human, not a parallel authority or a prerequisite for PanelBase. Agent Guild owns Talker, Planner, Resolver, Workers, Workshop, tickets, verification and AI progression. The human speaks to Talker, which relays to Planner; Planner proposes, Resolver enforces approved operations, and workers voluntarily claim work. Talker and Planner may share a model but retain distinct roles. See [Guild architecture](https://github.com/mayfairefinds-debug/agent-guild/blob/main/docs/ARCHITECTURE.md). Human can switch between direct action and delegation at any point. Both routes use the same underlying operations, with appropriate authorization. Guild does not own PanelBase composition.
 
 ## Library and workspace
 
@@ -41,7 +42,7 @@ Example: capturing a picture produces an image, not inherently an inventory item
 - Existing capability branch contains the registry, initial adapters, feature contract/host, Library/Capabilities/Features panels and local merchant lab.
 - Full user-authored arrangement packaging, general reusable merchant functionality extraction, authenticated MCP transport and Guild integration are incomplete. Browser acceptance is outstanding unless separately verified.
 - Investigation/studio and documentation branches are parallel to the capability branch. Preserve their work and reconcile shared files during integration. Do not treat either branch as containing the other.
-- Next: inspect existing capabilities and merchant/studio functions; map each to its actual owning service, operation, UI face and data/resource dependencies. Expose a small real function end-to-end in PanelBase using existing contracts, demonstrate the user choosing its placement and reusing its output, then expand incrementally. Avoid inventing mandatory groups or new abstractions before checking existing code.
+- Next: audit both repositories and establish a working human-directed development cycle inside PanelBase; [Development Pulse](DEVELOPMENT-PULSE.md) tracks plans and evidence. Registry, documentation and MCP exist to make small independent development tasks discoverable and executable by humans and Guild workers. Merchant/studio extraction is useful subsequent work, not the immediate priority. Avoid inventing mandatory groups or new abstractions before checking existing code.
 - Keep implementation status separate from target direction. Verify direct UI paths, saved arrangements, data reuse, lifecycle and authorization; later verify authorized AI invocation against the same operation.
 
 References: [Architecture](ARCHITECTURE.md), [Feature contract](FEATURE-CONTRACT.md), [Atom capabilities](ATOM-CAPABILITIES.md).
