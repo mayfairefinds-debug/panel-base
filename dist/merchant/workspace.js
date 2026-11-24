@@ -254,7 +254,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     showsPanel.append(whatnotShows,showsView);
   }
   updateInventory(source.state);
-  root.append(navigation, accountPanel, inventoryPanel,settingsPanel,functionsPanel, ...(workflowClient ? [intakePanel,inputPanel,viewerPanel, queuePanel, showsPanel, connectionsPanel,tokensPanel] : []));
+  root.append(navigation, accountPanel, inventoryPanel,settingsPanel,functionsPanel,capabilityPanel, ...(workflowClient ? [intakePanel,inputPanel,viewerPanel, queuePanel, showsPanel, connectionsPanel,tokensPanel] : []));
   const scopeObserver = new MutationObserver(() => {
     if(changedIds.size){clearTimeout(eventTimer);eventTimer=setTimeout(applyEvents,500);}
     inventory?.setVisible?.(!inventoryPanel.hidden&&!inventoryPanel.hasAttribute('minimized')&&(!inventoryPanel.hasAttribute('edge')||inventoryPanel.hasAttribute('open'))); 
