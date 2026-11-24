@@ -27,7 +27,7 @@ function panel(){
   append(node){children.push(node);},
   remove(){this.removed=true;},
   restore(){this.hidden=false;attrs.set('open','');},
-  close(){attrs.delete('open');},
+  close(){if(attrs.has('edge'))attrs.delete('open');else this.hidden=true;},
   dock(edge){attrs.set('edge',edge);}
  };
 }
