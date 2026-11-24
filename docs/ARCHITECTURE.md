@@ -1,5 +1,7 @@
 # Architecture
 
+**Current target direction (2026-11-23):** Read [User-owned composition direction](COMPOSABLE-WORKSPACE-DIRECTION.md) before planning structural changes. The separate Base and Merchant programs described below are the current implementation baseline, not the long-term product boundary. Merchant's Square is intended to become a composed PanelBase workspace; direct human capability discovery and optional Planner/Guild delegation share underlying operations. Preserve service ownership and security boundaries during migration.
+
 Merchant marketplace direction is recorded in [MARKETPLACE-ARCHITECTURE.md](MARKETPLACE-ARCHITECTURE.md): central application services own inventory, approval, rules, reservations and durable synchronization; marketplaces are capability-based adapters on the existing connector boundary. Etsy is the next adapter. Current Shopify stock ownership and browser-owned publication work are migration baselines, not the target architecture.
 
 Panel Base and Merchant’s Square are separate programs sharing one kit implementation. Base starts independently on port 4174; Merchant keeps its existing 4173 origin and owns all account/business services. See [PROGRAMS.md](PROGRAMS.md) for entry points, dependency guards and delivery behavior.
