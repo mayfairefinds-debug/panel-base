@@ -14,11 +14,13 @@ import {FeatureHost} from './components/feature-host.js';
  * Reuses the existing 194-entry library, demo factories and PanelBase host.
  * Does not create a second workspace, arrangement engine or independent page.
  */
-export function mountFeatureWorkspace({workspace,hostPanel,onPanelsChanged=()=>{}}){
+export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,featuresPanel,onPanelsChanged=()=>{}}){
  const entries=capabilityCatalog();
  const originals=new Map(CHECKLIST.map(item=>[item.id,item]));
  const extended=new Map(EXTENSIONS.map(item=>['extension-'+item.id,item]));
  const root=element('section',{className:'feature-workspace'});
+ const capabilityRoot=element('section',{className:'feature-workspace feature-capability-inspector'});
+ const featureRoot=element('section',{className:'feature-workspace feature-host-controls'});
  const search=input({type:'search',placeholder:'Search atoms, features or source…','aria-label':'Search PanelBase library'});
  const layer=select([{value:'all',label:'All layers'},...CHECKLIST_LAYERS.map(item=>({value:item.id,label:item.label})),{value:'extensions',label:'Extensions'}],{label:'Library layer'});
  const tally=element('small',{},String(entries.length)+' components');
@@ -106,6 +108,10 @@ export function mountFeatureWorkspace({workspace,hostPanel,onPanelsChanged=()=>{
  const previewTitle=element('h3',{},'Select an atom');
  const source=element('small');
  const status=element('p',{},'Library entries are reusable components, not automatically executable feature packages.');
+ const capabilityName=element('h3',{},'Select an atom in the Library');
+ const capabilitySource=element('p');
+ const capabilityStatus=element('p',{},'No selected component.');
+ capabilityRoot.append(element('p',{},'Select an atom in the Library to inspect its capability metadata. These types are not automatically active instances.'),capabilityName,capabilitySource,capabilityStatus);
  const inspect=element('div',{className:'feature-workspace-inspect'},[previewTitle,source,status,preview]);
  detail.append(inspect);
  function show(item){
@@ -114,6 +120,9 @@ export function mountFeatureWorkspace({workspace,hostPanel,onPanelsChanged=()=>{
   previewTitle.textContent=item?.name||'Select an atom';
   source.textContent=item?item.layerName+' · '+item.group+' · '+item.source:'';
   status.textContent='Implemented PanelBase component · Not an installed feature or MCP tool';
+  capabilityName.textContent=item?.name||'Select an atom in the Library';
+  capabilitySource.textContent=item?item.layerName+' / '+item.group+' / '+item.source:'';
+  capabilityStatus.textContent=item?'Reusable component in catalog. No live instance or remote MCP permission is automatically registered.':'No selected component.';
   if(!item)return;
   try{
    const original=originals.get(item.id);
@@ -138,14 +147,15 @@ export function mountFeatureWorkspace({workspace,hostPanel,onPanelsChanged=()=>{
  search.addEventListener('input',render);
  layer.addEventListener('change',render);
  const filterRow=element('div',{className:'feature-workspace-filters'},[search,layer,tally]);
- root.append(element('p',{className:'feature-workspace-note'},'Your existing atom library, inside PanelBase. Select an atom to preview its actual implementation.'),filterRow,
-  element('div',{className:'feature-workspace-browser'},[list,detail]),featureSection);
- hostPanel.append(root);
+ root.append(element('p',{className:'feature-workspace-note'},'The existing atom library, inside PanelBase. Select an atom to preview its implementation.'),filterRow,
+  element('div',{className:'feature-workspace-browser'},[list,detail]));
+ featureRoot.append(featureSection);
+ libraryPanel.append(root);capabilityPanel.append(capabilityRoot);featuresPanel.append(featureRoot);
  render();
  return {node:root,registry,host,dispose(){
   if(disposed)return;disposed=true;
   demo?.dispose?.();
   for(const overlay of tooltips)overlay.dispose();
-  host.dispose();uninstall();root.remove();
+  host.dispose();uninstall();root.remove();capabilityRoot.remove();featureRoot.remove();
  }};
 }
