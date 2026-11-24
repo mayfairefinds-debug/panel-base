@@ -89,3 +89,8 @@ Read LAYERED-KIT.md for input/failure/lifecycle contracts, INFORMATION.md for ad
 `itemCollection` can report deferred hover/focus intent through `onInspect(id,{reason})` and `onInspectEnd(id|null,{reason})`, independently of explicit `onActivate` and optional popup rendering. These callbacks perform no I/O. Merchant's application-owned Item viewer is one consumer; see COLLECTIONS.md and ITEM-VIEWER.md.
 
 Panel tabs: `PanelWorkspace.tabGroup(id, enabled)` and `selectGroupTab(id, panelId, focus)` compose existing group settings and geometry. `panelHeaderTabs(panel, views)` is exported from components.js or its individual module, and returns an explicit dispose method. [Setup, persistence and limits](PANEL-GROUPS.md#tabbed-groups-and-compact-section-tabs-2026-11-17).
+
+
+## Atom capability registry
+
+Explicitly registered native fields, app-backed display sources and BasePanel instances may expose controlled, discoverable operations through `AtomCapabilityRegistry` (`dist/core/atom-capabilities.js`) and `dist/platform/atom-capability-adapters.js`. This is an opt-in in-process bridge, **not yet MCP transport**. See [ATOM-CAPABILITIES.md](ATOM-CAPABILITIES.md) for permissions, adapters, lifecycle and integration boundaries.
