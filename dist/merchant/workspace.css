@@ -158,3 +158,16 @@
 .merchant-publication-progress{max-height:120px;overflow:auto}
 
 .merchant-queue-approval{flex-wrap:wrap}.merchant-queue [data-approval-message]{display:flex;flex-wrap:wrap;gap:4px;max-width:30ch;white-space:normal;font-size:11px;line-height:1.4}.merchant-queue [data-approval-message] progress{width:72px;height:6px;accent-color:var(--accent)}
+
+/* Compact capability face: real atom operations, not a raw JSON dashboard. */
+.merchant-capability-lab{display:grid;gap:12px;align-content:start;min-width:0}
+.merchant-capability-lab>.merchant-muted{margin:0;max-width:75ch;font-size:.85rem}
+.merchant-capability-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.merchant-capability-group{min-width:0;display:grid;gap:8px;padding:10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--subtle)}
+.merchant-capability-heading{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:5px}
+.merchant-capability-heading strong{font-size:.88rem}
+.merchant-capability-heading small{color:var(--muted);font-size:.7rem}
+.merchant-capability-actions{display:flex;flex-wrap:wrap;gap:6px}
+.merchant-capability-actions button{display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 9px;font-size:.78rem}
+.merchant-capability-actions base-icon{--icon-size:14px}
+.merchant-capability-result{display:block;min-height:42px;max-height:170px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.76rem;padding:10px;border:1px solid var(--line);border-radius:var(--radius);background:var(--subtle)}
