@@ -1,0 +1,13 @@
+.feature-demo-header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 28px;border-bottom:1px solid var(--line);background:var(--surface)}
+.feature-demo-header nav{display:flex;gap:16px;flex-wrap:wrap}
+.feature-demo-header a{color:inherit}
+.feature-demo{max-width:1200px;margin:auto;padding:24px;display:grid;gap:14px}
+.feature-demo h1{margin:0;font-size:1.55rem}
+.feature-demo p{max-width:78ch;color:var(--muted)}
+.feature-demo-controls{display:flex;flex-wrap:wrap;gap:8px}
+.feature-demo-controls button{padding:7px 12px}
+#feature-demo-status{display:block;padding:10px;background:var(--subtle);border:1px solid var(--line);border-radius:var(--radius);min-height:42px;white-space:pre-wrap;overflow-wrap:anywhere}
+#feature-demo-workspace{position:relative;height:min(620px,65vh);min-height:350px;background:var(--subtle);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+#feature-demo-workspace base-panel{--x:28px;--y:24px;--w:380px;--h:260px}
+.feature-demo aside{color:var(--muted);font-size:.85rem}
+@media(max-width:700px){.feature-demo{padding:14px}}
