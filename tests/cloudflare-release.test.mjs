@@ -6,7 +6,10 @@ import {verifyLive} from '../scripts/verify-live-base.mjs';
 
 test('Cloudflare release derives the complete public manifest from the verified local release',async()=>{
  const bundle=await prepareCloudflare();
- assert.equal(bundle.release.publicFiles,152);assert.equal(Object.keys(bundle.manifest).length,153);
+ assert.equal(bundle.release.publicFiles,Object.keys(bundle.files).length-1,'Public count excludes the release marker');
+ assert.equal(Object.keys(bundle.manifest).length,Object.keys(bundle.files).length,'Every release asset is in the deployment manifest');
+ assert(bundle.files['/core/atom-capabilities.js']);
+ assert(bundle.files['/platform/atom-capability-adapters.js']);
  assert(bundle.files['/core/product-seo.js']);
  assert(bundle.files['/components/panel-group-tabs.js']);assert(bundle.files['/components/panel-header-tabs.js']);
  assert(bundle.files['/platform/shopify-storefront.js']);assert(bundle.files['/purchase.js']);
