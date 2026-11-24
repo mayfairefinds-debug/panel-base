@@ -1,4 +1,5 @@
 import {createResearchCost} from './research-cost.js';
+import {createAtomBridgeLab} from './atom-bridge-lab.js';
 import {createTokensView} from './tokens-view.js';
 import {createRecoveryView} from './recovery-view.js';
 import {userFunctionArea} from '../components/user-functions.js';
@@ -101,6 +102,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
   const showsPanel=element('base-panel',{id:'merchant-shows',title:'Shows',resizable:true,hidden:true,
     style:{'--x':'50px','--y':'30px','--w':'1120px','--h':'760px'}});
   const connectionsPanel=element('base-panel',{id:'merchant-connections',title:'API & connectors',resizable:true,hidden:true,style:{'--x':'70px','--y':'40px','--w':'620px','--h':'650px'}});
+  const capabilityPanel=element('base-panel',{id:'merchant-atom-capabilities',title:'Atom capability lab',resizable:true,hidden:true,style:{'--x':'90px','--y':'75px','--w':'440px','--h':'430px'}});
   const settingsPanel=element('base-panel',{id:'merchant-panel-settings',title:'Panel settings',icon:'settings',hidden:true,style:{'--x':'60px','--y':'70px','--w':'340px','--h':'200px'}});
   const connections=workflowClient?createConnectionsView({client:workflowClient,onChanged:()=>source.refresh()}):null;
   if(connections)connectionsPanel.append(connections);
@@ -113,7 +115,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     const itemId=intake.state.draft.id,workspaceId=selectedWorkspace;
     functionView.setActions([{id:'send-to-ai',label:'Send current input to AI',disabled:intake.state.phase!=='ready'||intake.state.draft.frozen,run:async()=>{if(workspaceId!==selectedWorkspace||itemId!==intake.state.draft?.id)throw Error('The current input changed');await intake.send();if(itemId===intake.state.draft?.id)throw Error(intake.state.message||'Check the input before sending to AI');}}]);
   }
-  const businessPanels = [navigation, inventoryPanel, intakePanel, inputPanel, viewerPanel, queuePanel, showsPanel, connectionsPanel,settingsPanel,functionsPanel,tokensPanel];
+  const businessPanels = [navigation, inventoryPanel, intakePanel, inputPanel, viewerPanel, queuePanel, showsPanel, connectionsPanel,settingsPanel,functionsPanel,tokensPanel,capabilityPanel];
   const panelVisibility = new Map(businessPanels.map(panel => [panel, panel.hidden]));
   let workspaceVisible = false;
   function showWorkspace(visible) {
@@ -142,7 +144,8 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     }catch(error){layoutNotice.textContent=toolLayoutNotice.textContent=error.message;toolsMenu.show();}
   }
   const layoutNotice=element('output',{role:'status'});
-  toolActions.append(tool('Account',()=>open(accountPanel)),...(workflowClient?[tool('Cameras',()=>open(intakePanel)),tool('Input inventory',()=>open(inputPanel)),tool('Item viewer',()=>{clearHover();open(viewerPanel);}),tool('Tokens & activity',()=>{open(tokensPanel);tokensView?.refresh();}),tool('Compact workspace',compactWorkspace)]:[]),tool('Panel settings',()=>open(settingsPanel)),tool('User functions',()=>open(functionsPanel)),...(connections?[tool('API & connectors',()=>{open(connectionsPanel);connections.refresh();})]:[]));
+  let atomLab;
+  toolActions.append(tool('Account',()=>open(accountPanel)),...(workflowClient?[tool('Cameras',()=>open(intakePanel)),tool('Input inventory',()=>open(inputPanel)),tool('Item viewer',()=>{clearHover();open(viewerPanel);}),tool('Tokens & activity',()=>{open(tokensPanel);tokensView?.refresh();}),tool('Compact workspace',compactWorkspace)]:[]),tool('Atom capability lab',()=>{open(capabilityPanel);atomLab?.refresh();}),tool('Panel settings',()=>open(settingsPanel)),tool('User functions',()=>open(functionsPanel)),...(connections?[tool('API & connectors',()=>{open(connectionsPanel);connections.refresh();})]:[]));
   toolActions.append(toolLayoutNotice);
   navigation.append(stack([
     element('strong',{},'Merchant’s Square'),
@@ -204,6 +207,8 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
       status: { label: ({ ready: 'Loaded', disconnected: 'Select workspace', loading: 'Loading', error: 'Unable to load' })[state.phase], tone: state.phase === 'error' ? 'danger' : 'neutral' } };
   }
   const source = workflowClient ? createCatalogSource({client:workflowClient,onChange:updateInventory}) : createInventorySource({repository,onChange:updateInventory});
+  atomLab=createAtomBridgeLab({formHost,viewerPanel,inventorySource:source,isActive:()=>!disposed&&Boolean(session&&selectedWorkspace)});
+  capabilityPanel.append(atomLab.node);
   let eventTimer,eventStatus='unavailable',eventGeneration=0;const changedIds=new Set();
   const eventUpdates=eventsFactory?.({onStatus:value=>{eventStatus=value;},onChange:change=>{
     if(!session||!selectedWorkspace)return;
@@ -274,7 +279,7 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     if(auth.restore)restoreSignIn();
   };
   function clear() {
-    recoveryView?.dispose();recoveryView=null;recoveryHost.replaceChildren();recoveryHost.hidden=true;
+    atomLab?.dispose();recoveryView?.dispose();recoveryView=null;recoveryHost.replaceChildren();recoveryHost.hidden=true;
     resetContext();eventGeneration++;clearTimeout(eventTimer);changedIds.clear();eventUpdates?.disconnect();
     layoutSettings?.disconnect();cache?.clear();functionView.clear();
     generation++; request?.abort(); clearTimeout(expiration); session = null; selectedWorkspace = null; handoff.clear();connections?.disconnect();tokensView?.disconnect();intakeCost?.clear();reviewCost?.clear();
@@ -382,6 +387,6 @@ export function createMerchantWorkspace({ auth, reader, repository, photoReposit
     } finally { credentials.password = ''; }
   });
   root.dispose = () => { if (disposed) return; clear(); disposed = true; scopeObserver.disconnect();toolsMenu.dispose();clearTimeout(previewTimer);clearInterval(researchFallback);stopCachedUpdates?.();eventUpdates?.dispose(); stockRefresh?.dispose();visibility.abort();stopSignOutSync?.();
-    connections?.dispose();whatnotShows?.dispose();showsSource?.dispose(); showsView?.dispose(); inventoryEditor?.dispose(); inventory?.dispose?.(); source.dispose(); photos?.dispose(); photoView?.dispose(); intake?.dispose(); intakeView?.dispose(); queueView?.dispose(); functionView.dispose();settingsView?.dispose();layoutSettings?.dispose();tokensView?.dispose();cache?.dispose();panels?.dispose(); root.replaceChildren(); };
+    atomLab?.dispose();connections?.dispose();whatnotShows?.dispose();showsSource?.dispose(); showsView?.dispose(); inventoryEditor?.dispose(); inventory?.dispose?.(); source.dispose(); photos?.dispose(); photoView?.dispose(); intake?.dispose(); intakeView?.dispose(); queueView?.dispose(); functionView.dispose();settingsView?.dispose();layoutSettings?.dispose();tokensView?.dispose();cache?.dispose();panels?.dispose(); root.replaceChildren(); };
   return root;
 }
