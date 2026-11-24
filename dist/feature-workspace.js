@@ -3,7 +3,7 @@ import {button,input,select} from './atoms/inputs.js';
 import {tooltip} from './atoms/overlays.js';
 import {CHECKLIST_LAYERS,CHECKLIST} from './checklist.js';
 import {EXTENSIONS} from './extensions.js';
-import {capabilityCatalog,filterCapabilities} from './core/capability-catalog.js';
+import {capabilityCatalog,filterCapabilities} from './capability-catalog.js';
 import {demoFor} from './library-demos.js';
 import {extensionDemo} from './extension-demos.js';
 import {AtomCapabilityRegistry} from './core/atom-capabilities.js';
