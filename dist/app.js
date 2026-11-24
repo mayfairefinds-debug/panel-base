@@ -73,7 +73,7 @@ profileEditor.addEventListener('profile-change', event => {
   initials.hidden = !name; $('#account-launcher base-icon').hidden = Boolean(name);
 });
 const workspaceController = new PanelWorkspace(workspace);
-const featureWorkspace=mountFeatureWorkspace({workspace,hostPanel:$('#feature-library'),onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}});
+const featureWorkspace=mountFeatureWorkspace({workspace,libraryPanel:$('#feature-library'),capabilityPanel:$('#feature-capabilities'),featuresPanel:$('#feature-host'),onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}});
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
 $('#inspector .section-content').prepend(panelSettingsView);
 workspace.addEventListener('workspace-settings-change',()=>save());
