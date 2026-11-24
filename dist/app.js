@@ -1,4 +1,5 @@
 ﻿import { PanelWorkspace } from './components/workspace.js';
+import {mountFeatureWorkspace} from './feature-workspace.js';
 import './components/panels.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {workspaceSettings} from './components/workspace-settings.js';
@@ -72,6 +73,7 @@ profileEditor.addEventListener('profile-change', event => {
   initials.hidden = !name; $('#account-launcher base-icon').hidden = Boolean(name);
 });
 const workspaceController = new PanelWorkspace(workspace);
+const featureWorkspace=mountFeatureWorkspace({workspace,hostPanel:$('#feature-library'),onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}});
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
 $('#inspector .section-content').prepend(panelSettingsView);
 workspace.addEventListener('workspace-settings-change',()=>save());
@@ -398,6 +400,6 @@ try {
   if (stored.error) $('#save-status').textContent = 'Saved workspace unavailable';
 }
 window.addEventListener('pagehide', stopTimers);
-window.addEventListener('pagehide', event => { if (!event.persisted) { functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
+window.addEventListener('pagehide', event => { if (!event.persisted) { featureWorkspace.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
 window.addEventListener('pageshow', startTimers);
 document.addEventListener('visibilitychange', startTimers);
