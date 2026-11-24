@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { capabilityCatalog,filterCapabilities,BRIDGE_EXAMPLES } from '../dist/core/capability-catalog.js';
+import { capabilityCatalog,filterCapabilities,BRIDGE_EXAMPLES } from '../dist/capability-catalog.js';
 import { CHECKLIST } from '../dist/checklist.js';
 import { EXTENSIONS } from '../dist/extensions.js';
 import {isBaseAsset} from '../apps/panel-base/serve.mjs';
