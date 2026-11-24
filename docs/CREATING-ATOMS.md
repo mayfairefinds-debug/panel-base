@@ -68,3 +68,8 @@ Known limits and material choices:
 ```
 
 The three input atoms are worked examples. The ink pad owns pointer capture and a logical drawing draft; the device picker only renders supplied device records; capture status only renders an explicit state. Their adapters and the note widget remain separately reusable.
+
+
+## Optional AI/UI capability exposure
+
+An atom is never automatically remotely controllable. Application owners may explicitly register an instance with the [Atom Capability Bridge](ATOM-CAPABILITIES.md), describing only meaningful read/write operations. Preserve native behavior, application state ownership, permissions and disposal; do not add a second component implementation for AI callers.
