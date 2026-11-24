@@ -104,3 +104,12 @@ The existing `npm test` suite verifies the capability registry with non-browser 
 ### Compact inspector presentation
 
 The local Merchant face now organizes capabilities into small groups with **icon + text action controls** and reusable PanelBase tooltips. Hovering or focusing an action explains its exact effect and whether it changes state; the bounded result area shows one requested outcome rather than a huge initial JSON document. The discover action can list all permitted operations on demand. Buttons remain keyboard-focusable with accessible labels, and tooltip listeners are disposed when the lab refreshes or the workspace is torn down. No permissions or data behavior change with this visual refinement.
+
+
+## PanelBase Capability Explorer
+
+The standalone PanelBase face at `/capability-explorer.html` browses all `CHECKLIST` entries (194 across seven layers) plus the additive `EXTENSIONS`. It is served by `npm run start:base` at port 4174 and linked from `/library.html`. Search across names, groups, layer labels, source paths and extension descriptions, or filter by layer. The detail view shows source ownership, implementation status, and explicit lack of MCP connection.
+
+The three Merchant examples are presented separately from the 194-entry component catalog because **a component type is not an active instance or an authorized remote capability**. Their actual current permissions still come from the Merchant lab's trusted local policy. Neither the catalog nor the Explorer adds write permission, creates a remote service, or imports Merchant business logic into the PanelBase kit. Later integrations should project *live, authorized instances* through a separate scoped executor and transport; never promote this catalog into arbitrary DOM control.
+
+Run `node --test tests/capability-explorer.test.mjs` and `npm run check`, then inspect the page in a browser. Browser behavior and end-to-end MCP remain unverified.
