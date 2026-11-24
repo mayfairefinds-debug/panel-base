@@ -1,0 +1,86 @@
+# Atom capability bridge (first implementation)
+
+PanelBase atoms already have usable public APIs. This module gives **explicitly registered instances** a common operation contract, so a human-facing panel, a local agent or a future MCP server can discover the **same underlying capabilities** without copying their behavior.
+
+This is **not yet an MCP server, a remote bridge, an Agent Guild connection, or a blanket control API for all 194 catalog items**. It is an opt-in in-process registry with three working adapter types. Keep the engine, adapter and face separately reusable.
+
+## Ownership
+
+- `dist/core/atom-capabilities.js`: `AtomCapabilityRegistry`, registration, authorized discovery and invocation; uses `connectorDefinition` and `connectorData` from the existing connector layer.
+- `dist/platform/atom-capability-adapters.js`: adapters for an explicitly chosen native field, an app-backed display value, and a BasePanel-compatible panel/flyout instance. No DOM crawling, global selector assumptions, secrets or cross-app state.
+- Application host: owns which atom instances are registered, stable IDs, trusted principal, write policy, auth, persistence and disposal.
+- `server/connectors.mjs`: existing trusted remote execution boundary. A later bridge must integrate with this or an equivalent authorized host. Do **not** accept client-provided principal or permissions as proof.
+- MCP: future transport projecting permitted operation descriptors and forwarding calls to that same trusted execution path. MCP tools cannot grant permissions by listing themselves.
+
+## Application example
+
+```js
+import { AtomCapabilityRegistry } from './dist/core/atom-capabilities.js';
+import { registerNativeField, registerPanelInstance, registerDisplayValue }
+  from './dist/platform/atom-capability-adapters.js';
+
+// Demo-only principal check. Real service hosts must authenticate requests.
+const registry = new AtomCapabilityRegistry({
+  allowWrites: true,
+  authorize: async ({ principal, instanceId, operation, effect }) =>
+    principal === 'trusted-workspace-editor' &&
+    instanceId.startsWith('workspace/') &&
+    ['read','write'].includes(effect)
+});
+
+const unregisterField = registerNativeField(registry,{
+  id:'workspace/title',
+  control:document.querySelector('#project-title')
+});
+const unregisterPanel = registerPanelInstance(registry,{
+  id:'workspace/search_panel',
+  panel:document.querySelector('#search-panel')
+});
+let count=0;
+const unregisterCount = registerDisplayValue(registry,{
+  id:'workspace/count',
+  read:()=>count,
+  update:next=>{ count=next; renderCount(count); }
+});
+
+// Discovery and operations share authorization. No direct DOM guessing.
+const available=await registry.list('trusted-workspace-editor');
+const state=await registry.invoke({
+  instanceId:'workspace/search_panel',operation:'read_state',input:{}
+},'trusted-workspace-editor');
+await registry.invoke({
+  instanceId:'workspace/search_panel',operation:'open',input:{}
+},'trusted-workspace-editor');
+
+// Must unregister before unmount/dispose.
+unregisterField(); unregisterPanel(); unregisterCount();
+```
+
+**Real app code must not use the example hard-coded identity as authentication.** If your UI allows controls to be edited by their human user, that does not imply an untrusted AI or web client may edit them. A trusted host must authenticate, authorize each operation, and enable writes explicitly. Separate UI-local authorization from network/API authorization.
+
+## First operation families
+
+| Adapter | Read | Write (explicit host enablement required) |
+|---|---|---|
+| Native field | `read_state` | `set_value` with native validation and input/change events |
+| Display source | `read_state` | `set_value` through the owning app's update callback |
+| BasePanel/flyout | `read_state` | `open`, `close`, `dock` |
+
+Native field registration excludes password, file, hidden, unsupported inputs and multi-selects. Native field writes do not implement application persistence. A display value changes only if its application-owned update callback changes the source; this prevents cosmetic text changes masquerading as real updates. Panel actions invoke existing panel APIs rather than rewriting geometry or state.
+
+Each operation has an input and output schema for discovery plus mandatory runtime validators. Registering a capability does **not** automatically grant it. `list` filters unauthorized actions, writes are disabled by default, and `invoke` validates a copied JSON input, checks permission before execution, and checks permission again before returning output. Once a write has begun, late revocation cannot retroactively undo side effects. Remote adapters need their own deadlines, idempotency and replay policies.
+
+## Expansion path
+
+1. Wrap one live instance of each family in an application fixture and run browser behavior tests alongside `npm run check` and `npm test`.
+2. Extend registration by the **existing seven kit layers** using actual operations: layout, inputs, overlays, display, charts, workspace, effects and presets. Keep native no-op or purely decorative atoms read-only unless an owner provides a meaningful state mutation.
+3. Build the trusted host projection to `ConnectorService` and expose authenticated API operations. Do not expose arbitrary DOM editing.
+4. Add an MCP transport over the same host executor and verify that the PanelBase UI and an authorized MCP client produce equivalent outcomes.
+5. Connect Agent Guild's Resolver as an authorized client: discover, request permission, invoke, independently verify and record Workshop evidence.
+6. Let PanelBase render Guild workers, tickets, debriefs and XP through that separate Guild service. Neither project imports the other's internal code.
+
+This file is the registry contract, not evidence that the later connections are already operating.
+
+## Verification
+
+`tests/atom-capabilities.test.mjs` covers explicit discovery, read/write policy, denied principals, native events, invalid edits, sensitive field exclusions, display source update, panel actions, lifecycle disposal and permission revocation. Real browser and remote transport acceptance tests remain outstanding.
