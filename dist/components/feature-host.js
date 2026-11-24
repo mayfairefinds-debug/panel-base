@@ -3,14 +3,13 @@ import {registerPanelInstance} from '../platform/atom-capability-adapters.js';
 
 const INSTANCE=/^[a-z][a-z0-9_-]{0,63}$/;
 const readOnly=data=>data!==null&&typeof data==='object'&&!Array.isArray(data);
-const noop=()=>{};
 /**
  * Trusted in-process feature host. Only explicitly installed factories execute.
  * This is NOT a loader for untrusted JavaScript, an arrangement editor, or MCP.
- * PanelBase's existing PanelWorkspace owns groups, layout and saved arrangements.
+ * PanelWorkspace owns existing grouping and geometry; reusable feature bundles\n * and complete arrangement packaging remain separate future PanelBase work.
  */
 export class FeatureHost {
- #root;#registry;#permissions;#createPanel;#installed=new Map();#mounted=new Map();
+ #root;#registry;#permissions;#createPanel;#installed=new Map();#mounted=new Map();#pending=new Set();
  constructor({root,registry,grantPermissions=()=>false,createPanel=()=>document.createElement('base-panel')}={}){
   if(!root||typeof root.append!=='function'||!registry||typeof registry.register!=='function'||
     typeof grantPermissions!=='function'||typeof createPanel!=='function')throw new TypeError('Feature host requires owner, registry and trusted factories');
@@ -25,10 +24,12 @@ export class FeatureHost {
  get installed(){return [...this.#installed.values()].map(x=>x.definition);}
  get instances(){return [...this.#mounted.values()].map(x=>({id:x.id,featureId:x.featureId,panel:x.panel}));}
  async mount(featureId,{id,settings={}}={}){
-  if(typeof id!=='string'||!INSTANCE.test(id)||this.#mounted.has(id))throw new TypeError('Invalid or duplicate feature instance ID');
+  if(typeof id!=='string'||!INSTANCE.test(id)||(this.#mounted.has(id)||this.#pending.has(id)))throw new TypeError('Invalid or duplicate feature instance ID');
   const installed=this.#installed.get(featureId);
   if(!installed)throw new TypeError('Feature is not installed');
   const {definition,factory}=installed;
+  this.#pending.add(id);
+  try {
   // The caller's permission decision is not made by a manifest, factory,
   // browser UI or AI tool. It must originate from a trusted host policy.
   if(await this.#permissions({feature:definition,instanceId:id,permissions:[...definition.permissions]})!==true)
@@ -74,6 +75,7 @@ export class FeatureHost {
    for(const dispose of cleanups.reverse())try{dispose();}catch{}
    panel.remove();throw error;
   }
+  } finally {this.#pending.delete(id);}
  }
  unmount(id){
   const instance=this.#mounted.get(id);
