@@ -75,3 +75,25 @@
 [data-token-pack] ul{padding-left:18px;font-size:12px}
 [data-token-pack] button{width:100%}
 [data-token-packs] summary{cursor:pointer;color:var(--muted);font-size:11px}
+
+/* Native PanelBase workspace surfaces: separate panels, same feature system. */
+.feature-workspace{padding:12px;display:grid;gap:12px;min-width:0;font-size:12px}
+.feature-workspace-note{margin:0}
+.feature-workspace-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.feature-workspace-filters input{flex:1 1 170px;min-width:120px}
+.feature-workspace-filters select{max-width:180px}
+.feature-workspace-browser{display:grid;grid-template-columns:minmax(170px,.7fr) minmax(220px,1fr);gap:12px;min-width:0}
+.feature-workspace-list{display:flex;flex-direction:column;gap:5px;max-height:460px;overflow:auto}
+.feature-workspace-item{display:block;text-align:left;padding:7px 9px;min-height:30px}
+.feature-workspace-item[aria-current=true]{outline:1px solid var(--accent);background:var(--subtle)}
+.feature-workspace-detail{min-width:0;overflow:auto;max-height:460px}
+.feature-workspace-preview{margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:var(--radius);overflow-wrap:anywhere}
+.feature-workspace-preview>*{max-width:100%}
+.feature-workspace-preview a{display:block;margin-top:9px}
+.feature-workspace-inspect h3,.feature-workspace-installed h3,.feature-capability-inspector h3{font-size:14px;margin:2px 0}
+.feature-workspace-installed{display:grid;gap:10px}
+.feature-workspace-actions{display:flex;flex-wrap:wrap;gap:6px}
+.feature-workspace-actions button{font-size:11px;padding:6px 9px}
+.feature-workspace-feedback{display:block;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;border:1px solid var(--line);padding:8px;background:var(--subtle);border-radius:var(--radius)}
+.feature-capability-inspector{align-content:start}
+@media(max-width:680px){.feature-workspace-browser{grid-template-columns:1fr}.feature-workspace-list{max-height:170px}.feature-workspace-detail{max-height:360px}}
