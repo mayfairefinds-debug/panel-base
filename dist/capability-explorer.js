@@ -1,6 +1,6 @@
 import { CHECKLIST_LAYERS } from './checklist.js';
 import { EXTENSIONS } from './extensions.js';
-import { capabilityCatalog, filterCapabilities, BRIDGE_EXAMPLES } from './core/capability-catalog.js';
+import { capabilityCatalog, filterCapabilities, BRIDGE_EXAMPLES } from './capability-catalog.js';
 import { element } from './atoms/ui.js';
 
 const entries=capabilityCatalog();
