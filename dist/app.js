@@ -1,5 +1,4 @@
 ﻿import { PanelWorkspace } from './components/workspace.js';
-import {mountFeatureWorkspace} from './feature-workspace.js';
 import './components/panels.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {workspaceSettings} from './components/workspace-settings.js';
@@ -73,7 +72,28 @@ profileEditor.addEventListener('profile-change', event => {
   initials.hidden = !name; $('#account-launcher base-icon').hidden = Boolean(name);
 });
 const workspaceController = new PanelWorkspace(workspace);
-const featureWorkspace=mountFeatureWorkspace({workspace,libraryPanel:$('#feature-library'),capabilityPanel:$('#feature-capabilities'),featuresPanel:$('#feature-host'),onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}});
+// Feature discovery and its optional demos must never block the PanelBase shell.
+let featureWorkspace;
+function featureLoadError(error){
+  console.error('PanelBase Library/Feature integration failed:',error);
+  for(const id of ['feature-library','feature-capabilities','feature-host']){
+    const panel=$('#'+id);
+    const message=document.createElement('p');
+    message.setAttribute('role','alert');
+    message.style.padding='12px';
+    message.style.whiteSpace='pre-wrap';
+    message.textContent='This panel could not load: '+(error?.message||String(error))+'. The rest of PanelBase is still available.';
+    panel.replaceChildren(message);
+  }
+}
+// Load as a bounded extension after the core workspace has initialized.
+import('./feature-workspace.js?v=feature-bridge-2').then(({mountFeatureWorkspace})=>{
+  featureWorkspace=mountFeatureWorkspace({
+    workspace,libraryPanel:$('#feature-library'),capabilityPanel:$('#feature-capabilities'),
+    featuresPanel:$('#feature-host'),
+    onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}
+  });
+}).catch(featureLoadError);
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
 $('#inspector .section-content').prepend(panelSettingsView);
 workspace.addEventListener('workspace-settings-change',()=>save());
@@ -400,6 +420,6 @@ try {
   if (stored.error) $('#save-status').textContent = 'Saved workspace unavailable';
 }
 window.addEventListener('pagehide', stopTimers);
-window.addEventListener('pagehide', event => { if (!event.persisted) { featureWorkspace.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
+window.addEventListener('pagehide', event => { if (!event.persisted) { featureWorkspace?.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
 window.addEventListener('pageshow', startTimers);
 document.addEventListener('visibilitychange', startTimers);
