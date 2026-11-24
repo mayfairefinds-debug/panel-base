@@ -102,3 +102,16 @@ Tests: `node --test tests/feature-host.test.mjs`, `npm run check`, `npm test`. B
 Complete a distinct **arrangement/bundle contract** backed by the already existing PanelWorkspace group/layout APIs: named arrangements with referenced feature IDs and versions, instance settings, optional presentation/groups, dependency validation, explicit user-specific overrides, safe apply/rollback, and export/import. It should reuse existing panel settings and repositories, not replace them.
 
 Afterward, implement untrusted feature isolation and permission mediation if accepting arbitrary developer uploads, and a separately authenticated transport if enabling remote MCP/Guild calls. Do not represent a bundle as runnable code merely because it has a manifest.
+
+
+## Main PanelBase integration (current branch)
+
+The canonical user experience is the main workspace at `http://127.0.0.1:4174/`. Its top navigation now opens **three independent movable BasePanels**:
+
+- **Library:** searches all 194 master entries and existing extensions, previews implementations through the *same* `demoFor` and `extensionDemo` factories as `library.html`.
+- **Capabilities:** inspects the selected library type's metadata and explicitly explains why merely existing in the catalog does not make a live instance/MCP tool. Selection is shared with Library.
+- **Features:** installs the reviewed Counter feature as a new regular BasePanel and offers local authorized discover/read/increment/open/close. It calls the same standard `FeatureHost` and `AtomCapabilityRegistry` contracts.
+
+These are **separate panels of one PanelBase application**, sharing its existing `PanelWorkspace`; they are not a separate arrangement system or three hosted applications. Previous `library.html`, `capability-explorer.html` and `feature-host-demo.html` remain available as focused developer/test benches, but the primary feature path is now inside PanelBase. Production use must still distinguish trusted host code from untrusted packages.
+
+Check with `node --test tests/feature-workspace-panels.test.mjs tests/feature-host.test.mjs` and `npm run check`. Browser acceptance and arbitrary feature installation remain outstanding.
