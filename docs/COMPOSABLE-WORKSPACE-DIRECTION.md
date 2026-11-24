@@ -1,0 +1,47 @@
+# PanelBase — user-owned composition direction
+
+Decision record: 2026-11-23. Confirmed by the owner. This is target architecture, not a claim that migration is complete.
+
+## Ownership and interaction
+
+```mermaid
+flowchart TD
+ H[Human] --> D[Do it myself]
+ H --> P[Talk to Planner]
+ D --> U[PanelBase UI]
+ U --> L[Library / Capability Explorer]
+ U --> W[User-composed workspace]
+ P --> G[Agent Guild]
+ G --> M[MCP / authorized transport]
+ L --> C[Shared capabilities]
+ W --> C
+ M --> C
+ C --> F[Independent functions and operations]
+ F --> R[Data, resources and connectors]
+```
+
+Human owns intent, decisions and composition. AI is an optional delegated route under the human, not a parallel authority or a prerequisite for PanelBase. Planner organizes intent; Guild executes delegated work. Human can switch between direct action and delegation at any point. Both routes use the same underlying operations, with appropriate authorization. Guild does not own PanelBase composition.
+
+## Library and workspace
+
+Library is a usable inventory of available atoms, renderers, components, functions, capabilities, features and presets, not merely developer documentation. Capability Explorer is the human-facing discovery surface; an eventual MCP projection provides machine discovery of permitted operations. Catalog metadata is not proof of a runnable capability or permission.
+
+The user chooses functions, names panels, groups items, places them and saves arrangements. Think of a user-created list with a title and purpose: the list is a panel, the entries are functions. This is a composition metaphor, not a mandated layout or taxonomy. Do not pre-group functionality on the user's behalf or force a workflow. Existing panels, flyouts, groups, atoms, layout and persistence are the foundation; do not build a competing workspace engine. Support direct use of functionality as well as placement in a workspace.
+
+## Merchant's Square
+
+Merchant's Square is the practical example of a composed PanelBase workspace, potentially a branded saved arrangement or preset. Its existing separate entry point and private service boundaries are current implementation facts, not a requirement to maintain a separate user-facing product forever. The owner should be able to use PanelBase itself for the same merchant functionality.
+
+Extract or expose existing functions where appropriate rather than duplicate or rewrite them. Inventory, capture, research, investigation, studio and marketplace operations should be available to authorized users independently of the Merchant arrangement. Domain rules, provider secrets, durable state and authorization remain in their owning services, never in generic visual atoms. PanelBase must remain usable without merchant services or AI.
+
+Example: capturing a picture produces an image, not inherently an inventory item. An authorized user can reuse that image for inventory, an investigation, a show or a social post without capturing it again. Context-specific associations are explicit; respect ownership, permissions and lifecycle.
+
+## Development checkpoint
+
+- Existing capability branch contains the registry, initial adapters, feature contract/host, Library/Capabilities/Features panels and local merchant lab.
+- Full user-authored arrangement packaging, general reusable merchant functionality extraction, authenticated MCP transport and Guild integration are incomplete. Browser acceptance is outstanding unless separately verified.
+- Investigation/studio and documentation branches are parallel to the capability branch. Preserve their work and reconcile shared files during integration. Do not treat either branch as containing the other.
+- Next: inspect existing capabilities and merchant/studio functions; map each to its actual owning service, operation, UI face and data/resource dependencies. Expose a small real function end-to-end in PanelBase using existing contracts, demonstrate the user choosing its placement and reusing its output, then expand incrementally. Avoid inventing mandatory groups or new abstractions before checking existing code.
+- Keep implementation status separate from target direction. Verify direct UI paths, saved arrangements, data reuse, lifecycle and authorization; later verify authorized AI invocation against the same operation.
+
+References: [Architecture](ARCHITECTURE.md), [Feature contract](FEATURE-CONTRACT.md), [Atom capabilities](ATOM-CAPABILITIES.md).
