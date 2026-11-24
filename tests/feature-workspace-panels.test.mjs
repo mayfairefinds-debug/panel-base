@@ -29,7 +29,7 @@ test('PanelBase feature surfaces use app lifecycle and existing panel workspace'
  const app=await read('app.js');
  const html=await read('index.html');
  const library=await read('feature-workspace.js');
- assert.match(app,/featureWorkspace\.dispose\(\)/);
+ assert.match(app,/featureWorkspace\?\.dispose\(\)/);
  assert.match(app,/new PanelWorkspace\(workspace\)/);
  assert.match(library,/host\.dispose\(\)/);
  assert.match(library,/uninstall\(\)/);
