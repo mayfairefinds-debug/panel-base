@@ -16,6 +16,36 @@ export function capabilityCatalog() {
   return Object.freeze([...master,...extensions].map(item=>Object.freeze(item)));
 }
 
+// Explicit documentation links belong to the catalog owner. These are reference
+// documents, not a claim that every item has a complete individual contract.
+const COMMON_DOCS=Object.freeze(['AGENTS.md','docs/KIT-API.md','docs/LAYERED-KIT.md']);
+const SOURCE_DOCS=Object.freeze({
+  'charts/shell.js':['docs/FEATURE-CONTRACT.md'],
+  'components/panels.js':['docs/COMPONENTS.md','docs/INFORMATION.md'],
+  'components/workspace.js':['docs/COMPONENTS.md'],
+  'core/connectors.js':['docs/CONNECTORS.md','docs/ATOM-CAPABILITIES.md'],
+  'components/panel-groups.js':['docs/PANEL-GROUPS.md'],
+  'platform/peripherals.js':['docs/PERIPHERALS.md'],
+  'components/note-widget.js':['docs/NOTE-WIDGET.md'],
+  'core/input-information.js':['docs/INPUT-INFORMATION.md']
+});
+
+// Resolve only existing IDs. No filesystem access or execution in the catalog.
+// A trusted host must independently admit paths and limit reads.
+export function capabilityReferences(ids) {
+  if (!Array.isArray(ids)||ids.length>32||ids.some(id=>typeof id!=='string')) throw new TypeError('Invalid catalog selection');
+  const entries=new Map(capabilityCatalog().map(item=>[item.id,item]));
+  const files=new Map();
+  function add(file,title){if(!files.has(file))files.set(file,{path:file,title});}
+  for(const id of ids){
+    const entry=entries.get(id);
+    if(!entry)throw new Error('Unknown catalog ID: '+id);
+    add('dist/'+entry.source,entry.name+' implementation');
+    for(const doc of [...COMMON_DOCS,...(SOURCE_DOCS[entry.source]??[])])add(doc,doc);
+  }
+  return Object.freeze([...files.values()].map((file,i)=>Object.freeze({id:'catalog-ref-'+(i+1),...file})));
+}
+
 export function filterCapabilities(entries,{query='',layer='all'}={}){
   const term=query.trim().toLowerCase();
   return entries.filter(item=>(layer==='all'||item.layer===layer)&&
