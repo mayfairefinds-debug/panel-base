@@ -35,3 +35,13 @@ test('PanelBase feature surfaces use app lifecycle and existing panel workspace'
  assert.match(library,/uninstall\(\)/);
  assert.doesNotMatch(html,/iframe[^>]*feature-host-demo/i);
 });
+
+test('failure loading optional feature tooling cannot prevent core PanelBase from bootstrapping',async()=>{
+ const app=await read('app.js');
+ const startup=await read('startup.js');
+ assert.doesNotMatch(app,/^import \{mountFeatureWorkspace\}/m);
+ assert.match(app,/import\('\.\/feature-workspace\.js\?v=/);
+ assert.match(app,/\.catch\(featureLoadError\)/);
+ assert.match(app,/featureWorkspace\?\.dispose\(\)/);
+ assert.match(startup,/error\?\.message/);
+});
