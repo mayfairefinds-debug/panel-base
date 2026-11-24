@@ -94,3 +94,10 @@ Panel tabs: `PanelWorkspace.tabGroup(id, enabled)` and `selectGroupTab(id, panel
 ## Atom capability registry
 
 Explicitly registered native fields, app-backed display sources and BasePanel instances may expose controlled, discoverable operations through `AtomCapabilityRegistry` (`dist/core/atom-capabilities.js`) and `dist/platform/atom-capability-adapters.js`. This is an opt-in in-process bridge, **not yet MCP transport**. See [ATOM-CAPABILITIES.md](ATOM-CAPABILITIES.md) for permissions, adapters, lifecycle and integration boundaries.
+
+
+## Trusted feature contract (new)
+
+`core/feature-contract.js` exports `featureManifest`; `components/feature-host.js` exports `FeatureHost`. A namespaced, versioned feature manifest declares permissions, preferred panel size/placement, and existing connector operation schemas. Host-installed **trusted** factories provide content, handlers and disposal. The host mounts a real BasePanel and registers `features/<id>/actions` plus `features/<id>/panel` in the existing `AtomCapabilityRegistry`. All data access remains subject to the owner's registry policy. See [FEATURE-CONTRACT.md](FEATURE-CONTRACT.md) and `/feature-host-demo.html` for a runnable local demonstration.
+
+This is separate from PanelWorkspace's current group geometry, layout snapshots and saved layout features. Full named arrangement/bundle packaging, dependency installation, untrusted-code sandboxing and remote MCP execution have not yet been implemented.
