@@ -1,0 +1,72 @@
+# Hobby and trading-card retail: universal capability plan
+
+Status: proposed, 2026-11-27. Implementation blocked on completion of the active package-testing work and re-baselining against its resulting commit. No code or deployments are authorized by this document alone.
+
+## Goal and research
+
+Mantis Gaming Studios (Shopify) and Maine Vintage Toys (apparently Square Online; confirm with owner) are prospective local pilot stores, not committed customers. Build useful optional displays for their existing sites without replacing their inventory, POS, cart, or checkout. The use-case principle is defined in [USE-CASE-DEVELOPMENT.md](USE-CASE-DEVELOPMENT.md).
+
+Research starting points: [TCGplayer seller tools](https://seller.tcgplayer.com/pro), [TCGplayer developer documentation](https://docs.tcgplayer.com/), [Scryfall API](https://scryfall.com/docs/api), [Square Snippets](https://developer.squareup.com/docs/snippets-api/overview). Verify current terms and access before any integration. Seller workflows include catalog/condition selection, reference pricing, buying and trading, deck/set completion, item inspection and events. These are workflow hypotheses for the pilot; neither store's internal tools or requirements have been verified. Do not require TCGplayer or any other external provider; new API access and redistribution rights may be restricted.
+
+## Capability matrix
+
+All classifications are initial audit hypotheses, not implementation claims. Use supplied fixtures first.
+
+| ID | TCG example | Universal capability | Existing reuse candidates | Second example / missing behavior to audit |
+|---|---|---|---|---|
+| UC-01 | Set, rarity, printing, number | Attribute display | display/values.js, display/renderer.js, core/descriptor.js | Mineral, locality, dimensions; ordered typed fields, missing values |
+| UC-02 | NM/LP/foil/language stock and price | Attribute/variant comparison | item-collection, collection-query, atoms/inputs.js | Used electronics grades; variant identity, unavailable options, native selection handoff |
+| UC-03 | Market vs store price | Reference comparison | display/values.js, core/format.js, core/statistics.js | Appraisal vs asking price; units, currency, provenance, timestamp, zero denominator |
+| UC-04 | Price history | Historical series | charts/, display/series.js | Sales history; sparse series, timestamps, no fabricated points |
+| UC-05 | Cash vs credit trade-in | Conditional calculation | atoms/inputs.js, display/values.js | Resale purchase budget or commission; pure bounded rule evaluation, rounding, clear estimate |
+| UC-06 | Card front/back and defects | Multi-image inspection/comparison | atoms/ui.js, components/preview.js, hover-panel, note-view | Jewelry hallmark or artwork; zoom/pan, keyboard/touch, image identity and cleanup |
+| UC-07 | Set release or preorder date | Time-to-event display | core/format.js, display/values.js | Auction deadline; timezone, expired/missing date, timer cleanup |
+| UC-08 | Set completion | Target collection membership/progress | core/collections.js, display/measures.js, item-collection | Parts acquired or project checklist; unique IDs, duplicate counts, missing entries |
+| UC-09 | Paste deck list | Multi-item list matching | core/collection-query.js, item-collection, inputs | Parts list or craft supplies; quantities, ambiguity, unmatched lines, explicit resolution |
+| UC-10 | PSA/CGC grade and certificate | Assessment/evidence record | display/values.js, information-row, preview | Gem appraisal or inspection report; issuer, method, date, reference, unknown/unverified state |
+| UC-11 | Card wishlists | Saved collections | core/collections.js, platform/storage.js | Research shortlist; persistence ownership, removal, no unsolicited account dependency |
+| UC-12 | Tournament schedule | Event display | display/collections.js, timeline, format | Shows and appointments; start/end/timezone, cancellation, accessible list |
+| UC-13 | Restock or target price alerts | Condition-triggered subscription | connector definitions, host services | Deadline or stock threshold; consent, unsubscribe, server evaluation, deduplication |
+| UC-14 | Add matched deck to cart | Multi-item action preview | existing collection and host action contracts | Parts order; explicit review, current price/stock, partial failures, native host cart |
+
+## Implementation sequence
+
+### Gate 0 — reconcile current work
+- Read AGENTS.md, README, ARCHITECTURE, SYSTEMS, STATUS, KIT-API, LAYERED-KIT, SHOPIFY-THEME, and applicable universal embed work.
+- Do not interrupt Codex package testing or overwrite local changes. Record resulting commit, current working tree and actual baseline test outcomes. Existing reported failures are not a pass.
+- Inspect checklist.js, extensions.js, library demos, relevant implementation and tests. Produce a per-ID reuse/extend/new decision with file paths, missing contracts, and test evidence. No new registry by default.
+
+### Phase 1 — low-cost displays (UC-01 through UC-04, UC-07, UC-10, UC-12)
+- Compose existing value/attribute, chart, list and time components; implement only proven gaps.
+- Add card, jewelry and one unrelated fixture where relevant. Use neutral keys/labels; no Pokémon logic in reusable code.
+- Acceptance: missing, zero, stale and unknown inputs render honestly; comparison only between compatible units/currencies; native variant selection remains authoritative; accessible on keyboard/touch and narrow screens.
+- First demo: selectable product attributes, reference price comparison, optional series, event/release information. Merchant chooses placement. No APIs.
+
+### Phase 2 — inspection and collection tools (UC-06, UC-08, UC-09, UC-11)
+- Audit current preview/image and collection implementation before extending. Support multi-image inspection, completion from explicit target membership, and deterministic list matching with quantities and manual ambiguity resolution.
+- Saved collections require explicit host persistence; default session-only if no existing authorized storage.
+- Acceptance: duplicate names/IDs and missing images handled, unmatched list entries visible, no silent substitution, no leaked state across instances; resources disposed.
+
+### Phase 3 — conditional calculations and actions (UC-05, UC-14)
+- Start with pure, bounded calculations; reuse existing inputs and measures. No eval or arbitrary executable configuration. Define currency rounding, invalid rates, eligibility and missing inputs.
+- Estimate is not a binding offer. Multi-item action must preview exact variant IDs and quantities; host validates current price/stock and reports partial failures. No automatic purchase, payment or inventory mutation.
+- Acceptance: tests for bounds, rounding, stale quotes, unmatched items, disabled actions and host failures. Confirm unspecified business rules before implementation.
+
+### Phase 4 — delivery adapters
+- Shopify: inspect themes/panel-base-shopify existing sections, blocks, product media/options and theme schema. Add optional native blocks or extend current blocks where appropriate; use merchant-supplied product metafields/metaobjects or existing product data; do not replace native cart/checkout. No forced external script dependency.
+- Universal embed: use the existing/planned host and installation layer; expose the same neutral contracts using portable JS. Do not start a second embed architecture. Square manual install only after owner permission and actual platform capability confirmation.
+- Test plain HTML and Shopify fixture; then owner-approved unpublished Shopify theme / isolated Square test site. No production publication. Confirm compatibility with existing store apps, mobile, focus, host CSS and removal.
+
+### Phase 5 — optional data connectors and subscriptions (UC-13 and advanced sources)
+- Only after actual demand and permission. Inspect core/connectors.js, server/connectors.mjs and current marketplace architecture. Prefer authorized merchant data; verify provider API access, commercial redistribution, caching and licensing. No scraping as a substitute for authorization.
+- Provider credentials stay server-side, explicit scopes, tenant isolation and revocation. Never expose private inventory/cost data in public displays.
+- Alerts are separate opt-in host services with dedupe/unsubscribe, no delivery promises from a display component. No new backend or provider contract without an approved requirement.
+
+## Verification and completion
+Run npm run check, npm test, relevant browser scenarios and package checks; Shopify changes require npm run check:shopify and npm run verify:shopify. Compare with baseline; document actual failures and unavailable environments. Preserve original registry IDs/count; register genuinely new capabilities in extensions.js with demos and meaningful checks. Update applicable contracts and STATUS.md. Do not deploy or change paid package delivery.
+
+## Pilot success
+An owner can independently select and configure a useful display, preview it using real authorized or clearly labeled sample data, place/remove it without affecting existing commerce, and see the same capability demonstrated outside TCG. A pilot is a validation opportunity, not a reason to build a specialized application.
+
+## Handoff
+After current package testing finishes, ask Codex to execute Gate 0, then Phase 1, using the smallest coherent changes. Stop before provider integration or live installation. Priorities and phase ordering are proposed, not evidence of merchant demand.
