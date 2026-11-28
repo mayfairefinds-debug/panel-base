@@ -18,6 +18,20 @@ Purpose: compact current-work routing and handoff, not an alternate architecture
 - Next integration: reconcile this branch with the completed package work, establish actual HEAD and test baseline, then start UC audit/Phase 1.
 - Prior recorded full-suite failures remain unresolved until verified against the new baseline.
 
+## Parallel development and release policy (owner decision 2026-11-28)
+
+One kit, multiple delivery hosts. Continue the full vision while shipping independently verified, saleable products. Do not make completion of the entire vision a commercial release gate.
+
+| Track | Priority / next action | Current evidence |
+|---|---|---|
+| A — Commercial delivery | Reconcile local package/addon/theme verification; choose smallest stable sellable artifact, document install, known limits and support, obtain owner release approval | Addon completion/test counts owner-reported; actual local HEAD and release readiness unverified |
+| B — Universal capabilities | Finish interrupted/current Codex task first; continue UC queue, sharing, staged marketing, atom expansion and Operator Compact experiments | Newer local implementation unknown; appearance prototype isolated on feature/atom-appearance-lab, browser verification pending |
+| C — Native host R&D | Read NATIVE-HOST-PLAN.md; start PB-OS-001–003 manual-context Android slice on separate branch/worktree, then consent-based capture/OCR, then desktop adapters | Remote reuse audit documented; no native implementation or verification |
+
+Tracks can progress independently. A does not wait for B or C; B and C do not stop merely because A reaches a release. Merge shared improvements only after compatibility and verification; coordinate shared-file changes, retain previous APIs/appearances and avoid forked runtimes. Track actual HEAD, changed paths, tests, next task and blockers per track in the local spine. No automatic publication, paid spending or third-party live integration. Ask owner for material missing API, permissions and lifecycle decisions per AGENTS.md.
+
+Native host plan: [NATIVE-HOST-PLAN.md](NATIVE-HOST-PLAN.md). PokeMMO is only an example; live overlay/screen recognition approval unconfirmed. Use owned test fixtures first. Commercial packaging must not include privileged native services or private data by default.
+
 ## Route by task
 
 | Task | Read only the relevant additional contracts | Implementation / checks |
@@ -26,6 +40,8 @@ Purpose: compact current-work routing and handoff, not an alternate architecture
 | Universal capability work (queued) | USE-CASE-DEVELOPMENT.md, USE-CASE-TCG-PLAN.md, CAPABILITY-AUDIT-HOBBY.md | existing core/atoms/display/charts/components; targeted tests and library examples |
 | Universal embed (separate workstream, status unverified) | PLATFORM-SITES.md, KIT-API.md, DISTRIBUTION.md; locate current embed plan/branch | do not create parallel runtime; inspect current branch |
 | Shopify displays (after reusable contract) | SHOPIFY-THEME.md, relevant capability contract | themes/panel-base-shopify; npm run check:shopify, npm run verify:shopify |
+| Native host (proposed, independent) | NATIVE-HOST-PLAN.md, PERIPHERALS.md, PANELS-FLYOUTS.md, KIT-API.md | existing kit/addon, native host adapters outside kit; fixture and device checks |
+| Appearance and atom experiments | ATOMS.md, CREATING-ATOMS.md; ATOM-EXPANSION-PLAN.md on feature/atom-appearance-lab | reconcile prototype, preserve originals; browser checks before promotion |
 | Merchant providers (deferred) | CONNECTORS.md, MARKETPLACE-ARCHITECTURE.md | core/connectors.js, server/connectors.mjs; no provider work for display-only tasks |
 
 ## Canonical sources (do not duplicate)
