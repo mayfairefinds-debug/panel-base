@@ -35,7 +35,7 @@ try {
   await page.locator('#search').fill(''); await page.locator('#theme').selectOption('midnight'); assert(await page.locator('html').getAttribute('data-theme') === 'midnight', 'Runtime theme update failed'); await page.locator('#theme').selectOption('graphite');
   await page.screenshot({ path: artifact('library-desktop.png') });
   await page.locator('#workspace-bench').scrollIntoViewIfNeeded(); const panel = page.locator('#bench-chart'); const size = await panel.boundingBox();
-  const handle = panel.locator('.resize-handle'); await handle.focus(); await handle.press('ArrowRight'); assert((await panel.boundingBox()).width > size.width, 'Keyboard resize failed');
+  const handle = panel.locator('.resize-handle[data-edge="e"]'); assert(await panel.locator('.resize-handle').count() === 8, 'Expected eight directional resize handles'); assert(await handle.count() === 1, 'Expected exactly one east resize handle'); await handle.focus(); await handle.press('ArrowRight'); assert((await panel.boundingBox()).width > size.width, 'Keyboard resize failed');
   await page.getByRole('button', { name: 'Minimize overview', exact: true }).click(); assert(await panel.getAttribute('minimized') !== null, 'Minimize failed'); await page.getByRole('button', { name: 'Restore overview', exact: true }).click();
   await page.getByRole('button', { name: 'Dock overview left', exact: true }).click(); assert(await panel.getAttribute('edge') === 'left', 'Dock failed'); await page.getByRole('button', { name: 'Float overview', exact: true }).click();
   for (const format of ['PNG', 'PDF']) {
