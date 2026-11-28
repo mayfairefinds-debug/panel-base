@@ -21,13 +21,31 @@ const assert = (condition, message) => { if (!condition) throw new Error(message
 const artifact = name => fileURLToPath(new URL(`../.local/browser/${name}`, import.meta.url));
 try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.BASE_BROWSER_EXECUTABLE || undefined, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, permissions: ['clipboard-read', 'clipboard-write'] }), page = await context.newPage(), errors = [];
-  page.on('pageerror', error => errors.push(error.message)); await mkdir(new URL('../.local/browser/', import.meta.url), { recursive: true });
+  await mkdir(new URL('../.local/browser/', import.meta.url), { recursive: true });
+  const failures=[],results=[];
+  async function scenario(name,run,{mobile=false}={}){
+    let context,page;const errors=[];
+    try{
+      context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1440,height:1000},permissions:['clipboard-read','clipboard-write'],reducedMotion:'reduce'});
+      page=await context.newPage();page.on('pageerror',error=>errors.push(error.message));
+      await run(page,errors);
+      assert(!errors.length,errors.join('\n'));
+      results.push({name,status:'PASS'});console.log('PASS scenario: '+name);
+    }catch(error){
+      results.push({name,status:'FAIL'});failures.push({name,error:String(error.stack||error),pageErrors:errors});
+      console.error('FAIL scenario: '+name+'\n'+String(error.stack||error));
+      if(page)try{await page.screenshot({path:artifact('failure-'+name+'.png'),timeout:5000});}catch{}
+    }finally{await context?.close();}
+  }
+  await scenario('contract-pages',async(page,errors)=>{
   for (const path of ['library-checks.html', 'atom-checks.html', 'verify.html', 'notes-checks.html', 'input-checks.html']) {
     await page.goto(`${baseURL}/${path}`); await page.waitForFunction(() => document.title.startsWith('PASS') || document.title.startsWith('FAIL') || document.title.includes(' passed, ') && document.title.includes(' failed'), {}, { timeout: 60000 });
     const failures = (await page.locator('li').allTextContents()).filter(text => text.startsWith('FAIL'));
     console.log(await page.title()); assert(!failures.length, failures.join('\n')); assert(!errors.length, errors.join('\n'));
   }
+
+  });
+  await scenario('library-workspace-exports-presets',async(page)=>{
   await page.goto(`${baseURL}/library.html`); await page.waitForFunction(() => document.documentElement.dataset.libraryReady === 'true');
   assert(await page.locator('.atom-card').count() === CHECKLIST.length + EXTENSIONS.length, 'Gallery lost checklist/extension entries');
   await page.locator('#search').fill('combobox'); const combo = page.getByRole('combobox', { name: 'Search options' }); await combo.fill('So'); await combo.press('ArrowDown'); await combo.press('Enter'); assert(await combo.inputValue() === 'South', 'Real keyboard combobox selection failed');
@@ -55,9 +73,12 @@ try {
   for (const option of await page.locator('#assembly-preset option').evaluateAll(nodes => nodes.map(node => node.value))) { await page.locator('#assembly-preset').selectOption(option); assert(await page.locator('#assembly-content').textContent() !== null, `Preset ${option} failed`); }
   await page.locator('#assembly-preset').selectOption('revenue'); await page.locator('#assembly-step').click(); assert((await page.locator('#assembly-revision').textContent()).includes('1'), 'Source did not step'); assert((await page.locator('#assembly-chart').textContent()).includes('28,595'), 'Panel did not consume the same source revision');
   await page.screenshot({ path: artifact('layers-desktop.png'), fullPage: true });
-  await exerciseNotes(page, baseURL, artifact);
-  await exerciseInformationInput(page, baseURL, artifact);
-  await exerciseInventory(page, baseURL);
+
+  });
+  await scenario('notes',page=>exerciseNotes(page,baseURL,artifact));
+  await scenario('information-input',page=>exerciseInformationInput(page,baseURL,artifact));
+  await scenario('inventory',page=>exerciseInventory(page,baseURL));
+  await scenario('mobile-library',async(page)=>{
   await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto(`${baseURL}/library.html`); await page.waitForFunction(() => document.documentElement.dataset.libraryReady === 'true'); const mobileWidth = await page.evaluate(() => ({viewport:innerWidth,document:document.documentElement.scrollWidth}));
   if (mobileWidth.document > mobileWidth.viewport + 1) {
     const diagnostic = await page.evaluate(() => {
@@ -90,10 +111,13 @@ try {
   }
   assert(mobileWidth.document <= mobileWidth.viewport + 1, 'Mobile page overflows horizontally');
   await page.screenshot({ path: artifact('library-mobile.png') });
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await exerciseStartupRecovery(page, baseURL);
-  await exercisePanelBars(page, baseURL);
-  await exercisePersonalPanels(page, baseURL, artifact);
-  await exerciseMonetizationPreview(page, baseURL, artifact);
-  assert(!errors.length, errors.join('\n')); console.log('PASS complete browser scenarios: keyboard/theme, panels/canvas/exports, 17 presets, Notes/input/inventory, startup recovery, bar placement, profile/communications, optional monetization and mobile reduced motion.');
+
+  },{mobile:true});
+  await scenario('startup-recovery',page=>exerciseStartupRecovery(page,baseURL));
+  await scenario('panel-bars',page=>exercisePanelBars(page,baseURL));
+  await scenario('personal-panels',page=>exercisePersonalPanels(page,baseURL,artifact));
+  await scenario('monetization-preview',page=>exerciseMonetizationPreview(page,baseURL,artifact));
+  console.log('Browser scenario summary: '+JSON.stringify(results));
+  if(failures.length){console.error('Browser failures: '+JSON.stringify(failures,null,2));process.exitCode=1;}
+  else console.log('PASS complete browser scenarios');
 } finally { await browser?.close(); server?.kill(); }

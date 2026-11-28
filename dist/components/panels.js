@@ -342,7 +342,7 @@ export class BasePanel extends HTMLElement {
     this.removeAttribute('minimized');
     this.removeAttribute('minimize-presentation');
     if (this.hasAttribute('edge')) this.setAttribute('open', '');
-    else if(!this.hasAttribute('data-panel-tab-inactive'))this.move(this.offsetLeft, this.offsetTop);
+    else if(!this.hasAttribute('data-panel-tab-inactive'))this.fitPosition();
     this.raise(); this.focusTitle(); this.changed('Restored');
     if (wasMinimized && !icon && !this.hasAttribute('edge')) this.animateForm(previous);
   }

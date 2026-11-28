@@ -227,7 +227,7 @@ function openPanel(id) {
   else {
     panel.raise();
     panel.focusTitle();
-    if (!panel.hasAttribute('edge')) panel.move(panel.offsetLeft, panel.offsetTop);
+    if (!panel.hasAttribute('edge')) panel.fitPosition();
     save();
   }
 }
@@ -348,7 +348,7 @@ $('#reset').addEventListener('click', () => {
     if (initial.edge) panel.setAttribute('edge', initial.edge); else panel.removeAttribute('edge');
     panel.style.setProperty('--x', initial.x);
     panel.style.setProperty('--y', initial.y);
-    if (!initial.edge) panel.move(panel.offsetLeft, panel.offsetTop);
+    if (!initial.edge) panel.fitPosition();
   }
   workspaceController.layout(); save();
   $('#announcement').textContent = 'Default layout restored. Notes preserved.';
