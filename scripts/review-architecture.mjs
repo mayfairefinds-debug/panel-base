@@ -7,7 +7,7 @@ import {capabilityCatalog} from '../dist/capability-catalog.js'; // trusted inve
 import {entryChanges} from './check-architecture.mjs'; // reviewed checkout only
 const root=fileURLToPath(new URL('../',import.meta.url));
 const baselinePath='tests/architecture-baseline.json';
-const protectedPath=p=>p===baselinePath||p==='AGENTS.md'||p==='package.json'||p==='docs/ARCHITECTURE.md'||p==='docs/USE-CASE-DEVELOPMENT.md'||p==='PANELBASE.md'||p.startsWith('.github/')||p.startsWith('scripts/check-')||p==='scripts/check.mjs'||p==='scripts/review-architecture.mjs'||p==='scripts/capabilities.mjs'||p.startsWith('scripts/package-')||p==='server/kit-assets.mjs'||/^apps\/[^/]+\/serve\.mjs$/.test(p)||/^tests\/(?:architecture-baseline|architecture-review|capabilities-cli|layers|programs|distribution|embed|capability-explorer)\.test\.mjs$/.test(p)||/^dist\/(?:checklist|extensions|capability-catalog)\.js$/.test(p)||/^dist\/(?:embed\/manifest|core\/feature-contract|core\/atom-capabilities|components\/composition)\.js$/.test(p);
+const protectedPath=p=>p===baselinePath||p==='AGENTS.md'||p==='package.json'||p==='docs/ARCHITECTURE.md'||p==='docs/USE-CASE-DEVELOPMENT.md'||p==='PANELBASE.md'||p.startsWith('.github/')||p.startsWith('scripts/check-')||p==='scripts/check.mjs'||p==='scripts/review-architecture.mjs'||p==='scripts/capabilities.mjs'||p.startsWith('scripts/package-')||p==='server/kit-assets.mjs'||p==='server/static-host.mjs'||p==='serve.mjs'||p.startsWith('deployment/')||/^apps\/[^/]+\/serve\.mjs$/.test(p)||/^tests\/(?:architecture-baseline|architecture-review|capabilities-cli|layers|programs|distribution|embed|capability-explorer)\.test\.mjs$/.test(p)||/^dist\/(?:checklist|extensions|capability-catalog)\.js$/.test(p)||/^dist\/(?:embed\/manifest|core\/feature-contract|core\/atom-capabilities|components\/composition)\.js$/.test(p);
 export function reviewPolicy(previous,next,changed){
  const review=changed.filter(protectedPath).sort(), violations=[];
  if(!Array.isArray(previous.paths)||!Array.isArray(next.paths)||!Array.isArray(previous.identities)||!Array.isArray(next.identities))throw Error('Invalid baseline');
@@ -37,6 +37,17 @@ export function reuseIssues(targets,evidence,{trusted,candidate,knownIds,baseFil
  for(const p of targets)if(!covered.has(p))issues.push('Missing reuse decision: '+p);
  return issues;
 }
+// Conservative review of new mount/registration/admission syntax in changed lines.
+// Not a parser: false positives need review; computed calls can evade it.
+export function mountCandidates(diff){
+ const result=new Set();let path='';
+ for(const line of diff.split('\n')){
+  if(line.startsWith('+++ ')){path=line.startsWith('+++ b/')?line.slice(6):'';continue;}
+  if(!path||!/^dist\/.*\.js$|^apps\/.*\.mjs$|^server\/.*\.mjs$/.test(path)||!line.startsWith('+'))continue;
+  if(/\bcustomElements\s*\.\s*define\s*\(|\bcreateStaticHost\s*\(|\b(?:createServer|mountFeatureWorkspace)\s*\(|\bnew\s+(?:PanelWorkspace|FeatureHost)\s*\(|\b(?:document\.body|document\.documentElement)\s*\.\s*(?:append|appendChild|replaceChildren)\s*\(/.test(line.slice(1)))result.add(path);
+ }
+ return [...result].sort();
+}
 export function reviewCommits(trusted,candidate,{cwd=root,evidence}={}){
  for(const sha of [trusted,candidate])if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Provide two exact lowercase commit SHAs');
  const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8',maxBuffer:16*1024*1024});
@@ -48,6 +59,8 @@ export function reviewCommits(trusted,candidate,{cwd=root,evidence}={}){
  // This check reads Git objects only, never imports or executes candidate modules.
  const files=git('ls-tree','-r','--name-only','-z',candidate).split('\0').filter(Boolean);
  const report=reviewPolicy(previous,next,changed);
+ const mounts=mountCandidates(git('diff','--no-ext-diff','--no-textconv','--no-renames','--unified=0',trusted,candidate,'--','dist','apps','server'));
+ report.review=[...new Set([...report.review,...mounts])].sort();
  const roots=entryChanges(files,next.paths);
  for(const p of roots.added)report.violations.push('Unlisted entry candidate: '+p);
  for(const p of roots.removed)report.violations.push('Missing listed entry candidate: '+p);
@@ -56,7 +69,7 @@ export function reviewCommits(trusted,candidate,{cwd=root,evidence}={}){
  const targets=reuseTargets(files.filter(p=>!prior.has(p)),changed);
  const reuse=reuseIssues(targets,evidence,{trusted,candidate,knownIds:capabilityCatalog().map(e=>e.id),baseFiles,candidateFiles:files});
  // Even a structurally valid receipt is a human review item, not proof of necessity.
- return {trusted,candidate,...report,reuseTargets:targets,reuseIssues:reuse};
+ return {trusted,candidate,...report,mountCandidates:mounts,reuseTargets:targets,reuseIssues:reuse};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  if(![4,5].includes(process.argv.length))throw Error('Usage: node scripts/review-architecture.mjs TRUSTED_SHA CANDIDATE_SHA [REUSE_EVIDENCE_JSON]');

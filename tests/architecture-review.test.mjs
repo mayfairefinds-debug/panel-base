@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reviewPolicy,reviewCommits,reuseTargets,reuseIssues} from '../scripts/review-architecture.mjs';
+import {reviewPolicy,reviewCommits,reuseTargets,reuseIssues,mountCandidates} from '../scripts/review-architecture.mjs';
 const old={version:1,sourceCommit:'pinned',paths:['a','b'],identities:[{id:'a',name:'A'}]};
 test('review allows ordinary reusable code but flags guardrail edits',()=>{
  assert.deepEqual(reviewPolicy(old,old,['dist/core/new.js']),{review:[],violations:[]});
@@ -30,4 +30,12 @@ test('reuse evidence is revision-bound and checks existing references and comple
  assert(reuseIssues(targets,{...receipt,decisions:[{...decision,classification:'compose',consideredIds:[]}]},context).length);
  assert(reuseIssues(targets,{...receipt,decisions:[{...decision,testPaths:['tests/missing.test.mjs']}]},context).length);
  assert(reuseIssues(targets,{...receipt,decisions:[]},context).length);
+});
+
+test('changed mount sites are review candidates even in existing files',()=>{
+ const diff=['+++ b/dist/core/existing.js','+const x = new PanelWorkspace(root);','+++ b/dist/app.js','+document.body.append(panel);','+++ b/dist/components/panels.js','+customElements.define("new-panel",NewPanel);','+++ b/dist/core/format.js','+export const formatValue = v => String(v);','+++ b/tests/demo.test.mjs','+document.body.append(node);'].join('\n');
+ assert.deepEqual(mountCandidates(diff),['dist/app.js','dist/components/panels.js','dist/core/existing.js']);
+});
+test('mount scan does not confuse removed lines with added operations',()=>{
+ assert.deepEqual(mountCandidates('+++ b/dist/app.js\n-document.body.append(node);\n+node.remove();'),[]);
 });
