@@ -4,6 +4,14 @@ Purpose: compact current-work routing and handoff, not an alternate architecture
 
 ## Checkpoint
 
+### Newer handoff — reconcile, do not overwrite local spine
+
+- Owner reports PB-EM-001–006 completed: isolated addon, memory-only runtime, preview/export, self-hostable packaging; 332 tests passed, one skip, 51 addon browser checks passed, plus existing package checks. These are reported results, not independently rerun here. Square pilot pending; not a blocker for capability work.
+- Owner reports Codex progressed through UC-08/06/09 and received interaction decisions for UC-15/16/17/18; last visible prompt concerned UC-17 relationship and activation defaults. Codex was interrupted mid-work; actual completion, local HEAD, pending diff and verification remain unknown. Resume the existing session/worktree and inspect its own task receipt before changing anything. Do not assume UC-17 or earlier tickets complete.
+- New queued items: UC-19 public item sharing (next small storefront capability) and UC-20 marketing operations (read-only first). See USE-CASE-TCG-PLAN.md follow-on section for reuse audit and acceptance criteria. Reconcile IDs with local registry/queue; no parallel implementations.
+- Remote main still 7371d2b as inspected; this documentation branch is not authoritative over the newer local spine. Integrate only missing documentation sections after checkpointing local work; do not replace newer status or reset worktree. No publication or ad spending.
+
+
 - Recorded 2026-11-27; inspected main commit 7371d2bfe297afd49c142ad0d78f53afe34d3fcf.
 - Owner reports Codex is testing the package. Its local branch, changes and results are not visible here. Do not assume completion or overwrite them.
 - This branch adds documentation only; no runtime changes, tests executed, deployment, or package release.
