@@ -149,11 +149,11 @@ export class BasePanel extends HTMLElement {
       on(trigger, 'focusout', () => preview.scheduleHide());
     }
     on(window, 'resize', () => {
-      if (!this.hidden && !this.hasAttribute('edge')) this.move(this.offsetLeft, this.offsetTop);
+      if (!this.hidden && !this.hasAttribute('edge')) this.fitPosition();
     });
     this.sync();
     requestAnimationFrame(() => {
-      if (this.isConnected && !this.hidden && !this.hasAttribute('edge')) this.move(this.offsetLeft, this.offsetTop);
+      if (this.isConnected && !this.hidden && !this.hasAttribute('edge')) this.fitPosition();
     });
   }
   disconnectedCallback() { this.#bodyObserver?.disconnect();this.#controller?.abort(); this.#drag = undefined; this.#formAnimation?.cancel(); this.shadowRoot.querySelector('base-preview').hide(); }
@@ -204,7 +204,7 @@ export class BasePanel extends HTMLElement {
   // Passive owner layout constrains presentation without committing a user move.
   fitPosition() {
     const parent=this.parentElement;
-    if(!parent)return;
+    if(!parent || this.hasAttribute('edge') || this.getAttribute('placement')==='bar' || this.getAttribute('layout')==='stack' || this.hidden)return;
     const limit=clampPosition(Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER,this.offsetWidth,this.offsetHeight,parent.clientWidth,parent.clientHeight);
     const top=Number.parseFloat(parent.style.getPropertyValue('--panel-bar-height'))||0;
     this.style.setProperty('--fit-max-x',`${limit.x}px`);
