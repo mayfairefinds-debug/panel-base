@@ -1,6 +1,6 @@
 import { CHECKLIST_LAYERS } from './checklist.js';
 import { EXTENSIONS } from './extensions.js';
-import { capabilityCatalog, filterCapabilities, BRIDGE_EXAMPLES } from './capability-catalog.js';
+import { capabilityCatalog, filterCapabilities, capabilityReferences, BRIDGE_EXAMPLES } from './capability-catalog.js';
 import { element } from './atoms/ui.js';
 
 const entries=capabilityCatalog();
@@ -36,11 +36,14 @@ function showDetail(item){
    element('p',{},item.layerName+' / '+item.group),
    element('dl',{},[
     element('dt',{},'Implementation'),element('dd',{},'Present in the PanelBase kit'),
+    element('dt',{},'Canonical ID'),element('dd',{},element('code',{},item.id)),
     element('dt',{},'Source module'),element('dd',{},element('code',{},item.source)),
     element('dt',{},'Control status'),element('dd',{},'Not individually registered for remote control'),
     element('dt',{},'Agent Guild / MCP'),element('dd',{},'Not connected')
    ]),
-   ...(item.description?[element('p',{},item.description)]:[])
+   ...(item.description?[element('p',{},item.description)]:[]),
+   element('p',{},'Repository references (local development paths):'),
+   element('ul',{},capabilityReferences([item.id]).map(ref=>element('li',{},element('code',{},ref.path))))
  );
  const target=document.querySelector('#capability-'+item.id);
  target?.setAttribute('aria-current','true');
