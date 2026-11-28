@@ -1,5 +1,7 @@
 # Universal website embed
 
+Inherits [PANELBASE.md](../PANELBASE.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [PROGRAMS.md](PROGRAMS.md). Owns the public website installation contract; trusted local features and general composition remain separate.
+
 Local implementation, 2026-11-27. This is an optional website addon: a site owner installs selected Panel Base features without replacing their website. It adds no backend, local listener, account, telemetry or durable visitor/business-data store. Public configuration belongs on the owner's host. Private-data passthrough and commerce connectors are outside this release; future adapters must pass authorized requests to the owning service rather than introduce a second business-data store.
 
 ## Trigger, result and boundaries

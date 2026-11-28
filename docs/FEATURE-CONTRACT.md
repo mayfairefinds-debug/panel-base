@@ -1,5 +1,7 @@
 # PanelBase Feature Contract v0 — trusted local features
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [ARCHITECTURE.md](ARCHITECTURE.md). Owns trusted local feature definitions, factories, admission and lifecycle, not general composition or public website installation.
+
 PanelBase is the UI host. An independent feature owns its functionality and state. Agent Guild may eventually call its registered operations through a trusted MCP transport, but **Guild does not own PanelBase composition**.
 
 This first implementation provides a standard manifest, trusted factory installation, mount/unmount lifecycle, permission admission, and registration in the existing AtomCapabilityRegistry. It uses actual BasePanel elements and works within an existing PanelWorkspace.
@@ -95,7 +97,7 @@ npm run start:base
 
 Open `http://127.0.0.1:4174/feature-host-demo.html`. The trusted Counter example has its own UI button plus an outside control surface. Discover/read/increment/open/close exercise the same registered instances as the feature and panel. Unmount unregisters them. This is an opt-in demo and does not alter Merchant's Square.
 
-Tests: `node --test tests/feature-host.test.mjs`, `npm run check`, `npm test`. Browser acceptance is not yet verified.
+Tests: `node --test tests/feature-host.test.mjs`, `npm run check`, `npm test`. The original receipt did not establish browser acceptance; see SYSTEM-CONSOLIDATION for subsequent general regression evidence. Dedicated feature-host acceptance remains separately scoped.
 
 ## Next PanelBase-only work
 

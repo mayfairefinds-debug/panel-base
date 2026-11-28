@@ -1,5 +1,7 @@
 # Embed portability by canonical capability
 
+Historical evidence snapshot under [UNIVERSAL-EMBED.md](UNIVERSAL-EMBED.md). For current host admission inspect the manifest and shared resolver; do not use this table as an installable allowlist.
+
 Generated audit snapshot, 2026-11-27. IDs/names below come from `dist/checklist.js`; this is documentation, not a second registry. “Host adapter required” means unavailable through manifest v1 pending explicit isolation, source/lifecycle binding and browser acceptance. “Ready locally” is limited to the tested composition in [UNIVERSAL-EMBED.md](UNIVERSAL-EMBED.md), not every use of the underlying module. Existing extension capabilities are likewise not automatically installable.
 
 | Canonical ID | Capability | Embed disposition | Reason |

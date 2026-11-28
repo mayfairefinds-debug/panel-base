@@ -1,5 +1,7 @@
 # Panel-Base Universal Embed — development handoff
 
+Historical development handoff; inherits [PANELBASE.md](../PANELBASE.md). For current implementation use [UNIVERSAL-EMBED.md](UNIVERSAL-EMBED.md); for active work use SPINE. Proposed tickets and original acceptance criteria are preserved, not a second active plan.
+
 Repository: https://github.com/mayfairefinds-debug/panel-base
 Reviewed main tree SHA: 7371d2bfe297afd49c142ad0d78f53afe34d3fcf; package version 0.7.0. Static review only; no tests executed or repository changes made.
 

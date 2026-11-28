@@ -1,5 +1,7 @@
 # Development Pulse — live project progress and execution
 
+Proposed use case under [PANELBASE.md](../PANELBASE.md) and [USE-CASE-DEVELOPMENT.md](USE-CASE-DEVELOPMENT.md). The dated inventory below is historical assessment; SPINE owns current task selection.
+
 Owner direction confirmed 2026-11-23. Planned, not implemented. Read [composition direction](COMPOSABLE-WORKSPACE-DIRECTION.md), [feature contract](FEATURE-CONTRACT.md) and [architecture](ARCHITECTURE.md).
 
 ## Purpose

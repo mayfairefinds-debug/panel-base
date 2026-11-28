@@ -1,5 +1,7 @@
 # Universal capability development queue
 
+Use-case queue under [PANELBASE.md](../PANELBASE.md) and [USE-CASE-DEVELOPMENT.md](USE-CASE-DEVELOPMENT.md). SPINE selects the current task; this file retains requirements and unique audits, not execution authorization.
+
 Owner-authorized additions, 2026-11-27. Delivery acceptance proceeds independently. UC-18 is implemented locally under [PANEL-OWNERSHIP.md](PANEL-OWNERSHIP.md); UC-15 is implemented under [COLLECTION-BUILDER.md](COLLECTION-BUILDER.md); UC-16 is implemented under [RECORD-COMPARISON.md](RECORD-COMPARISON.md); UC-17 is implemented locally under [RELATED-RECORDS.md](RELATED-RECORDS.md), following its [reuse audit](CAPABILITY-AUDIT-COLLECTION-TOOLS.md). Implementation and observed verification remain separate receipts. Preserve PB-EM-001–006, Phase 1 and UC-06/08/09 receipts. No publication.
 
 | ID | Trigger and expected result | Reuse and owning layers | Next implementation evidence |

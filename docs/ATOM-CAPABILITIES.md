@@ -1,5 +1,7 @@
 # Atom capability bridge (first implementation)
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [ARCHITECTURE.md](ARCHITECTURE.md). Owns capability discovery and explicitly registered operation contracts; actual catalog definitions and host admission remain in code.
+
 PanelBase atoms already have usable public APIs. This module gives **explicitly registered instances** a common operation contract, so a human-facing panel, a local agent or a future MCP server can discover the **same underlying capabilities** without copying their behavior.
 
 This is **not yet an MCP server, a remote bridge, an Agent Guild connection, or a blanket control API for all 194 catalog items**. It is an opt-in in-process registry with three working adapter types. Keep the engine, adapter and face separately reusable.

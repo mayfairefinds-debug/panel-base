@@ -1,6 +1,8 @@
 # Building a tool in Panel Base: a guide for people and AI
 
-Reviewed November 20, 2026 against the local source. This is an implementation guide and proposed extension workflow, not an implemented natural-language builder. Start here when someone brings an idea such as “I want to watch stocks,” then use the linked contracts for implementation.
+Inherits [PANELBASE.md](../PANELBASE.md), [AGENTS.md](../AGENTS.md) and [USE-CASE-DEVELOPMENT.md](USE-CASE-DEVELOPMENT.md). This is a worked guide, not a separate development process.
+
+Reviewed November 20, 2026 against the local source. This is an implementation guide and proposed extension workflow, not an implemented natural-language builder. The example illustrates how the inherited process applies to an idea such as “I want to watch stocks.”
 
 ## Start with the idea
 
@@ -44,10 +46,12 @@ Stock monitoring should begin by composing these pieces. Add an atom only when a
 
 `ConnectorService` already gives UI and future AI callers one execution path with validated inputs/outputs, host authorization, deadlines and cancellation. It needs real registered adapters and an authenticated host. Its tool descriptors are not an implemented AI/MCP transport. Merchant has application-specific Shopify/Whatnot integrations; those do not automatically connect accounts in the standalone Base program. See [CONNECTORS.md](CONNECTORS.md).
 
-## An idea-to-tool workflow
+## Applying the inherited workflow to a tool
+
+Use AGENTS and USE-CASE-DEVELOPMENT for mandatory steps and reuse evidence. The following adds tool-specific considerations.
 
 1. **Write the brief.** State the outcome, users, essential interactions, data ownership, persistence, refresh needs and acceptance examples. Record unknowns instead of inventing requirements.
-2. **Inspect the kit.** Check `checklist.js`, `extensions.js`, `KIT-API.md`, actual exports, existing callers and tests. Produce a reuse/missing table like the one above.
+2. **Resolve capabilities.** Use the [shared discovery interface](ATOM-CAPABILITIES.md), inspect actual exports and callers, and produce a reuse/missing table like the one above. A search miss is not evidence of a gap.
 3. **Research the source if needed.** Consult current official provider documentation. Verify the required operations, fields, coverage, timestamps, authentication, limits, costs and permitted use. Compare providers against this brief; do not select one just because it has a familiar name. Local/manual tools may require no external API.
 4. **Define the data contract.** Choose stable record IDs, types, units, timestamps, source attribution, missing values and failure states. Specify any calculations and which layer owns them.
 5. **Compose a labeled fixture.** Bind representative data to real kit components. Exercise empty, error, stale, partial and narrow-panel cases. Demonstration data must remain visibly identified.
@@ -116,7 +120,7 @@ The text field and preview can use existing atoms. The substantial new work is t
 
 This is a proposal. Existing data-only descriptors and `compose()` can inform it, but they should not be presented as a finished runtime plugin system. Distinguish configuration of registered capabilities from installing newly generated code; source installation needs its own reviewed lifecycle.
 
-The practical next step is one complete tool built through this workflow, with stocks as a candidate. That produces a real recipe and exposes the smallest reusable gaps before committing to a universal builder.
+The stock example remains a proposal, not an active development task. The current spine selects actual work; existing addon recipes and discovery interfaces are documented separately.
 
 ## Evidence for this review
 
