@@ -72,6 +72,10 @@ export class BasePanel extends HTMLElement {
     on(root.querySelector('.mini-open'), 'click', () => this.restore());
     on(root.querySelector('select'), 'change', event => this.dock(event.target.value));
     on(this, 'pointerdown', () => { this.#formAnimation?.cancel(); this.raise(); });
+    // Compact bar actions extend outside the header: keep them reachable above floating panels.
+    const raiseBarHeader = () => { if (this.getAttribute('placement') === 'bar') this.raise(); };
+    on(root.querySelector('header'), 'focusin', raiseBarHeader);
+    on(root.querySelector('header'), 'pointerenter', raiseBarHeader);
     for (const handle of root.querySelectorAll('.handle,.mini-handle')) {
       on(handle, 'pointerdown', event => {
         if (this.isPinned || event.button !== 0) return;
