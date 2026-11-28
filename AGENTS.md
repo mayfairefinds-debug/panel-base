@@ -1,6 +1,6 @@
 # Working rules
 
-Read README.md and docs/ARCHITECTURE.md first. Read docs/STATUS.md for current facts. Keep original implementation code; do not copy application code or introduce dependencies without a concrete need.
+Start with [PANELBASE.md](PANELBASE.md), the inherited universal contract. Read [docs/SPINE.md](docs/SPINE.md) for current work and [docs/STATUS.md](docs/STATUS.md) for evidence; use [docs/SYSTEMS.md](docs/SYSTEMS.md) to select relevant contracts. Keep original implementation code; do not copy application code or introduce dependencies without a concrete need.
 
 ## Required system process
 
@@ -10,17 +10,12 @@ Read README.md and docs/ARCHITECTURE.md first. Read docs/STATUS.md for current f
 3. If a behavior is unspecified and affects user data, permissions, lifecycle, public APIs, or interaction semantics, ask the user. Do not turn assumptions into requirements. Routine styling choices may use judgment within the requested direction; record material choices.
 4. Discover and reuse existing capability contracts first. For new reusable source or registry changes, supply the revision-bound reuse evidence described in docs/USE-CASE-DEVELOPMENT.md for independent architecture review. Do not self-approve a gap or alter enforcement to pass.
    Implement the smallest coherent change in the owning layer. Original code; standard platform APIs; preserve public contracts unless the change explicitly requires otherwise.
-5. Verify the contract: run relevant tests, syntax checks, and browser scenarios for changed UI. A syntax check is not interaction verification. Record unavailable checks and blockers honestly.
+5. Verify the contract: run relevant tests, syntax checks, and browser scenarios for changed UI. Collect independent scenario failures together; fix shared causes in the owning implementation and rerun the affected/full regression as appropriate. A syntax check is not interaction verification. Record unavailable checks and blockers honestly.
 6. Update contracts, examples, and docs/STATUS.md in the same change. Report what changed, why, verification, and limitations.
 
 ## Layer boundaries
 
-- core/: browser-independent rules/data. No DOM, storage, account, or application selectors.
-- components/: reusable Web Components. No demo IDs, application state, credentials, or backend assumptions. Clean up listeners/resources on disconnect.
-- atoms/: scoped native-control styles and small behavioral elements (field, icon, tab). No workspace positions, network or storage. Register examples and meaningful behavior checks.
-- platform/: storage/network adapters. Own I/O and failure handling. Future account adapters belong here or in a separate service layer, not inside visual components.
-- app.js: composition, demo feed, routing events, settings and persistence. Components must work without importing it.
-- tokens.css: public theme tokens. style.css: workspace presentation only.
+The owning dependency and responsibility rules are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/LAYERED-KIT.md](docs/LAYERED-KIT.md). Application composition remains outside the kit.
 
 ## Full-sheet extensions
 

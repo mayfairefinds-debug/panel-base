@@ -6,7 +6,7 @@ Current product/site brief: [Panel Base and the linked shops](PRODUCT-DIRECTION.
 
 This repository contains two independent programs: Panel Base at `http://127.0.0.1:4174` (`npm start`) and Merchant’s Square at `http://127.0.0.1:4173/merchant.html` (`npm run start:merchant`). `npm run start:all` starts both. Shared kit changes reach both programs from the same files. Read [program boundaries](PROGRAMS.md) and [general grouping/function slots](PANEL-GROUPS.md).
 
-Read this first. The live acceptance list is [Atom library master checklist.md](<Atom library master checklist.md>); its machine-readable source is `dist/checklist.js` (194 entries, seven layers).
+The root [Panel-Base contract](../PANELBASE.md) is the first read; this page is a navigation guide. The live acceptance list is [Atom library master checklist.md](<Atom library master checklist.md>); its machine-readable source is `dist/checklist.js` (194 entries, seven layers).
 
 | Want to… | Open | Read / edit |
 |---|---|---|
@@ -30,11 +30,7 @@ Read this first. The live acceptance list is [Atom library master checklist.md](
 
 ## Work loop
 
-1. Find the owning layer and read its contract. Inspect callers and tests.
-2. Write the trigger, expected result, invariant, and failure behavior. Ask about material missing behavior; do not invent data ownership or permissions.
-3. Change that owner. Dependencies point toward earlier layers. Presets remain data.
-4. Add an example to the registry/demo factory. Preserve existing IDs; grouped variants stay one original sheet entry.
-5. Run syntax, pure tests and relevant browser contracts. Update status with observed evidence and limits.
+Follow [AGENTS.md](../AGENTS.md) and the [use-case development process](USE-CASE-DEVELOPMENT.md); select the owning contract through SYSTEMS.md.
 
 ## Commands
 
@@ -42,9 +38,7 @@ Read this first. The live acceptance list is [Atom library master checklist.md](
 
 ## Boundaries
 
-`core` is browser-independent. `platform` owns browser I/O and lifecycle hooks. `atoms` own general UI semantics. `display` owns general data representations. `charts` consume those parts. `components` compose workspace tools. `effects` are optional. `presets` contain configurations. Root page modules connect sources, state and the kit.
-
-Accounts, authorization and real business feeds are future service layers. Local layouts store geometry; they never replace note inputs. Demonstration numbers are sample data.
+See [PANELBASE.md](../PANELBASE.md), [ARCHITECTURE.md](ARCHITECTURE.md) and [PROGRAMS.md](PROGRAMS.md). Demonstration data and saved geometry are not authoritative business sources.
 
 Future platform direction: [customer sites, portable exports and inherited updates](PLATFORM-SITES.md) records the 2026-11-14 proposal and implementation boundaries.
 

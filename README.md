@@ -1,5 +1,7 @@
 # Panel Base
 
+Start with [PANELBASE.md](PANELBASE.md) for the universal contract. This README describes local use, distribution and program navigation; current development and verification live in [SPINE](docs/SPINE.md) and [STATUS](docs/STATUS.md).
+
 [Public item sharing](docs/PUBLIC-SHARING.md): optional public canonical-link actions for existing collections/panels, addon preview/export and local Shopify/Mayfaire compositions. Explicit native share, copy/manual fallback and configured visitor destinations; no automatic posting or publication.
 
 [Development spine](docs/SPINE.md): current capability and delivery workstreams, implementation receipts, verification baseline and next task.
