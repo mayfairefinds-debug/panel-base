@@ -31,14 +31,29 @@ export async function exercisePanelBars(page, baseURL) {
   await clock.locator('select.location').selectOption('right');
   await clock.locator('select.location').selectOption('bar');
   assert(await page.evaluate(() => document.querySelector('#clock') === window.barClockNode), 'Flyout/bar transition replaced clock');
+  const floatingSize = await clock.evaluate(node => [node.style.getPropertyValue('--w'),node.style.getPropertyValue('--h')]);
   const bounds = await handle.boundingBox();
   await page.mouse.move(bounds.x + 4, bounds.y + 15); await page.mouse.down();
   await page.mouse.move(bounds.x + 50, 260, { steps: 8 }); await page.mouse.up();
   assert(await clock.getAttribute('placement') === null, 'Pointer detach failed');
+  assert(await clock.evaluate((node,size) => node.style.getPropertyValue('--w')===size[0]&&node.style.getPropertyValue('--h')===size[1],floatingSize), 'Bar detach overwrote floating dimensions');
+  await handle.click({trial:true});
   const floating = await handle.boundingBox();
-  await page.mouse.move(floating.x + 8, floating.y + 8); await page.mouse.down();
-  await page.mouse.move(60, 18, { steps: 10 }); await page.mouse.up();
-  assert(await clock.getAttribute('placement') === 'bar', 'Pointer drop into bar failed');
+  assert(floating && floating.width>0 && floating.height>0, 'Detached panel has no usable move handle');
+  const destination = await page.locator('#workspace').evaluate(node => {
+    const rect=node.getBoundingClientRect(), height=parseFloat(node.style.getPropertyValue('--panel-bar-height'));
+    return {x:rect.left+60,y:rect.top+Math.min(18,height/2)};
+  });
+  await page.evaluate(() => {
+    window.barDragEvents=[];
+    const root=document.querySelector('#workspace');
+    for(const type of ['pointerdown','panel-drag','panel-drop','panel-drag-end'])root.addEventListener(type,event=>{
+      window.barDragEvents.push({type,id:event.target.id,source:event.composedPath()[0]?.className,x:event.detail?.x??event.clientX,y:event.detail?.y??event.clientY});
+    },{once:type==='pointerdown'});
+  });
+  await page.mouse.move(floating.x + floating.width/2, floating.y + floating.height/2); await page.mouse.down();
+  await page.mouse.move(destination.x, destination.y, { steps: 10 }); await page.mouse.up();
+  assert(await clock.getAttribute('placement') === 'bar', 'Pointer drop into bar failed: '+JSON.stringify(await page.evaluate(()=>window.barDragEvents)));
   const note = page.locator('#note'); await note.fill('Panel bar persistence fixture');
   await page.locator('#notes select.location').selectOption('bar');
   assert(await page.evaluate(() => document.querySelector('#note') === window.barNoteNode), 'Moving a form replaced its content');

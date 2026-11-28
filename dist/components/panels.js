@@ -222,8 +222,10 @@ export class BasePanel extends HTMLElement {
   detach(){
     this.closePreviews();
     const rect=this.getBoundingClientRect(),owner=this.parentElement.getBoundingClientRect(),scale=Number(this.parentElement.dataset.canvasScale)||1;
+    const wasBar=this.getAttribute('placement')==='bar';
     this.setAttribute('free-layout','');this.removeAttribute('layout');this.removeAttribute('edge');this.removeAttribute('open');this.removeAttribute('placement');
-    this.style.setProperty('--w',`${rect.width/scale}px`);this.style.setProperty('--h',`${rect.height/scale}px`);
+    // Bar dimensions are temporary packing geometry, not the stored floating size.
+    if(!wasBar){this.style.setProperty('--w',`${rect.width/scale}px`);this.style.setProperty('--h',`${rect.height/scale}px`);}
     this.move((rect.left-owner.left)/scale,(rect.top-owner.top)/scale);this.changed('Detached');
   }
   resizeEdge(edge,dx,dy,rect={x:this.offsetLeft,y:this.offsetTop,width:this.offsetWidth,height:this.offsetHeight}){
