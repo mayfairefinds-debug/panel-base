@@ -71,7 +71,8 @@ ${edgeRules}
 :host([layout=stack]:not([edge])){position:relative;left:auto!important;top:auto!important;width:calc(100% - 2 * var(--dock-gutter,36px))!important;max-height:none;margin:16px var(--dock-gutter,36px) 14px}
 :host([layout=stack][minimized]:not([edge])){width:var(--minimized-width,192px)!important}
 :host([layout=stack][edge]){position:fixed;max-height:calc(100dvh - var(--workspace-top,0px) - var(--dock-clearance,40px))}
-/* Bar placement uses the same shell and slot, with compact chrome. */
+:host([data-panel-fit]:not([edge]):not([placement=bar]):not([layout=stack])){left:clamp(0px,var(--x,40px),var(--fit-max-x));top:clamp(var(--fit-min-y),var(--y,30px),var(--fit-max-y))}
+ /* Bar placement uses the same shell and slot, with compact chrome. */
 :host([placement=bar]){position:absolute;left:var(--bar-x,8px)!important;top:var(--bar-y,0px)!important;width:var(--bar-width,200px)!important;height:40px!important;max-width:none;max-height:none;margin:0;transform:none}
 :host([placement=bar]) .shell{flex-direction:row;align-items:center;--atom-cut:0;filter:none}
 :host([placement=bar]) header{width:16px;height:100%;padding:0 3px;flex:none;gap:0}

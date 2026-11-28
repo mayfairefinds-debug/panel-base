@@ -77,6 +77,9 @@ export async function exercisePanelBars(page, baseURL) {
   const restoredPosition = await geometry();
   assert(JSON.stringify(restoredPosition) === JSON.stringify(desktopPosition), 'Responsive stack overwrote floating geometry: '+JSON.stringify({desktopPosition,mobilePosition,restoredPosition}));
   assert(await welcome.getAttribute('layout') !== 'stack', 'Desktop did not restore floating presentation');
+  const restoredBounds = await welcome.boundingBox();
+  const ownerBounds = await page.locator('#workspace').boundingBox();
+  assert(restoredBounds && ownerBounds && Math.abs(restoredBounds.y-ownerBounds.y-parseFloat(desktopPosition['--y']))<=1, 'Desktop did not restore rendered Y coordinate');
   // Legacy snapshots retain their content and layout while new header panels get defaults.
   await page.evaluate(() => localStorage.setItem('base-workspace-v1', JSON.stringify({ version: 2, note: 'Legacy draft', panels: [{ id: 'notes', x: '600px', y: '100px', hidden: false }] })));
   await page.reload(); await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);

@@ -201,12 +201,24 @@ export class BasePanel extends HTMLElement {
   raise() { this.style.zIndex = String(++layer); }
   get tabElement() { return this.shadowRoot.querySelector('.tab'); }
   focusTitle() { if(this.hasAttribute('data-panel-owner-suspended')||this.hasAttribute('data-panel-owner-no-space'))return;this.shadowRoot.querySelector('.handle').focus({ preventScroll: true }); }
+  // Passive owner layout constrains presentation without committing a user move.
+  fitPosition() {
+    const parent=this.parentElement;
+    if(!parent)return;
+    const limit=clampPosition(Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER,this.offsetWidth,this.offsetHeight,parent.clientWidth,parent.clientHeight);
+    const top=Number.parseFloat(parent.style.getPropertyValue('--panel-bar-height'))||0;
+    this.style.setProperty('--fit-max-x',`${limit.x}px`);
+    this.style.setProperty('--fit-max-y',`${Math.max(top,limit.y)}px`);
+    this.style.setProperty('--fit-min-y',`${top}px`);
+    this.setAttribute('data-panel-fit','');
+  }
   move(x, y) {
     const parent = this.parentElement;
     if (!parent || this.hasAttribute('minimized')&&this.getAttribute('minimize-presentation')==='icon' || this.getAttribute('placement') === 'bar' || this.getAttribute('layout') === 'stack') return;
     const position = clampPosition(x, y, this.offsetWidth, this.offsetHeight, parent.clientWidth, parent.clientHeight);
     this.style.setProperty('--x', `${position.x}px`);
     this.style.setProperty('--y', `${Math.max(position.y, Number.parseFloat(parent.style.getPropertyValue('--panel-bar-height')) || 0)}px`);
+    this.fitPosition();
   }
   closePreviews(){for(const preview of this.querySelectorAll('base-preview'))preview.hide();this.shadowRoot.querySelector('base-preview').hide();}
   get isPinned(){return this.hasAttribute('pinned')||this.hasAttribute('data-panel-group-pinned');}

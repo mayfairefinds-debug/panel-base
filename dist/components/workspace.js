@@ -197,7 +197,7 @@ export class PanelWorkspace {
       if (panel.getAttribute('placement') === 'bar') { panel.removeAttribute('layout'); continue; }
       if (stacked&&!panel.hasAttribute('free-layout')) { if (panel.getAttribute('layout') !== 'stack') panel.setAttribute('layout', 'stack'); }
       else panel.removeAttribute('layout');
-      if ((!stacked||panel.hasAttribute('free-layout')) && !panel.hasAttribute('edge') && !panel.hidden) panel.move(panel.offsetLeft, panel.offsetTop);
+      if ((!stacked||panel.hasAttribute('free-layout')) && !panel.hasAttribute('edge') && !panel.hidden) panel.fitPosition();
     }
     const targets = new Set([...panels, ...panels.map(panel => panel.tabElement).filter(Boolean)]);
     for (const target of this.#observed) if (!targets.has(target)) this.#resize?.unobserve(target);
