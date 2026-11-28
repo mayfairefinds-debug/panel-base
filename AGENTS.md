@@ -8,7 +8,8 @@ Read README.md and docs/ARCHITECTURE.md first. Read docs/STATUS.md for current f
    For atoms, read docs/ATOMS.md. Prefer native semantic controls; add/update the catalog registry and example states with every atom change.
 2. State the trigger, expected result, invariants, and affected layers. Inspect existing callers and tests. Distinguish a bug from a new requirement.
 3. If a behavior is unspecified and affects user data, permissions, lifecycle, public APIs, or interaction semantics, ask the user. Do not turn assumptions into requirements. Routine styling choices may use judgment within the requested direction; record material choices.
-4. Implement the smallest coherent change in the owning layer. Original code; standard platform APIs; preserve public contracts unless the change explicitly requires otherwise.
+4. Discover and reuse existing capability contracts first. For new reusable source or registry changes, supply the revision-bound reuse evidence described in docs/USE-CASE-DEVELOPMENT.md for independent architecture review. Do not self-approve a gap or alter enforcement to pass.
+   Implement the smallest coherent change in the owning layer. Original code; standard platform APIs; preserve public contracts unless the change explicitly requires otherwise.
 5. Verify the contract: run relevant tests, syntax checks, and browser scenarios for changed UI. A syntax check is not interaction verification. Record unavailable checks and blockers honestly.
 6. Update contracts, examples, and docs/STATUS.md in the same change. Report what changed, why, verification, and limitations.
 
