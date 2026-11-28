@@ -58,7 +58,37 @@ try {
   await exerciseNotes(page, baseURL, artifact);
   await exerciseInformationInput(page, baseURL, artifact);
   await exerciseInventory(page, baseURL);
-  await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto(`${baseURL}/library.html`); await page.waitForFunction(() => document.documentElement.dataset.libraryReady === 'true'); assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Mobile page overflows horizontally');
+  await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto(`${baseURL}/library.html`); await page.waitForFunction(() => document.documentElement.dataset.libraryReady === 'true'); const mobileWidth = await page.evaluate(() => ({viewport:innerWidth,document:document.documentElement.scrollWidth}));
+  if (mobileWidth.document > mobileWidth.viewport + 1) {
+    const diagnostic = await page.evaluate(() => {
+      const root = document.documentElement, baseline = root.scrollWidth, results = [];
+      // Isolate sections, then individual examples. Wide descendants inside scroll areas are not themselves page overflow.
+      function measure(nodes, label) {
+        const saved = nodes.map(node => node.style.display);
+        nodes.forEach(node => { node.style.display = 'none'; });
+        const hidden = root.scrollWidth;
+        nodes.forEach((node, i) => { node.style.display = saved[i]; });
+        if (hidden < baseline) results.push({section:label, widthWithout:hidden});
+      }
+      const sections = [...document.querySelectorAll('#catalog > .layer-section')];
+      for (const section of sections) measure([section], section.id);
+      for (const card of document.querySelectorAll('#catalog .atom-card')) measure([card], card.id);
+      const cards = [...document.querySelectorAll('#catalog .atom-card')];
+      const saved = cards.map(card => card.style.display);
+      cards.forEach(card => { card.style.display = 'none'; });
+      const emptyWidth = root.scrollWidth, individual = [];
+      for (let i=0; i<cards.length; i++) {
+        cards[i].style.display = saved[i];
+        const width = root.scrollWidth;
+        if(width > emptyWidth) individual.push({card:cards[i].id,width});
+        cards[i].style.display = 'none';
+      }
+      cards.forEach((card,i) => {card.style.display=saved[i];});
+      return {baseline,emptyWidth,results,individual};
+    });
+    console.error('Mobile overflow diagnostic:', JSON.stringify({ ...mobileWidth, ...diagnostic }));
+  }
+  assert(mobileWidth.document <= mobileWidth.viewport + 1, 'Mobile page overflows horizontally');
   await page.screenshot({ path: artifact('library-mobile.png') });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await exerciseStartupRecovery(page, baseURL);
