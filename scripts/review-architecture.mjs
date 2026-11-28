@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {capabilityCatalog} from '../dist/capability-catalog.js'; // trusted inventory only
-import {entryChanges} from './check-architecture.mjs'; // reviewed checkout only
+import {entryCandidate,entryChanges} from './check-architecture.mjs'; // reviewed checkout only
 const root=fileURLToPath(new URL('../',import.meta.url));
 const baselinePath='tests/architecture-baseline.json';
 const protectedPath=p=>p===baselinePath||p==='AGENTS.md'||p==='package.json'||p==='docs/ARCHITECTURE.md'||p==='docs/USE-CASE-DEVELOPMENT.md'||p==='PANELBASE.md'||p.startsWith('.github/')||p.startsWith('scripts/check-')||p==='scripts/check.mjs'||p==='scripts/review-architecture.mjs'||p==='scripts/capabilities.mjs'||p.startsWith('scripts/package-')||p==='server/kit-assets.mjs'||p==='server/static-host.mjs'||p==='serve.mjs'||p.startsWith('deployment/')||/^apps\/[^/]+\/serve\.mjs$/.test(p)||/^tests\/(?:architecture-baseline|architecture-review|capabilities-cli|layers|programs|distribution|embed|capability-explorer)\.test\.mjs$/.test(p)||/^dist\/(?:checklist|extensions|capability-catalog)\.js$/.test(p)||/^dist\/(?:embed\/manifest|core\/feature-contract|core\/atom-capabilities|components\/composition)\.js$/.test(p);
@@ -48,19 +48,34 @@ export function mountCandidates(diff){
  }
  return [...result].sort();
 }
+export function assertTrustedCheckout(trusted,head,status){
+ if(head!==trusted)throw Error('Reviewer checkout HEAD must equal trusted revision');
+ if(status.trim())throw Error('Reviewer checkout must be clean; keep evidence outside it');
+}
+export function committedTreeEntries(raw){
+ return raw.split('\0').filter(Boolean).map(record=>{
+  const match=/^([0-7]{6}) (blob|tree|commit) ([a-f0-9]{40})\t([\s\S]+)$/.exec(record);
+  if(!match)throw Error('Malformed Git tree record');
+  return {mode:match[1],type:match[2],path:match[4]};
+ });
+}
 export function reviewCommits(trusted,candidate,{cwd=root,evidence}={}){
  for(const sha of [trusted,candidate])if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Provide two exact lowercase commit SHAs');
- const git=(...args)=>execFileSync('git',args,{cwd,encoding:'utf8',maxBuffer:16*1024*1024});
+ const runGit=(directory,...args)=>execFileSync('git',['--no-replace-objects',...args],{cwd:directory,encoding:'utf8',maxBuffer:16*1024*1024});
+ const git=(...args)=>runGit(cwd,...args);
+ assertTrustedCheckout(trusted,runGit(root,'rev-parse','HEAD').trim(),runGit(root,'status','--porcelain=v1','--untracked-files=all','--ignore-submodules=none'));
  for(const sha of [trusted,candidate])if(git('cat-file','-t',sha).trim()!=='commit')throw Error('Not a commit: '+sha);
  git('merge-base','--is-ancestor',trusted,candidate);
  const read=sha=>JSON.parse(git('show',sha+':'+baselinePath));
  const previous=read(trusted),next=read(candidate);
- const changed=git('diff','--no-renames','--name-only','-z',trusted,candidate,'--').split('\0').filter(Boolean);
+ const changed=git('diff','--no-ext-diff','--no-textconv','--no-renames','--name-only','-z',trusted,candidate,'--').split('\0').filter(Boolean);
  // This check reads Git objects only, never imports or executes candidate modules.
- const files=git('ls-tree','-r','--name-only','-z',candidate).split('\0').filter(Boolean);
+ const tree=committedTreeEntries(git('ls-tree','-r','-z',candidate));
+ const files=tree.map(entry=>entry.path);
  const report=reviewPolicy(previous,next,changed);
  const mounts=mountCandidates(git('diff','--no-ext-diff','--no-textconv','--no-renames','--unified=0',trusted,candidate,'--','dist','apps','server'));
  report.review=[...new Set([...report.review,...mounts])].sort();
+ for(const entry of tree)if(entryCandidate(entry.path)&&(entry.type!=='blob'||!['100644','100755'].includes(entry.mode)))report.violations.push('Nonregular committed entry candidate: '+entry.path);
  const roots=entryChanges(files,next.paths);
  for(const p of roots.added)report.violations.push('Unlisted entry candidate: '+p);
  for(const p of roots.removed)report.violations.push('Missing listed entry candidate: '+p);

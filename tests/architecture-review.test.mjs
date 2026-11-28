@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {reviewPolicy,reviewCommits,reuseTargets,reuseIssues,mountCandidates} from '../scripts/review-architecture.mjs';
+import {reviewPolicy,reviewCommits,reuseTargets,reuseIssues,mountCandidates,assertTrustedCheckout,committedTreeEntries} from '../scripts/review-architecture.mjs';
 const old={version:1,sourceCommit:'pinned',paths:['a','b'],identities:[{id:'a',name:'A'}]};
 test('review allows ordinary reusable code but flags guardrail edits',()=>{
  assert.deepEqual(reviewPolicy(old,old,['dist/core/new.js']),{review:[],violations:[]});
@@ -38,4 +38,17 @@ test('changed mount sites are review candidates even in existing files',()=>{
 });
 test('mount scan does not confuse removed lines with added operations',()=>{
  assert.deepEqual(mountCandidates('+++ b/dist/app.js\n-document.body.append(node);\n+node.remove();'),[]);
+});
+
+test('reviewer checkout must be the exact trusted revision and clean',()=>{
+ assert.doesNotThrow(()=>assertTrustedCheckout('trusted','trusted',''));
+ assert.throws(()=>assertTrustedCheckout('trusted','candidate',''),/HEAD must equal/);
+ assert.throws(()=>assertTrustedCheckout('trusted','trusted',' M scripts/review-architecture.mjs'),/must be clean/);
+ assert.throws(()=>assertTrustedCheckout('trusted','trusted','?? evidence.json'),/must be clean/);
+});
+test('committed tree parser retains file modes and unusual path characters',()=>{
+ const hash='a'.repeat(40);
+ const raw='100644 blob '+hash+'\tdist/app.js\0'+'120000 blob '+hash+'\tdist/odd name.js\0';
+ assert.deepEqual(committedTreeEntries(raw),[{mode:'100644',type:'blob',path:'dist/app.js'},{mode:'120000',type:'blob',path:'dist/odd name.js'}]);
+ assert.throws(()=>committedTreeEntries('bad record\0'),/Malformed/);
 });
