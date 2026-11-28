@@ -61,16 +61,22 @@ export async function exercisePanelBars(page, baseURL) {
   assert(await page.locator('#notes').getAttribute('placement') === 'bar', 'Reload lost bar placement');
   assert(await note.inputValue() === 'Panel bar persistence fixture', 'Reload lost note content');
   await page.locator('#notes .handle').focus(); await page.locator('#notes .handle').press('ArrowDown');
-  const desktopPosition = await page.locator('#welcome').getAttribute('style');
+  const welcome = page.locator('#welcome');
+  const geometry = () => welcome.evaluate(node => Object.fromEntries(['--x','--y','--w','--h'].map(key=>[key,node.style.getPropertyValue(key).trim()])));
+  const desktopPosition = await geometry();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(200);
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Mobile overflow');
   assert(await page.locator('#welcome').evaluate(node => node.getBoundingClientRect().top >= Number.parseFloat(document.querySelector('#workspace').style.getPropertyValue('--panel-bar-height'))), 'Mobile stack overlaps the top bar');
+  const mobilePosition = await geometry();
+  assert(JSON.stringify(mobilePosition) === JSON.stringify(desktopPosition), 'Responsive stack changed stored geometry on mobile: '+JSON.stringify({desktopPosition,mobilePosition}));
   const boxes = await page.locator('base-panel[placement=bar]:not([hidden])').evaluateAll(nodes => nodes.map(node => { const b = node.getBoundingClientRect(); return { x: b.x, right: b.right, y: b.y }; }));
   assert(boxes.every(box => box.x >= 0 && box.right <= 391), 'Mobile bar panel exceeds owner');
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.waitForTimeout(200);
-  assert(await page.locator('#welcome').getAttribute('style') === desktopPosition, 'Responsive stack overwrote floating coordinates');
+  const restoredPosition = await geometry();
+  assert(JSON.stringify(restoredPosition) === JSON.stringify(desktopPosition), 'Responsive stack overwrote floating geometry: '+JSON.stringify({desktopPosition,mobilePosition,restoredPosition}));
+  assert(await welcome.getAttribute('layout') !== 'stack', 'Desktop did not restore floating presentation');
   // Legacy snapshots retain their content and layout while new header panels get defaults.
   await page.evaluate(() => localStorage.setItem('base-workspace-v1', JSON.stringify({ version: 2, note: 'Legacy draft', panels: [{ id: 'notes', x: '600px', y: '100px', hidden: false }] })));
   await page.reload(); await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
