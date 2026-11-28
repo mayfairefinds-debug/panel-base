@@ -110,3 +110,8 @@ test('reviewer CLI checks real committed candidates from a separate clean truste
   assert.ifError(dirty.error);assert.notEqual(dirty.status,0);assert.match(dirty.stderr,/must be clean/);
  }finally{rmSync(fixture,{recursive:true,force:true});}
 });
+
+test('documentation routing owners require independent review',()=>{
+ const paths=['docs/SYSTEMS.md','docs/LAYERED-KIT.md','docs/ATOM-CAPABILITIES.md','docs/VERIFICATION.md','docs/STATUS.md'];
+ assert.deepEqual(reviewPolicy(old,old,paths).review,paths.slice(0,4).sort());
+});

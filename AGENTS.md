@@ -13,21 +13,15 @@ Start with [PANELBASE.md](PANELBASE.md), the inherited universal contract. Read 
 5. Verify the contract: run relevant tests, syntax checks, and browser scenarios for changed UI. Collect independent scenario failures together; fix shared causes in the owning implementation and rerun the affected/full regression as appropriate. A syntax check is not interaction verification. Record unavailable checks and blockers honestly.
 6. Update contracts, examples, and docs/STATUS.md in the same change. Report what changed, why, verification, and limitations.
 
-## Layer boundaries
+## Read only the relevant contracts
 
-The owning dependency and responsibility rules are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/LAYERED-KIT.md](docs/LAYERED-KIT.md). Application composition remains outside the kit.
+- Implementation structure: [ARCHITECTURE](docs/ARCHITECTURE.md) and [LAYERED-KIT](docs/LAYERED-KIT.md).
+- New atom or changed atom API: [CREATING-ATOMS](docs/CREATING-ATOMS.md), [ATOMS](docs/ATOMS.md), applicable registry/demo and tests. Preserve the 194 baseline IDs; additions use dist/extensions.js and extension-demos.js. Regenerate the master sheet with `node scripts/sync-checklist.mjs` when applicable.
+- Device or note tools: [PERIPHERALS](docs/PERIPHERALS.md) and [NOTE-WIDGET](docs/NOTE-WIDGET.md).
+- Hover/form editing: [INPUT-INFORMATION](docs/INPUT-INFORMATION.md).
+- Account/service changes: [ARCHITECTURE](docs/ARCHITECTURE.md), [CONNECTORS](docs/CONNECTORS.md) and owning service contract. No placeholder auth, fake access controls or browser secrets; define anonymous/user/workspace ownership before implementation.
 
-## Full-sheet extensions
-
-Read docs/START-HERE.md and docs/LAYERED-KIT.md for the complete 194-entry kit. Dependency order is Foundation (core/platform/tokens), atoms, display, charts, components/workspace, effects, business presets. Root page modules are composition outside the reusable kit. Never import a later layer into an earlier one. `tests/layers.test.mjs` checks imports and cycles.
-
-The canonical full registry is dist/checklist.js with working examples in library-demos.js. dist/atoms/catalog.js remains the focused earlier custom-element bench. Update the applicable registry, browser checks and docs together; regenerate the master document with `node scripts/sync-checklist.mjs`. Implementation coverage and observed verification are separate facts. Optional browser automation uses `node scripts/browser-check.mjs`; see docs/VERIFICATION.md for its development-tool environment.
-
-For additions beyond the original 194 entries, use dist/extensions.js and extension-demos.js; preserve the baseline IDs/counts. Read docs/CREATING-ATOMS.md before making a new atom. For devices or note tools, read docs/PERIPHERALS.md and docs/NOTE-WIDGET.md. UI atoms never request hardware merely on mount. Recognition stays local by default; optional online conversion requires explicit opt-in and never overwrites original captures.
-
-For hover information or form/program input, read docs/INPUT-INFORMATION.md. Interactive information uses a non-modal dialog/popover, not a text-only tooltip role. Editing must change the actual source only through explicit Apply, with validation/history and stale-editor checks. Annotations are separate. Bind explicit targets and adapters; never guess business meaning or automatically expose private/non-settable fields. The host owns durable field/capture persistence and closes surfaces when hiding their scope.
-
-Do not add placeholder authentication, fake access controls, or secrets to browser code. An account layer must enforce authorization on its server and define anonymous/user/workspace data ownership before implementation.
+Use SYSTEMS and discovery references for further routing. Do not load all historical receipts, plans, generated tables or unrelated contracts by default. Consult STATUS for the affected system's evidence, not the entire history.
 
 ## Check commands
 
