@@ -18,6 +18,7 @@ Renders product content blocks with a compatible default for older templates.
       {% when 'buy_buttons' %}{% render 'product-buy', product: product, variant: variant, id: section.id, accelerated: block.settings.show_accelerated %}
       {% when 'pickup' %}{% render 'pickup-availability', variant: variant %}
       {% when 'description' %}<div class="rte description">{{ product.description }}</div>
+      {% when 'sharing' %}{% render 'public-share', item: product %}
       {% when 'detail' %}<details class="product-detail"><summary>{{ block.settings.heading | escape }}</summary><div class="rte">{{ block.settings.text }}</div></details>
       {% when 'custom_liquid' %}<div class="rte">{{ block.settings.liquid }}</div>
       {% when '@app' %}{% render block %}

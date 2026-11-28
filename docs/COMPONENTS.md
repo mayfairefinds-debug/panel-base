@@ -120,3 +120,23 @@ BasePanel `minimize()` dispatches a cancelable `panel-minimize-request` for work
 PanelWorkspace exposes copied `groups`, `setGroups`, `attachGroup`, `lockGroup`, `moveGroup` and `groupAction`; `groupOperationActive` lets host history/persistence adapters batch intermediate panel changes. Native controls: `panelGroupControls(workspace, owner)`, also included by `workspaceSettings`. Both controls dispose observers/listeners explicitly.
 
 `userFunctionArea()` is the user-requested reserved area. `setActions([{id,label,disabled,run}])` installs program-owned buttons without running them. An action locks against duplicate activation while pending; `clear()` invalidates late feedback and releases its scope, and `dispose()` finalizes it. There is no function builder or code evaluator. Examples and full limits: PANEL-GROUPS.md.
+
+## Scoped preview keyboard handling
+
+`BasePreview.eventTarget` is an optional explicit scope for Escape capture. Default: `ownerDocument`, preserving existing consumers. The website embed sets the owned workspace element before mounting its panel; nested top-layer popovers stay inside the component tree and disposal removes listeners. See [UNIVERSAL-EMBED.md](UNIVERSAL-EMBED.md).
+
+## Panel-owned flyout housing
+
+Existing `PanelWorkspace.attachFlyout(child,owner,placement)`, `.flyoutOwner(child)` and `.releaseFlyout(child)` manage explicit same-workspace ownership without reparenting content. Existing BasePanel controls/lifecycle remain authoritative. Internal `panel-ownership.js` projects shared core geometry and cleans references on release/dispose. [Options, cycle checks, suspended descendants, groups/focus and cleanup](PANEL-OWNERSHIP.md).
+
+## Ordered collection builder
+
+`createCollectionBuilder(config,{onApply}={})` composes itemCollection, native controls/displays and existing History. Repeated exact IDs combine quantities; draft order stays independent of catalog sorting. Explicit Apply yields a copied snapshot, optionally acknowledged by the host with true; no automatic save/commerce. Source updates retain dirty drafts with a stale-revision fence; disposal aborts pending work and clears owned resources. [Schema and lifecycle](COLLECTION-BUILDER.md).
+
+## Mapped record comparison
+
+`createRecordComparison(config)` is read-only: native exact-ID pair selection, differences-only checkbox, existing table and existing image inspector. Missing/incompatible fields are retained; field filtering keeps mounted images and zoom. Pair changes clean old inspection; Reset restores configured view. `.snapshot()` copies state/results and `.dispose()` releases owned resources. [Mapping, type/image and lifecycle contract](RECORD-COMPARISON.md).
+
+UC-17 supplied related records: [contract and lifecycle](RELATED-RECORDS.md). `core/related-records.js:relatedRecords/projectRelated` supplies exact-ID directed one-hop projections with first-appearance order, retained reasons/ranks and separate unknown/self/duplicate diagnostics. `components/related-records.js:createRelatedRecords` reuses itemCollection/native controls, copied event or guarded host activation, source selection/reset and disposal. Optional `record.related` uses the same record/addon preview/export/runtime/package path. Examples share fictional card/jewelry/equipment configuration; no provider, persistence or commerce write. Checks: `tests/related-records.test.mjs`, existing library and extracted-addon/package browser runners; observed results in SPINE.md.
+
+UC-19 optional [public item sharing](PUBLIC-SHARING.md) uses explicit host-supplied public canonical URL/title/text/image, fixed configured visitor destinations, native device share and copy/manual fallback. `createPublicShare` composes existing controls; `record.sharing` flows through the existing addon preview/export/runtime/package. Existing collection actions can mount the same disposable component. Native Shopify blocks/cards use aligned Liquid markup with canonical generated validation/device/action modules; this repository’s Mayfaire shop requires provider `onlineStoreUrl`. No provider post, private record serialization, third-party script, commerce write or publication. Checks: `public-share.test.mjs`, library/addon/package runners, local Theme Check/Shopify fixture and extracted Mayfaire runner. Observed receipts: SPINE.md.

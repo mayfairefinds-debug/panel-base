@@ -122,5 +122,20 @@
     "post": "Post comment",
     "success": "Thanks. Your comment has been posted.",
     "moderated": "Thanks. Your comment will appear after approval."
+  },
+  "sharing": {
+    "title": "Share public link",
+    "device": "Share with device",
+    "copy": "Copy link",
+    "pinterest": "Save to Pinterest",
+    "facebook": "Share on Facebook",
+    "email": "Share by email",
+    "url": "Public canonical URL",
+    "shared": "Sharing handed to your device.",
+    "cancelled": "Sharing cancelled.",
+    "failed": "Sharing could not be completed. Copy the public link or select it below.",
+    "unavailable": "Select and copy the public link below.",
+    "copied": "Public link copied.",
+    "handoff": "Destination opened. Complete sharing there; no post is confirmed."
   }
 }

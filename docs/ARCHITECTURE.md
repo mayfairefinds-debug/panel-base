@@ -112,3 +112,5 @@ Merchant prepaid access is application/service code, separate from Base's disabl
 ## Native Shopify theme composition
 
 `themes/panel-base-shopify/` is an independent Liquid/JSON composition outside the kit. `scripts/build-shopify-theme.mjs` exports the canonical token CSS and packages only Shopify theme directories; it does not import the application workspace, Merchant services or storefront adapter. Shopify owns all commerce data and form processing. The local LiquidJS fixture is optional development tooling and is excluded from runtime/distribution. [Theme contract and acceptance boundaries](SHOPIFY-THEME.md).
+
+UC-18 logical panel ownership extends the same direct-child BasePanel/PanelWorkspace housing. Pure placement/clamping stays in core/panel-geometry.js; internal components/panel-ownership.js tracks explicit DOM-owner references, visibility/focus and cleanup through the existing workspace controller. No DOM reparenting, second panel/runtime or data store. Public contract: PANEL-OWNERSHIP.md.

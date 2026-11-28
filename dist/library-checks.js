@@ -1,3 +1,15 @@
+import { createPublicShare } from './components/public-share.js';
+import { PUBLIC_SHARE_EXAMPLES } from './presets/public-share-examples.js';
+import { createRelatedRecords } from './components/related-records.js';
+import { RELATED_RECORD_EXAMPLES } from './presets/related-record-examples.js';
+import { createRecordComparison } from './components/record-comparison.js';
+import { RECORD_COMPARISON_EXAMPLES } from './presets/record-comparison-examples.js';
+import { createCollectionBuilder } from './components/collection-builder.js';
+import { COLLECTION_BUILDER_EXAMPLES } from './presets/collection-builder-examples.js';
+import { createListMatcher } from './components/list-matcher.js';
+import { createImageInspector } from './components/image-inspector.js';
+import { createRecordDetails } from './components/record-details.js';
+import { RECORD_EXAMPLES } from './presets/record-examples.js';
 import { CHECKLIST } from './checklist.js';
 import { demoFor } from './library-demos.js';
 import { element } from './atoms/ui.js';
@@ -35,4 +47,197 @@ await test('Canvas icon minimization stays in its viewport and saved layouts ret
  }finally{canvas.dispose();viewport.remove();}
 });
 await test('Canvas selection, zoom, layout history and local repository remain owner-scoped', async () => { const viewport = element('div'), world = element('div'), panel = element('base-panel', { id: 'canvas-check', title: 'Owner', style: { '--x': '30px', '--y': '30px' } }, 'Content'); world.append(panel); viewport.append(world); fixture.append(viewport); const saved = new Map(), repository = { names: () => [...saved.keys()], save: (name, snapshot) => saved.set(name, structuredClone(snapshot)), load: name => structuredClone(saved.get(name)) }; const canvas = new CanvasWorkspace(viewport, world, { repository }); try { await frame(); canvas.selected.add(panel); canvas.updateSelection(); assert(panel.hasAttribute('selected'), 'Selection missing'); canvas.zoom(.5); assert(world.dataset.canvasScale === '.5' || world.dataset.canvasScale === '0.5', 'Zoom missing'); const snapshot = canvas.snapshot(); canvas.apply({ ...snapshot, view: { x: 22, y: 33, scale: .8 } }); assert(world.style.transform.includes('22px'), 'View restore failed'); assert(viewport.querySelector('svg'), 'Minimap missing'); const toolbar = canvas.toolbar(); fixture.prepend(toolbar); toolbar.querySelector('input[aria-label="Layout name"]').value = 'Sample'; [...toolbar.querySelectorAll('button')].find(node => node.textContent === 'Save').click(); assert(saved.has('Sample'), 'Layout save failed'); } finally { canvas.dispose(); } assert(!viewport.querySelector('svg'), 'Canvas overlays leaked'); });
+await test('Public sharing composes explicit public records with independent controls and no automatic device I/O',async()=>{
+ let shares=0,copies=0;
+ const device={share:async()=>{shares++;},clipboard:{writeText:async()=>{copies++;}}};
+ for(const {id,label,...source}of PUBLIC_SHARE_EXAMPLES){
+  const view=createPublicShare(source,{device});fixture.append(view);
+  try{
+   assert(!shares&&!copies,'Mount called a device API');assert(view.querySelector('[data-share-url]').readOnly,'Manual URL is editable');
+   const snapshot=view.snapshot();snapshot.destinations.length=0;assert(view.snapshot().destinations.length===source.destinations.length,'Snapshot mutated configuration');
+   view.open=true;await frame();view.querySelector('[data-share-copy]').click();await Promise.resolve();await Promise.resolve();
+   assert(view.textContent.includes('Public link copied')&&copies===1,'Copy success hidden');
+   view.querySelector('[data-share-native]').click();await Promise.resolve();await Promise.resolve();assert(shares===1&&view.textContent.includes('handed to your device'),'Native success hidden');
+   view.querySelector('[data-share-url]').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));assert(!view.open&&document.activeElement===view.querySelector('summary'),'Escape/focus lost');
+  }finally{view.dispose();shares=0;copies=0;}
+ }
+});
+await test('Public sharing preserves cancel/failure and fences late device replies after disposal',async()=>{
+ let resolve;const source={url:'https://example.org/public',destinations:['facebook','pinterest']};
+ const view=createPublicShare(source,{device:{share:()=>new Promise(yes=>resolve=yes)}});fixture.append(view);
+ view.open=true;await frame();assert(!view.querySelector('[data-share-destination]:not([hidden])'),'Unconfigured providers enabled');
+ view.querySelector('[data-share-copy]').click();await Promise.resolve();await Promise.resolve();assert(view.querySelector('[data-share-status]').textContent.includes('Select and copy'),'Manual fallback missing');
+ view.querySelector('[data-share-native]').click();view.dispose();resolve();await Promise.resolve();await Promise.resolve();assert(!view.childNodes.length,'Late native result restored disposed controls');
+ const cancel=createPublicShare({url:source.url},{device:{share:async()=>{throw new DOMException('Cancel','AbortError');}}});fixture.append(cancel);
+ try{cancel.open=true;await frame();cancel.querySelector('[data-share-native]').click();await Promise.resolve();await Promise.resolve();assert(cancel.textContent.includes('Sharing cancelled'),'Cancel misreported');}finally{cancel.dispose();}
+});
+await test('Related records preserve supplied order, exact identity, diagnostics and copied event selection', () => {
+ for(const source of Object.values(RELATED_RECORD_EXAMPLES)){
+  const view=createRelatedRecords(source),other=createRelatedRecords({...source,sourceId:null});fixture.append(view,other);
+  try{
+   assert(view.snapshot().result.state==='partial'&&view.snapshot().result.rows.length===2,'Projection lost diagnostics/targets');
+   let event;view.addEventListener('related-record-open',e=>event=e.detail);
+   view.querySelector('[data-item-id] .collection-title').click();
+   assert(event.targetId===source.records[1].id&&view.snapshot().selectedTargetId===event.targetId,'Open did not select exact target');
+   event.target.label='Changed';const snapshot=view.snapshot();snapshot.result.rows[0].label='Changed';
+   assert(view.snapshot().result.rows[0].label===source.records[1].label,'Public copies leaked mutation');
+   assert(other.snapshot().sourceId===null,'Instances leaked selection');
+   view.selectSource(source.records[2].id);assert(view.snapshot().result.state==='empty'&&view.snapshot().selectedTargetId===null,'Source change retained stale target');
+   assert(view.querySelector('[data-related-summary]').textContent.includes('No related records'),'Empty state missing');
+  }finally{view.dispose();other.dispose();}
+ }
+});
+await test('Related host activation rejects honestly, retries and fences aborted late work',async()=>{
+ let resolve,reject,context,guard;
+ const view=createRelatedRecords(RELATED_RECORD_EXAMPLES.card,{onOpen:(value,options)=>{context=value;guard=options;return new Promise((yes,no)=>{resolve=yes;reject=no;});}});fixture.append(view);
+ const open=()=>view.querySelector('[data-item-id] .collection-title').click();
+ try{
+  open();assert(view.snapshot().pending&&context.targetId==='card-2','Adapter not pending');
+  reject(new Error('Host refused'));await Promise.resolve();await Promise.resolve();
+  assert(!view.snapshot().pending&&view.textContent.includes('Host refused')&&view.snapshot().selectedTargetId===null,'Host failure hidden');
+  open();const old=guard;view.selectSource('card-2');assert(old.signal.aborted&&!old.isCurrent(),'Source change did not revoke adapter');
+  resolve();await Promise.resolve();assert(view.snapshot().sourceId==='card-2'&&view.snapshot().selectedTargetId===null,'Late activation changed new source');
+  open();resolve();await Promise.resolve();await Promise.resolve();assert(view.snapshot().selectedTargetId==='card-1','Retry failed');
+  open();const last=guard;view.dispose();assert(last.signal.aborted&&!last.isCurrent()&&!view.childNodes.length,'Disposal leaked pending work');
+  resolve();await Promise.resolve();assert(!view.childNodes.length,'Late work restored disposed DOM');
+ }finally{view.dispose();}
+});
+await test('Related reentrant host abort cannot overwrite newer source selection',async()=>{
+ let signal;
+ const view=createRelatedRecords(RELATED_RECORD_EXAMPLES.card,{onOpen:(_,guard)=>{signal=guard.signal;signal.addEventListener('abort',()=>view.selectSource('card-3'),{once:true});return new Promise(()=>{});}});fixture.append(view);
+ try{
+  view.querySelector('[data-item-id] .collection-title').click();view.selectSource('card-2');
+  assert(signal.aborted&&view.snapshot().sourceId==='card-3'&&!view.snapshot().pending,'Reentrant abort overwrote latest selection');
+ }finally{view.dispose();}
+});
+await test('Supplied record recipe reuses the same displays across unrelated domains', () => {
+  for (const example of RECORD_EXAMPLES) {
+    const node = createRecordDetails(example.record); fixture.append(node);
+    try {
+      assert(node.querySelectorAll('[data-ui=key-value]').length > 8, 'Missing supplied fields');
+      assert(node.textContent.includes('Unknown'), 'Missing data invented');
+      assert(node.textContent.includes('-20%'), 'Fractional comparison formatted incorrectly');
+      assert(node.querySelector('svg [data-mark=line]'), 'Dated history missing');
+      assert(node.querySelectorAll('svg [data-mark=line]').length === 2, 'Missing sample joined across gap');
+      assert(node.textContent.includes('America/New_York'), 'Event timezone hidden');
+      assert(!node.querySelector('[data-ui=rating]'), 'Assessment became a star rating');
+    } finally { node.dispose(); node.remove(); }
+  }
+});
+await test('Record recipe preserves missing/zero/incompatible reference states and exact dated samples', () => {
+  const source = structuredClone(RECORD_EXAMPLES[0].record); source.comparison.reference.value = 0;
+  let node = createRecordDetails(source); fixture.append(node);
+  assert(node.textContent.includes('non-positive reference'), 'Zero denominator manufactured a ratio'); node.dispose(); node.remove();
+  source.comparison.reference.value = 30; source.comparison.reference.currency = 'EUR'; node = createRecordDetails(source); fixture.append(node);
+  assert(node.textContent.includes('Comparison unavailable'), 'Different currencies compared'); node.dispose(); node.remove();
+  source.comparison.reference.currency = 'USD'; source.comparison.observed.value = null; node = createRecordDetails(source); fixture.append(node);
+  assert(node.textContent.includes('Comparison unavailable'), 'Missing value coerced to zero');
+  node.querySelector('details').open = true;
+  assert(node.querySelector('table').textContent.includes('2026-11-03T12:00:00Z'), 'Original timestamp lost');
+  node.dispose();
+});
+await test('Collection completion composes existing progress and lists in both modes', () => {
+  for (const [index, example] of RECORD_EXAMPLES.entries()) {
+    const node = createRecordDetails(example.record); fixture.append(node);
+    try {
+      const section=node.querySelector('[data-record-completion]'), progress=section.querySelector('progress');
+      if(index===2) assert(!progress&&section.textContent.includes('No target defined'),'Empty target became a percentage');
+      else { assert(progress.value===[2,4][index]&&progress.max===[3,5][index],'Wrong capped completion'); assert(section.querySelectorAll('details').length===5,'Missing/unrelated/surplus diagnostics absent'); }
+    } finally {node.dispose();node.remove();}
+  }
+});
+await test('Image inspector reuses native controls for empty and unavailable source references', () => {
+  const inspector=createImageInspector({view:'compare',images:[{id:'a',label:'Original missing',url:null},{id:'b',label:'Other missing',url:null}]});fixture.append(inspector);
+  try {assert(inspector.querySelectorAll('[data-image-viewport]').length===2,'Missing independent panes');assert(!inspector.querySelector('img'),'Missing references requested another source');assert(inspector.querySelector('[aria-label="Image 1 zoom percent"]').disabled,'Unavailable image can zoom');const state=inspector.snapshot();state.selectedIds[0]='mutated';assert(inspector.snapshot().selectedIds[0]==='a','Snapshot mutated source state');}finally{inspector.dispose();}
+  assert(!inspector.querySelector('img'),'Inspector leaked its image nodes');
+});
+await test('List review excludes ambiguous suggestions and clears stale drafts/disposed state', () => {
+  const matcher = createListMatcher(RECORD_EXAMPLES[0].record.matching); fixture.append(matcher);
+  try {
+    assert(matcher.snapshot().ambiguous.length===1 && matcher.snapshot().totals[0].quantity===2,'Ambiguity inflated totals');
+    const editor=matcher.querySelector('textarea');editor.value='3\tcard-2';editor.dispatchEvent(new Event('input'));
+    assert(matcher.snapshot()===null && !matcher.querySelector('[data-matching-results]').textContent,'Draft retained stale results');
+    matcher.querySelector('button').click();assert(matcher.snapshot().ready && matcher.snapshot().totals[0].quantity===3,'Explicit ID did not resolve');
+    const copy=matcher.snapshot();copy.totals[0].quantity=99;assert(matcher.snapshot().totals[0].quantity===3,'Snapshot leaks state');
+    matcher.dispose();matcher.dispose();assert(!matcher.childNodes.length,'Disposed review retained content');
+    let rejected=false;try{matcher.snapshot();}catch{rejected=true;}assert(rejected,'Disposed snapshot remained usable');
+  } finally {matcher.dispose();}
+});
+await test('Collection draft reuses catalog, exact IDs, History, native quantity/order controls and explicit Apply', async()=>{
+ const builder=createCollectionBuilder(COLLECTION_BUILDER_EXAMPLES.card);fixture.append(builder);
+ const button=label=>[...builder.querySelectorAll('button')].find(node=>node.textContent===label),add=id=>builder.querySelector(`[aria-label="Add ${id}"]`).click();
+ try{
+  add('card-2');add('card-1');assert(builder.snapshot().draft.entries[0].quantity===2&&builder.snapshot().applied.length===1,'Add mutated source or failed duplicate aggregation');
+  builder.querySelector('[aria-label="Move card-2 up"]').click();assert(builder.snapshot().draft.entries[0].id==='card-2','Order controls failed');
+  const quantity=builder.querySelector('[aria-label="Quantity card-2"]');quantity.focus();quantity.value='3';quantity.dispatchEvent(new Event('input'));
+  assert(document.activeElement===quantity&&builder.snapshot().draft.units===5,'Quantity edit replaced focus or totals');
+  button('Undo').click();assert(builder.snapshot().draft.units===3,'Undo failed');button('Redo').click();assert(builder.snapshot().draft.units===5,'Redo failed');
+  quantity.value='0';quantity.dispatchEvent(new Event('input'));assert(!builder.snapshot().inputValid&&button('Apply collection').disabled,'Invalid input can apply');quantity.value='3';quantity.dispatchEvent(new Event('input'));
+  button('Apply collection').click();await frame();assert(!builder.snapshot().dirty&&builder.snapshot().applied[0].id==='card-2','Explicit Apply failed');
+  const copy=builder.snapshot();copy.applied[0].quantity=99;assert(builder.snapshot().applied[0].quantity===3,'Snapshot leaked mutable state');
+  quantity.value='7';quantity.dispatchEvent(new Event('input'));assert(!builder.snapshot().draft.canApply&&button('Apply collection').disabled&&builder.snapshot().draft.units===9,'Constraints discarded or accepted invalid draft');
+  quantity.value='0';quantity.dispatchEvent(new Event('input'));builder.querySelector('[aria-label="Remove card-2"]').click();assert(builder.snapshot().draft.units===2&&builder.snapshot().inputValid&&builder.snapshot().applied.length===2,'Explicit Remove could not delete an invalid row or changed the applied snapshot');
+ }finally{builder.dispose();}
+});
+await test('Collection drag tickets stay scoped and unknown totals/advisories remain separate',async()=>{
+ const a=createCollectionBuilder(COLLECTION_BUILDER_EXAMPLES.equipment),b=createCollectionBuilder(COLLECTION_BUILDER_EXAMPLES.jewelry);fixture.append(a,b);
+ try{
+  const transfer=new DataTransfer(),row=a.querySelector('[data-item-id="equipment-2"]');row.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:transfer}));
+  b.querySelector('[data-builder-draft]').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:transfer}));assert(b.snapshot().draft.units===1,'Foreign drag ticket was accepted');
+  a.querySelector('[data-builder-draft]').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:transfer}));assert(a.snapshot().draft.units===2,'Scoped catalog drop failed');
+  assert(a.snapshot().draft.totals.filter(total=>total.key==='cost').length===2,'Currencies were combined');
+  b.querySelector('[aria-label="Add jewelry-2"]').click();assert(b.snapshot().draft.totals.find(total=>total.key==='cost').value===null&&b.snapshot().draft.canApply,'Unknown cost became zero or advisory blocked editing');
+  const orderTransfer=new DataTransfer(),selected=a.querySelector('[data-builder-item="equipment-2"]');selected.dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:orderTransfer}));a.querySelector('[data-builder-item="equipment-1"]').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:orderTransfer}));assert(a.snapshot().draft.entries[0].id==='equipment-2','Draft drop did not reorder');
+ }finally{a.dispose();b.dispose();}
+});
+await test('Collection host Apply rejection, revision fencing and disposal preserve recoverable drafts',async()=>{
+ let resolve,requestSignal;const builder=createCollectionBuilder(COLLECTION_BUILDER_EXAMPLES.card,{onApply:(_snapshot,{signal})=>{requestSignal=signal;return new Promise(done=>resolve=done);}});fixture.append(builder);
+ const apply=()=>[...builder.querySelectorAll('button')].find(button=>button.textContent==='Apply collection').click();
+ try{
+  builder.querySelector('[aria-label="Add card-2"]').click();apply();assert(builder.snapshot().pending,'Host Apply was not pending');resolve(false);await frame();assert(builder.snapshot().dirty&&builder.snapshot().applied.length===1,'Rejected Apply lost draft');
+  apply();builder.update({...COLLECTION_BUILDER_EXAMPLES.card,sourceRevision:'changed',entries:[{id:'card-3',quantity:3}]});assert(requestSignal.aborted,'Source change did not abort pending host work');resolve(true);await frame();assert(builder.snapshot().stale&&builder.snapshot().draft.units===2&&builder.snapshot().applied[0].id==='card-3','Stale completion overwrote new source');
+  [...builder.querySelectorAll('button')].find(button=>button.textContent==='Reset draft').click();assert(!builder.snapshot().stale&&builder.snapshot().draft.entries[0].id==='card-3','Explicit reset failed to load latest source');
+  let rejected=false;try{builder.update({...COLLECTION_BUILDER_EXAMPLES.card,items:[]});}catch{rejected=true;}assert(rejected&&!builder.snapshot().stale,'Invalid source update partially applied');
+  apply();builder.dispose();assert(requestSignal.aborted&&!builder.childNodes.length,'Dispose retained controls or pending work');resolve(true);await frame();let disposed=false;try{builder.snapshot();}catch{disposed=true;}assert(disposed,'Disposed snapshot remained readable');
+ }finally{builder.dispose();}
+});
+await test('Accepted collection events expose completed state and permit an immediate authoritative refresh',async()=>{
+ const source=COLLECTION_BUILDER_EXAMPLES.card,builder=createCollectionBuilder(source,{onApply:async()=>true});fixture.append(builder);let accepted=false;
+ try{
+  builder.addEventListener('collection-apply',event=>{accepted=!builder.snapshot().pending;builder.update({...source,sourceRevision:'accepted-version',entries:event.detail.snapshot.entries});});
+  builder.querySelector('[aria-label="Add card-2"]').click();[...builder.querySelectorAll('button')].find(button=>button.textContent==='Apply collection').click();await frame();
+  assert(accepted&&!builder.snapshot().stale&&!builder.snapshot().dirty&&builder.snapshot().sourceRevision==='accepted-version'&&builder.snapshot().applied.length===2,'Accepted host refresh was mistaken for a concurrent source conflict');
+ }finally{builder.dispose();}
+});
+await test('Mapped comparison retains missing/incompatible rows, permits self-selection and resets explicitly',()=>{
+ const view=createRecordComparison(RECORD_COMPARISON_EXAMPLES.card);fixture.append(view);
+ try{
+  assert(view.querySelectorAll('tbody tr').length===8,'Configured mappings were not rendered');assert(view.querySelector('option').textContent.includes('card-compare-1'),'Source IDs are not visible for disambiguation');
+  const filter=view.querySelector('input[type=checkbox]');filter.checked=true;filter.dispatchEvent(new Event('change'));
+  assert(view.querySelectorAll('tbody tr').length===4&&view.snapshot().includedFieldIds.includes('verified')&&view.snapshot().includedFieldIds.includes('weight'),'Differences-only hid unknown/incompatible fields');
+  const right=view.querySelector('[aria-label="Right comparison record"]');right.value='card-compare-1';right.dispatchEvent(new Event('change'));
+  assert(view.snapshot().result.counts.equal===7&&view.querySelectorAll('tbody tr').length===1&&view.snapshot().includedFieldIds[0]==='verified','Self-comparison invented equality for missing values');
+  [...view.querySelectorAll('button')].find(button=>button.textContent==='Reset comparison').click();assert(view.snapshot().selectedIds[1]==='card-compare-2'&&!view.snapshot().differencesOnly,'Reset did not restore configuration');
+  const snapshot=view.snapshot();snapshot.selectedIds[0]='changed';assert(view.snapshot().selectedIds[0]==='card-compare-1','Snapshot leaked selection state');
+ }finally{view.dispose();}
+});
+await test('Mapped comparison reuses image inspection without remounting on field filters or substituting a missing side',()=>{
+ const source=structuredClone(RECORD_COMPARISON_EXAMPLES.card);source.images=[{id:'left-original',label:'Left unavailable',url:null},{id:'right-original',label:'Right unavailable',url:null}];source.records[0].imageIds=['left-original'];source.records[1].imageIds=['right-original'];
+ const view=createRecordComparison(source);fixture.append(view);
+ try{
+  const inspector=view.querySelector('[data-image-inspector]');assert(inspector.snapshot().view==='compare'&&inspector.snapshot().selectedIds[1]==='right-original','Source image mapping changed');
+  const filter=view.querySelector('input[type=checkbox]');filter.checked=true;filter.dispatchEvent(new Event('change'));assert(view.querySelector('[data-image-inspector]')===inspector,'Field filtering remounted images');
+  view.dispose();assert(!inspector.childNodes.length,'Comparison disposal leaked image ownership');
+  source.records[0].imageIds=[];const single=createRecordComparison(source);fixture.append(single);try{assert(single.snapshot().inspection.view==='single'&&single.querySelector('[data-comparison-images]').textContent.includes('Only the right record'),'Missing side substituted another original');}finally{single.dispose();}
+ }finally{view.dispose();}
+});
+await test('Mapped comparison preserves exact displayed text, source projection and disposed-state boundaries',()=>{
+ const source=structuredClone(RECORD_COMPARISON_EXAMPLES.jewelry),before=JSON.stringify(source),view=createRecordComparison(source);fixture.append(view);
+ try{
+  assert(view.querySelector('[data-comparison-fields]').textContent.includes('"" (text)'),'Empty text became unknown');
+  assert([...view.querySelectorAll('td')].every(cell=>cell.style.whiteSpace==='pre-wrap'),'Exact whitespace display lost');
+  const search=view.querySelector('input[type=search]');search.value='incompatible';search.dispatchEvent(new Event('input'));assert(view.querySelectorAll('tbody tr').length===1&&view.snapshot().tableState.query==='incompatible','Existing table filtering failed');
+  assert(JSON.stringify(source)===before,'Read-only controls changed supplied data');view.dispose();view.dispose();let rejected=false;try{view.snapshot();}catch{rejected=true;}assert(rejected&&!view.childNodes.length,'Disposed comparison retained readable state/DOM');
+ }finally{view.dispose();}
+});
 const failures = results.filter(result => !result.passed); document.querySelector('#test-summary').value = `${results.length - failures.length} / ${results.length} passed`; document.documentElement.dataset.testsComplete = 'true'; document.documentElement.dataset.testsFailed = String(failures.length); document.title = `${failures.length ? 'FAIL' : 'PASS'} ${results.length - failures.length}/${results.length} / Base library checks`;

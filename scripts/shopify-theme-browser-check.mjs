@@ -33,7 +33,10 @@ async function settled(path) {
 }
 async function navigate(path) {await command('Page.navigate', {url: origin + path}); await settled(path.split('?')[0]); await delay(100);}
 async function click(selector) {
-  const point = await evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)throw Error('Missing target');el.scrollIntoView({block:'center',behavior:'instant'});const b=el.getBoundingClientRect();return{x:b.x+b.width/2,y:b.y+b.height/2};})()`);
+  await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'center',behavior:'instant'})`);
+  // Native option links restore a fragment scroll after navigation; measure after it settles.
+  await delay(120);
+  const point = await evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});if(!el)throw Error('Missing target');const b=el.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2,hit=document.elementFromPoint(x,y);if(!el.contains(hit))throw Error('Target obscured: '+${JSON.stringify(selector)}+' by '+hit?.outerHTML.slice(0,300));return{x,y};})()`);
   await command('Input.dispatchMouseEvent', {type: 'mousePressed', button: 'left', clickCount: 1, ...point});
   await command('Input.dispatchMouseEvent', {type: 'mouseReleased', button: 'left', clickCount: 1, ...point});
   await delay(150);
@@ -248,6 +251,30 @@ try {
     await evaluate('document.activeElement.blur()');
     const shot=await command('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});
     await writeFile(new URL(`features-${width}.png`,artifacts),Buffer.from(shot.data,'base64'));
+  }
+  for(const width of [1440,390,320]){
+    await command('Emulation.setDeviceMetricsOverride',{width,height:width<800?844:1000,deviceScaleFactor:1,mobile:width<800});
+    await command('Emulation.setScriptExecutionDisabled',{value:true});
+    await navigate('/products/piece-0?sharing=1');
+    await check('document.querySelectorAll("public-item-share").length===1&&document.querySelector("[data-share-url]").value==="https://fixture.example/products/piece-0"&&document.querySelector("[data-share-copy]").hidden','Public share block retains native no-script fallback '+width);
+    await click('public-item-share summary');
+    await check('new URL(document.querySelector("[data-share-destination=pinterest]").href).searchParams.get("media").startsWith("https://fixture.example/")&&new URL(document.querySelector("[data-share-destination=facebook]").href).searchParams.get("app_id")==="123456"','Liquid visitor handoffs use explicit public sources '+width);
+    await check('document.querySelector("form[action=\'/cart/add\'] input[name=id]")&&document.documentElement.scrollWidth<=innerWidth','Public share block preserves native commerce and width '+width);
+    await navigate('/collections/all?sharing=1');await check('document.querySelectorAll(".product-card public-item-share").length>1','Product cards opt into the same share snippet '+width);
+    await command('Emulation.setScriptExecutionDisabled',{value:false});
+    await command('Page.addScriptToEvaluateOnNewDocument',{source:`Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{window.shareFixture=data;if(window.cancelShare)throw new DOMException('Cancel','AbortError');}});Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copiedPublicURL=text;}}});`});
+    await navigate('/products/piece-0?sharing=1');
+    await waitFor('document.querySelector("public-item-share").actions&&!document.querySelector("[data-share-copy]").hidden');
+    await click('public-item-share summary');await click('[data-share-copy]');
+    await check('copiedPublicURL==="https://fixture.example/products/piece-0"&&document.querySelector("[data-share-status]").textContent.includes("copied")','Shared canonical clipboard contract works in native Shopify markup '+width);
+    await click('[data-share-native]');await check('shareFixture.url===copiedPublicURL&&!shareFixture.image&&document.querySelector("[data-share-status]").textContent.includes("handed")','Device action sends public URL/title/text only '+width);
+    await evaluate('window.cancelShare=true');await click('[data-share-native]');
+    await check('document.querySelector("[data-share-status]").textContent.includes("cancelled")','Native share cancellation stays honest '+width);
+    await command('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await command('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+    await check('!document.querySelector("public-item-share details").open&&document.activeElement.matches("public-item-share summary")','Sharing Escape restores native focus '+width);
+    await evaluate('window.shareHost=document.querySelector("public-item-share");window.shareDetails=shareHost.querySelector("details");shareHost.remove();document.querySelector(".product-info-body").append(shareHost)');
+    await check('shareHost.actions&&shareHost.querySelector("details")===shareDetails&&!shareHost.querySelector("[data-share-copy]").disabled','Native section reconnect rebinds the same markup '+width);
+    await click('public-item-share summary');const shot=await command('Page.captureScreenshot',{format:'png'});await writeFile(new URL(`sharing-${width}.png`,artifacts),Buffer.from(shot.data,'base64'));
   }
   const result = {passed: checks, widths: [1440, 390, 320], commerceJavaScriptDisabled: true, carouselJavaScriptEnabled: true, renderer: 'LiquidJS with explicit Shopify fixture adapters', providerWrites: false, realShopifyCheckoutVerified: false};
   await writeFile(new URL('result.json', artifacts), JSON.stringify(result, null, 2));console.log(JSON.stringify(result));

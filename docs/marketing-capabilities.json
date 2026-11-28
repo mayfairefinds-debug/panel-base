@@ -1,0 +1,621 @@
+{
+  "format_version": 1,
+  "scope": "Pinterest-first discovery record; not an execution registry or universal marketing schema",
+  "observed_on_local": "2026-11-24",
+  "timezone": "America/New_York",
+  "verification_statuses": [
+    "documented",
+    "tested_successfully",
+    "unavailable_to_connected_account",
+    "requires_further_permissions",
+    "not_tested"
+  ],
+  "status_rules": "Documentation-backed but unexecuted operations are not_tested. Do not label permission failure/unavailability without an actual denial. Inputs may contain unknowns until explored.",
+  "capabilities": [
+    {
+      "id": "metricool.brand",
+      "provider": "Metricool",
+      "name": "Connected brand discovery",
+      "purpose": "Identify usable existing social connections",
+      "required_permissions": [
+        "Existing Metricool connection"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "Brand ID",
+        "timezone",
+        "network identities"
+      ],
+      "filters": [],
+      "supported_actions": [
+        "read"
+      ],
+      "reporting_granularity": "account",
+      "related_capabilities": [
+        "metricool.pinterest.evolution",
+        "metricool.pinterest.pins"
+      ],
+      "restrictions": [
+        "Connection metadata is not proof of Ads API scopes",
+        "Subscription costs/plan not queried"
+      ],
+      "verification": {
+        "status": "tested_successfully",
+        "checked_on": "2026-11-24",
+        "account_availability": "verified for observed read only"
+      },
+      "source_documentation": [
+        "tool:metricool.getBrandSettings"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Reuse current analytics connection.",
+      "potential_panelbase_integration": "Optional authorized account selector using existing connector boundary.",
+      "latest_verification": {
+        "status": "tested_successfully",
+        "checked_on": "2026-11-28",
+        "account_availability": "verified for observed read only",
+        "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence."
+      }
+    },
+    {
+      "id": "metricool.pinterest.evolution",
+      "provider": "Pinterest via Metricool",
+      "name": "Pinterest account analytics",
+      "purpose": "Read dated account engagement",
+      "required_permissions": [
+        "Existing Metricool brand authorization"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "Rows: impressions, pins, pin clicks, outbound clicks, saves, followers, YYYYMMDD"
+      ],
+      "filters": [
+        "Brand",
+        "Date interval",
+        "Metric field IDs"
+      ],
+      "supported_actions": [
+        "read"
+      ],
+      "reporting_granularity": "dated rows; tested daily",
+      "related_capabilities": [
+        "metricool.pinterest.pins",
+        "shopify.pinterest.attribution"
+      ],
+      "restrictions": [
+        "Sparse dates and nulls must remain unknown",
+        "No campaign IDs, costs, targeting or paid/organic split in tested fields",
+        "Do not equate this report with ad reporting"
+      ],
+      "verification": {
+        "status": "tested_successfully",
+        "checked_on": "2026-11-24",
+        "account_availability": "verified for observed read only"
+      },
+      "source_documentation": [
+        "tool:metricool.getAnalyticsAvailableMetrics",
+        "tool:metricool.getAnalyticsDataByMetrics"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Track existing content attention.",
+      "potential_panelbase_integration": "Optional report capability; preserve date coverage, nulls and source.",
+      "latest_verification": {
+        "status": "tested_successfully",
+        "checked_on": "2026-11-28",
+        "account_availability": "verified for observed read only",
+        "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence."
+      }
+    },
+    {
+      "id": "metricool.pinterest.pins",
+      "provider": "Pinterest via Metricool",
+      "name": "Pin analytics",
+      "purpose": "Relate existing content to engagement",
+      "required_permissions": [
+        "Existing Metricool brand authorization"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "Date",
+        "Title",
+        "Pin ID",
+        "Pinterest URL",
+        "Impressions",
+        "Saves",
+        "Pin clicks",
+        "Outbound clicks"
+      ],
+      "filters": [
+        "Brand",
+        "Date interval",
+        "Metric field IDs"
+      ],
+      "supported_actions": [
+        "read"
+      ],
+      "reporting_granularity": "Pin; aggregation window/cohort semantics not independently verified",
+      "related_capabilities": [
+        "metricool.pinterest.evolution",
+        "pinterest.catalogs"
+      ],
+      "restrictions": [
+        "Pinterest URL is not the destination URL",
+        "Six returned pins are not proof of full historical coverage",
+        "Not campaign reporting"
+      ],
+      "verification": {
+        "status": "tested_successfully",
+        "checked_on": "2026-11-24",
+        "account_availability": "verified for observed read only"
+      },
+      "source_documentation": [
+        "tool:metricool.getAnalyticsAvailableMetrics",
+        "tool:metricool.getAnalyticsDataByMetrics"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Identify existing reusable content and inspect destination links.",
+      "potential_panelbase_integration": "Optional Pin inspection alongside an explicitly linked product.",
+      "latest_verification": {
+        "status": "tested_successfully",
+        "checked_on": "2026-11-28",
+        "account_availability": "verified for observed read only",
+        "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence."
+      }
+    },
+    {
+      "id": "shopify.pinterest.attribution",
+      "provider": "Shopify",
+      "name": "Pinterest referral and UTM funnel",
+      "purpose": "Establish store-side traffic baseline",
+      "required_permissions": [
+        "Connected Shopify analytics access; direct query requires read_reports"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "UTM dimensions",
+        "Sessions",
+        "Cart/checkout session counts"
+      ],
+      "filters": [
+        "Date interval",
+        "Referrer or UTM dimensions"
+      ],
+      "supported_actions": [
+        "read"
+      ],
+      "reporting_granularity": "period totals grouped by referral or UTM; daily sales also tested",
+      "related_capabilities": [
+        "pinterest.reports",
+        "pinterest.targeting"
+      ],
+      "restrictions": [
+        "UTM values are self-reported labels, not verified campaign identity",
+        "Session completion does not establish a paid order",
+        "Referrer and UTM grouping counts cannot be added"
+      ],
+      "verification": {
+        "status": "tested_successfully",
+        "checked_on": "2026-11-24",
+        "account_availability": "verified for observed read only"
+      },
+      "source_documentation": [
+        "https://shopify.dev/docs/api/shopifyql/2026-10/schemas/sessions_and_behavior/sessions",
+        "tool:shopify.run_analytics_query"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Measure traffic arriving at the store separately from platform-reported clicks.",
+      "potential_panelbase_integration": "Optional inventory-linked report with explicit product/campaign mappings.",
+      "latest_verification": {
+        "status": "tested_successfully",
+        "checked_on": "2026-11-28",
+        "account_availability": "verified for observed read only",
+        "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence."
+      }
+    },
+    {
+      "id": "shopify.product.read",
+      "provider": "Shopify",
+      "name": "Product and Handmade membership",
+      "purpose": "Check sales-ad destination readiness",
+      "required_permissions": [
+        "Existing Shopify product/collection read connection"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "Product status",
+        "Price",
+        "Inventory",
+        "Handle",
+        "Tags",
+        "Collection match"
+      ],
+      "filters": [
+        "Product ID",
+        "Collection ID",
+        "Title prefix"
+      ],
+      "supported_actions": [
+        "read"
+      ],
+      "reporting_granularity": "product snapshot",
+      "related_capabilities": [
+        "pinterest.catalogs",
+        "shopify.pinterest.attribution"
+      ],
+      "restrictions": [
+        "Shopify collection membership is not Pinterest product-group membership",
+        "Draft handle is not proof of a working public destination",
+        "Earlier exact title:llanite search missed the product; broader title:llan* found it"
+      ],
+      "verification": {
+        "status": "tested_successfully",
+        "checked_on": "2026-11-24",
+        "account_availability": "verified for observed read only"
+      },
+      "source_documentation": [
+        "tool:shopify.search_products",
+        "tool:shopify.search_collections"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Resolve concrete listing readiness before spending.",
+      "potential_panelbase_integration": "Expose existing product facts without adding a second inventory source.",
+      "latest_verification": {
+        "status": "tested_successfully",
+        "checked_on": "2026-11-28",
+        "account_availability": "verified for observed read only",
+        "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence."
+      }
+    },
+    {
+      "id": "pinterest.ads.account",
+      "provider": "Pinterest",
+      "name": "Ad account and campaign discovery",
+      "purpose": "Read the existing campaign before proposing changes",
+      "required_permissions": [
+        "Approved app/token with ads:read",
+        "Appropriate business/ad-account role"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "Ad account identity",
+        "Campaign/ad group/ad IDs",
+        "Objective",
+        "Status",
+        "Budgets",
+        "Schedule"
+      ],
+      "filters": [
+        "Authorized account",
+        "Provider-supported status/ID filters; exact values untested"
+      ],
+      "supported_actions": [
+        "read"
+      ],
+      "reporting_granularity": "entity snapshot",
+      "related_capabilities": [
+        "pinterest.reports",
+        "pinterest.targeting",
+        "pinterest.campaign.modify"
+      ],
+      "restrictions": [
+        "Browser sign-in pending",
+        "No direct token located in searched repositories",
+        "Absence of local token is not proof account/app is unapproved"
+      ],
+      "verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-24",
+        "account_availability": "unknown; no direct Pinterest token or signed-in Ads Manager verified"
+      },
+      "source_documentation": [
+        "https://developers.pinterest.com/docs/getting-started/set-up-authentication-and-authorization/",
+        "https://developers.pinterest.com/docs/work-with-ads/ads-overview/"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Inspect current delivery, spend and objective before replacement.",
+      "potential_panelbase_integration": "Future server adapter operation only after actual read shapes are observed.",
+      "latest_verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-28",
+        "account_availability": "unknown; no recorded saved Pinterest sign-in, no direct paid account inspection attempted"
+      }
+    },
+    {
+      "id": "pinterest.reports",
+      "provider": "Pinterest",
+      "name": "Advertising and targeting reports",
+      "purpose": "Measure paid delivery and attributed results",
+      "required_permissions": [
+        "ads:read",
+        "Authorized ad account"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "Spend",
+        "Delivery/engagement metrics",
+        "Conversion metrics where supported",
+        "Targeting breakdowns"
+      ],
+      "filters": [
+        "Entity IDs",
+        "Dates",
+        "Columns",
+        "Targeting types: KEYWORD, APPTYPE, GENDER, LOCATION, PLACEMENT (documented examples)"
+      ],
+      "supported_actions": [
+        "read",
+        "Request asynchronous report (report job only)"
+      ],
+      "reporting_granularity": "entity and time bucket; endpoint-specific",
+      "related_capabilities": [
+        "pinterest.ads.account",
+        "shopify.pinterest.attribution",
+        "pinterest.targeting"
+      ],
+      "restrictions": [
+        "Targeting analytics unavailable for product groups per docs",
+        "Spend units/currency, attribution defaults, retention and minimum volumes must be captured from actual response",
+        "No CPA/ROAS computable yet"
+      ],
+      "verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-24",
+        "account_availability": "unknown; no direct Pinterest token or signed-in Ads Manager verified"
+      },
+      "source_documentation": [
+        "https://developers.pinterest.com/docs/analytics-and-reports/ads-reporting/"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Separate delivery failure, click quality and conversion measurement.",
+      "potential_panelbase_integration": "Optional report/table operation with explicit attribution metadata.",
+      "latest_verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-28",
+        "account_availability": "unknown; no recorded saved Pinterest sign-in, no direct paid account inspection attempted"
+      }
+    },
+    {
+      "id": "pinterest.targeting",
+      "provider": "Pinterest",
+      "name": "Interest, keyword and audience targeting",
+      "purpose": "Discover selectable audiences beyond jewelry shoppers",
+      "required_permissions": [
+        "ads:read for existing settings; endpoint-specific lookup scopes need verification",
+        "ads:write for changes; not authorized"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "Existing targeting",
+        "Interest IDs/labels",
+        "Keyword candidates",
+        "Related/suggested terms"
+      ],
+      "filters": [
+        "Account",
+        "Ad group",
+        "Country",
+        "Seed term; exact lookup filters untested"
+      ],
+      "supported_actions": [
+        "read",
+        "Create/update targets only after approval"
+      ],
+      "reporting_granularity": "ad group settings; targeting report separately",
+      "related_capabilities": [
+        "pinterest.reports",
+        "pinterest.trends",
+        "pinterest.campaign.modify"
+      ],
+      "restrictions": [
+        "Do not fabricate geology/Texas/mala interest IDs",
+        "Targeting types combine with AND per docs; narrow combinations may suppress delivery",
+        "Expanded/Performance+ targeting may broaden selected audiences",
+        "Keyword bid field deprecated/ignored per guide",
+        "No exact interest or keyword eligibility tested"
+      ],
+      "verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-24",
+        "account_availability": "unknown; no direct Pinterest token or signed-in Ads Manager verified"
+      },
+      "source_documentation": [
+        "https://dev.pinterest.com/docs/work-with-targets-and-audiences/set-up-targets-for-your-ads/"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Discover selectable interests and relevant search phrases; keep separate hypotheses.",
+      "potential_panelbase_integration": "User-invoked discovery/action capability; no automatic grouping.",
+      "latest_verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-28",
+        "account_availability": "unknown; no recorded saved Pinterest sign-in, no direct paid account inspection attempted"
+      }
+    },
+    {
+      "id": "pinterest.catalogs",
+      "provider": "Pinterest",
+      "name": "Catalog, feed and product-group inspection",
+      "purpose": "Verify sync, item eligibility and destination URLs",
+      "required_permissions": [
+        "catalogs:read for reads",
+        "Appropriate business access",
+        "Read endpoint scopes must be checked individually"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "Feed processing results",
+        "Item status/errors",
+        "Product-group filters/items",
+        "Price/availability",
+        "Destination URL"
+      ],
+      "filters": [
+        "Catalog",
+        "Feed",
+        "Product group",
+        "Item; exact supported values untested"
+      ],
+      "supported_actions": [
+        "read",
+        "Catalog writes documented but not authorized"
+      ],
+      "reporting_granularity": "feed run, group and item snapshot",
+      "related_capabilities": [
+        "shopify.product.read",
+        "pinterest.ads.account"
+      ],
+      "restrictions": [
+        "Domain claim status unknown",
+        "Shopify Handmade collection is not proof of Pinterest Handmade group",
+        "Some catalog read operations use POST; assess operation semantics, not HTTP verb",
+        "Actual account-specific sync/price/link findings remain excluded local evidence"
+      ],
+      "verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-24",
+        "account_availability": "unknown; no direct Pinterest token or signed-in Ads Manager verified"
+      },
+      "source_documentation": [
+        "https://developers.pinterest.com/docs/work-with-catalogs/shopping-overview/"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Avoid paying to promote wrong products, stale stock or broken links.",
+      "potential_panelbase_integration": "Optional item diagnostics reachable from the user's inventory panel.",
+      "latest_verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-28",
+        "account_availability": "unknown; no recorded saved Pinterest sign-in, no direct paid account inspection attempted"
+      }
+    },
+    {
+      "id": "pinterest.trends",
+      "provider": "Pinterest",
+      "name": "Search trends and keyword research",
+      "purpose": "Explore demand and product/material interests",
+      "required_permissions": [
+        "Endpoint-specific authorization; account access unverified"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "Ranked keywords",
+        "Weekly normalized search series 0–100",
+        "Week/month/year growth"
+      ],
+      "filters": [
+        "Region",
+        "Trend type",
+        "Documented demographic/interest filters"
+      ],
+      "supported_actions": [
+        "read"
+      ],
+      "reporting_granularity": "platform-level region/keyword weekly series",
+      "related_capabilities": [
+        "pinterest.targeting"
+      ],
+      "restrictions": [
+        "Not account-specific visitors, buyers or absolute search counts",
+        "Independent normalization cannot compare keyword volumes without group normalization",
+        "No actual Llanite search demand tested",
+        "Provider access restrictions not yet verified"
+      ],
+      "verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-24",
+        "account_availability": "unknown; no direct Pinterest token or signed-in Ads Manager verified"
+      },
+      "source_documentation": [
+        "https://dev.pinterest.com/docs/analytics-and-reports/trends/"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Research what people search for before choosing content/making products.",
+      "potential_panelbase_integration": "Separate optional research capability with source/normalization labels.",
+      "latest_verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-28",
+        "account_availability": "unknown; no recorded saved Pinterest sign-in, no direct paid account inspection attempted"
+      }
+    },
+    {
+      "id": "pinterest.campaign.modify",
+      "provider": "Pinterest",
+      "name": "Campaign and budget changes",
+      "purpose": "Run an explicitly approved bounded experiment",
+      "required_permissions": [
+        "ads:write",
+        "Appropriate account role",
+        "Explicit approval of exact action, daily/total spend and schedule"
+      ],
+      "inputs": {
+        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+      },
+      "outputs": [
+        "Updated campaign/ad-group/ad settings",
+        "Readback confirming approved state"
+      ],
+      "filters": [],
+      "supported_actions": [
+        "Create/update campaign, ad group and ad",
+        "Change targeting, status, budget/schedule as supported"
+      ],
+      "reporting_granularity": "entity snapshot; reports separate",
+      "related_capabilities": [
+        "pinterest.ads.account",
+        "pinterest.targeting",
+        "pinterest.reports"
+      ],
+      "restrictions": [
+        "No changes authorized or attempted",
+        "Performance+ daily budget is an average rather than a strict daily ceiling",
+        "Proposed lifetime cap must be validated in account; no automatic budget increase",
+        "No paid connector or new MCP"
+      ],
+      "verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-24",
+        "account_availability": "unknown; no direct Pinterest token or signed-in Ads Manager verified"
+      },
+      "source_documentation": [
+        "https://developers.pinterest.com/docs/work-with-ads/ads-overview/",
+        "https://dev.pinterest.com/docs/work-with-targets-and-audiences/set-up-targets-for-your-ads/",
+        "https://help.pinterest.com/en/business/article/set-up-campaign-budgets"
+      ],
+      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "potential_business_use": "Run a limited learning test only after destination and measurement checks.",
+      "potential_panelbase_integration": "Reuse existing trusted connector authorization and explicit approval; no new architecture.",
+      "latest_verification": {
+        "status": "not_tested",
+        "checked_on": "2026-11-28",
+        "account_availability": "unknown; no recorded saved Pinterest sign-in, no direct paid account inspection attempted"
+      }
+    }
+  ],
+  "latest_observed_on_local": "2026-11-28",
+  "latest_read_audit": {
+    "scope": "UC-20 source/access audit only; no runtime integration or writes",
+    "status": "available-source audit complete; direct paid-account inspection unverified",
+    "implementation_changed": false,
+    "private_evidence": "retained locally and excluded from Git",
+    "no_budget_selected": true
+  },
+  "checkpoint_privacy": "Reviewed copy: raw account/campaign/product identifiers and private analytics excluded; complete original discovery inventory remains local. Not a runtime registry or authorization grant."
+}

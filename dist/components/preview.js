@@ -3,6 +3,8 @@ import { previewPosition } from '../core/summary.js';
 
 /** A small content surface using native top-layer popovers, not copied content. */
 export class BasePreview extends HTMLElement {
+  /** Optional scope for Escape; default preserves standalone document behavior. */
+  eventTarget;
   #anchor;
   #controller;
   #closeTimer;
@@ -46,7 +48,7 @@ export class BasePreview extends HTMLElement {
     this.#position();
     this.#controller?.abort(); this.#controller = new AbortController();
     const signal = this.#controller.signal;
-    this.ownerDocument.addEventListener('keydown', event => {
+    (this.eventTarget || this.ownerDocument).addEventListener('keydown', event => {
       if (event.key !== 'Escape' || !this.open) return;
       event.preventDefault(); event.stopPropagation(); this.hide();
     }, { capture: true, signal });

@@ -26,6 +26,8 @@
     "package:shopify": "node scripts/build-shopify-theme.mjs",
     "check:shopify": "node scripts/check-shopify-theme.mjs",
     "verify:shopify": "node scripts/shopify-theme-browser-check.mjs",
-    "start:shopify-fixture": "node scripts/shopify/fixture-preview.mjs"
+    "start:shopify-fixture": "node scripts/shopify/fixture-preview.mjs",
+    "package:embed": "node scripts/package-embed.mjs",
+    "verify:embed": "node scripts/embed-browser-check.mjs"
   }
 }

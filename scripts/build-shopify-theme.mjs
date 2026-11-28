@@ -30,6 +30,12 @@ export async function themeFiles({source = join(projectRoot, 'themes/panel-base-
   }
   await walk(source);
   files.set('assets/panel-tokens.css', await readFile(tokens));
+  // Exact canonical sharing contracts and device I/O, without the workspace runtime.
+  for(const [name,path]of [['public-share-core','core/public-share.js'],['public-sharing-platform','platform/public-sharing.js'],['public-share-actions','components/public-share-actions.js']]){
+    if(files.has('assets/'+name+'.js'))throw Error('Sharing assets are generated from the canonical kit');
+    const content=(await readFile(join(projectRoot,'dist',path),'utf8')).replaceAll('../core/public-share.js','./public-share-core.js').replaceAll('../platform/public-sharing.js','./public-sharing-platform.js');
+    files.set('assets/'+name+'.js',Buffer.from(content));
+  }
   for (const name of ['layout/theme.liquid', 'config/settings_schema.json', 'config/settings_data.json', 'templates/index.json', 'templates/product.json', 'templates/cart.json', 'locales/en.default.json']) {
     if (!files.has(name)) throw Error(`Required theme file missing: ${name}`);
   }

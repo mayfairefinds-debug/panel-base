@@ -1,3 +1,4 @@
+import { DOCK_EDGES } from '../core/docking.js';
 import {RESIZE_EDGES,resizePanelRect} from '../core/panel-geometry.js';
 import { PANEL_PLACEMENTS, clampPosition } from '../core/layout.js';
 import '../atoms/tab.js';
@@ -11,7 +12,7 @@ let layer = 10;
 
 /** A content container. Docking changes geometry, never its slotted content. */
 export class BasePanel extends HTMLElement {
-  static observedAttributes = ['edge', 'open', 'title', 'tab', 'icon', 'minimized', 'minimize-presentation', 'summary-detail', 'tab-detail', 'hidden', 'placement', 'layout', 'data-panel-tab-inactive'];
+  static observedAttributes = ['edge', 'open', 'title', 'tab', 'icon', 'minimized', 'minimize-presentation', 'summary-detail', 'tab-detail', 'hidden', 'placement', 'layout', 'data-panel-tab-inactive', 'data-panel-owner-suspended', 'data-panel-owner-no-space', 'data-panel-owned-direction'];
   #controller;
   #drag;
   #returnFocus;
@@ -164,15 +165,16 @@ export class BasePanel extends HTMLElement {
     root.querySelector('.title').textContent = title;
     const tab = root.querySelector('.tab');
     tab.setAttribute('label', this.getAttribute('tab') || title);
-    tab.setAttribute('edge', edge || 'left');
+    tab.setAttribute('edge', this.getAttribute('data-panel-owned-direction')==='outward' ? DOCK_EDGES[edge]?.opposite || 'left' : edge || 'left');
     tab.setAttribute('accessible-label', `${title} flyout`);
     tab.setAttribute('icon', this.#summary?.icon || this.getAttribute('icon') || 'grid');
     tab.setAttribute('summary-detail', this.getAttribute('tab-detail') || 'auto');
     tab.summary = this.#summary || null;
     tab.expanded = opened;
-    tab.inert=minimized;
+    const suspended=this.hasAttribute('data-panel-owner-suspended'),noSpace=this.hasAttribute('data-panel-owner-no-space');
+    tab.inert=minimized||suspended;
     const shell = root.querySelector('.shell');
-    shell.inert = (Boolean(edge) && !opened) || minimized;
+    shell.inert = (Boolean(edge) && !opened) || minimized || suspended || noSpace;
     shell.setAttribute('aria-label', title);
     const bar = this.getAttribute('placement') === 'bar';
     root.querySelector('.handle').setAttribute('aria-label', bar ? `${title}: drag to move; Left/Right reorder; Down floats` : `Move ${title} with arrow keys`);
@@ -180,7 +182,7 @@ export class BasePanel extends HTMLElement {
     barOption.disabled = !this.parentElement?.hasAttribute('data-panel-bars');
     root.querySelector('select').value = bar ? 'bar' : edge || 'floating';
     const mini = root.querySelector('.mini');
-    mini.hidden = !minimized;
+    mini.hidden = !minimized;mini.inert=suspended;
     root.querySelector('.mini-label').textContent = title;
     root.querySelector('.mini-summary').data = this.summary;
     root.querySelector('.mini-icon').setAttribute('name',this.summary.icon||'grid');
@@ -188,13 +190,13 @@ export class BasePanel extends HTMLElement {
     root.querySelector('.preview-summary').data = this.summary;
     root.querySelector('.mini-open').setAttribute('aria-label', `Restore ${summaryDescription(this.summary)}`);
     if (opened&&!minimized || (!edge && !minimized) || this.hidden) root.querySelector('base-preview').hide();
-    if(this.hidden||minimized||edge&&!opened)this.closePreviews();
+    if(this.hidden||suspended||noSpace||minimized||edge&&!opened)this.closePreviews();
   }
   get summary() { return this.#summary || normalizeSummary({ label: this.getAttribute('title') || 'Untitled', icon: this.getAttribute('icon') || 'grid' }); }
   set summary(value) { this.#summary = value === null ? undefined : normalizeSummary(value); this.sync(); }
   raise() { this.style.zIndex = String(++layer); }
   get tabElement() { return this.shadowRoot.querySelector('.tab'); }
-  focusTitle() { this.shadowRoot.querySelector('.handle').focus({ preventScroll: true }); }
+  focusTitle() { if(this.hasAttribute('data-panel-owner-suspended')||this.hasAttribute('data-panel-owner-no-space'))return;this.shadowRoot.querySelector('.handle').focus({ preventScroll: true }); }
   move(x, y) {
     const parent = this.parentElement;
     if (!parent || this.hasAttribute('minimized')&&this.getAttribute('minimize-presentation')==='icon' || this.getAttribute('placement') === 'bar' || this.getAttribute('layout') === 'stack') return;
@@ -204,11 +206,11 @@ export class BasePanel extends HTMLElement {
   }
   closePreviews(){for(const preview of this.querySelectorAll('base-preview'))preview.hide();this.shadowRoot.querySelector('base-preview').hide();}
   get isPinned(){return this.hasAttribute('pinned')||this.hasAttribute('data-panel-group-pinned');}
-  get canResize(){return !!this.parentElement&&this.getAttribute('resizable')!=='false'&&!this.hasAttribute('minimized')&&!this.isPinned;}
+  get canResize(){return !this.hasAttribute('data-panel-owner-suspended')&&!this.hasAttribute('data-panel-owner-no-space')&&!!this.parentElement&&this.getAttribute('resizable')!=='false'&&!this.hasAttribute('minimized')&&!this.isPinned;}
   get layoutContext(){return this.#context;}
   updateContext(){
     const body=this.shadowRoot.querySelector('.body'),width=body.clientWidth,height=body.clientHeight;
-    const value={width,height,placement:this.getAttribute('edge')||this.getAttribute('placement')||'floating',visible:!this.hidden&&!this.hasAttribute('data-panel-tab-inactive')&&!this.hasAttribute('minimized')&&(!this.hasAttribute('edge')||this.hasAttribute('open')),size:width<480?'compact':width<800?'regular':'wide'};
+    const value={width,height,placement:this.getAttribute('edge')||this.getAttribute('placement')||'floating',visible:!this.hasAttribute('data-panel-owner-suspended')&&!this.hasAttribute('data-panel-owner-no-space')&&!this.hidden&&!this.hasAttribute('data-panel-tab-inactive')&&!this.hasAttribute('minimized')&&(!this.hasAttribute('edge')||this.hasAttribute('open')),size:width<480?'compact':width<800?'regular':'wide'};
     if(JSON.stringify(value)===JSON.stringify(this.#context))return;
     this.#context=Object.freeze(value);this.dataset.panelSize=value.size;
     this.dispatchEvent(new CustomEvent('panel-layout',{detail:this.#context,bubbles:true,composed:true}));
@@ -223,6 +225,7 @@ export class BasePanel extends HTMLElement {
   resizeEdge(edge,dx,dy,rect={x:this.offsetLeft,y:this.offsetTop,width:this.offsetWidth,height:this.offsetHeight}){
     if(!this.canResize)return;this.closePreviews();
     const parent=this.parentElement,top=Number.parseFloat(parent.style.getPropertyValue('--panel-bar-height'))||0;
+    if(this.hasAttribute('data-panel-owned')){this.resize(Math.max(160,rect.width+(edge.includes('e')?dx:edge.includes('w')?-dx:0)),Math.max(80,rect.height+(edge.includes('s')?dy:edge.includes('n')?-dy:0)));return;}
     if(this.hasAttribute('edge')){
       const width=Math.max(160,Math.min(rect.width+(edge.includes('e')?dx:edge.includes('w')?-dx:0),parent.clientWidth-72));
       const height=Math.max(80,Math.min(rect.height+(edge.includes('s')?dy:edge.includes('n')?-dy:0),parent.clientHeight-top-40));
@@ -235,6 +238,7 @@ export class BasePanel extends HTMLElement {
   resize(width,height){
     if(!this.canResize)return;
     if(![width,height].every(Number.isFinite))throw new TypeError('Finite panel size required');
+    if(this.hasAttribute('data-panel-owned')&&!this.dispatchEvent(new CustomEvent('panel-owned-resize-request',{bubbles:true,composed:true,cancelable:true,detail:{width:Math.max(160,width),height:Math.max(80,height)}})))return;
     if(this.getAttribute('placement')==='bar'||this.getAttribute('layout')==='stack'&&!this.hasAttribute('edge'))this.detach();
     if(this.hasAttribute('edge')){
       this.style.setProperty('--flyout-width',`${Math.max(160,width)}px`);
@@ -268,6 +272,8 @@ export class BasePanel extends HTMLElement {
     this.changed('Docked');
   }
   toggle() {
+    if(this.hasAttribute('data-panel-owner-suspended'))return;
+    if(this.hasAttribute('data-panel-owner-no-space')){this.tabElement.focus({preventScroll:true});return;}
     if (!this.hasAttribute('edge')) return this.restore();
     this.shadowRoot.querySelector('base-preview').hide();
     if (this.hasAttribute('open')) return this.close();

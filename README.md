@@ -1,5 +1,11 @@
 # Panel Base
 
+[Public item sharing](docs/PUBLIC-SHARING.md): optional public canonical-link actions for existing collections/panels, addon preview/export and local Shopify/Mayfaire compositions. Explicit native share, copy/manual fallback and configured visitor destinations; no automatic posting or publication.
+
+[Development spine](docs/SPINE.md): current capability and delivery workstreams, implementation receipts, verification baseline and next task.
+
+[Website addon](docs/UNIVERSAL-EMBED.md): install individual panels/flyouts on an existing website with isolated styles and site-owned public configuration. Open the library’s **Install / export** page locally; `npm run package:embed` prepares a self-hostable ZIP. No backend, durable visitor data or live publication. Square pilot acceptance is pending.
+
 [Shopify theme prototype](docs/SHOPIFY-THEME.md): original editable panel sections with native Shopify commerce and SEO. `npm run package:shopify` creates a separate uploadable ZIP locally; it never publishes or replaces a store theme. Real unpublished-store acceptance is still required.
 
 [Portable SEO](docs/SEO.md): the starter includes site/page metadata settings, an explicit static generator and read-only store-context suggestions. `npm run seo:preview` reports changes without applying or publishing them.

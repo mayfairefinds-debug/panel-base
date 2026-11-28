@@ -1,5 +1,7 @@
 # Project map
 
+For current work and the next narrow task, read [SPINE.md](SPINE.md). Capability development and delivery acceptance proceed independently.
+
 Current product/site brief: [Panel Base and the linked shops](PRODUCT-DIRECTION.md). The Base workspace now introduces capabilities and provides an Apply-driven sample made from shared display atoms.
 
 This repository contains two independent programs: Panel Base at `http://127.0.0.1:4174` (`npm start`) and Merchant’s Square at `http://127.0.0.1:4173/merchant.html` (`npm run start:merchant`). `npm run start:all` starts both. Shared kit changes reach both programs from the same files. Read [program boundaries](PROGRAMS.md) and [general grouping/function slots](PANEL-GROUPS.md).

@@ -49,3 +49,5 @@ The panel provides named `header-tabs` and `group-tabs` slots. A single bar shar
 Example: `/library.html` → General panel groups. Browser contracts: `/panel-tools-checks.html` includes shared geometry, keyboard focus, retained drafts, close/minimize/restore/dock, snapshot reconstruction, native settings and compact section tabs. Existing 194 baseline entries are unchanged.
 
 Pinning any member of a tabbed frame disables user dragging/resizing for the whole frame. The browser runner also sends actual native pointer clicks and arrow keys to group tabs before the existing native group drag scenario.
+
+Panel ownership is separate from peer grouping: an owner can use logical/spatial/tabbed groups, and an inactive owner tab suspends descendants. An owned child may remain in logical groups but cannot share a competing spatial lock/attachment or tabbed frame. Conflicts reject before changing bindings/geometry. [Owned flyout contract](PANEL-OWNERSHIP.md).

@@ -1,3 +1,8 @@
+import { createPublicShare } from './components/public-share.js';
+import { PUBLIC_SHARE_EXAMPLES } from './presets/public-share-examples.js';
+import { createImageInspector } from './components/image-inspector.js';
+import { createRecordDetails } from './components/record-details.js';
+import { RECORD_EXAMPLES } from './presets/record-examples.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {panelHeaderTabs} from './components/panel-header-tabs.js';
 import {tabs} from './atoms/layout.js';
@@ -25,6 +30,42 @@ import { createNoteBoard } from './components/note-board.js';
 import { attachInputInformation } from './components/input-information.js';
 import { inputInformationSettings } from './components/input-settings.js';
 export function extensionDemo(entry) {
+  if(entry.id==='public-item-sharing'){
+    const selector=element('select',{'aria-label':'Public sharing example'},PUBLIC_SHARE_EXAMPLES.map(example=>element('option',{value:example.id},example.label)));
+    const config=example=>{const {id,label,...source}=example;return source;};
+    let view=createPublicShare(config(PUBLIC_SHARE_EXAMPLES[0]));const host=element('div',{},view);
+    const catalog=itemCollection({label:'Public sharing actions',fields:[{key:'label',label:'Public item',type:'text'}],rows:PUBLIC_SHARE_EXAMPLES.map(({id,label})=>({id,label})),renderActions:id=>createPublicShare(config(PUBLIC_SHARE_EXAMPLES.find(example=>example.id===id)))});
+    selector.onchange=()=>{view.dispose();view=createPublicShare(config(PUBLIC_SHARE_EXAMPLES.find(example=>example.id===selector.value)));host.replaceChildren(view);};
+    return {node:stack([text('Fictional public URLs. Destination links leave this example only when clicked.'),selector,host,catalog]),dispose:()=>{selector.onchange=null;view.dispose();catalog.dispose();}};
+  }
+  if(entry.id==='panel-owned-flyouts'){
+    const draft=element('textarea',{'aria-label':'Collection draft',value:'Choose a supplied collection; source data stays with its owner.'});
+    const parent=element('base-panel',{title:'Collection builder',style:{'--x':'12px','--y':'30px','--w':'220px','--h':'180px'}},draft);
+    const related=element('base-panel',{title:'Supplied related records'},text('Relationships and recommendations are supplied by the host.'));
+    const detail=element('base-panel',{title:'Record comparison'},text('Mapped record details use the same housing.'));
+    const stage=element('div',{tabIndex:-1,style:{position:'relative',height:'560px',width:'100%',overflow:'hidden'}},[parent,related,detail]);
+    const workspace=new PanelWorkspace(stage,{stackBelow:0});
+    workspace.attachFlyout(related,parent,{edge:'bottom',depth:120,span:'full'});workspace.attachFlyout(detail,related,{edge:'bottom',depth:100,span:{unit:'ratio',value:.8},align:'center'});
+    const edges=element('select',{'aria-label':'Owned flyout edge'},['left','right','top','bottom'].map(edge=>element('option',{value:edge,selected:edge==='bottom'},edge)));
+    const direction=element('select',{'aria-label':'Owned flyout direction'},['outward','inward'].map(value=>element('option',{value},value)));
+    const configure=()=>workspace.attachFlyout(related,parent,{edge:edges.value,direction:direction.value,depth:120,span:'full'});edges.onchange=direction.onchange=configure;
+    return {node:stack([text('Generic housing: open the attached tabs. Drag/resize the owner; drafts remain mounted. Tight edges retain a reachable tab.'),edges,direction,stage]),dispose:()=>{edges.onchange=direction.onchange=null;workspace.dispose();}};
+  }
+
+  if(entry.id==='image-inspector') {
+    let inspector=createImageInspector({images:[],view:'compare'});
+    const host=element('div',{},inspector),selector=element('select',{'aria-label':'Image inspection example'},RECORD_EXAMPLES.map(example=>element('option',{value:example.id},example.title)));
+    const load=button('Load fixture references',{onClick:()=>{inspector.dispose();inspector=createImageInspector(RECORD_EXAMPLES.find(example=>example.id===selector.value).inspection);host.replaceChildren(inspector);}});
+    return {node:stack([text('Empty by default. Fixture URLs are fulfilled only by browser tests; use your own public HTTPS images in the installer.'),selector,load,host,link('Configure images / preview / export','embed/index.html')]),dispose:()=>inspector.dispose()};
+  }
+
+  if (['reference-comparison', 'collection-completion', 'list-matching', 'collection-builder', 'record-comparison', 'related-records'].includes(entry.id)) {
+    const selector = element('select', {'aria-label':'Supplied record example'}, RECORD_EXAMPLES.map(example => element('option', {value:example.id}, example.title)));
+    let view = createRecordDetails(RECORD_EXAMPLES[0].record);
+    const host = element('div', {}, view);
+    selector.onchange = () => { view.dispose(); view = createRecordDetails(RECORD_EXAMPLES.find(example => example.id === selector.value).record); host.replaceChildren(view); };
+    return {node:stack([text('Fictional data: one recipe, independent domains.'), selector, host, link('Preview / export using addon', 'embed/index.html')]), dispose:() => { selector.onchange = null; view.dispose(); }};
+  }
   if (['note-structure', 'note-view', 'note-board'].includes(entry.id)) {
     const notebook = new Notebook(), first = notebook.capture('text', { text: 'Select a thought and open its in-depth box.' }), second = notebook.capture('text', { text: 'Connect another note, or combine both into a sheet.' });
     notebook.box(first, { kind: 'text', start: 9, end: 16, revisionId: null }, { label: 'A thought' });

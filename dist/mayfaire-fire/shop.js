@@ -1,3 +1,4 @@
+import {createPublicShare} from '../components/public-share.js';
 import {PanelWorkspace} from '../components/workspace.js';
 import '../components/panels.js';
 import {element} from '../atoms/ui.js';
@@ -55,7 +56,10 @@ export function mountMayfaireShop(root,{storefront,collectionHandle='mayfaire-fi
     }
     story.append(section);
   });
+  let publicSharing;
+  const clearSharing=()=>{publicSharing?.dispose();publicSharing=null;};
   function showStory(){
+    clearSharing();
     selectionController?.abort();selectedId=null;selectedProduct=null;selectedVariant=null;
     host.replaceChildren(story);viewer.setAttribute('title','MayFaire Fire');viewer.restore();renderList();
     if(inventory.hasAttribute('edge')&&inventory.hasAttribute('open'))inventory.close();
@@ -110,6 +114,9 @@ export function mountMayfaireShop(root,{storefront,collectionHandle='mayfaire-fi
       page.append(select);
     }
     page.append(element('p',{className:'piece-copy'},product.description));
+    if(product.onlineStoreUrl){
+      try{publicSharing=createPublicShare({url:product.onlineStoreUrl,title:product.title,image:imageURL(photos[0]?.url),destinations:['pinterest','email']});page.append(publicSharing);}catch{page.append(element('p',{className:'quiet'},'Public sharing is unavailable for this piece.'));}
+    }
     if(isSoftware){
       page.append(element('p',{className:'quiet'},'Panel Base is the website foundation I use. Digital delivery is still being prepared.'),element('a',{href:'https://panel-base.site',target:'_blank',rel:'noopener noreferrer'},'Explore the program and working examples ↗'));
     }else{
@@ -119,6 +126,7 @@ export function mountMayfaireShop(root,{storefront,collectionHandle='mayfaire-fi
     host.replaceChildren(page);updateAddButton();viewer.shadowRoot.querySelector('[part=body]').scrollTop=0;
   }
   async function selectProduct(id){
+    clearSharing();
     selectionController?.abort();selectionController=new AbortController();const signal=selectionController.signal;
     selectedId=id;selectedProduct=null;selectedVariant=null;host.replaceChildren(element('p',{className:'story-loading',role:'status'},'Opening this piece…'));renderList();viewer.restore();
     if(workspace.clientWidth<760){inventory.close();viewer.scrollIntoView({block:'start',behavior:'instant'});}
@@ -166,5 +174,5 @@ export function mountMayfaireShop(root,{storefront,collectionHandle='mayfaire-fi
   listen($('[data-search]'),'input',renderList);listen($('[data-load-more]'),'click',loadCatalog);listen($('[data-retry]'),'click',loadCatalog);listen($('[data-checkout]'),'click',checkout);
   listen(workspace,'panel-change',event=>{if(event.detail.action==='Closed'&&event.target===bag)$('[data-open-cart]').focus({preventScroll:true});if(event.detail.action==='Closed'&&event.target===inventory)$('[data-browse]').focus({preventScroll:true});});
   showStory();renderCart();loadCatalog();
-  return Object.freeze({dispose(){disposed=true;life.abort();selectionController?.abort();checkoutController?.abort();resize.disconnect();controller.dispose();cart.clear();checkoutLink.removeAttribute('href');},cart});
+  return Object.freeze({dispose(){disposed=true;clearSharing();life.abort();selectionController?.abort();checkoutController?.abort();resize.disconnect();controller.dispose();cart.clear();checkoutLink.removeAttribute('href');},cart});
 }

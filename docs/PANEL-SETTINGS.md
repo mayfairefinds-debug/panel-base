@@ -21,3 +21,5 @@ Group metadata is now included as `groups: [{id,label,members,locked,attachment}
 Merchant also exposes explicit Compact workspace in Tools and Panel settings. It applies application geometry through the existing snapshot contract, preserves mounted content/unrelated panels and refuses to move pinned or spatially locked work panels. Saved arrangements are never reset automatically. See ITEM-VIEWER.md and merchant-layout-checks.html.
 
 Tabbed groups add optional presentation/active fields to existing group metadata. Earlier snapshots retain separate panels. Active member and shared member geometry save through the existing layout adapters; no panel content is stored. See PANEL-GROUPS.md.
+
+UC-18 ownership bindings are host-owned in-memory composition, excluded from the existing persisted layout schema. Apply geometry first, then reapply explicit host ownership configuration; it stores no source records. Competing spatial/tabbed groups reject before `applyLayout` mutates the workspace. [Lifecycle/API](PANEL-OWNERSHIP.md).

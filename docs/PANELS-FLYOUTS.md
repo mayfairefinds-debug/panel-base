@@ -98,3 +98,9 @@ Panel settings now provides ordinary groups independent of panel positions, opti
 ## Header tabs and tabbed groups
 
 Panels expose optional `header-tabs`/`group-tabs` slots for compact native tab bars. Workspace group presentation, shared frame behavior, keyboard semantics and the section-tab helper are specified in [PANEL-GROUPS.md](PANEL-GROUPS.md#tabbed-groups-and-compact-section-tabs-2026-11-17). Body content remains mounted.
+
+## Generalized panel-owned flyouts (UC-18)
+
+The existing housing now supports explicit recursive panel ownership through `PanelWorkspace.attachFlyout`, `flyoutOwner` and `releaseFlyout`. Four edges, inward/outward, full/pixel/proportional spans, alignment/offset/depth and bounded dimension recovery use the shared geometry. Descendants follow owner movement/resize, suspend while the owner is unavailable, and retain mounted content/open states. Workspace-edge docking remains inward. [Approved API, visibility/focus/groups/lifecycle and addon manifest contract](PANEL-OWNERSHIP.md).
+
+Closed panel-owned hosts enforce pointer-events:none, while their native tabs (and open shells) remain interactive. This prevents the translated invisible host from intercepting the owner's controls under external/embed panel styles. Verified by UC-15 native Undo/Apply/drag checks in the existing extracted-addon runner.
