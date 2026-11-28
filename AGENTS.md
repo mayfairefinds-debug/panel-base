@@ -36,4 +36,6 @@ Do not add placeholder authentication, fake access controls, or secrets to brows
 
 ## Check commands
 
+Discover with `node scripts/capabilities.mjs search "requirement" --limit 5`; inspect canonical IDs and references using `inspect` / `refs`. See [discovery contract](docs/ATOM-CAPABILITIES.md#local-developer-interface-phase-5-candidate) and [independent architecture review](docs/ARCHITECTURE.md#development-architecture-enforcement-candidate). These checks do not grant approval.
+
 `npm run check` and `npm test`. Without npm, use `node scripts/check.mjs` and `node --test`. See docs/VERIFICATION.md for browser scenarios.
