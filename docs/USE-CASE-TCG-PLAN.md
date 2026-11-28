@@ -70,3 +70,28 @@ An owner can independently select and configure a useful display, preview it usi
 
 ## Handoff
 After current package testing finishes, ask Codex to execute Gate 0, then Phase 1, using the smallest coherent changes. Stop before provider integration or live installation. Priorities and phase ordering are proposed, not evidence of merchant demand.
+
+## Follow-on capabilities — UC-19 and UC-20
+
+Queued 2026-11-27, independent of the current UC-15–18 implementation. IDs proposed in conversation; reconcile with local spine before assigning if already occupied. Do not interrupt or restart an unfinished task.
+
+### UC-19 — Public item sharing (priority: next small storefront capability)
+
+Remote overlap audit (main 7371d2b): components/communication-methods.js and core/personal.js already implement communication shortcuts and safe external handoffs; platform/export.js already encodes chart/view share links; Shopify snippets/social-links.liquid links to merchant social profiles, not individual products. Reuse these patterns and existing buttons, menus and overlays. Do not introduce another communication editor, generic export system, or social-profile links widget. Audit the newer local addon and Shopify product snippets before any implementation.
+
+- Accept host-supplied explicitly public canonical URL, optional title/text and public image. Never serialize internal records, credentials, private inventory or private view snapshots into a public share URL.
+- Native device share when supported and explicitly invoked; copy URL fallback; configurable allowlisted sharing destinations including Pinterest, Facebook, email and other relevant providers. Pinterest Save is a visitor handoff, not an authenticated Create Pin operation. Verify provider URL contracts at implementation time. Encode inputs, validate URL schemes, reject credentials and untrusted executable URLs. No automatic posts, provider discovery, tracking or third-party script loads by default.
+- Reuse existing component/action registration and popup lifecycle; no separate housing. Provide keyboard/touch access and honest success/cancel/failure feedback.
+- Integrate as optional public item action in Panel-Base collections/panels, existing universal addon manifest/preview/export, native Shopify product blocks/cards, and MayFaire Fire public storefront (dist/mayfaire-fire). Audit each host; no private Merchant inventory sharing unless a public listing URL is explicitly supplied. Native commerce and canonical product URLs stay authoritative.
+- Tests: URL validation/encoding, public-data boundary, copy/native fallback/cancel, provider handoff only on click, multiple instances, focus/cleanup, mobile and Shopify fixture, package regression. Example card, handmade jewelry and article. No live publication without owner request.
+
+### UC-20 — Marketing operations and reporting (provider integration workstream)
+
+Remote overlap audit: core/connectors.js and server/connectors.mjs already own neutral operation definitions, authorization and dispatch; Merchant marketplace-manager and workspace connections already own provider registration, connection ownership and preview/approval patterns. Existing ads/growth registry entries include campaign status, budget pacing, ROAS/CTR/CPC/CPA, audiences and creative previews; reuse these displays, charts, collection filters and event scheduling. Do not build a second connector executor, authentication system, ad dashboard atom set or separate campaign UI framework. UC-19 visitor sharing is independent; owner-authorized organic publishing belongs to provider operations, not public share actions.
+
+- Initial provider research: Pinterest API v5, verify app approval, scopes, ad-account access, current budget minima, attribution and supported operations before coding. Metricool may supply existing organic analytics; avoid duplicate data retrieval when an authorized connector suffices. Future Google/Meta/Amazon are optional adapters.
+- Stage A: read-only provider account/campaign/report retrieval, normalized metrics with source, currency, reporting period, attribution window and freshness; missing metrics remain unknown. Map to existing displays. No secrets client-side.
+- Stage B: local campaign draft and nonspending preview. Neutral contract for objective, targeting, budget (currency and lifetime/daily distinction), schedule/timezone, creative, destination/product references and provider capabilities; preserve provider-specific fields in adapters. Explicitly surface unsupported fields. No invented targeting or estimates.
+- Stage C: only after separate owner approval of execution rules and verified provider access, implement create/activate/pause/change through existing authorized dispatch. Bind approval to exact account, campaign revision, spend limit, start/end and payload; revalidate at execution, use idempotency/reconciliation and honest failure states. Default writes disabled. No automatic budget increases, unattended spend or production launch.
+- Initial use case: small MayFaire Fire campaign with proposed $21 total / seven days, subject to actual provider minimum and owner's approval. Track spend, outbound clicks, attributed purchases and cost per purchase; distinguish revenue from profit and organic from paid. This is an illustrative draft, not a live campaign or standing authorization.
+- Tests: permissions/tenant isolation, revocation, missing metrics, currencies, stale drafts, unsupported operations, budget bounds, duplicate retries and simulated partial failures. Fixtures first; read-only live acceptance only when authorized. No provider integration is claimed complete.
