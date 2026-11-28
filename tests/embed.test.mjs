@@ -4,8 +4,11 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { validateManifest, installSnippet, MAX_MANIFEST_BYTES } from '../dist/embed/manifest.js';
+import { validateManifest, installSnippet, MAX_MANIFEST_BYTES, INSTALLABLE } from '../dist/embed/manifest.js';
 import { embedFiles, packageEmbed, scopedTokens, scopedRecordStyles } from '../scripts/package-embed.mjs';
+import { resolveCapabilities } from '../dist/capability-catalog.js';
+import { RECORD_EXAMPLES } from '../dist/presets/record-examples.js';
+import { collectionCompletion } from '../dist/core/collection-completion.js';
 const example = JSON.parse(await readFile(new URL('../dist/embed/example.json', import.meta.url), 'utf8'));
 test('addon owner references validate nested geometry and reject missing/self/circular owners atomically',()=>{
   const feature=(id,owner)=>({...example.features[0],id,...(owner?{owner:{featureId:owner,span:{unit:'ratio',value:.5},depth:90}}:{})});
@@ -62,4 +65,38 @@ test('public embed source has no durable data store or business data transport',
     const source=await readFile(new URL(`../dist/embed/${name}.js`,import.meta.url),'utf8');
     assert(!/localStorage|sessionStorage|indexedDB|sendBeacon|document\.cookie/.test(source));
   }
+});
+
+test('discovery to existing public configuration preserves capability and host boundaries',()=>{
+ const housing=resolveCapabilities('workspace-panels-3',{installable:INSTALLABLE}).results[0];
+ const completion=resolveCapabilities('missing cards',{installable:INSTALLABLE}).results[0];
+ assert.equal(housing.hostAdmission,'listed');
+ assert(housing.installTypes.includes('flyout'));
+ assert.equal(completion.id,'extension-collection-completion');
+ assert.equal(completion.hostAdmission,'not_listed');
+ assert(completion.references.some(ref=>ref.path==='docs/COLLECTION-COMPLETION.md'));
+ // A composed record dependency is not a separately installable public factory.
+ const sample=RECORD_EXAMPLES.find(item=>item.id==='card');
+ const source=structuredClone(example);
+ source.features[0].catalogId=housing.id;
+ source.features[0].record={fields:sample.record.fields,values:sample.record.values,completion:sample.record.completion};
+ const before=structuredClone(source);
+ const config=validateManifest(source);
+ assert.deepEqual(source,before);
+ assert.deepEqual(validateManifest(JSON.stringify(config)),config);
+ const result=collectionCompletion(config.features[0].record.completion);
+ assert.equal(result.completed,2);
+ assert.equal(result.total,3);
+ assert.deepEqual(result.missing.map(item=>item.id),['sample-card-002']);
+ assert.deepEqual(result.unrelated.map(item=>item.id),['sample-card-unrelated']);
+ const other=structuredClone(source);
+ other.features[0].record.completion={label:'Equipment coverage',targets:['tool-a','tool-b'],present:['tool-a']};
+ assert.equal(collectionCompletion(validateManifest(other).features[0].record.completion).ratio,.5);
+ const unsupported=structuredClone(source);
+ unsupported.features[0].catalogId=completion.id;
+ assert.throws(()=>validateManifest(unsupported),/not installable/);
+ const invalid=structuredClone(source);
+ invalid.features[0].record.completion={label:'Invalid quantity',mode:'quantity',targets:[{id:'a',quantity:-1}],present:[]};
+ assert.throws(()=>validateManifest(invalid),/Quantities/);
+ assert.equal(collectionCompletion(config.features[0].record.completion).completed,2);
 });

@@ -118,7 +118,7 @@ export function capabilityCatalog() {
 const COMMON_DOCS=Object.freeze(['AGENTS.md','docs/KIT-API.md','docs/LAYERED-KIT.md']);
 const SOURCE_DOCS=Object.freeze({
   "components/collection-builder.js":["docs/COLLECTION-BUILDER.md"],
-  "core/collection-completion.js":["docs/COLLECTION-COMPLETION.md"],
+  "core/collection-completion.js":["docs/COLLECTION-COMPLETION.md","docs/RECORD-DETAILS.md","docs/UNIVERSAL-EMBED.md"],
   "core/list-matching.js":["docs/LIST-MATCHING.md"],
   "components/record-comparison.js":["docs/RECORD-COMPARISON.md"],
   "components/image-inspector.js":["docs/IMAGE-INSPECTION.md"],
@@ -129,7 +129,7 @@ const SOURCE_DOCS=Object.freeze({
   "components/item-collection.js":["docs/COMPONENTS.md"],
   "components/panels.js":["docs/COMPONENTS.md","docs/INFORMATION.md","docs/PANELS-FLYOUTS.md"],
   "core/record-details.js":["docs/RECORD-DETAILS.md"],
-  'components/workspace.js':['docs/COMPONENTS.md'],
+  'components/workspace.js':['docs/COMPONENTS.md','docs/PANEL-OWNERSHIP.md'],
   'core/connectors.js':['docs/CONNECTORS.md','docs/ATOM-CAPABILITIES.md'],
   'components/panel-groups.js':['docs/PANEL-GROUPS.md'],
   'platform/peripherals.js':['docs/PERIPHERALS.md'],
