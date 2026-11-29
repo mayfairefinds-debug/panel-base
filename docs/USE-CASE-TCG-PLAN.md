@@ -53,6 +53,7 @@ All classifications are initial audit hypotheses, not implementation claims. Use
 - Acceptance: duplicate names/IDs and missing images handled, unmatched list entries visible, no silent substitution, no leaked state across instances; resources disposed.
 
 ### Phase 3 — conditional calculations and actions (UC-05, UC-14)
+- UC-05 has an owner-approved v1 contract and local additive implementation under [CONDITIONAL-CALCULATION.md](CONDITIONAL-CALCULATION.md): one independently callable exact evaluator with shared three-domain native composition. Current observed verification and independent review gate belong in SPINE/STATUS. Auction policies stay application-owned; UC-14 actions remain separate and deferred.
 - Start with pure, bounded calculations; reuse existing inputs and measures. No eval or arbitrary executable configuration. Define currency rounding, invalid rates, eligibility and missing inputs.
 - Estimate is not a binding offer. Multi-item action must preview exact variant IDs and quantities; host validates current price/stock and reports partial failures. No automatic purchase, payment or inventory mutation.
 - Acceptance: tests for bounds, rounding, stale quotes, unmatched items, disabled actions and host failures. Confirm unspecified business rules before implementation.

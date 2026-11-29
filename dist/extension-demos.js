@@ -1,4 +1,6 @@
 import { createPublicShare } from './components/public-share.js';
+import { createConditionalCalculation } from './components/conditional-calculation.js';
+import { CONDITIONAL_CALCULATION_EXAMPLES } from './presets/conditional-calculation-examples.js';
 import { createCollectionManager } from './components/collection-manager.js';
 import { COLLECTION_BUILDER_EXAMPLES } from './presets/collection-builder-examples.js';
 import { PUBLIC_SHARE_EXAMPLES } from './presets/public-share-examples.js';
@@ -32,6 +34,12 @@ import { createNoteBoard } from './components/note-board.js';
 import { attachInputInformation } from './components/input-information.js';
 import { inputInformationSettings } from './components/input-settings.js';
 export function extensionDemo(entry) {
+  if(entry.id==='conditional-calculation'){
+    const selector=element('select',{'aria-label':'Conditional calculation example'},CONDITIONAL_CALCULATION_EXAMPLES.map(example=>element('option',{value:example.id},example.label)));
+    let view=createConditionalCalculation(CONDITIONAL_CALCULATION_EXAMPLES[0].config,{values:CONDITIONAL_CALCULATION_EXAMPLES[0].values});const host=element('div',{},view);
+    selector.onchange=()=>{view.dispose();const example=CONDITIONAL_CALCULATION_EXAMPLES.find(example=>example.id===selector.value);view=createConditionalCalculation(example.config,{values:example.values});host.replaceChildren(view);};
+    return {node:stack([text('Fictional estimates. One pure evaluator; controls select explicit Calculate or automatic recalculation.'),selector,host]),dispose:()=>{selector.onchange=null;view.dispose();}};
+  }
   if(entry.id==='collection-builder'){
     const manager=createCollectionManager(COLLECTION_BUILDER_EXAMPLES.equipment,{collections:Object.entries(COLLECTION_BUILDER_EXAMPLES).map(([id,config])=>({id,name:config.label,config}))});
     return {node:manager,dispose:()=>manager.dispose()};

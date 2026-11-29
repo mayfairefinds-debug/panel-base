@@ -1,4 +1,6 @@
 import { createPublicShare } from './components/public-share.js';
+import { createConditionalCalculation } from './components/conditional-calculation.js';
+import { CONDITIONAL_CALCULATION_EXAMPLES } from './presets/conditional-calculation-examples.js';
 import { PUBLIC_SHARE_EXAMPLES } from './presets/public-share-examples.js';
 import { createRelatedRecords } from './components/related-records.js';
 import { RELATED_RECORD_EXAMPLES } from './presets/related-record-examples.js';
@@ -27,6 +29,38 @@ import { SAMPLE } from './library-data.js';
 const fixture = document.querySelector('#test-fixture'), results = [], assert = (condition, message) => { if (!condition) throw new Error(message); }, frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 async function test(name, run) { try { await run(); results.push({ name, passed: true }); } catch (error) { results.push({ name, passed: false, error: error.message }); } finally { fixture.replaceChildren(); } const result = results.at(-1); document.querySelector('#test-results').append(element('li', { style: { color: result.passed ? 'var(--success)' : 'var(--danger)' } }, `${result.passed ? 'PASS' : 'FAIL'} ${name}${result.error ? `: ${result.error}` : ''}`)); }
 for (const entry of CHECKLIST) await test(`${entry.layerNumber} / ${entry.name}`, async () => { const demo = demoFor(entry); try { fixture.append(demo.node); await frame(); assert(demo.node.isConnected, 'Example did not mount'); for (const node of demo.node.querySelectorAll('svg *')) for (const attribute of ['x', 'y', 'cx', 'cy', 'r', 'width', 'height', 'd', 'points']) { const value = node.getAttribute(attribute); assert(!value || !/NaN|Infinity|undefined/.test(value), `Invalid SVG ${attribute}: ${value}`); } } finally { demo.dispose(); } });
+await test('Conditional calculation composes three domains with explicit Calculate and honest state changes',()=>{
+ for(const [index,example]of CONDITIONAL_CALCULATION_EXAMPLES.entries()){
+  const view=createConditionalCalculation(example.config,{values:example.values});fixture.append(view);
+  try{
+   const button=[...view.querySelectorAll('button')].find(node=>node.textContent==='Calculate');assert(view.snapshot().result===null,'Manual view calculated implicitly');button.click();
+   assert(view.snapshot().result.outputs[0].value===['60.00','280.000','86.0'][index],'Wrong shared evaluator result');
+   const control=view.querySelector('input[type=number]'),identity=control;control.value='';control.dispatchEvent(new Event('input'));assert(view.snapshot().result===null,'Edited result remained current');button.click();assert(view.snapshot().result.status==='unknown','Missing input became zero');
+   control.value='1e3';control.dispatchEvent(new Event('input'));button.click();assert(view.snapshot().result.status==='invalid','Exponent notation silently coerced');
+   assert(view.querySelector('input[type=number]')===identity,'Calculation remounted source control');
+  }finally{view.dispose();view.remove();}
+ }
+});
+await test('Conditional automatic mode is composition-owned, instance-local and disposed without late changes',()=>{
+ const example=CONDITIONAL_CALCULATION_EXAMPLES[0],a=createConditionalCalculation(example.config,{values:example.values}),b=createConditionalCalculation(example.config,{values:example.values,automatic:true});fixture.append(a,b);
+ try{
+  for(const patch of [{amount:0},{amount:'not-a-number'},{eligible:'false'},{mode:'unconfigured'},{unknown:'1'}]){let rejected=false;try{createConditionalCalculation(example.config,{values:{...example.values,...patch}});}catch{rejected=true;}assert(rejected,'Initial values silently changed type or identity');}
+  const scalar={unit:null,currency:null},own=createConditionalCalculation({version:1,id:'own',label:'Own keys',rounding:{places:2,mode:'halfEven',stage:'output'},inputs:[{id:'constructor',label:'Constructor',type:'decimal',dimension:scalar,min:'0',max:'10',maxPlaces:2}],definitions:[],eligibility:[],outputs:[{id:'result',label:'Result',type:'decimal',dimension:scalar,expression:{ref:'constructor'}}]});
+  fixture.append(own);try{own.querySelector('button[type=submit]').click();assert(own.snapshot().result.status==='unknown','Missing named input read an inherited property');}finally{own.dispose();own.remove();}
+  assert(a.snapshot().result===null&&b.snapshot().result.status==='valid','Interaction modes were coupled');
+  const auto=a.querySelector('[aria-label="Automatic recalculation"]');auto.checked=true;auto.dispatchEvent(new Event('change'));assert(a.snapshot().result.outputs[0].value==='60.00','Enabling automatic did not calculate');
+  const amount=a.querySelector('input[type=number]');amount.value='20';amount.dispatchEvent(new Event('input'));assert(a.snapshot().result.outputs[0].value==='14.00'&&b.snapshot().result.outputs[0].value==='60.00','Automatic results leaked across instances');
+  a.querySelector('select[aria-label="Source eligibility"]').value='false';a.querySelector('select[aria-label="Source eligibility"]').dispatchEvent(new Event('change'));assert(a.snapshot().result.status==='ineligible','Eligibility was hidden');
+  const form=a.querySelector('form');a.dispose();a.dispose();form.dispatchEvent(new Event('submit',{cancelable:true}));assert(!a.childNodes.length,'Disposed form recreated content');let rejected=false;try{a.snapshot();}catch{rejected=true;}assert(rejected,'Disposed snapshot remained readable');
+ }finally{a.dispose();b.dispose();}
+});
+await test('Conditional calculation controls/results retain mounted identity through user-owned housing',async()=>{
+ const example=CONDITIONAL_CALCULATION_EXAMPLES[1],view=createConditionalCalculation(example.config,{values:example.values,automatic:true}),panel=element('base-panel',{title:'User calculation'},view);fixture.append(panel);await frame();
+ try{
+  const control=view.querySelector('input[type=number]');control.value='100';control.dispatchEvent(new Event('input'));panel.minimize();panel.restore();panel.dock('right');panel.close();panel.toggle();panel.dock('floating');await frame();
+  assert(view.querySelector('input[type=number]')===control&&view.snapshot().result.outputs[0].value==='112.000','Housing rebuilt controls or lost calculation');
+ }finally{view.dispose();}
+});
 await test('Field preserves native label, description, validity and form value', () => { const control = input({ name: 'project', required: true }), form = element('form', {}, field('Project', control, { hint: 'Required name' })); fixture.append(form); assert(control.labels[0].textContent === 'Project', 'Missing native label'); assert(document.getElementById(control.getAttribute('aria-describedby')), 'Missing description'); assert(!control.checkValidity(), 'Required constraint lost'); control.value = 'Original'; assert(new FormData(form).get('project') === 'Original', 'Form value lost'); });
 await test('Combobox filters, arrows select and Enter commits without moving focus', () => { const root = combobox(['North', 'South', 'West']); fixture.append(root); const control = root.querySelector('input'); control.focus(); control.value = 'We'; control.dispatchEvent(new Event('input')); control.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })); assert(control.getAttribute('aria-activedescendant'), 'No active option'); control.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); assert(control.value === 'West', 'Wrong committed value'); assert(document.activeElement === control, 'Focus moved out'); assert(control.getAttribute('aria-expanded') === 'false', 'List stayed open'); });
 await test('Tabs support roving focus and preserve mounted input identity', () => { const note = input(), root = tabs([{ id: 'a', label: 'First', content: note }, { id: 'b', label: 'Second', content: 'Two' }]); fixture.append(root); const buttons = root.querySelectorAll('[role=tab]'); buttons[0].focus(); buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); assert(buttons[1].getAttribute('aria-selected') === 'true', 'Arrow did not select'); root.select('a'); assert(root.querySelector('input') === note, 'Input remounted'); });
