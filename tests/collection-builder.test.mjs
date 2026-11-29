@@ -1,11 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {collectionBuilder,evaluateCollection,editCollection} from '../dist/core/collection-builder.js';
+import {collectionBuilder,evaluateCollection,editCollection,refreshCollectionSource} from '../dist/core/collection-builder.js';
 import {History} from '../dist/core/collections.js';
 import {recordDetails} from '../dist/core/record-details.js';
 import {validateManifest} from '../dist/embed/manifest.js';
 import {COLLECTION_BUILDER_EXAMPLES} from '../dist/presets/collection-builder-examples.js';
 const source=COLLECTION_BUILDER_EXAMPLES.card;
+test('same-scope refresh retains exact missing identities, configuration and unknown values without mutating source',()=>{
+ const before=structuredClone(source),next=refreshCollectionSource(source,{items:source.items.filter(item=>item.id!=='card-1'),sourceRevision:'next'});
+ assert.deepEqual(source,before);assert.equal(next.sourceRevision,'next');assert.deepEqual(next.constraints,collectionBuilder(source).constraints);
+ assert.equal(next.items.find(item=>item.id==='card-1').available,false);
+ const report=evaluateCollection(next);assert.deepEqual(report.entries,source.entries);assert.deepEqual(report.unavailableIds,['card-1']);assert.equal(report.totals[0].value,null);assert.equal(report.canApply,false);
+ assert.throws(()=>editCollection(next,next.entries,{type:'add',id:'card-1'}));
+ assert.equal(editCollection(next,next.entries,{type:'remove',id:'card-1'}).length,0);
+ const returned=refreshCollectionSource(next,{items:source.items,sourceRevision:'restored'});assert.deepEqual(evaluateCollection(returned).unavailableIds,[]);
+ assert.throws(()=>refreshCollectionSource(source,{items:[source.items[0],source.items[0]],sourceRevision:'bad'}));
+ assert.throws(()=>collectionBuilder({...source,items:[{...source.items[0],available:'unknown'}]}));
+});
 test('full drafts still allow increasing an existing ID while rejecting a 201st row',()=>{
  const items=Array.from({length:201},(_,index)=>({id:`id-${index}`,label:`Item ${index}`})),entries=items.slice(0,200).map(item=>({id:item.id,quantity:1}));
  const input={items,entries},next=editCollection(input,entries,{type:'add',id:'id-0'});

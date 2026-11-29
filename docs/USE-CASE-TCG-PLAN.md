@@ -49,6 +49,7 @@ All classifications are initial audit hypotheses, not implementation claims. Use
 - UC-06 was audited across image/gallery/preview, note view, canvas and application/native media; the owner approved a source-bound read-only single/compare inspector. It reuses existing image and native controls, with no new gesture engine or storage. See IMAGE-INSPECTION.md.
 - Audit remaining collection implementation before extending. Support multi-image inspection, completion from explicit target membership, and deterministic list matching with quantities and manual ambiguity resolution.
 - Saved collections require explicit host persistence; default session-only if no existing authorized storage.
+- UC-11 now implements session-only management as an extension of the existing collection builder, with independent mounted drafts, stable collection identities, copied valid-draft duplication, explicit discard confirmation and unavailable-source handling. Durable persistence remains deferred. See SESSION-COLLECTIONS.md and the newest SPINE receipt for verification and independent review status.
 - Acceptance: duplicate names/IDs and missing images handled, unmatched list entries visible, no silent substitution, no leaked state across instances; resources disposed.
 
 ### Phase 3 — conditional calculations and actions (UC-05, UC-14)

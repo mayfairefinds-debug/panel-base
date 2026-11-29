@@ -1,4 +1,4 @@
-import { collectionBuilder, editCollection, evaluateCollection } from '../core/collection-builder.js';
+import { collectionBuilder, editCollection, evaluateCollection, refreshCollectionSource } from '../core/collection-builder.js';
 import { History } from '../core/collections.js';
 import { formatValue } from '../core/format.js';
 import { element, text } from '../atoms/ui.js';
@@ -12,14 +12,15 @@ import { itemCollection } from './item-collection.js';
 export function createCollectionBuilder(source,{onApply}={}){
  if(onApply!==undefined&&typeof onApply!=='function')throw new TypeError('Collection Apply adapter must be a function');
  let working=collectionBuilder(source),latest=working,history=new History(working.entries),applied=working.entries;
- let revision=0,expected=0,pending=false,disposed=false,applyAbort,drag=null,epoch=0;
+ let revision=0,expected=0,pending=false,disposed=false,applyAbort,drag=null,epoch=0,sourceReview=false;
  const abort=new AbortController(),rows=new Map(),root=element('section',{'data-collection-builder':'','aria-label':working.label});
  const notice=element('p',{role:'status','data-builder-status':''}),summary=element('div',{'data-builder-summary':''}),draft=element('ol',{'data-builder-draft':'',style:{paddingLeft:'20px',minWidth:'0'}});
  const appliedView=element('div',{'data-builder-applied':''});
  const undo=button('Undo',{onClick:()=>travel('undo')}),redo=button('Redo',{onClick:()=>travel('redo')}),reset=button('Reset draft',{onClick:resetDraft});
  const apply=button('Apply collection',{onClick:applyDraft});
- const controls=stack([undo,redo,reset,apply],{direction:'row',style:{flexWrap:'wrap'}});
- const catalog=itemCollection({label:'Catalog',fields:[{key:'label',label:'Item',type:'text'}],rows:working.items.map(({id,label})=>({id,label})),allowCards:false,footerCount:true,
+ const review=button('Review source changes',{onClick:()=>{if(disposed||pending||!sourceReview)return;expected=revision;sourceReview=false;notice.textContent='Current source reviewed. Draft retained; Apply remains explicit.';renderSummary();}});
+ const controls=stack([undo,redo,reset,review,apply],{direction:'row',style:{flexWrap:'wrap'}});
+ const catalog=itemCollection({label:'Catalog',fields:[{key:'label',label:'Item',type:'text'}],rows:working.items.filter(item=>item.available!==false).map(({id,label})=>({id,label})),allowCards:false,footerCount:true,
   renderActions:id=>button('Add',{'aria-label':`Add ${id}`,onClick:()=>{change({type:'add',id});catalog.closePreview();}}),onActivate:id=>{change({type:'add',id});catalog.closePreview();},
   onDragStart:(event,id)=>startDrag(event,{kind:'catalog',id}),onDragEnd:()=>{drag=null;}});
  for(const preview of catalog.querySelectorAll('base-preview'))preview.eventTarget=root;
@@ -36,10 +37,12 @@ export function createCollectionBuilder(source,{onApply}={}){
   summary.replaceChildren(keyValue('Items',report.unique),keyValue('Units',report.units),...report.totals.map(total=>keyValue(`${total.label}${total.unit?` (${total.unit})`:''}${total.currency?` [${total.currency}]`:''}`,format(total))),
    list(report.constraints,rule=>text(`${rule.label}: ${rule.state==='pass'?'Satisfied':rule.state==='unknown'?'Unknown': 'Outside limits'} (${rule.mode==='block'?'blocks Apply':'advisory'})${rule.itemIds.length?` — ${rule.itemIds.join(', ')}`:''}`)));
   undo.disabled=pending||!history.canUndo;redo.disabled=pending||!history.canRedo;
+  review.hidden=expected===revision||!sourceReview;review.disabled=pending;
   apply.disabled=pending||expected!==revision||!report.canApply||!valid();
   appliedView.replaceChildren(keyValue('Applied snapshot',applied.map(entry=>`${entry.id} × ${entry.quantity}`).join(', ')||'Empty collection'));
+  root.dispatchEvent(new CustomEvent('collection-state',{bubbles:true}));
  }
- function renderDraft(){
+ function renderDraft(preserveInputs=false){
   const values=history.value;empty.hidden=values.length>0;const ids=new Set(values.map(entry=>entry.id)),focused=root.getRootNode().activeElement;
   for(const [id,row]of rows)if(!ids.has(id)){row.node.remove();rows.delete(id);}
   for(const [index,entry]of values.entries()){
@@ -48,8 +51,9 @@ export function createCollectionBuilder(source,{onApply}={}){
     const item=working.items.find(item=>item.id===entry.id),quantity=input({type:'number',min:1,max:Number.MAX_SAFE_INTEGER,step:1,value:entry.quantity,'aria-label':`Quantity ${entry.id}`,style:{width:'100%',maxWidth:'130px'}});
     const up=button('Up',{'aria-label':`Move ${entry.id} up`,onClick:()=>moveBy(entry.id,-1)}),down=button('Down',{'aria-label':`Move ${entry.id} down`,onClick:()=>moveBy(entry.id,1)});
     const remove=button('Remove',{'aria-label':`Remove ${entry.id}`,onClick:()=>change({type:'remove',id:entry.id})});
-    const node=element('li',{'data-builder-item':entry.id,draggable:true,style:{minWidth:'0',marginBottom:'10px'}},[element('strong',{},item.label),text(` · Source ID: ${entry.id}`),field('Quantity',quantity),stack([up,down,remove],{direction:'row',style:{flexWrap:'wrap'}})]);
-    row={node,quantity,up,down};rows.set(entry.id,row);
+    const label=element('strong',{},item.label),availability=element('span',{'data-builder-availability':''});
+    const node=element('li',{'data-builder-item':entry.id,draggable:true,style:{minWidth:'0',marginBottom:'10px'}},[label,text(` · Source ID: ${entry.id}`),availability,field('Quantity',quantity),stack([up,down,remove],{direction:'row',style:{flexWrap:'wrap'}})]);
+    row={node,quantity,up,down,label,availability};rows.set(entry.id,row);
     on(quantity,'input',()=>{
      quantity.setCustomValidity('');
      if(!quantity.checkValidity()||!Number.isSafeInteger(quantity.valueAsNumber)){quantity.setCustomValidity('Use a positive whole-number quantity.');notice.textContent='Invalid quantity. The draft and applied snapshot are unchanged.';renderSummary();return;}
@@ -60,7 +64,8 @@ export function createCollectionBuilder(source,{onApply}={}){
     on(node,'dragover',event=>{if(acceptDrag(event)){event.preventDefault();event.stopPropagation();}});
     on(node,'drop',event=>{event.stopPropagation();drop(event,entry.id);});
    }
-   row.quantity.setCustomValidity('');row.quantity.value=entry.quantity;row.up.disabled=index===0;row.down.disabled=index===values.length-1;
+   const item=working.items.find(item=>item.id===entry.id);row.label.textContent=item.label;row.availability.textContent=item.available===false?' — Source record unavailable':'';
+   if(!preserveInputs){row.quantity.setCustomValidity('');row.quantity.value=entry.quantity;}row.up.disabled=index===0;row.down.disabled=index===values.length-1;
    // Move only rows whose order changed; keep source controls and row nodes mounted.
    if(draft.children[index]!==row.node)draft.insertBefore(row.node,draft.children[index]??null);
   }
@@ -76,9 +81,9 @@ export function createCollectionBuilder(source,{onApply}={}){
  function moveBy(id,delta){if(disposed||pending)return;const entries=history.value,index=entries.findIndex(entry=>entry.id===id),next=index+delta;if(next<0||next>=entries.length)return;change({type:'move',id,beforeId:delta<0?entries[next].id:entries[next+1]?.id??null});}
  function travel(direction){if(disposed||pending)return;history[direction]();epoch++;drag=null;notice.textContent='Draft history restored. Apply to confirm.';renderDraft();}
  function resetDraft(){
-  if(disposed||pending)return;working=latest;root.setAttribute('aria-label',working.label);history=new History(applied);expected=revision;epoch++;drag=null;
+  if(disposed||pending)return;working=latest;root.setAttribute('aria-label',working.label);history=new History(applied);expected=revision;sourceReview=false;epoch++;drag=null;
   for(const row of rows.values())row.node.remove();rows.clear();
-  catalog.update({rows:working.items.map(({id,label})=>({id,label})),reset:true});notice.textContent='Draft reset to the latest applied/source snapshot.';renderDraft();
+  catalog.update({rows:working.items.filter(item=>item.available!==false).map(({id,label})=>({id,label})),reset:true});notice.textContent='Draft reset to the latest applied/source snapshot.';renderDraft();
  }
  function startDrag(event,value){if(pending||disposed||!valid()){event.preventDefault();return;}drag={...value,ticket:crypto.randomUUID(),epoch};event.dataTransfer.setData('application/x-panel-base-collection',drag.ticket);event.dataTransfer.effectAllowed=value.kind==='draft'?'move':'copy';}
  function acceptDrag(event){return !disposed&&!pending&&drag?.epoch===epoch&&event.dataTransfer?.types.includes('application/x-panel-base-collection');}
@@ -94,7 +99,7 @@ export function createCollectionBuilder(source,{onApply}={}){
   if(expected!==revision){notice.textContent='Source changed. Reset the draft and review before applying.';return;}
   if(!valid()){notice.textContent='Correct invalid quantities before applying.';return;}
   const report=evaluateCollection(working,history.value);
-  if(!report.canApply){notice.textContent='Resolve blocking constraints before applying. Draft retained.';return;}
+  if(!report.canApply){notice.textContent=report.unavailableIds.length?'Remove or restore unavailable source records before applying. Draft retained.':'Resolve blocking constraints before applying. Draft retained.';return;}
   const started=revision,proposal=structuredClone(report),sourceRevision=working.sourceRevision;let acceptedDetail;
   pending=true;fields.disabled=true;applyAbort=new AbortController();renderSummary();
   try{
@@ -109,8 +114,16 @@ export function createCollectionBuilder(source,{onApply}={}){
   if(acceptedDetail&&!disposed)root.dispatchEvent(new CustomEvent('collection-apply',{bubbles:true,detail:acceptedDetail}));
  }
  root.snapshot=()=>{ensure();return {draft:structuredClone(evaluateCollection(working,history.value)),applied:structuredClone(applied),dirty:dirty(),stale:expected!==revision,pending,inputValid:valid(),revision,sourceRevision:working.sourceRevision};};
+ root.configuration=()=>{ensure();return structuredClone(working);};
+ root.closePreview=()=>{ensure();catalog.closePreview();};
+ root.refreshSource=source=>{
+  ensure();if(working!==latest)throw new Error('Reset the pending configuration update before refreshing its source');
+  const next=refreshCollectionSource(working,source);latest=working=next;revision++;epoch++;sourceReview=true;drag=null;applyAbort?.abort(new Error('Source changed'));
+  catalog.closePreview();catalog.update({rows:working.items.filter(item=>item.available!==false).map(({id,label})=>({id,label})),reset:false});
+  notice.textContent='Source changed. Draft and history retained; review the current source before Apply.';renderDraft(true);
+ };
  root.update=source=>{
-  ensure();const next=collectionBuilder(source),retain=dirty()||pending||!valid();latest=next;applied=next.entries;revision++;epoch++;drag=null;applyAbort?.abort(new Error('Source changed'));
+  ensure();const next=collectionBuilder(source),retain=dirty()||pending||!valid();latest=next;applied=next.entries;revision++;epoch++;sourceReview=false;drag=null;applyAbort?.abort(new Error('Source changed'));
   if(!retain)resetDraft();else{notice.textContent='Source changed. Draft retained; reset and review before applying.';renderSummary();}
  };
  root.dispose=()=>{if(disposed)return;disposed=true;applyAbort?.abort();abort.abort();catalog.dispose();rows.clear();history=working=latest=null;applied=[];drag=null;root.replaceChildren();};

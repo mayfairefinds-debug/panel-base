@@ -30,9 +30,10 @@ export function collectionBuilder(input){
  });
  if(!Array.isArray(input.items)||input.items.length>1000)throw new TypeError('Use at most 1000 supplied collection items');
  const ids=new Set(),items=input.items.map(item=>{
-  object(item,['id','label','values']);const id=text(item.id);if(ids.has(id))throw new TypeError('Duplicate catalog source ID');ids.add(id);
+  object(item,['id','label','values','available']);const id=text(item.id);if(ids.has(id))throw new TypeError('Duplicate catalog source ID');ids.add(id);
+  if(item.available!==undefined&&typeof item.available!=='boolean')throw new TypeError('Availability must be explicit boolean');
   object(item.values??{},[...keys]);
-  return {id,label:text(item.label),values:Object.fromEntries(measures.map(({key})=>{
+  return {id,label:text(item.label),...(item.available===false?{available:false}:{}),values:Object.fromEntries(measures.map(({key})=>{
    const sample=item.values&&Object.hasOwn(item.values,key)?item.values[key]:{value:null};object(sample,['value','unit','currency']);
    if(sample.value!==null&&!Number.isFinite(sample.value))throw new TypeError('Measures require finite numbers or explicit null');
    return [key,{value:sample.value,...dimensions(sample)}];
@@ -60,9 +61,9 @@ export function evaluateCollection(source,entries){
  for(const measure of config.measures){
   const groups=new Map();
   for(const entry of draft){
-   const sample=byId.get(entry.id).values[measure.key],key=JSON.stringify([sample.unit,sample.currency]);
+   const item=byId.get(entry.id),sample=item.values[measure.key],key=JSON.stringify([sample.unit,sample.currency]);
    if(!groups.has(key))groups.set(key,{key:measure.key,label:measure.label,unit:sample.unit,currency:sample.currency,knownValue:0,value:0,missingIds:[],overflow:false});
-   const group=groups.get(key),amount=sample.value===null?null:sample.value*entry.quantity;
+   const group=groups.get(key),amount=item.available===false||sample.value===null?null:sample.value*entry.quantity;
    if(amount===null)group.missingIds.push(entry.id);
    else if(!Number.isFinite(amount)||!Number.isFinite(group.knownValue+amount))group.overflow=true;
    else group.knownValue+=amount;
@@ -74,7 +75,8 @@ export function evaluateCollection(source,entries){
   let actual,unknown=false;
   if(rule.metric==='measure'){
    actual=0;
-   for(const entry of draft){const sample=byId.get(entry.id).values[rule.key];
+   for(const entry of draft){const item=byId.get(entry.id),sample=item.values[rule.key];
+    if(item.available===false){unknown=true;continue;}
     if(sample.value===null&&sample.unit===null&&sample.currency===null){unknown=true;continue;}
     if(sample.unit!==rule.unit||sample.currency!==rule.currency)continue;
     if(sample.value===null){unknown=true;continue;}actual+=sample.value*entry.quantity;if(!Number.isFinite(actual))unknown=true;
@@ -85,7 +87,8 @@ export function evaluateCollection(source,entries){
   const state=unknown?'unknown':rule.metric==='per-item'?(itemIds.length?'fail':'pass'):outside(actual)?'fail':'pass';
   return {...rule,actual:unknown?null:actual,state,itemIds};
  });
- return freeze({entries:draft,unique:draft.length,units,totals,constraints,canApply:constraints.every(rule=>rule.mode!=='block'||rule.state==='pass')});
+ const unavailableIds=draft.filter(entry=>byId.get(entry.id).available===false).map(entry=>entry.id);
+ return freeze({entries:draft,unique:draft.length,units,totals,constraints,unavailableIds,canApply:!unavailableIds.length&&constraints.every(rule=>rule.mode!=='block'||rule.state==='pass')});
 }
 
 /** Small immutable draft operations; host owns saving and external authorization. */
@@ -93,7 +96,7 @@ export function editCollection(source,entries,action){
  const config=collectionBuilder(source),draft=entriesFor(config.items,entries).map(entry=>({...entry}));
  object(action,['type','id','quantity','beforeId']);const index=draft.findIndex(entry=>entry.id===action.id);
  if(!['add','quantity','remove','move'].includes(action.type)||!config.items.some(item=>item.id===action.id))throw new TypeError('Unknown collection operation or source ID');
- if(action.type==='add'){const amount=quantity(action.quantity??1);if(index>=0){draft[index].quantity+=amount;return entriesFor(config.items,draft);}return entriesFor(config.items,[...draft,{id:action.id,quantity:amount}]);}
+ if(action.type==='add'){if(config.items.find(item=>item.id===action.id).available===false)throw new TypeError('Source record unavailable');const amount=quantity(action.quantity??1);if(index>=0){draft[index].quantity+=amount;return entriesFor(config.items,draft);}return entriesFor(config.items,[...draft,{id:action.id,quantity:amount}]);}
  if(index<0)throw new TypeError('Collection item is no longer in the draft');
  if(action.type==='quantity')draft[index].quantity=quantity(action.quantity);
  if(action.type==='remove')draft.splice(index,1);
@@ -103,4 +106,14 @@ export function editCollection(source,entries,action){
   const [entry]=draft.splice(index,1),before=action.beforeId==null?draft.length:draft.findIndex(row=>row.id===action.beforeId);draft.splice(before,0,entry);
  }
  return entriesFor(config.items,draft);
+}
+
+/** Same-scope catalog refresh: retain exact historical IDs for drafts and History. */
+export function refreshCollectionSource(source,{items,sourceRevision}){
+ const config=collectionBuilder(source);
+ if(!Array.isArray(items))throw new TypeError('Supplied source items required');
+ const incoming=new Set(items.map(item=>item.id));
+ const retained=config.items.filter(item=>!incoming.has(item.id)).map(item=>({...item,available:false,
+  values:Object.fromEntries(Object.entries(item.values).map(([key,value])=>[key,{...value,value:null}]))}));
+ return collectionBuilder({...config,items:[...items,...retained],sourceRevision});
 }

@@ -5,6 +5,7 @@ import { RELATED_RECORD_EXAMPLES } from './presets/related-record-examples.js';
 import { createRecordComparison } from './components/record-comparison.js';
 import { RECORD_COMPARISON_EXAMPLES } from './presets/record-comparison-examples.js';
 import { createCollectionBuilder } from './components/collection-builder.js';
+import { createCollectionManager } from './components/collection-manager.js';
 import { COLLECTION_BUILDER_EXAMPLES } from './presets/collection-builder-examples.js';
 import { createListMatcher } from './components/list-matcher.js';
 import { createImageInspector } from './components/image-inspector.js';
@@ -196,10 +197,89 @@ await test('Collection host Apply rejection, revision fencing and disposal prese
  try{
   builder.querySelector('[aria-label="Add card-2"]').click();apply();assert(builder.snapshot().pending,'Host Apply was not pending');resolve(false);await frame();assert(builder.snapshot().dirty&&builder.snapshot().applied.length===1,'Rejected Apply lost draft');
   apply();builder.update({...COLLECTION_BUILDER_EXAMPLES.card,sourceRevision:'changed',entries:[{id:'card-3',quantity:3}]});assert(requestSignal.aborted,'Source change did not abort pending host work');resolve(true);await frame();assert(builder.snapshot().stale&&builder.snapshot().draft.units===2&&builder.snapshot().applied[0].id==='card-3','Stale completion overwrote new source');
+  const review=[...builder.querySelectorAll('button')].find(node=>node.textContent==='Review source changes');review.click();assert(review.hidden&&builder.snapshot().stale,'Catalog review bypassed existing full configuration stale fence');
   [...builder.querySelectorAll('button')].find(button=>button.textContent==='Reset draft').click();assert(!builder.snapshot().stale&&builder.snapshot().draft.entries[0].id==='card-3','Explicit reset failed to load latest source');
   let rejected=false;try{builder.update({...COLLECTION_BUILDER_EXAMPLES.card,items:[]});}catch{rejected=true;}assert(rejected&&!builder.snapshot().stale,'Invalid source update partially applied');
   apply();builder.dispose();assert(requestSignal.aborted&&!builder.childNodes.length,'Dispose retained controls or pending work');resolve(true);await frame();let disposed=false;try{builder.snapshot();}catch{disposed=true;}assert(disposed,'Disposed snapshot remained readable');
  }finally{builder.dispose();}
+});
+await test('Session collections retain independent mounted drafts, invalid controls and History across explicit selection',()=>{
+ const source=COLLECTION_BUILDER_EXAMPLES.equipment,manager=createCollectionManager(source,{collections:[{id:'first',name:'Same name',config:source},{id:'second',name:'Same name',config:source}]});fixture.append(manager);
+ const builder=id=>manager.querySelectorAll('[data-collection-builder]')[id],a=builder(0),b=builder(1),q=a.querySelector('[aria-label="Quantity equipment-1"]');
+ try{
+  q.value='3';q.dispatchEvent(new Event('input'));manager.select('second');assert(a.hidden&&a.inert&&!b.hidden,'Selection did not isolate builders');
+  b.querySelector('[aria-label="Add equipment-2"]').click();manager.select('first');assert(a.querySelector('[aria-label="Quantity equipment-1"]')===q&&q.value==='3','Switch rebuilt draft');
+  [...a.querySelectorAll('button')].find(node=>node.textContent==='Undo').click();assert(a.snapshot().draft.units===1,'Independent history lost');
+  [...a.querySelectorAll('button')].find(node=>node.textContent==='Redo').click();assert(a.snapshot().draft.units===3,'Redo lost');
+  q.value='0';q.dispatchEvent(new Event('input'));manager.select('second');manager.select('first');assert(q.value==='0'&&!a.snapshot().inputValid,'Invalid draft discarded on switch');
+  manager.rename('first','Renamed');assert(manager.snapshot().collections[0].id==='first'&&q.value==='0','Rename changed identity/draft');
+  const snapshot=manager.snapshot();snapshot.collections[0].config.items[0].label='Changed';assert(manager.snapshot().collections[0].config.items[0].label!=='Changed','Configuration snapshot leaked');
+  const created=manager.create('New');assert(manager.snapshot().selectedId===created&&manager.snapshot().collections[2].state.draft.entries.length===0,'Create failed to use independent empty draft');
+  manager.removeCollection(created);assert(manager.snapshot().collections.length===2,'Clean removal failed');
+ }finally{manager.dispose();}
+});
+await test('Session removal requires confirmation for invalid/dirty drafts and never changes source records',async()=>{
+ const source=COLLECTION_BUILDER_EXAMPLES.jewelry,before=JSON.stringify(source),manager=createCollectionManager(source,{collections:[{id:'j',name:'Jewelry',config:source}]});fixture.append(manager);
+ try{
+  const builder=manager.querySelector('[data-collection-builder]'),q=builder.querySelector('input[type=number]');q.value='0';q.dispatchEvent(new Event('input'));
+  manager.removeCollection('j');assert(manager.querySelector('dialog').matches(':modal'),'Discard confirmation missing');
+  [...manager.querySelector('dialog').querySelectorAll('button')].find(node=>node.textContent==='Keep collection').click();await frame();assert(manager.snapshot().collections.length===1&&q.value==='0','Cancel discarded draft');
+  manager.removeCollection('j');[...manager.querySelector('dialog').querySelectorAll('button')].find(node=>node.textContent==='Discard collection').click();await frame();assert(manager.snapshot().collections.length===0&&JSON.stringify(source)===before,'Removal touched source');
+ }finally{manager.dispose();}
+});
+await test('Session duplication copies current valid draft/configuration into a fresh identity and independent History',async()=>{
+ const source=COLLECTION_BUILDER_EXAMPLES.jewelry,manager=createCollectionManager(source,{collections:[{id:'original',name:'Jewelry',config:source}]});fixture.append(manager);
+ const a=manager.querySelector('[data-collection-builder]'),q=a.querySelector('input[type=number]');
+ try{
+  q.value='3';q.dispatchEvent(new Event('input'));const id=manager.duplicate('original','Copy'),b=manager.querySelectorAll('[data-collection-builder]')[1];
+  assert(id!=='original'&&b.snapshot().draft.units===3&&!b.snapshot().dirty,'Duplicate did not copy valid draft into independent identity');
+  assert([...b.querySelectorAll('button')].find(node=>node.textContent==='Undo').disabled,'Duplicate inherited original History');
+  b.querySelector('input[type=number]').value='2';b.querySelector('input[type=number]').dispatchEvent(new Event('input'));assert(a.snapshot().draft.units===3&&b.snapshot().draft.units===2,'Duplicate shared draft state');
+  assert(JSON.stringify(a.configuration().constraints)===JSON.stringify(b.configuration().constraints),'Duplicate lost configuration');
+  manager.select('original');q.value='0';q.dispatchEvent(new Event('input'));let rejected=false;try{manager.duplicate('original');}catch{rejected=true;}assert(rejected&&[...manager.querySelectorAll('button')].find(node=>node.textContent==='Duplicate collection').disabled,'Invalid draft allowed duplication');
+ }finally{manager.dispose();}
+});
+await test('Session host Apply preserves rejected drafts and carries exact independent collection identity',async()=>{
+ let context,resolve;const source=COLLECTION_BUILDER_EXAMPLES.equipment,manager=createCollectionManager(source,{collections:[{id:'a',name:'A',config:source},{id:'b',name:'B',config:source}],onApply:(_snapshot,next)=>{context=next;return new Promise(done=>resolve=done);}});fixture.append(manager);
+ const a=manager.querySelector('[data-collection-builder]'),apply=()=>[...a.querySelectorAll('button')].find(node=>node.textContent==='Apply collection').click();
+ try{
+  a.querySelector('[aria-label="Add equipment-2"]').click();apply();let rejected=false;try{manager.duplicate('a');}catch{rejected=true;}assert(rejected,'Pending Apply allowed duplication');manager.select('b');assert(context.collectionId==='a'&&a.snapshot().pending,'Switch rebound host Apply');resolve(false);await frame();assert(a.snapshot().dirty&&a.snapshot().applied.length===1,'Failed host Apply lost draft');
+  manager.select('a');apply();manager.dispose();assert(context.signal.aborted,'Disposal did not abort host Apply');resolve(true);await frame();assert(!manager.childNodes.length,'Late host result restored disposed UI');
+ }finally{manager.dispose();}
+});
+await test('Session source refresh retains controls, references, configuration and history with unavailable diagnostics',()=>{
+ const source=COLLECTION_BUILDER_EXAMPLES.equipment,manager=createCollectionManager(source,{collections:[{id:'a',name:'A',config:source}]});fixture.append(manager);
+ try{
+  const builder=manager.querySelector('[data-collection-builder]'),q=builder.querySelector('input[type=number]');q.value='2';q.dispatchEvent(new Event('input'));q.value='0';q.dispatchEvent(new Event('input'));
+  manager.refreshSource('a',{items:source.items.filter(item=>item.id!=='equipment-1'),sourceRevision:'new'});
+  assert(builder.querySelector('input[type=number]')===q&&q.value==='0'&&builder.textContent.includes('Source record unavailable'),'Refresh discarded invalid control or hid unavailable state');
+  assert(builder.snapshot().draft.entries[0].id==='equipment-1'&&builder.snapshot().draft.unavailableIds[0]==='equipment-1'&&builder.snapshot().stale,'Refresh substituted/dropped identity or omitted source review');
+  assert(!builder.snapshot().draft.canApply,'Unavailable source allowed Apply');
+  [...builder.querySelectorAll('button')].find(node=>node.textContent==='Undo').click();assert(builder.snapshot().draft.units===1,'Refresh discarded History');
+  const before=JSON.stringify(manager.snapshot());let rejected=false;try{manager.refreshSource('a',{items:[source.items[0],source.items[0]],sourceRevision:'bad'});}catch{rejected=true;}assert(rejected&&JSON.stringify(manager.snapshot())===before,'Invalid source partially mutated collection');
+  manager.refreshSource('a',{items:source.items,sourceRevision:'restored'});assert(!builder.snapshot().draft.unavailableIds.length,'Returning exact source remained unavailable');
+ }finally{manager.dispose();}
+});
+await test('Session collections retain mounted content and user panel geometry through housing lifecycle',async()=>{
+ const source=COLLECTION_BUILDER_EXAMPLES.equipment,manager=createCollectionManager(source,{collections:[{id:'a',name:'Parts',config:source}]});
+ const panel=element('base-panel',{title:'User composition',style:{'--x':'25px','--y':'35px','--w':'320px','--h':'400px'}},manager);fixture.append(panel);await frame();
+ try{
+  const geometry=panel.getAttribute('style');manager.rename('a','My parts');const id=manager.create('Other');manager.select('a');manager.removeCollection(id);
+  assert(panel.getAttribute('style')===geometry,'Session management overwrote user arrangement');
+  const q=manager.querySelector('input[type=number]');q.value='3';q.dispatchEvent(new Event('input'));panel.minimize();panel.restore();panel.dock('left');panel.close();panel.toggle();panel.dock('floating');await frame();
+  assert(panel.querySelector('[data-collection-manager]')===manager&&manager.querySelector('input[type=number]')===q&&q.value==='3','Housing remounted session draft');
+ }finally{manager.dispose();}
+});
+await test('Session pending removal aborts the exact host request and rejects invalid initial identities',async()=>{
+ const source=COLLECTION_BUILDER_EXAMPLES.equipment;let signal,resolve;
+ const manager=createCollectionManager(source,{collections:[{id:'a',name:'Parts',config:source}],onApply:(_snapshot,context)=>{signal=context.signal;return new Promise(done=>resolve=done);}});fixture.append(manager);
+ try{
+  const builder=manager.querySelector('[data-collection-builder]');[...builder.querySelectorAll('button')].find(node=>node.textContent==='Apply collection').click();
+  manager.removeCollection('a');[...manager.querySelector('dialog').querySelectorAll('button')].find(node=>node.textContent==='Discard collection').click();await frame();
+  assert(signal.aborted&&manager.snapshot().collections.length===0,'Pending removal retained host work');resolve(true);await frame();assert(manager.snapshot().collections.length===0,'Late Apply restored removed collection');
+  let rejected=false;try{createCollectionManager(source,{collections:[{id:'same',name:'A',config:source},{id:'same',name:'B',config:source}]});}catch{rejected=true;}assert(rejected,'Duplicate identities mounted');
+  manager.dispose();rejected=false;try{manager.create('Late');}catch{rejected=true;}assert(rejected,'Disposed manager remained usable');
+ }finally{manager.dispose();}
 });
 await test('Accepted collection events expose completed state and permit an immediate authoritative refresh',async()=>{
  const source=COLLECTION_BUILDER_EXAMPLES.card,builder=createCollectionBuilder(source,{onApply:async()=>true});fixture.append(builder);let accepted=false;

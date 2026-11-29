@@ -1,4 +1,6 @@
 import { createPublicShare } from './components/public-share.js';
+import { createCollectionManager } from './components/collection-manager.js';
+import { COLLECTION_BUILDER_EXAMPLES } from './presets/collection-builder-examples.js';
 import { PUBLIC_SHARE_EXAMPLES } from './presets/public-share-examples.js';
 import { createImageInspector } from './components/image-inspector.js';
 import { createRecordDetails } from './components/record-details.js';
@@ -30,6 +32,10 @@ import { createNoteBoard } from './components/note-board.js';
 import { attachInputInformation } from './components/input-information.js';
 import { inputInformationSettings } from './components/input-settings.js';
 export function extensionDemo(entry) {
+  if(entry.id==='collection-builder'){
+    const manager=createCollectionManager(COLLECTION_BUILDER_EXAMPLES.equipment,{collections:Object.entries(COLLECTION_BUILDER_EXAMPLES).map(([id,config])=>({id,name:config.label,config}))});
+    return {node:manager,dispose:()=>manager.dispose()};
+  }
   if(entry.id==='public-item-sharing'){
     const selector=element('select',{'aria-label':'Public sharing example'},PUBLIC_SHARE_EXAMPLES.map(example=>element('option',{value:example.id},example.label)));
     const config=example=>{const {id,label,...source}=example;return source;};
