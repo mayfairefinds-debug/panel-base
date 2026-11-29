@@ -1,5 +1,7 @@
 # Quantity-aware list matching — UC-09
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [COLLECTIONS.md](COLLECTIONS.md). The specialized behavior below applies to this capability, not to every host or composition.
+
 Source audit, 2026-11-27. Existing addon, display, collection-completion and image-inspection baselines are preserved. No source/provider mutation or publication is part of this work.
 
 ## Reuse findings

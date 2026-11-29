@@ -1,5 +1,7 @@
 # Item information as a panel
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md). The specialized behavior below applies to this capability, not to every host or composition.
+
 Hover an item picture to open its information panel. Moving into it keeps it open; leaving both hides it after a 140ms pointer bridge. Content remains mounted, including unfinished edits. Hiding never writes data. The inventory example uses explicit Apply and Reset.
 
 `components/hover-panel.js` composes the existing `BasePreview` top-layer presentation with the existing `panelShell` atom. It accepts any content node. Interactive previews use a labelled modeless dialog; ordinary previews retain tooltip semantics. Floating/docked workspace panels remain another presentation; this helper does not add dragging or docking.

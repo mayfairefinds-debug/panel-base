@@ -1,5 +1,7 @@
 # Public item sharing — UC-19
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [RECORD-DETAILS.md](RECORD-DETAILS.md). The specialized behavior below applies to this capability, not to every host or composition.
+
 Trigger: a visitor explicitly opens sharing for a host-supplied public item, then invokes device share, Copy link or a configured destination. Result: a bounded public URL/title/text handoff with honest cancellation/failure feedback. No posting, tracking, third-party scripts, account connection, private record/view serialization, stock/cart writes or publication.
 
 ## Audit and ownership

@@ -1,5 +1,7 @@
 # Read-only image inspection — UC-06
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [RECORD-DETAILS.md](RECORD-DETAILS.md). The specialized behavior below applies to this capability, not to every host or composition.
+
 Local implementation, 2026-11-27. The owner approved both single-image and side-by-side inspection, explicit source selection, Fit/Zoom/Reset, native scrolling for pan, unchanged originals, memory-only view state and explicitly supplied public HTTPS images. No provider discovery or production publication is included.
 
 ## Audit: reuse before extension

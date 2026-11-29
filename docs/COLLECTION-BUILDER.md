@@ -1,5 +1,7 @@
 # Ordered collection builder — UC-15
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [COLLECTIONS.md](COLLECTIONS.md). The specialized behavior below applies to this capability, not to every host or composition.
+
 Owner-approved contract, 2026-11-27. Extends the existing kit and record/addon composition; no publication or provider/source mutation. Current observed receipts are in SPINE.md.
 
 ## Trigger, result and invariants

@@ -1,5 +1,7 @@
 # Supplied related records — UC-17
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [RECORD-DETAILS.md](RECORD-DETAILS.md). The specialized behavior below applies to this capability, not to every host or composition.
+
 Recovered from the interrupted local implementation and its existing fixtures, 2026-11-27. Select an exact supplied source ID, inspect its directed one-hop relationships, then explicitly Open a supplied target. This is a public projection, not recommendation discovery. See SPINE.md for observed checks.
 
 ## Reuse and ownership

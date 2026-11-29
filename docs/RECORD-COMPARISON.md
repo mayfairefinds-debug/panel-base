@@ -1,5 +1,7 @@
 # Mapped record comparison — UC-16
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [RECORD-DETAILS.md](RECORD-DETAILS.md). The specialized behavior below applies to this capability, not to every host or composition.
+
 Owner-approved equality/view contract, 2026-11-27. Reuses existing record/value/table displays, reference math, image inspection and housing. Current observed verification and next task are in SPINE.md. No source write, conversion, provider discovery, storage or publication.
 
 ## Trigger and result

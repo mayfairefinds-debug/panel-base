@@ -1,5 +1,7 @@
 # Exact target collection completion — UC-08
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [COLLECTIONS.md](COLLECTIONS.md). The specialized behavior below applies to this capability, not to every host or composition.
+
 Local capability, 2026-11-27. Owner-approved contract: one universal function supports both modes; default to unique IDs, optionally count quantities, use exact source IDs, report missing/unrelated items separately, cap coverage at 100%, and return no percentage when no target is defined. Delivery/Square acceptance proceeds independently.
 
 ## Audit and ownership
