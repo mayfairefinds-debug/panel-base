@@ -1,5 +1,7 @@
 # Portable kit API
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Load `tokens.css` and `library.css` for general light-DOM kit styles. Import only the module you use. Existing shadow components retain their own style imports/fallbacks. Root `library.js`, `layers.js`, `app.js` and sample presets are optional application code.
 
 ```html

@@ -1,5 +1,7 @@
 # Component reference
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Import `dist/components.js` for everything, or an individual module below. Use a static HTTP server; module imports are not intended for file:// URLs. No demo app is required.
 
 ## Panel and flyout

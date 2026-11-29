@@ -1,6 +1,8 @@
 # Atom system: contract and implementation process
 
-Read this before changing an atom. Follow AGENTS.md: inspect usage → state behavior/invariants → implement in owning layer → test actual behavior → update registry/docs/status. Original code only. Do not add wrappers just to rename native HTML.
+Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
+Follow [AGENTS.md](../AGENTS.md) and [CREATING-ATOMS.md](CREATING-ATOMS.md). Do not add wrappers just to rename native HTML.
 
 ## Audit decisions
 

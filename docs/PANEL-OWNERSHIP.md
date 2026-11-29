@@ -1,5 +1,7 @@
 # Panel-owned flyouts — UC-18
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Owner-approved contract, 2026-11-27. This extends existing BasePanel/PanelWorkspace housing, not a second panel component. Workspace-edge docking remains inward. Source audit and the separate UC-15–17 queue are in CAPABILITY-QUEUE.md; current observed receipts are in SPINE.md.
 
 ## Trigger, result and API

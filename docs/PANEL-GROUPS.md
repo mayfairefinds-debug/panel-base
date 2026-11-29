@@ -1,5 +1,7 @@
 # General panel groups and program functions
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Trigger: a user selects arbitrary panels in Panel settings → Panel groups and saves a named group. A logical group retains independent panel positions, contents and identities. The user can also attach members horizontally/vertically, lock relative positions, detach positions while keeping membership, or minimize/restore/close the group. This behavior is tool-neutral.
 
 ## Ownership and API

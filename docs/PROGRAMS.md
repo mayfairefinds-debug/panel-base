@@ -1,5 +1,7 @@
 # Programs sharing one kit
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [ARCHITECTURE.md](ARCHITECTURE.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Mayfaire Fire is an additional public storefront composition on this same kit. `npm run start:mayfaire` serves it independently on 4176 through `apps/mayfaire-fire/serve.mjs`. Its page/provider adapter imports no private Merchant app or backend; its public asset boundary also excludes Base root demo pages. `start:all` retains its existing Base/Merchant behavior. See [MAYFAIRE-FIRE.md](MAYFAIRE-FIRE.md) for the shop and deployment contract.
 
 Trigger: start Panel Base or Merchant’s Square. Each program gets its own entry/server/application composition. Shared panel/control behavior comes from one implementation; Merchant’s backend and business data are owned by Merchant.
