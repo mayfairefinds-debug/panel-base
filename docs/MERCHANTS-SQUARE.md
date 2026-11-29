@@ -1,5 +1,7 @@
 # Merchant’s Square rebuild
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PROGRAMS.md](PROGRAMS.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Product intent and recovered prepaid-token plan: [MERCHANT-PRODUCT.md](MERCHANT-PRODUCT.md). The operator is also a user of this customer-facing inventory product.
 
 The active application lives in `~/Projects/merchants-square/panel-base`. Base is its reusable foundation. The earlier `~/Downloads/MerchantsSquare` composition is a separate attempt and is not imported here. Following the owner's instruction to move the working workflow, original Right2Inv rules/API handlers and deployed GPT workers are now retained in explicit application/service modules; the Base UI composition remains separate. Read WORKFLOW-MIGRATION.md for provenance and adaptations.

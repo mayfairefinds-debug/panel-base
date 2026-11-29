@@ -1,5 +1,7 @@
 # Service connectors
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [ARCHITECTURE.md](ARCHITECTURE.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Business-first discovery (initial 2026-11-24, refreshed UC-20 audit 2026-11-28): [Pinterest access, baseline and experiment](MARKETING-DISCOVERY.md) and [capability findings](marketing-capabilities.json) record existing connected-tool observations and untested provider documentation. They add no runtime operations or permissions to this connector registry. Explore actual accounts before implementing marketing adapters; no paid connector or new MCP server is authorized.
 
 Merchant marketplace direction: [Universal marketplace architecture](MARKETPLACE-ARCHITECTURE.md) supersedes Etsy-specific plans. Build capability-based adapters on this boundary; central application services own inventory, approval, pricing, reservations and durable synchronization. This target is not yet implemented; current behavior below remains the migration baseline.

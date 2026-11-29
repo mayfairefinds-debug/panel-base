@@ -1,5 +1,7 @@
 # Supplied record display recipe
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Phase 1, local only, 2026-11-27. Trigger: the caller supplies a record or chooses a fictional record in the existing library/addon installer. Result: existing value, list and dated-chart primitives render the supplied attributes, reference comparison, history, read-only source options, evidence and events. No provider, account, persistence, commerce action or live timer is added.
 
 ## Ownership and reuse

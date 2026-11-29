@@ -1,5 +1,7 @@
 # Panel Base Shopify theme prototype
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PROGRAMS.md](PROGRAMS.md). Owns native Shopify theme behavior and packaging. Dated commercial and live-store receipts are historical evidence, not current sale or publication authorization.
+
 **Theme sale cancelled; kept for owner shops (2026-11-21):** owner declined ongoing commercial-theme support and explicitly retained Panel Base for their shop. No Theme Store listing was submitted. The dedicated theme-help Worker now returns HTTP 410 for the three help pages and form endpoint; all email/rate-limit bindings removed. Deployment `d727e29c61ee42b6ade1d1b3fc9f283b`. Original help implementation, theme source, packages and private store settings are preserved; no Shopify write or sales-shop change. Live curl checks: homepage 200, three help GETs 410, help HEAD 410, form POST 410. Cloudflare binding readback is empty; Shopify readback confirms demo theme 168963866882 remains MAIN. Receipt: `artifacts/shopify-theme/retirement-2026-11-21.json`.
 
 Version 0.1.0, November 19, 2026. This is an original, locally packaged Liquid theme, outside the reusable kit. [Audit](shopify-audit.md) and [master plan](Panel_Base_Shopify_Theme_Master_Plan.md) remain the roadmap. The local prototype is implemented; Phase 1's real development-store acceptance is still open.

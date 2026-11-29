@@ -1,10 +1,12 @@
 # Information across sizes
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 ## Intent / process
 
 User requested a panel's information to survive at smaller sizes: full content, small preview, top values, first value, signal/icon. A letter guessed from the title is not a meaningful summary. Read this contract before changing summary, preview or minimization; follow AGENTS.md and test content continuity, live updates and keyboard behavior.
 
-The optional placement question was presented during implementation. Initial composition uses a movable minimized tile at the same location; a shared shelf is not part of this version. Placement policy can change independently of summary data/rendering.
+The optional placement question was presented during implementation. The original composition used a movable minimized tile. Current workspace minimization choices are documented in the later update below and PANELS-FLYOUTS.md. Placement policy can change independently of summary data/rendering.
 
 ## Layer ownership
 

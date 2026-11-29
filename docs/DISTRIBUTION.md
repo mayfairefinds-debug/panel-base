@@ -1,5 +1,7 @@
 # Standalone Panel Base distribution
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PROGRAMS.md](PROGRAMS.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Trigger: run `npm run package:base`. Expected result: a deterministic Base-only installation directory, complete starter ZIP, and upload-only website ZIP under ignored `releases/`. Building is local and performs no provider/account/payment operation. This implements the first portable package in PLATFORM-SITES.md, not its hosted editor, customer platform, independent backend or update service.
 
 ## Contents and ownership

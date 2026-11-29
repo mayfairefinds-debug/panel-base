@@ -1,5 +1,7 @@
 # Panel Base platform, customer sites and exports
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PROGRAMS.md](PROGRAMS.md). Historical proposal for future platform services; current standalone and embed packaging contracts take precedence for implemented behavior.
+
 The platform services in this proposal were deferred at the user’s request on 2026-11-14. On 2026-11-17 the owner resumed the Panel Base public presentation first: ordinary panels, visible atom demonstrations and a capability assessment. See [the current product/site brief](PRODUCT-DIRECTION.md). This does not activate or implement the export, shared identity, publishing or updater services below.
 
 Status: architecture proposal, 2026-11-14, with the first [standalone Base browser package](DISTRIBUTION.md) implemented on 2026-11-17. The package is a local Base-only starter/static website release, not a customer workspace/data export or backend installer. The shared platform, public-site service, full application installer and update service remain unimplemented. Existing private Merchant data access is unchanged.

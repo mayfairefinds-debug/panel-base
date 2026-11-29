@@ -1,5 +1,7 @@
 # Universal marketplace architecture
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). Owns Merchant domain service and marketplace migration direction; does not impose inventory or commerce on the reusable kit.
+
 Accepted direction, 2026-11-16. This supersedes Etsy-specific architectural assumptions in earlier integration plans. It describes the target and migration, not completed functionality. Current behavior remains documented in [INVENTORY.md](INVENTORY.md), [CONNECTORS.md](CONNECTORS.md), [WORKSPACE-CONNECTIONS.md](WORKSPACE-CONNECTIONS.md) and [SHOWS.md](SHOWS.md).
 
 First local implementation: explicit intake/review classification, pure destination rules, per-product destination overrides, a trusted marketplace publication manager and personal rule controls in API & connectors now exist. The manager retains the current Shopify publisher and direct read-only Whatnot show adapter. Etsy is not yet registered as a working adapter. Approved multi-provider work fails before any provider dispatch until durable coordination exists. See [Etsy/hosting setup](ETSY-SETUP.md) for the external prerequisites and next implementation steps.
