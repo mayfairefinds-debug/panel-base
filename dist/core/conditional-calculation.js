@@ -37,10 +37,12 @@ function dataCopy(input){
    const descriptor=Object.getOwnPropertyDescriptor(value,key);
    if(!Object.hasOwn(descriptor,'value'))throw new TypeError('Calculation accessors reject');
    if(array&&key==='length')continue;
-   if(array&&!/^(0|[1-9][0-9]*)$/.test(key))throw new TypeError('Invalid calculation array property');
+   if(array&&(key!==String(entries.length)||entries.length>=value.length))throw new TypeError('Invalid calculation array index');
    entries.push([key,copy(descriptor.value,depth+1)]);
   }
-  seen.delete(value);return array?entries.map(([,value])=>value):Object.fromEntries(entries);
+  seen.delete(value);
+  if(array){const result=[];for(const [key,item] of entries)result[key]=item;return result;}
+  return Object.fromEntries(entries);
  }
  const result=copy(input,0);
  if(new TextEncoder().encode(JSON.stringify(result)).length>L.bytes)throw new TypeError('Calculation data exceeds byte limit');

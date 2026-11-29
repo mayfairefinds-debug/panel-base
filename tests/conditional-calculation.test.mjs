@@ -159,3 +159,44 @@ test('expanded depth 16 accepts, 17 rejects; operator arity and input precision 
  const source=config(ref('constructor'),{inputs:[input('constructor')]});assert.equal(run(source,JSON.parse('{"constructor":"3"}')).outputs[0].value,'3.00');
  assert.equal(run(source,{constructor:'not-a-decimal'}).outputs[0].reasons[0].path,'inputs.constructor');
 });
+
+test('malformed non-index numeric array properties never become calculation arguments',()=>{
+ const args=new Array(2);args['4294967295']=dec('1');args['4294967296']=dec('2');
+ const keys=Reflect.ownKeys(args),source=config({op:'add',args});
+ assert.throws(()=>conditionalCalculation(source));assert.throws(()=>run(source));
+ assert.deepEqual(Reflect.ownKeys(args),keys);assert.equal(args.length,2);assert.equal(Object.hasOwn(args,'0'),false);assert.equal(Object.hasOwn(args,'1'),false);
+});
+test('sparse arrays reject leading, interior and trailing holes without filling them',()=>{
+ for(const missing of [0,1,2]){
+  const args=[dec('1'),dec('2'),dec('3')];delete args[missing];
+  assert.throws(()=>conditionalCalculation(config({op:'min',args})));assert.equal(Object.hasOwn(args,String(missing)),false);
+ }
+ const definitions=new Array(1);assert.throws(()=>conditionalCalculation(config(dec('0'),{definitions})));
+});
+test('noncanonical index names reject even when they compensate for a missing canonical index',()=>{
+ for(const key of ['01','00','-0','+0','1.0','1e0','-1','4294967295','999999999999999999999999']){
+  const args=new Array(2);args[0]=dec('1');args[key]=dec('2');
+  assert.throws(()=>conditionalCalculation(config({op:'add',args})),key);assert.equal(Object.hasOwn(args,'1'),false);
+ }
+});
+test('extra string, numeric and symbol array properties reject for dense and otherwise empty arrays',()=>{
+ for(const key of ['extra','01','4294967295',Symbol('extra')]){
+  const args=[dec('1'),dec('2')];args[key]=dec('3');assert.throws(()=>conditionalCalculation(config({op:'add',args})));
+  const definitions=[];definitions[key]={id:'hidden',expression:dec('1')};assert.throws(()=>conditionalCalculation(config(dec('0'),{definitions})));
+ }
+});
+test('accessor-backed canonical array indices reject without invoking getters or setters',()=>{
+ let reads=0,writes=0;
+ const args=[dec('1'),dec('2')];Object.defineProperty(args,'1',{enumerable:true,get(){reads++;return dec('2');},set(){writes++;}});
+ assert.throws(()=>conditionalCalculation(config({op:'add',args})));assert.equal(reads,0);assert.equal(writes,0);
+ const definitions=[{id:'value',expression:dec('1')}];Object.defineProperty(definitions,'0',{get(){reads++;return {id:'value',expression:dec('1')};}});
+ assert.throws(()=>conditionalCalculation(config(ref('value'),{definitions})));assert.equal(reads,0);
+});
+test('valid dense arrays preserve index order and valid schema-permitted empty arrays stay empty',()=>{
+ const args=[dec('3'),dec('1'),dec('2')],source=config({op:'min',args}),normalized=conditionalCalculation(source);
+ assert.deepEqual(normalized.outputs[0].expression.args,args);assert.equal(run(normalized).outputs[0].value,'1.00');
+ for(const key of ['inputs','definitions','eligibility'])assert.deepEqual(normalized[key],[]);
+ assert.equal(run(normalized).eligibility.status,'eligible');assert.throws(()=>conditionalCalculation({...source,outputs:[]}));
+ const frozen=config({op:'add',args:Object.freeze([dec('1'),dec('2')])});assert.equal(run(frozen).outputs[0].value,'3.00');
+ const hidden=[dec('1'),dec('2')];Object.defineProperty(hidden,'0',{enumerable:false});assert.equal(value({op:'add',args:hidden}).value,'3.00');
+});
