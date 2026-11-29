@@ -1,5 +1,7 @@
 # Optional tokens, packs and monetization preview
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [FEATURE-CONTRACT.md](FEATURE-CONTRACT.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 For the actual Merchant’s Square product, read [MERCHANT-PRODUCT.md](MERCHANT-PRODUCT.md). Its accepted direction is a self-service store-linked website with prepaid usage tokens and one verified operator allowance. Merchant implementation details and deployment limits are in [MERCHANT-BILLING.md](MERCHANT-BILLING.md). The owner now explicitly intends earned tokens to connect to levels/feedback/help/community; no automatic award amounts are invented. This document describes only the reusable Base preview; it is not the complete product/payment specification.
 
 ## Scope

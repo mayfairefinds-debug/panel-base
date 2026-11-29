@@ -1,5 +1,7 @@
 # Merchant prepaid tokens and Shopify app connection
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 ## Product rules confirmed on 2026-11-16
 
 - Tokens belong to the purchasing user, across their authorized workspaces; workspace ownership is not an unlimited operator allowance.

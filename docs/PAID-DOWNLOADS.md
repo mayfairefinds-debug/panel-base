@@ -1,5 +1,7 @@
 # Shopify payment to private Cloudflare download
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [DISTRIBUTION.md](DISTRIBUTION.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 Current owner direction, November 22, 2026: keep the existing **active $19 Shopify product and checkout**, keep ZIPs in private Cloudflare R2, and grant downloads after Shopify payment. The owner approved **seven-day links**, replacements on request, refund revocation and storing only order/access metadata in Cloudflare. The earlier shared public link was rejected and closed; do not restore it.
 
 ## Current deployment

@@ -1,5 +1,7 @@
 # Panel Base hosted download
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PAID-DOWNLOADS.md](PAID-DOWNLOADS.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 **Current buyer-only implementation:** see [PAID-DOWNLOADS.md](PAID-DOWNLOADS.md). The owner authorized Shopify-paid delivery with seven-day links, replacement on request and refund revocation. It is deployed disabled pending the store signing secret and customer-email setup. Older shared-link and closure records below are history. Do not restore the public handler.
 
 **CURRENT: PUBLIC DOWNLOAD DISABLED (November 22, 2026).** The owner objected to unrestricted access; the earlier request for a URL did not remove the buyer-only requirement. The shared-link implementation below is historical, not the accepted delivery design. Worker `panel-base-download` now runs `deployment/panel-base-download-closed.mjs`, has **no R2 binding**, and returns **403** at the download URL. Closure deployment `e177c9c29f6a4c6983286050cd06e895` was verified live. Private ZIPs and the current release pointer remain intact. Do not redeploy the open download handler or expose this as a functioning buyer download before a trusted payment gate exists.

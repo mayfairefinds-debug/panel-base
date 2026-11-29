@@ -1,5 +1,7 @@
 # Profile/player shell and communication methods
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [FEATURE-CONTRACT.md](FEATURE-CONTRACT.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 ## Scope
 
 The user requested session-only placeholders for the base program, with the account/user treated as a possible player and a separate future social system. The account icon opens a movable Profile panel; the adjacent communication icon opens a movable Communications panel. Both launch controls are atoms inside an ordinary bar panel. Its first-run placement is at the top-right; user layout changes persist through the existing layout repository. Personal profile fields and communication methods do not persist and are not included in workspace snapshots.

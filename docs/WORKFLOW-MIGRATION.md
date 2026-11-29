@@ -1,5 +1,7 @@
 # Existing intake → GPT → review workflow
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 SEO handoff (2026-11-19): retain the existing AI research/description process. Derive new-product search metadata after final review and public evidence filtering, through the shared core generator; this adds no AI call. The full review's search preview is read-only, exact-version/workspace bound and rejects late draft responses. Existing-product suggestions use saved Shopify content and require explicit metadata-only Apply with provider timestamps. Detailed contracts and activation limits: [SEO.md](SEO.md#product-checker-workflow-integration).
 
 Current composition: Cameras and Input inventory are independent panels using the same original intake source. Queue contains the list and publication progress; its review/identification form lives in the shared Item viewer. Hover overlays read-only information; clicking another item offers Save changes / Keep draft / Stay. Existing Send/retry/return/review/approval semantics below remain. Read [ITEM-VIEWER.md](ITEM-VIEWER.md).

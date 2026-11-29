@@ -1,5 +1,7 @@
 # Merchant item context and independent tools
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 Trigger: the seller hovers/focuses a loaded item or explicitly opens it from Queue, Inventory or Shows. Information appears in the ordinary **Item viewer** panel independently of those lists. Hover is a temporary read-only overlay; clicking selects an item for editing. Hover never saves, approves, starts AI, publishes, steals field focus or replaces a cached form.
 
 ## Panels and owners
