@@ -94,3 +94,43 @@ test('host exceptions expose safe messages and reconcile cannot downgrade a succ
  const g=fixture();g.view.dispose();let request;g.host.adapters.onApply=input=>{request=input;return outcome(input);};g.host.adapters.reconcile=()=>outcome(request,'failed');const other=create(g.host.action,g.host.adapters);
  try{await other.confirm((await other.review()).previewId);await assert.rejects(other.reconcile());assert.ok(other.snapshot().result.cumulativeRows.every(row=>row.status==='succeeded'));}finally{other.dispose();}
 });
+test('settlement keeps the guard through outcome recording and cannot bypass nonretryable failure',async()=>{
+ const f=fixture();f.view.dispose();let release,request,calls=0,raced=null;
+ f.host.adapters.onApply=input=>{calls++;request=input;return new Promise(resolve=>release=resolve);};
+ const view=create(f.host.action,f.host.adapters);
+ try{
+  const first=view.confirm((await view.review()).previewId);await tick();
+  const result=outcome(request,'failed');result.rows.forEach(row=>row.retryable=false);
+  const pump=n=>{if(!n)return;try{raced=view.review();}catch{queueMicrotask(()=>pump(n-1));}};
+  release(result);queueMicrotask(()=>pump(30));await first;await tick();if(raced)await raced;
+  assert.equal(raced,null,'Concurrent review entered before the first outcomes were recorded');assert.equal(calls,1);
+  assert.throws(()=>view.retry([request.entries[0].id]));
+ }finally{view.dispose();}
+});
+test('an unrelated retry preserves exact originating attempts for unknown reconciliation',async()=>{
+ const f=fixture(2);f.view.dispose();const receipts=new Map(),lookups=[];
+ f.host.adapters.onApply=input=>{const result=outcome(input);if(!input.retryOf){result.rows[1]={...result.rows[1],status:'unknown',reason:{code:'lost',message:'Lost response'}};result.rows[2]={...result.rows[2],status:'not-dispatched',retryable:true,reason:{code:'stopped',message:'Not sent'}};}for(const row of result.rows)if(row.status!=='not-dispatched')f.host.calls.set(row.id,(f.host.calls.get(row.id)??0)+1);receipts.set(result.attemptId,structuredClone(result));return result;};
+ f.host.adapters.reconcile=attempt=>{lookups.push(attempt.attemptId);const result=structuredClone(receipts.get(attempt.attemptId));result.rows=result.rows.map(row=>row.status==='unknown'?{...row,status:'failed',retryable:true,reason:{code:'no_effect',message:'Host confirmed no effect'}}:row);return result;};
+ const view=create(f.host.action,f.host.adapters);
+ try{
+  const first=await view.confirm((await view.review()).previewId);
+  const second=await view.confirm((await view.retry(['workshops-3'])).previewId);
+  await view.reconcile();assert.ok(lookups.includes(first.attemptId),'Lost the unresolved originating attempt');
+  const rows=view.snapshot().result.cumulativeRows;
+  assert.equal(rows[0].status,'succeeded');assert.equal(rows[1].status,'failed');assert.equal(rows[1].retryable,true);assert.equal(rows[2].status,'succeeded');
+  assert.equal(view.snapshot().result.attempt.attemptId,second.attemptId,'Old reconciliation replaced latest result identity');
+  await view.confirm((await view.retry(['workshops-2'])).previewId);assert.equal(f.host.calls.get('workshops-1'),1);assert.equal(f.host.calls.get('workshops-3'),1);
+ }finally{view.dispose();}
+});
+test('source changes between confirmation and the host microtask cannot dispatch',async()=>{
+ const f=fixture();try{const pending=f.view.confirm((await f.view.review()).previewId);f.selection={...f.selection,sourceRevision:'changed-before-host-call'};await assert.rejects(pending);assert.equal(f.host.calls.size,0);assert.ok(f.view.snapshot().result.cumulativeRows.every(row=>row.status==='not-dispatched'));}finally{f.view.dispose();}
+});
+test('reconciliation visits multiple unresolved origins without replacing newer row outcomes',async()=>{
+ const f=fixture();f.view.dispose();const receipts=new Map(),lookups=[];let executions=0;
+ f.host.adapters.onApply=input=>{executions++;const result=outcome(input);if(executions===1)result.rows=result.rows.map((row,i)=>({...row,status:i===0?'unknown':'not-dispatched',retryable:i!==0,reason:{code:'pending',message:'Synthetic unresolved/no dispatch'}}));else if(executions===2)result.rows=result.rows.map(row=>({...row,status:'unknown',reason:{code:'pending',message:'Another unresolved attempt'}}));receipts.set(result.attemptId,result);return result;};
+ f.host.adapters.reconcile=origin=>{lookups.push(origin.attemptId);const result=structuredClone(receipts.get(origin.attemptId));result.rows=result.rows.map(row=>row.status==='unknown'?{...row,status:'failed',retryable:true,reason:{code:'no_effect',message:'Confirmed no effect'}}:row);return result;};
+ const view=create(f.host.action,f.host.adapters);try{
+  await view.confirm((await view.review()).previewId);await view.confirm((await view.retry(['equipment-2'])).previewId);const latest=await view.confirm((await view.retry(['equipment-3'])).previewId);await view.reconcile();
+  assert.equal(new Set(lookups).size,3);assert.deepEqual(view.snapshot().result.cumulativeRows.map(row=>row.status),['failed','failed','succeeded']);assert.equal(view.snapshot().result.attempt.attemptId,latest.attemptId);assert.throws(()=>view.retry(['equipment-3']));
+ }finally{view.dispose();}
+});

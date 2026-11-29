@@ -9,7 +9,7 @@ export const COLLECTION_ACTION_EXAMPLES=Object.freeze([
 ].map(example=>Object.freeze({...example,config:{label:example.label,sourceRevision:'source-1',items:[1,2,3].map(n=>({id:`${example.id}-${n}`,label:`${example.label} ${n}`})),entries:[1,2,3].map(n=>({id:`${example.id}-${n}`,quantity:1}))}})));
 
 export function createSyntheticCollectionAction(example,getSelection){
- let revision='source-1',authorized=true,latest=null,last=null;let effects=new Map();const calls=new Map();
+ let revision='source-1',authorized=true,latest=null,last=null;let effects=new Map();const calls=new Map(),unresolved=new Map();
  const action={version:1,id:example.id,revision:'action-1',label:example.label,confirmLabel:'Confirm synthetic action',operation:null,parameters:{},timeoutMs:15000};
  const reason=message=>({code:'synthetic',message});
  const adapters={
@@ -36,11 +36,11 @@ export function createSyntheticCollectionAction(example,getSelection){
    });
    // Atomic fixture commits one staged memory state; it never claims remote transactions.
    if(example.mode!=='atomic'||rows.every(row=>row.status==='succeeded'))effects=staged;
-   last={previewId:confirmation.previewId,attemptId:confirmation.attemptId,mode:example.mode,rows};return structuredClone(last);
+   last={previewId:confirmation.previewId,attemptId:confirmation.attemptId,mode:example.mode,rows};if(rows.some(row=>row.status==='unknown'))unresolved.set(last.attemptId,last);return structuredClone(last);
   },
   reconcile(attempt,{signal}){
-   signal.throwIfAborted();if(!authorized||!last||last.attemptId!==attempt.attemptId)throw new Error('Synthetic outcome lookup unavailable');
-   return {...structuredClone(last),rows:last.rows.map(row=>row.status==='unknown'?{...row,status:effects.has(row.id)?'succeeded':'failed',retryable:!effects.has(row.id),reason:effects.has(row.id)?null:reason('Synthetic host confirmed no effect'),receipt:effects.has(row.id)?'synthetic-'+row.id:null}:row)};
+   signal.throwIfAborted();const receipt=last?.attemptId===attempt.attemptId?last:unresolved.get(attempt.attemptId);if(!authorized||!receipt)throw new Error('Synthetic outcome lookup unavailable');
+   const result={...structuredClone(receipt),rows:receipt.rows.map(row=>row.status==='unknown'?{...row,status:effects.has(row.id)?'succeeded':'failed',retryable:!effects.has(row.id),reason:effects.has(row.id)?null:reason('Synthetic host confirmed no effect'),receipt:effects.has(row.id)?'synthetic-'+row.id:null}:row)};unresolved.delete(attempt.attemptId);return result;
   },
  };
  return {action,adapters,calls,changeSource:()=>{revision='source-'+crypto.randomUUID();},revoke:()=>{authorized=false;},effects:()=>new Map(effects)};

@@ -95,7 +95,7 @@ export function createCollectionActionPreview(source,adapters){
  let action=actionConfig(source);
  if(!adapters||['getSelection','prepare','onApply'].some(key=>typeof adapters[key]!=='function')||adapters.reconcile!==undefined&&typeof adapters.reconcile!=='function')throw new TypeError('Action requires trusted host adapters');
  let phase='idle',disposed=false,binding=null,preview=null,pending=null,attempt=null,hostResult=null,lineage=null;
- const outcomes=new Map(),listeners=new AbortController();
+ const outcomes=new Map(),outcomeAttempts=new Map(),unresolvedAttempts=new Map(),listeners=new AbortController();
  const root=element('section',{'data-collection-action':'','aria-label':action.label,style:{minWidth:'0'}}),notice=element('p',{role:'status','data-action-status':''}),reviewed=element('div',{'data-action-preview':''}),results=element('div',{'data-action-results':''});
  const run=operation=>{Promise.resolve().then(operation).catch(error=>{if(!disposed){notice.textContent=error.message;render();}});};
  const review=button('Review action'),confirm=button(action.confirmLabel),cancel=button('Cancel waiting'),retry=button('Review eligible retries'),reconcile=button('Check outcome');
@@ -122,6 +122,11 @@ export function createCollectionActionPreview(source,adapters){
   root.setAttribute('data-action-phase',phase);
  }
  function idle(){ensure();if(pending)throw new Error('Finish or cancel the pending action first');}
+ function finish(){pending=null;render();}
+ function eligible(entries,retryOf){
+  if(retryOf===null){if(outcomes.size)throw new Error('An existing outcome requires an explicit eligible retry');return;}
+  if(!lineage||binding.selection.scopeId!==lineage.scopeId||binding.selection.collectionId!==lineage.collectionId||action!==lineage.action||entries.some(row=>{const prior=outcomes.get(row.id);return !prior?.retryable||!['failed','not-dispatched'].includes(prior.status)||prior.quantity!==row.quantity;}))throw new Error('Only confirmed eligible no-effect failures can be retried');
+ }
  function requested(selection,ids){
   actionList(ids,200,1);if(ids.some(id=>typeof id!=='string')||new Set(ids).size!==ids.length||ids.some(id=>!selection.entries.some(row=>row.id===id)))throw new TypeError('Invalid requested action IDs');
   return selection.entries.filter(row=>ids.includes(row.id));
@@ -133,7 +138,7 @@ export function createCollectionActionPreview(source,adapters){
    const aborted=new Promise((_,reject)=>{onAbort=()=>reject(new Error('Waiting cancelled or timed out; dispatched effects may remain unknown'));controller.signal.addEventListener('abort',onAbort,{once:true});});
    return await Promise.race([Promise.resolve().then(()=>{controller.signal.throwIfAborted();return callback(controller.signal);}),aborted]);
   }catch(error){if(controller.signal.aborted)throw error;throw new Error('Host action request failed; any dispatched effects require outcome validation');
-  }finally{clearTimeout(timer);controller.signal.removeEventListener('abort',onAbort);if(pending===work)pending=null;}
+  }finally{clearTimeout(timer);controller.signal.removeEventListener('abort',onAbort);}
  }
  async function prepare(ids,retryOf){
   idle();const selection=read();if(!selection.inputValid||!selection.canApply)throw new Error('Resolve invalid input, unavailable records or blocking constraints first');
@@ -143,15 +148,19 @@ export function createCollectionActionPreview(source,adapters){
    const value=await wait('prepare',signal=>adapters.prepare(request,{signal}));ensure();
    if(!same(selection,read())||binding.action!==action)throw new Error('Selection, action or source changed; review again');
    preview=actionPreview(value,entries);phase='reviewed';notice.textContent='Review exact IDs, quantities, effects and versions. Confirm is explicit.';render();return structuredClone(preview);
-  }catch(error){if(!disposed){phase='stale';notice.textContent=error.message;render();}throw error;}
+  }catch(error){if(!disposed){phase='stale';notice.textContent=error.message;render();}throw error;}finally{finish();}
  }
  function unknownRows(reason){return attempt.entries.map(row=>({...row,status:'unknown',retryable:false,reason:{code:'outcome_unknown',message:reason},receipt:null}));}
- function merge(rows){for(const row of rows){const previous=outcomes.get(row.id);if(previous?.status==='succeeded'&&row.status!=='succeeded')throw new Error('A confirmed success cannot be replaced');outcomes.set(row.id,structuredClone(row));}}
- function accept(value){
-  const checked=actionResult(value,attempt);
+ function merge(rows,origin=attempt){
+  for(const row of rows){const previous=outcomes.get(row.id);if(previous?.status==='succeeded'&&row.status!=='succeeded')throw new Error('A confirmed success cannot be replaced');}
+  for(const row of rows){outcomes.set(row.id,structuredClone(row));outcomeAttempts.set(row.id,origin.attemptId);if(row.status==='unknown')unresolvedAttempts.set(origin.attemptId,origin);}
+  for(const id of unresolvedAttempts.keys())if(![...outcomes.values()].some(row=>row.status==='unknown'&&outcomeAttempts.get(row.id)===id))unresolvedAttempts.delete(id);
+ }
+ function accept(value,origin=attempt,reconciling=false){
+  const checked=actionResult(value,origin),rows=reconciling?checked.rows.filter(row=>outcomeAttempts.get(row.id)===origin.attemptId):checked.rows;
   const atomicMixed=checked.mode==='atomic'&&checked.rows.some(row=>row.status==='succeeded')&&checked.rows.some(row=>row.status==='failed'||row.status==='not-dispatched');
-  if(atomicMixed){merge(checked.rows.map(row=>row.status==='succeeded'?row:unknownRows('Atomic host returned contradictory outcomes').find(item=>item.id===row.id)));throw new Error('Atomic host contract violation; unresolved effects fenced as unknown');}
-  merge(checked.rows);hostResult=checked;return structuredClone(checked);
+  if(atomicMixed){merge(rows.map(row=>row.status==='succeeded'?row:{id:row.id,quantity:row.quantity,status:'unknown',retryable:false,reason:{code:'outcome_unknown',message:'Atomic host returned contradictory outcomes'},receipt:null}),origin);throw new Error('Atomic host contract violation; unresolved effects fenced as unknown');}
+  merge(rows,origin);if(origin.attemptId===attempt.attemptId)hostResult=checked;return structuredClone(checked);
  }
  root.review=()=>{idle();if(outcomes.size)throw new Error('Use an explicit eligible retry; previous outcomes cannot be discarded');return prepare(read().entries.map(row=>row.id),null);};
  root.retry=ids=>{
@@ -163,25 +172,29 @@ export function createCollectionActionPreview(source,adapters){
   idle();refresh();render();
   if(phase!=='reviewed'||!preview||previewId!==preview.previewId||binding.action!==action||!binding.selection.inputValid||!binding.selection.canApply||!preview.rows.length||preview.rows.some(row=>row.state!=='ready'))throw new Error('Review a current all-ready action before confirming');
   if(binding.entries.some(row=>outcomes.get(row.id)?.status==='succeeded'||outcomes.get(row.id)?.status==='unknown'))throw new Error('Successful or uncertain operations cannot be repeated');
+  eligible(binding.entries,binding.retryOf);
   attempt=actionData({previewId,attemptId:crypto.randomUUID(),retryOf:binding.retryOf,actionId:action.id,actionRevision:action.revision,scopeId:binding.selection.scopeId,collectionId:binding.selection.collectionId,revision:binding.selection.revision,sourceRevision:preview.sourceRevision,entries:binding.entries,mode:preview.mode});
   lineage??={scopeId:attempt.scopeId,collectionId:attempt.collectionId,action};hostResult=null;phase='executing';notice.textContent='Host validation and execution pending. Cancel requests no rollback.';
   const {mode,...confirmation}=attempt;let invoked=false;
   try{
-   const value=await wait('execute',signal=>{invoked=true;return adapters.onApply(actionData(confirmation),{signal});});ensure();const result=accept(value);phase='settled';notice.textContent='Host outcomes received; successful rows will not be repeated.';render();return result;
-  }catch(error){if(!disposed){if(invoked){for(const row of unknownRows('Execution outcome unavailable; reconcile with host'))if(outcomes.get(row.id)?.status!=='succeeded')outcomes.set(row.id,row);}else merge(attempt.entries.map(row=>({...row,status:'not-dispatched',retryable:true,reason:{code:'cancelled_before_dispatch',message:'Cancelled before host invocation'},receipt:null})));phase='settled';notice.textContent=error.message;render();}throw error;}
+   const value=await wait('execute',signal=>{if(!same(binding.selection,read())||binding.action!==action)throw new Error('Reviewed action changed before host invocation');eligible(binding.entries,binding.retryOf);invoked=true;return adapters.onApply(actionData(confirmation),{signal});});ensure();const result=accept(value);phase='settled';notice.textContent='Host outcomes received; successful rows will not be repeated.';render();return result;
+  }catch(error){if(!disposed){if(invoked)merge(unknownRows('Execution outcome unavailable; reconcile with host').filter(row=>outcomes.get(row.id)?.status!=='succeeded'));else merge(attempt.entries.map(row=>({...row,status:'not-dispatched',retryable:true,reason:{code:'cancelled_before_dispatch',message:'Cancelled before host invocation'},receipt:null})));phase='settled';notice.textContent=error.message;render();}throw error;}finally{finish();}
  };
  root.reconcile=async()=>{
   idle();if(!attempt||!adapters.reconcile)throw new Error('Host outcome lookup is unavailable');
   const current=read();if(current.scopeId!==attempt.scopeId||current.collectionId!==attempt.collectionId)throw new Error('Reconciliation belongs to the original collection and scope');
   phase='executing';notice.textContent='Read-only outcome lookup; no execution retry.';
-  try{const value=await wait('reconcile',signal=>adapters.reconcile(actionData(attempt),{signal}));ensure();const result=accept(value);phase='settled';notice.textContent='Authoritative outcomes refreshed.';render();return result;}
-  catch(error){if(!disposed){phase='settled';notice.textContent=error.message;render();}throw error;}
+  const origins=[...unresolvedAttempts.values()].filter(origin=>origin.attemptId!==attempt.attemptId);origins.push(attempt);
+  try{
+   const result=await wait('reconcile',async signal=>{let result;for(const origin of origins){signal.throwIfAborted();const value=await adapters.reconcile(actionData(origin),{signal});signal.throwIfAborted();ensure();result=accept(value,origin,true);}return result;});
+   ensure();phase='settled';notice.textContent='Authoritative outcomes refreshed.';render();return result;
+  }catch(error){if(!disposed){phase='settled';notice.textContent=error.message;render();}throw error;}finally{finish();}
  };
  root.cancel=()=>{ensure();if(pending){phase='cancelling';pending.controller.abort();notice.textContent='Cancellation requested; dispatched effects are not reversed.';render();}};
  root.refresh=()=>{refresh();render();};
  root.updateAction=next=>{idle();const config=actionConfig(next);if(!same(config,action)){action=config;phase='stale';heading.textContent=action.label;confirm.textContent=action.confirmLabel;root.setAttribute('aria-label',action.label);notice.textContent='Action configuration changed; a fresh review is required.';render();}};
  root.snapshot=()=>{const selection=refresh();render();return structuredClone({phase,actionId:action.id,scopeId:binding?.selection.scopeId??selection.scopeId,collectionId:binding?.selection.collectionId??selection.collectionId,preview,result:outcomes.size?{attempt:hostResult,cumulativeRows:[...outcomes.values()]}:null});};
- root.dispose=()=>{if(disposed)return;disposed=true;pending?.controller.abort();listeners.abort();outcomes.clear();binding=preview=attempt=hostResult=lineage=null;action=adapters=null;root.replaceChildren();};
+ root.dispose=()=>{if(disposed)return;disposed=true;pending?.controller.abort();listeners.abort();outcomes.clear();outcomeAttempts.clear();unresolvedAttempts.clear();binding=preview=attempt=hostResult=lineage=null;action=adapters=null;root.replaceChildren();};
  notice.textContent='Review selected records before confirming an action.';render();return root;
 }
 
