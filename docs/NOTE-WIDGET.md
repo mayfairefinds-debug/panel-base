@@ -1,5 +1,7 @@
 # Versatile note program / widget
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 Open `/notes.html`. The program composes the existing UI, three new input atoms, platform device/recognition adapters, a pure Notebook model and a panel. It can run without a panel. It is a small application composition, not a new all-purpose atom.
 
 The Notes program now also offers **Notes & sheets**: source-bound in-depth boxes, saved note trees, drawn logical links, identity-preserving sheets and recoverable cut-outs. **Capture tools** returns to this capture widget. Read [Program Notes](PROGRAM-NOTES.md) for the owner's choices and boundaries. These features compose the same Notebook through separate portable `createNoteView` and `createNoteBoard` components; they do not turn the capture widget into a workspace.

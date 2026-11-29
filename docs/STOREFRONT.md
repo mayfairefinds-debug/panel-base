@@ -1,5 +1,7 @@
 # Shared Shopify storefront connection
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PROGRAMS.md](PROGRAMS.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 **November 22 update:** the $19 starter is now ACTIVE, confirmed by readback. Shopify-paid Cloudflare delivery is implemented but disabled pending signing-secret/email setup and real acceptance; deliveryReady remains false. This custom design needs no Digital Products attachment or replacement checkout. [Current delivery contract](PAID-DOWNLOADS.md). Older draft/unimplemented references below are history.
 
 Mayfaire Fire now consumes this adapter as a separate [public-shop composition](MAYFAIRE-FIRE.md), with collection-only paging, the owner's story and a multi-item bag. Its public deployment is separate from the program/purchase panel described below.

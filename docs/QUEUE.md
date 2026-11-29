@@ -1,5 +1,7 @@
 # Merchant Queue
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 Trigger: open Queue, inspect/hover an item, save a proposed price/review, or explicitly approve it. Queue is a compact application list; its separate Item viewer owns all review/identification forms. `createQueueView().detailView` must be mounted by a standalone host. There is no inline-editor fallback beneath Queue. Saved panel arrangements retain their identities and geometry.
 
 ## Sections and existing listings

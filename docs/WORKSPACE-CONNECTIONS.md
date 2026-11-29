@@ -1,5 +1,7 @@
 # Workspace service connections
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [CONNECTORS.md](CONNECTORS.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 **Marketplace publishing rules** now opens inside the same connection panel and loads only on explicit intent. Native inputs edit classification destinations as connector IDs, and supported publishers expose a personal publishing toggle. Apply validates rules, checks for an already changed editor baseline, fetches current preferences to preserve other settings, then saves through the existing authenticated personal-preference service. Company defaults are inherited by existing precedence; this is not workspace-wide connector revocation. Empty rules and per-product overrides remain explicit. Rejected saves retain drafts; scope changes abort/clear loaded rule controls. This retains the existing preference service's write semantics; the editor's freshness check is not an atomic distributed settings lock. Current credentials/OAuth forms and management roles are unchanged. See [marketplace architecture](MARKETPLACE-ARCHITECTURE.md) and [Etsy/hosting setup](ETSY-SETUP.md).
 
 ## Trigger, result and invariants

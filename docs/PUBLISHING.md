@@ -1,5 +1,7 @@
 # Panel Base live publishing
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [DISTRIBUTION.md](DISTRIBUTION.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 Mayfaire Fire has a separate local shop and deployment target; see [MAYFAIRE-FIRE.md](MAYFAIRE-FIRE.md). `npm run prepare:mayfaire` produces `.local/cloudflare/mayfaire-prepared.json` for Worker `mayfaire-fire-site` / `mayfairefire.store`, without touching this program's live release or the private paid-download pointer. The connected-tool upload bridge selects it with `--mayfaire`. Publication remains explicitly chosen by the owner. The existing Shopify store continues to own product stock/payment; deploying a public site does not publish a draft software product or implement paid downloads.
 
 Trigger: the owner chooses to publish the local Panel Base source. Expected result: the verified Base-only release is uploaded as a complete Cloudflare Workers Static Assets version and then activated. The live `/_base-release.json` identifies its exact local content hash. This is application/deployment tooling outside the reusable kit.

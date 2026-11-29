@@ -1,5 +1,7 @@
 # MayFaire Fire public shop
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PROGRAMS.md](PROGRAMS.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 ## Current customized site and SEO (2026-11-18)
 
 The current owner-customized and published site source is `/home/finds/Projects/mff-site`, separate from this repository’s earlier shop composition below. That project’s README/ASSEMBLY.md record the current panels, brand assets, revised Magic copy and ten handmade listings. Live HTTP readback confirmed the domain serves that newer layout. Do not publish this repository’s older Mayfaire package over it. The separate project’s SEO update and phone preview fix were explicitly authorized and published on 2026-11-18; its SEO.md owns the content/discovery contract and observed checks. All 162 live assets matched current source and 101 live browser checks passed across desktop and four phone widths. The production receipt, module deployment snapshot, website ZIP and root manifest were regenerated and verified. Future publishing must preserve the existing BRAND_ASSETS service binding and module deployment method. The main reusable kit was unchanged by this SEO work. On 2026-11-18, a phone connection report revealed that plain HTTP was not redirected despite valid certificates. Cloudflare Always Use HTTPS is now enabled; live 301 path/query preservation, trusted TLS 1.3 and a secure phone-emulated Chrome context were verified. The separately unconfigured www hostname remains absent from DNS.
