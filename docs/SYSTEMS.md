@@ -80,6 +80,8 @@ For panels/flyouts, also read [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md): compact in
 
 ## Boundaries to decide before future work
 
+UC-14 [multi-item action preview](MULTI-ITEM-ACTIONS.md): `components/collection-builder.js:createCollectionActionPreview` extends the existing builder capability with independently mounted read-only reviews, exact source/selection/action binding, explicit host action Apply, per-item outcomes and fresh failed-only retry/reconciliation. Existing builder/session snapshots/constraints and optional conditional calculations are reused; original boolean collection Apply is unchanged. No new registry ID, engine, queue, provider executor or persistence. Tests: `collection-actions.test.mjs`, existing library and native desktop/phone runner. Candidate/review evidence: SPINE.md.
+
 - Accounts: provider, anonymous behavior, data owner, server authorization, sign-out cleanup, cross-device conflict policy.
 - Plugins: allowed source, permission model, isolation, credentials and disposal. `runHTML` is an embedded browser tool, not an OS/server runtime.
 - Real sales: source, currency, aggregation window, refresh strategy, stale/error states. Current chart and transactions are explicitly illustrative and do not claim to reflect the demo counters.

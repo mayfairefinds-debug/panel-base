@@ -2,6 +2,8 @@ import { createPublicShare } from './components/public-share.js';
 import { createConditionalCalculation } from './components/conditional-calculation.js';
 import { CONDITIONAL_CALCULATION_EXAMPLES } from './presets/conditional-calculation-examples.js';
 import { createCollectionManager } from './components/collection-manager.js';
+import { createCollectionActionPreview } from './components/collection-builder.js';
+import { COLLECTION_ACTION_EXAMPLES, createSyntheticCollectionAction } from './presets/collection-action-examples.js';
 import { COLLECTION_BUILDER_EXAMPLES } from './presets/collection-builder-examples.js';
 import { PUBLIC_SHARE_EXAMPLES } from './presets/public-share-examples.js';
 import { createImageInspector } from './components/image-inspector.js';
@@ -42,7 +44,16 @@ export function extensionDemo(entry) {
   }
   if(entry.id==='collection-builder'){
     const manager=createCollectionManager(COLLECTION_BUILDER_EXAMPLES.equipment,{collections:Object.entries(COLLECTION_BUILDER_EXAMPLES).map(([id,config])=>({id,name:config.label,config}))});
-    return {node:manager,dispose:()=>manager.dispose()};
+    const synthetic=createCollectionManager(COLLECTION_ACTION_EXAMPLES[0].config,{collections:COLLECTION_ACTION_EXAMPLES.map(example=>({id:example.id,name:example.label,config:example.config}))});
+    const views=new Map(),content=element('div');
+    for(const example of COLLECTION_ACTION_EXAMPLES){
+      const host=createSyntheticCollectionAction(example,()=>{const row=synthetic.snapshot().collections.find(row=>row.id===example.id);if(!row)throw Error('Collection removed');const state=row.state;return {scopeId:'synthetic-demo',collectionId:row.id,revision:state.revision,sourceRevision:state.sourceRevision,entries:state.draft.entries,inputValid:state.inputValid,canApply:state.draft.canApply&&!state.stale};});
+      const view=createCollectionActionPreview(host.action,host.adapters);views.set(example.id,view);content.append(view);
+    }
+    const controller=new AbortController();
+    const refresh=()=>{const snapshot=synthetic.snapshot();for(const [id,view]of views){if(!snapshot.collections.some(row=>row.id===id)){view.dispose();view.remove();views.delete(id);continue;}view.hidden=id!==snapshot.selectedId;view.inert=view.hidden;view.refresh();}};
+    synthetic.addEventListener('collection-state',refresh,{signal:controller.signal});synthetic.addEventListener('change',refresh,{signal:controller.signal});synthetic.addEventListener('click',refresh,{signal:controller.signal});refresh();
+    return {node:stack([manager,text('Synthetic action fixtures — memory only; no provider writes.'),synthetic,content]),dispose:()=>{controller.abort();for(const view of views.values())view.dispose();views.clear();synthetic.dispose();manager.dispose();}};
   }
   if(entry.id==='public-item-sharing'){
     const selector=element('select',{'aria-label':'Public sharing example'},PUBLIC_SHARE_EXAMPLES.map(example=>element('option',{value:example.id},example.label)));

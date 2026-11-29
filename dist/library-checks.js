@@ -6,7 +6,8 @@ import { createRelatedRecords } from './components/related-records.js';
 import { RELATED_RECORD_EXAMPLES } from './presets/related-record-examples.js';
 import { createRecordComparison } from './components/record-comparison.js';
 import { RECORD_COMPARISON_EXAMPLES } from './presets/record-comparison-examples.js';
-import { createCollectionBuilder } from './components/collection-builder.js';
+import { createCollectionBuilder, createCollectionActionPreview } from './components/collection-builder.js';
+import { COLLECTION_ACTION_EXAMPLES, createSyntheticCollectionAction } from './presets/collection-action-examples.js';
 import { createCollectionManager } from './components/collection-manager.js';
 import { COLLECTION_BUILDER_EXAMPLES } from './presets/collection-builder-examples.js';
 import { createListMatcher } from './components/list-matcher.js';
@@ -28,6 +29,41 @@ import { CanvasWorkspace } from './components/canvas.js';
 import { SAMPLE } from './library-data.js';
 const fixture = document.querySelector('#test-fixture'), results = [], assert = (condition, message) => { if (!condition) throw new Error(message); }, frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 async function test(name, run) { try { await run(); results.push({ name, passed: true }); } catch (error) { results.push({ name, passed: false, error: error.message }); } finally { fixture.replaceChildren(); } const result = results.at(-1); document.querySelector('#test-results').append(element('li', { style: { color: result.passed ? 'var(--success)' : 'var(--danger)' } }, `${result.passed ? 'PASS' : 'FAIL'} ${name}${result.error ? `: ${result.error}` : ''}`)); }
+await test('Existing collection-builder extension demo independently selects synthetic actions and disposes their views',async()=>{
+ const {extensionDemo}=await import('./extension-demos.js'),demo=extensionDemo({id:'collection-builder'});fixture.append(demo.node);
+ try{const managers=demo.node.querySelectorAll('[data-collection-manager]'),views=demo.node.querySelectorAll('[data-collection-action]');assert(managers.length===2&&views.length===3,'Original sessions or synthetic domains missing');const select=managers[1].querySelector('select');select.value='workshops';select.dispatchEvent(new Event('change',{bubbles:true}));assert(views[0].hidden&&views[0].inert&&!views[2].hidden,'Selection forced or rerouted action views');const preview=await views[2].review();assert(preview.rows[0].id==='workshops-1','Wrong configured domain');}finally{demo.dispose();}assert(!demo.node.querySelector('[data-collection-action]')?.childNodes.length,'Disposed action content retained');
+});
+await test('Action preview reuses real session builders across three domains without changing boolean Apply or draft History',async()=>{
+ for(const example of COLLECTION_ACTION_EXAMPLES){
+  const manager=createCollectionManager(example.config,{collections:[{id:'a',name:'A',config:example.config},{id:'b',name:'B',config:example.config}]}),read=()=>{const row=manager.snapshot().collections.find(row=>row.id==='a'),s=row.state;return {scopeId:'synthetic',collectionId:row.id,revision:s.revision,sourceRevision:s.sourceRevision,entries:s.draft.entries,inputValid:s.inputValid,canApply:s.draft.canApply&&!s.stale};};
+  const host=createSyntheticCollectionAction(example,read),view=createCollectionActionPreview(host.action,host.adapters);fixture.append(manager,view);
+  const control=manager.querySelector('input[type=number]'),before=JSON.stringify(manager.snapshot().collections[0].state);
+  try{
+   const p=await view.review();manager.select('b');await view.confirm(p.previewId);
+   assert(view.snapshot().collectionId==='a','Collection switch rerouted action');assert(JSON.stringify(manager.snapshot().collections[0].state)===before,'Execution changed builder draft/applied state');
+   assert(manager.querySelector('input[type=number]')===control,'Action remounted controls');
+   if(example.id!=='documents'){const successes=view.snapshot().result.cumulativeRows.filter(row=>row.status==='succeeded').map(row=>row.id);if(example.id==='workshops')await view.reconcile();const retryIds=view.snapshot().result.cumulativeRows.filter(row=>row.retryable).map(row=>row.id);if(retryIds.length)await view.confirm((await view.retry(retryIds)).previewId);assert(successes.every(id=>host.calls.get(id)===1),'Retry repeated a success');}
+   manager.select('a');const builder=manager.querySelector('[data-collection-builder]'),apply=[...builder.querySelectorAll('button')].find(n=>n.textContent==='Apply collection');apply.click();await frame();assert(!manager.snapshot().collections[0].state.pending,'Boolean Apply remained pending');
+  }finally{view.dispose();manager.dispose();}
+ }
+});
+await test('Action reviews invalidate on live draft edits and preserve unavailable references and mounted controls',async()=>{
+ const example=COLLECTION_ACTION_EXAMPLES[0],builder=createCollectionBuilder(example.config),read=()=>{const s=builder.snapshot();return {scopeId:'synthetic',collectionId:null,revision:s.revision,sourceRevision:s.sourceRevision,entries:s.draft.entries,inputValid:s.inputValid,canApply:s.draft.canApply&&!s.stale};},host=createSyntheticCollectionAction(example,read),view=createCollectionActionPreview(host.action,host.adapters);
+ const controller=new AbortController();builder.addEventListener('collection-state',()=>view.refresh(),{signal:controller.signal});fixture.append(builder,view);
+ try{
+  const p=await view.review(),control=builder.querySelector('input[type=number]');control.value='2';control.dispatchEvent(new Event('input'));assert(view.snapshot().phase==='stale','Edited preview stayed current');let rejected=false;try{await view.confirm(p.previewId);}catch{rejected=true;}assert(rejected&&host.calls.size===0,'Stale review dispatched');
+  builder.refreshSource({items:example.config.items.slice(1),sourceRevision:'source-2'});assert(builder.snapshot().draft.unavailableIds[0]==='equipment-1','Source reference disappeared');assert(builder.querySelector('input[type=number]')===control,'Source update remounted quantity');
+  rejected=false;try{await view.review();}catch{rejected=true;}assert(rejected,'Unavailable source allowed review');
+ }finally{controller.abort();view.dispose();builder.dispose();}
+});
+await test('Action cancellation/disposal fence real DOM and never call cancellation rollback',async()=>{
+ const example=COLLECTION_ACTION_EXAMPLES[0],builder=createCollectionBuilder(example.config),read=()=>{const s=builder.snapshot();return {scopeId:'synthetic',collectionId:null,revision:s.revision,sourceRevision:s.sourceRevision,entries:s.draft.entries,inputValid:s.inputValid,canApply:s.draft.canApply};},host=createSyntheticCollectionAction(example,read);
+ let release,dispatches=0;host.adapters.onApply=()=>{dispatches++;return new Promise(resolve=>release=resolve);};const view=createCollectionActionPreview(host.action,host.adapters);fixture.append(builder,view);
+ try{
+  const pending=view.confirm((await view.review()).previewId);await frame();assert(view.querySelector('button').disabled,'Pending controls remained enabled');view.cancel();let rejected=false;try{await pending;}catch{rejected=true;}assert(rejected&&dispatches===1,'Cancel repeated/reversed dispatch');assert(view.snapshot().result.cumulativeRows.every(row=>row.status==='unknown'&&!row.retryable),'Cancelled dispatch became retryable');
+  view.dispose();release({});await frame();assert(!view.childNodes.length,'Late result restored disposed content');
+ }finally{view.dispose();builder.dispose();}
+});
 for (const entry of CHECKLIST) await test(`${entry.layerNumber} / ${entry.name}`, async () => { const demo = demoFor(entry); try { fixture.append(demo.node); await frame(); assert(demo.node.isConnected, 'Example did not mount'); for (const node of demo.node.querySelectorAll('svg *')) for (const attribute of ['x', 'y', 'cx', 'cy', 'r', 'width', 'height', 'd', 'points']) { const value = node.getAttribute(attribute); assert(!value || !/NaN|Infinity|undefined/.test(value), `Invalid SVG ${attribute}: ${value}`); } } finally { demo.dispose(); } });
 await test('Conditional calculation composes three domains with explicit Calculate and honest state changes',()=>{
  for(const [index,example]of CONDITIONAL_CALCULATION_EXAMPLES.entries()){
