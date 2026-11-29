@@ -49,7 +49,9 @@ export async function exerciseSessionCollections({command,evaluate,delay,width})
   await check(`${active}.snapshot().dirty&&${active}.snapshot().applied[0].quantity===3`,'rejected Apply changed applied state');
   await click(button('Remove collection'));await check('window.sessionCollections.querySelector("dialog").matches(":modal")','missing discard confirmation');
   await click(button('Keep collection'));await check(`window.sessionCollections.snapshot().selectedId===${JSON.stringify(copy)}`,'cancel discarded collection');
+  await check(`document.activeElement===${button('Remove collection')}`,'cancellation did not restore Remove focus');
   await click(button('Remove collection'));await click(button('Discard collection'));await check('window.sessionCollections.snapshot().collections.length===2','confirm removal failed');
+  await check(`document.activeElement===${button('Remove collection')}`,'removal with remaining collections lost Remove focus');
   await evaluate(`(async()=>{const {COLLECTION_BUILDER_EXAMPLES:e}=await import('./presets/collection-builder-examples.js');window.sessionCollections.refreshSource('parts',{items:e.equipment.items.filter(item=>item.id!=='equipment-1'),sourceRevision:'native-refresh'});})()`);
   await click(button('Review source changes'));await check(`${active}.snapshot().draft.unavailableIds[0]==='equipment-1'&&[...${active}.querySelectorAll('button')].find(node=>node.textContent==='Apply collection').disabled`,'unavailable reference was substituted or could Apply');
   await evaluate('window.sessionCollections.scrollIntoView({block:"start"})');await delay(100);
@@ -59,7 +61,25 @@ export async function exerciseSessionCollections({command,evaluate,delay,width})
   await fill("window.sessionCollections.querySelector('input[aria-label=\"Collection name\"]')",'New session list');await click(button('Create collection'));
   await check(`${active}.snapshot().draft.entries.length===0`,'Create reused another draft');
   await check('document.documentElement.scrollWidth<=innerWidth+1','phone layout overflowed');
-  console.log(`${width}px PASS UC-11 native ${width<600?'touch':'pointer'}/keyboard create/select/rename/duplicate/remove, failed Apply and source refresh`);
+  await evaluate(`(async()=>{
+   window.sessionCollections.dispose();window.sessionCollectionFixture.replaceChildren();
+   const {createCollectionManager}=await import('./components/collection-manager.js');
+   const config={items:[{id:'focus-item',label:'Focus item'}],entries:[{id:'focus-item',quantity:1}]};
+   window.sessionCollections=createCollectionManager(config,{collections:[{id:'only',name:'Only collection',config}]});window.sessionCollectionFixture.append(window.sessionCollections);
+  })()`);
+  await fill(`${active}.querySelector('input[type=number]')`,'2');await click(button('Remove collection'));
+  for(const type of ['keyDown','keyUp'])await command('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await delay(80);
+  await check(`window.sessionCollections.snapshot().collections.length===1&&document.activeElement===${button('Remove collection')}`,'Escape cancellation did not retain collection and Remove focus');
+  await click(button('Remove collection'));await click(button('Discard collection'));
+  await check(`window.sessionCollections.snapshot().collections.length===0&&document.activeElement===${button('Create collection')}`,'last confirmed removal did not focus Create');
+  await fill("window.sessionCollections.querySelector('input[aria-label=\"Collection name\"]')",'Clean collection');await click(button('Create collection'));await click(button('Remove collection'));
+  await check(`window.sessionCollections.snapshot().collections.length===0&&document.activeElement===${button('Create collection')}`,'clean last removal did not focus Create');
+  await evaluate(`for(let i=0;i<49;i++)window.sessionCollections.create('Capacity '+i,{items:[],entries:[]})`);
+  await fill("window.sessionCollections.querySelector('input[aria-label=\"Collection name\"]')",'Collection 50');await click(button('Create collection'));
+  await check('window.sessionCollections.snapshot().collections.length===50','native Create did not admit the 50th collection');const full=JSON.stringify(await state());
+  await click(button('Create collection'));await check(`JSON.stringify(window.sessionCollections.snapshot())===${JSON.stringify(full)}`,'native Create accepted a 51st collection or mutated state');
+  await click(button('Duplicate collection'));await check(`JSON.stringify(window.sessionCollections.snapshot())===${JSON.stringify(full)}`,'native Duplicate accepted a 51st collection or mutated state');
+  console.log(`${width}px PASS UC-11 native ${width<600?'touch':'pointer'}/keyboard operations, removal/cancel focus, Create/Duplicate capacity, failed Apply and source refresh`);
  }finally{
   await evaluate('window.sessionCollections.dispose();window.sessionCollectionFixture.remove();delete window.sessionCollections;delete window.sessionCollectionFixture;delete window.sessionOriginalQuantity;');
   if(width<600)await command('Emulation.setTouchEmulationEnabled',{enabled:false});

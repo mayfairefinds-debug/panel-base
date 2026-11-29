@@ -18,6 +18,8 @@ The independently mountable section exposes `.create(name, config?)`, `.select(i
 
 Remove immediately disposes a clean collection; dirty, invalid or pending collections open the existing native modal with **Keep collection** and **Discard collection**. Escape cancels. Confirmation captures the exact collection ID, never a name/current-selection lookup. On removing the selected collection, selection moves to the first remaining collection or the empty state. The modal remains within owned DOM. Switching closes inactive catalog previews without unmounting content.
 
+After the removal dialog closes, focus returns to the enabled Remove control when collections remain, including cancellation. Confirming removal of the last collection focuses the enabled Create control. A clean last removal initiated from the focused Remove control uses the same Create fallback. Background programmatic removal does not steal unrelated focus. These use the existing native controls and focus calls; no separate focus controller is introduced.
+
 `onApply(snapshot, {collectionId, revision, sourceRevision, signal})` forwards the builder's copied evaluation with exact collection identity. Only `true` acknowledges acceptance. Switching does not reroute an in-flight request. Failure preserves that collection's draft; removal/disposal aborts pending work and fences late results. Snapshots return `{selectedId, collections:[{id,name,config,state}]}`. `config` is the builder configuration, `state` its existing draft/applied snapshot. This is inspection, not a durable serialization format or history export.
 
 ## Same-scope source refresh
@@ -35,6 +37,8 @@ The builder also exposes copied `.configuration()` and `.closePreview()`, and em
 The existing `collection-builder` extension demo composes this manager with existing jewelry, equipment and card configurations. Existing ID/name and all 194 baseline identities remain unchanged. No separate manager registration, application root or required panel arrangement. The single-record/addon builder retains its existing configuration/export contract.
 
 Pure refresh/unavailability tests extend `tests/collection-builder.test.mjs`. DOM tests in `dist/library-checks.js` cover independent drafts/history/invalid inputs, copied configuration, duplication, confirmation/cancel, host rejection, source refresh and disposal. The existing `scripts/merchant-browser-check.mjs` invokes `session-collection-scenarios.mjs` on the library fixture for native desktop keyboard/pointer and phone touch operations. Extracted distribution and addon checks retain prior regression paths. Exact results and remaining review gates belong in SPINE/STATUS.
+
+Focus regressions assert confirmed last removal → Create, cancellation → Remove, removal with remaining collections → Remove, and clean last removal → Create. Capacity regressions admit collection 50 and atomically reject collection 51 through both Create and Duplicate, retaining selection, state and mounted builders; 51 supplied initial collections also reject. Native desktop/phone scenarios exercise the same focus paths (including Escape) and the Create/Duplicate boundary through the existing UI.
 
 ## Reuse evidence
 

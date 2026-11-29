@@ -222,9 +222,35 @@ await test('Session removal requires confirmation for invalid/dirty drafts and n
  const source=COLLECTION_BUILDER_EXAMPLES.jewelry,before=JSON.stringify(source),manager=createCollectionManager(source,{collections:[{id:'j',name:'Jewelry',config:source}]});fixture.append(manager);
  try{
   const builder=manager.querySelector('[data-collection-builder]'),q=builder.querySelector('input[type=number]');q.value='0';q.dispatchEvent(new Event('input'));
-  manager.removeCollection('j');assert(manager.querySelector('dialog').matches(':modal'),'Discard confirmation missing');
+  const remove=[...manager.querySelectorAll('button')].find(node=>node.textContent==='Remove collection'),create=[...manager.querySelectorAll('button')].find(node=>node.textContent==='Create collection');
+  remove.focus();manager.removeCollection('j');assert(manager.querySelector('dialog').matches(':modal'),'Discard confirmation missing');
   [...manager.querySelector('dialog').querySelectorAll('button')].find(node=>node.textContent==='Keep collection').click();await frame();assert(manager.snapshot().collections.length===1&&q.value==='0','Cancel discarded draft');
+  assert(document.activeElement===remove&&!remove.disabled,'Cancellation did not restore Remove focus');
   manager.removeCollection('j');[...manager.querySelector('dialog').querySelectorAll('button')].find(node=>node.textContent==='Discard collection').click();await frame();assert(manager.snapshot().collections.length===0&&JSON.stringify(source)===before,'Removal touched source');
+  assert(document.activeElement===create&&!create.disabled&&remove.disabled,'Last confirmed removal did not focus enabled Create');
+ }finally{manager.dispose();}
+});
+await test('Session removal preserves Remove focus with remaining collections and Create focus after clean last removal',async()=>{
+ const source=COLLECTION_BUILDER_EXAMPLES.equipment,manager=createCollectionManager(source,{collections:[{id:'a',name:'A',config:source},{id:'b',name:'B',config:source}]});fixture.append(manager);
+ const remove=[...manager.querySelectorAll('button')].find(node=>node.textContent==='Remove collection'),create=[...manager.querySelectorAll('button')].find(node=>node.textContent==='Create collection');
+ try{
+  const q=manager.querySelector('input[type=number]');q.value='2';q.dispatchEvent(new Event('input'));remove.focus();remove.click();
+  [...manager.querySelector('dialog').querySelectorAll('button')].find(node=>node.textContent==='Discard collection').click();await frame();
+  assert(manager.snapshot().selectedId==='b'&&document.activeElement===remove&&!remove.disabled,'Removal with remaining collections lost Remove focus');
+  remove.click();await frame();assert(manager.snapshot().collections.length===0&&document.activeElement===create&&!create.disabled,'Clean last removal did not focus Create');
+ }finally{manager.dispose();}
+});
+await test('Session capacity permits the 50th collection and rejects a 51st through both Create and Duplicate atomically',()=>{
+ const source={items:[],entries:[]},collections=Array.from({length:49},(_,i)=>({id:`capacity-${i}`,name:`Collection ${i}`,config:source}));
+ const manager=createCollectionManager(source,{collections});fixture.append(manager);
+ try{
+  const id=manager.create('Collection 50');assert(manager.snapshot().collections.length===50&&manager.snapshot().selectedId===id,'50th collection was not accepted');
+  const before=JSON.stringify(manager.snapshot()),nodes=[...manager.querySelectorAll('[data-collection-builder]')];
+  for(const action of [()=>manager.create('Collection 51'),()=>manager.duplicate('capacity-0','Duplicate 51')]){
+   let error;try{action();}catch(caught){error=caught;}assert(error instanceof RangeError,'Capacity overflow was not rejected');
+   assert(JSON.stringify(manager.snapshot())===before&&nodes.every((node,index)=>manager.querySelectorAll('[data-collection-builder]')[index]===node),'Rejected capacity overflow mutated collection state or mounted builders');
+  }
+  let rejected=false;try{createCollectionManager(source,{collections:Array.from({length:51},(_,i)=>({id:`seed-${i}`,name:`Seed ${i}`,config:source}))});}catch{rejected=true;}assert(rejected,'51 initial collections were accepted');
  }finally{manager.dispose();}
 });
 await test('Session duplication copies current valid draft/configuration into a fresh identity and independent History',async()=>{

@@ -69,12 +69,12 @@ export function createCollectionManager(template,{collections=[],selectedId=null
  root.removeCollection=id=>{
   const record=recordFor(id),state=record.builder.snapshot();
   if(confirmation)throw new Error('Finish the current removal confirmation first');
-  if(!state.dirty&&state.inputValid&&!state.pending){discard(record);return;}
+  if(!state.dirty&&state.inputValid&&!state.pending){const focused=root.getRootNode().activeElement;discard(record);if(focused===remove&&remove.disabled)create.focus({preventScroll:true});return;}
   const cancel=button('Keep collection',{onClick:()=>dialog.close('cancel')}),confirm=button('Discard collection',{onClick:()=>{
    if(!disposed&&records.get(id)===record)discard(record);dialog.close('confirm');
   }});
   const dialog=modal({title:'Discard unsaved collection?',content:text(`Remove “${record.name}” and discard its unsaved draft? Source records will remain unchanged.`),footer:[cancel,confirm],onClose:()=>{
-   if(confirmation===dialog)confirmation=null;dialog.dispose();if(!disposed)remove.focus({preventScroll:true});
+   if(confirmation===dialog)confirmation=null;dialog.dispose();if(!disposed)(remove.disabled?create:remove).focus({preventScroll:true});
   }});
   // Keep the confirmation owned by this composition, including embedded hosts.
   confirmation=dialog;root.append(dialog.node);dialog.show();cancel.focus();
