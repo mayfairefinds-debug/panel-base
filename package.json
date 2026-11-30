@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node serve.mjs",
-    "check": "node scripts/check.mjs",
+    "check": "node scripts/check.mjs && npm run spine:check",
     "test": "node --test",
     "test:browser": "node scripts/browser-check.mjs",
     "start:base": "node apps/panel-base/serve.mjs",
@@ -28,6 +28,7 @@
     "verify:shopify": "node scripts/shopify-theme-browser-check.mjs",
     "start:shopify-fixture": "node scripts/shopify/fixture-preview.mjs",
     "package:embed": "node scripts/package-embed.mjs",
-    "verify:embed": "node scripts/embed-browser-check.mjs"
+    "verify:embed": "node scripts/embed-browser-check.mjs",
+    "spine:check": "node scripts/spine-check.mjs"
   }
 }
