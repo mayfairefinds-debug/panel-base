@@ -94,6 +94,14 @@ import('./feature-workspace.js?v=feature-bridge-2').then(({mountFeatureWorkspace
     onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}
   });
 }).catch(featureLoadError);
+// Optional game tools use the existing workspace and do not block shell startup.
+import('./game-workspace.js').then(({mountGameWorkspace})=>{
+  mountGameWorkspace({projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel')});
+}).catch(error=>{
+  console.error('Game workspace failed:',error);
+  for(const id of ['game-project-panel','game-bank-panel','game-scene-panel'])
+    $('#'+id).replaceChildren(element('p',{role:'alert'},'Game tools unavailable: '+error.message));
+});
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
 $('#inspector .section-content').prepend(panelSettingsView);
 workspace.addEventListener('workspace-settings-change',()=>save());
@@ -141,6 +149,7 @@ const configurations = new Map([
   ['default', {tools:[], sourceId:'base-demo'}],
   ['library', {tools:['feature-library','feature-capabilities'], sourceId:'kit-catalog'}],
   ['features', {tools:['feature-host'], sourceId:'local-features'}],
+  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel'], sourceId:'game-project'}],
 ]);
 const configurationIds = new Set(configurations.keys());
 const customConfigurations = new Map();
@@ -154,7 +163,7 @@ function publishConfigurationContext(){
   configurationSource.update({id:activeConfiguration,sourceId:configurations.get(activeConfiguration).sourceId});
 }
 function addConfiguration(id,label,sourceId){
-  if(!/^custom-[a-f0-9-]{36}$/.test(id)||configurationIds.has(id)||typeof label!=='string'||!label.trim()||label.length>60||customConfigurations.size>=20||!['base-demo','kit-catalog','local-features'].includes(sourceId))throw new TypeError('Invalid configuration reference');
+  if(!/^custom-[a-f0-9-]{36}$/.test(id)||configurationIds.has(id)||typeof label!=='string'||!label.trim()||label.length>60||customConfigurations.size>=20||!['base-demo','kit-catalog','local-features','game-project'].includes(sourceId))throw new TypeError('Invalid configuration reference');
   const record={label:label.trim(),sourceId};
   customConfigurations.set(id,record); configurations.set(id,{tools:[],sourceId});configurationIds.add(id);
   const option=document.createElement('option');option.value=id;option.textContent=record.label;configurationSelect.append(option);
