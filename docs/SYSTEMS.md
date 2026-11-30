@@ -80,6 +80,8 @@ For panels/flyouts, also read [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md): compact in
 
 ## Boundaries to decide before future work
 
+UC-13 [conditional subscriptions](CONDITIONAL-SUBSCRIPTIONS.md): `components/conditional-calculation.js:createConditionalSubscriptions` composes existing DataChannel, UC-05 evaluation, native controls/status/toast and trusted host delivery. Session-only source events; explicit owner/consent/enable/unsubscribe, bounded transition/repeat/revision deduplication and request/dispatch/delivery receipts. No background monitoring, persistence, new bus, scheduler or service; original calculation API unchanged. Checks: `conditional-subscriptions.test.mjs`, existing library and native desktop/phone package runner. Candidate/approval evidence: SPINE.md.
+
 UC-14 [multi-item action preview](MULTI-ITEM-ACTIONS.md): `components/collection-builder.js:createCollectionActionPreview` extends the existing builder capability with independently mounted read-only reviews, exact source/selection/action binding, explicit host action Apply, per-item outcomes and fresh failed-only retry/reconciliation. Existing builder/session snapshots/constraints and optional conditional calculations are reused; original boolean collection Apply is unchanged. No new registry ID, engine, queue, provider executor or persistence. Tests: `collection-actions.test.mjs`, existing library and native desktop/phone runner. Candidate/review evidence: SPINE.md.
 
 - Accounts: provider, anonymous behavior, data owner, server authorization, sign-out cleanup, cross-device conflict policy.

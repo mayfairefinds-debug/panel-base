@@ -1,5 +1,6 @@
 import { createPublicShare } from './components/public-share.js';
-import { createConditionalCalculation } from './components/conditional-calculation.js';
+import { createConditionalCalculation, createConditionalSubscriptions } from './components/conditional-calculation.js';
+import { CONDITIONAL_SUBSCRIPTION_EXAMPLES, createSyntheticSubscriptionHost } from './presets/conditional-subscription-examples.js';
 import { CONDITIONAL_CALCULATION_EXAMPLES } from './presets/conditional-calculation-examples.js';
 import { createCollectionManager } from './components/collection-manager.js';
 import { createCollectionActionPreview } from './components/collection-builder.js';
@@ -24,7 +25,7 @@ import { PanelWorkspace } from './components/workspace.js';
 import {workspaceSettings} from './components/workspace-settings.js';
 import './components/panels.js';
 import { element, text, link } from './atoms/ui.js';
-import { button } from './atoms/inputs.js';
+import { button, input, select, field, toggle } from './atoms/inputs.js';
 import { stack } from './atoms/layout.js';
 import { devicePicker, captureStatus } from './atoms/peripherals.js';
 import './atoms/ink.js';
@@ -35,12 +36,36 @@ import { createNoteView } from './components/note-view.js';
 import { createNoteBoard } from './components/note-board.js';
 import { attachInputInformation } from './components/input-information.js';
 import { inputInformationSettings } from './components/input-settings.js';
+
+/** One native fixture composition across supplied domains; no external delivery. */
+export function createConditionalSubscriptionDemo(example=CONDITIONAL_SUBSCRIPTION_EXAMPLES[0]){
+ const host=createSyntheticSubscriptionHost(example),view=createConditionalSubscriptions({owner:host.owner},host.adapters),controller=new AbortController(),controls=new Map();let disposed=false,pending=false;
+ const node=element('section',{'data-subscription-demo':example.id,style:{minWidth:'0'}}),notice=element('p',{role:'status'}),consent=toggle('I consent to this session subscription and its configured repeats.'),checkbox=consent.querySelector('input');
+ const subscribe=button('Subscribe'),publish=button('Publish current source'),repeat=button('Repeat identical revision');
+ function refresh(){if(!disposed)subscribe.disabled=!checkbox.checked||pending||view.snapshot().subscriptions.some(row=>row.id===example.config.id);}
+ function values(){return Object.fromEntries(example.inputs.map(item=>{const control=controls.get(item.id);return [item.id,control.value===''?null:item.type==='boolean'?control.value==='true':control.validity.badInput?'invalid-native-number':control.value];}));}
+ function update(){host.publish(values());notice.textContent='Synthetic source event published; no background monitoring.';}
+ const on=(target,event,fn)=>target.addEventListener(event,fn,{signal:controller.signal});
+ for(const item of example.inputs){
+  const control=item.type==='boolean'?select([{value:'',label:'Unknown'},{value:'true',label:'True'},{value:'false',label:'False'}],{value:String(example.values[item.id]),label:item.label}):input({type:'number',step:0.01,value:example.values[item.id],'aria-label':item.label});
+  controls.set(item.id,control);on(control,item.type==='boolean'?'change':'input',update);node.append(field(item.label,control));
+ }
+ on(checkbox,'change',refresh);on(subscribe,'click',async()=>{if(!checkbox.checked||pending)return;pending=true;refresh();try{await view.subscribe(example.config);notice.textContent='Subscribed after explicit consent and synthetic host authorization.';}catch{notice.textContent='Subscription rejected.';}finally{pending=false;refresh();}});
+ on(publish,'click',update);on(repeat,'click',()=>{host.publish(values(),{revision:host.source.snapshot.revision});notice.textContent='Repeated revision; no duplicate notification request.';});
+ on(view,'click',()=>queueMicrotask(refresh));
+ node.prepend(element('h4',{},example.label),element('p',{},`Synthetic data and responses only. ${example.config.trigger.mode}; initial ${example.config.trigger.initial}; gap ${example.config.trigger.minimumSequenceGap}; max ${example.config.trigger.maxPerEpisode} per episode. Owner/source/destination: session / ${example.id} / synthetic-local.`));
+ node.append(consent,stack([subscribe,publish,repeat],{direction:'row',style:{flexWrap:'wrap'}}),notice,view);refresh();
+ return {node,view,host,dispose(){if(disposed)return;disposed=true;controller.abort();view.dispose();controls.clear();}};
+}
 export function extensionDemo(entry) {
   if(entry.id==='conditional-calculation'){
     const selector=element('select',{'aria-label':'Conditional calculation example'},CONDITIONAL_CALCULATION_EXAMPLES.map(example=>element('option',{value:example.id},example.label)));
     let view=createConditionalCalculation(CONDITIONAL_CALCULATION_EXAMPLES[0].config,{values:CONDITIONAL_CALCULATION_EXAMPLES[0].values});const host=element('div',{},view);
     selector.onchange=()=>{view.dispose();const example=CONDITIONAL_CALCULATION_EXAMPLES.find(example=>example.id===selector.value);view=createConditionalCalculation(example.config,{values:example.values});host.replaceChildren(view);};
-    return {node:stack([text('Fictional estimates. One pure evaluator; controls select explicit Calculate or automatic recalculation.'),selector,host]),dispose:()=>{selector.onchange=null;view.dispose();}};
+    const subscriptionSelector=element('select',{'aria-label':'Subscription example'},CONDITIONAL_SUBSCRIPTION_EXAMPLES.map(example=>element('option',{value:example.id},example.label)));
+    let demo=createConditionalSubscriptionDemo();const subscriptionHost=element('div',{},demo.node);
+    subscriptionSelector.onchange=()=>{demo.dispose();demo=createConditionalSubscriptionDemo(CONDITIONAL_SUBSCRIPTION_EXAMPLES.find(example=>example.id===subscriptionSelector.value));subscriptionHost.replaceChildren(demo.node);};
+    return {node:stack([text('Fictional estimates. One pure evaluator; controls select explicit Calculate or automatic recalculation.'),selector,host,text('Optional session-only condition subscriptions; synthetic local responses, no external delivery.'),subscriptionSelector,subscriptionHost]),dispose:()=>{selector.onchange=subscriptionSelector.onchange=null;demo.dispose();view.dispose();}};
   }
   if(entry.id==='collection-builder'){
     const manager=createCollectionManager(COLLECTION_BUILDER_EXAMPLES.equipment,{collections:Object.entries(COLLECTION_BUILDER_EXAMPLES).map(([id,config])=>({id,name:config.label,config}))});

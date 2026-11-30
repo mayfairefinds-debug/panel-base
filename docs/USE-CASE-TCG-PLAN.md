@@ -65,6 +65,7 @@ All classifications are initial audit hypotheses, not implementation claims. Use
 - Test plain HTML and Shopify fixture; then owner-approved unpublished Shopify theme / isolated Square test site. No production publication. Confirm compatibility with existing store apps, mobile, focus, host CSS and removal.
 
 ### Phase 5 — optional data connectors and subscriptions (UC-13 and advanced sources)
+- UC-13 owner-approved v1 is implemented locally for isolated review under [CONDITIONAL-SUBSCRIPTIONS.md](CONDITIONAL-SUBSCRIPTIONS.md): existing DataChannel and UC-05 with explicit consent, initial/transition/repeat/unknown/source ordering, revision deduplication, bounded session lifecycle and host-owned delivery evidence. No polling service, background monitoring, persistent queue, external delivery or UC-20 continuation. After acceptance, transition to commercial release readiness rather than extending this numbered backlog.
 - Only after actual demand and permission. Inspect core/connectors.js, server/connectors.mjs and current marketplace architecture. Prefer authorized merchant data; verify provider API access, commercial redistribution, caching and licensing. No scraping as a substitute for authorization.
 - Provider credentials stay server-side, explicit scopes, tenant isolation and revocation. Never expose private inventory/cost data in public displays.
 - Alerts are separate opt-in host services with dedupe/unsubscribe, no delivery promises from a display component. No new backend or provider contract without an approved requirement.

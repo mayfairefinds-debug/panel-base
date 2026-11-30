@@ -1,6 +1,7 @@
 import { exerciseNotePointers, exerciseNoteBoardApp } from './note-structure-scenarios.mjs';
 import { exerciseSessionCollections } from './session-collection-scenarios.mjs';
 import { exerciseConditionalCalculations } from './conditional-calculation-scenarios.mjs';
+import { exerciseConditionalSubscriptions } from './conditional-subscription-scenarios.mjs';
 import { exerciseCollectionActions } from './collection-action-scenarios.mjs';
 // Optional development check: installed Chrome + Node's native WebSocket, no packages.
 import { spawn } from 'node:child_process';
@@ -220,6 +221,7 @@ try {
       if(path==='library-checks.html'&&/^PASS/.test(title)){
         try{await exerciseSessionCollections({command,evaluate,delay,width});}catch(error){failures.push(error.stack||error.message);}
         try{await exerciseConditionalCalculations({command,evaluate,delay,width});}catch(error){failures.push(error.stack||error.message);}
+        try{await exerciseConditionalSubscriptions({command,evaluate,delay,width});}catch(error){failures.push(error.stack||error.message);}
         try{await exerciseCollectionActions({command,evaluate,delay,width});}catch(error){failures.push(error.stack||error.message);}
       }
     }

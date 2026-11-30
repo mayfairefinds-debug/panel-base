@@ -1,5 +1,6 @@
 import { createPublicShare } from './components/public-share.js';
-import { createConditionalCalculation } from './components/conditional-calculation.js';
+import { createConditionalCalculation, createConditionalSubscriptions } from './components/conditional-calculation.js';
+import { CONDITIONAL_SUBSCRIPTION_EXAMPLES, createSyntheticSubscriptionHost } from './presets/conditional-subscription-examples.js';
 import { CONDITIONAL_CALCULATION_EXAMPLES } from './presets/conditional-calculation-examples.js';
 import { PUBLIC_SHARE_EXAMPLES } from './presets/public-share-examples.js';
 import { createRelatedRecords } from './components/related-records.js';
@@ -29,6 +30,26 @@ import { CanvasWorkspace } from './components/canvas.js';
 import { SAMPLE } from './library-data.js';
 const fixture = document.querySelector('#test-fixture'), results = [], assert = (condition, message) => { if (!condition) throw new Error(message); }, frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 async function test(name, run) { try { await run(); results.push({ name, passed: true }); } catch (error) { results.push({ name, passed: false, error: error.message }); } finally { fixture.replaceChildren(); } const result = results.at(-1); document.querySelector('#test-results').append(element('li', { style: { color: result.passed ? 'var(--success)' : 'var(--danger)' } }, `${result.passed ? 'PASS' : 'FAIL'} ${name}${result.error ? `: ${result.error}` : ''}`)); }
+await test('Session subscriptions compose native consent controls across three unrelated domains',async()=>{
+ const {createConditionalSubscriptionDemo}=await import('./extension-demos.js');
+ for(const example of CONDITIONAL_SUBSCRIPTION_EXAMPLES){const demo=createConditionalSubscriptionDemo(example);fixture.append(demo.node);try{
+  const subscribe=[...demo.node.querySelectorAll('button')].find(node=>node.textContent==='Subscribe');assert(subscribe.disabled&&demo.view.snapshot().subscriptions.length===0,'Mount implicitly subscribed');subscribe.click();await frame();assert(demo.host.calls.length===0,'No consent dispatched');
+  demo.node.querySelector('input[type=checkbox]').click();subscribe.click();await frame();if(example.id!=='environment')demo.host.publish(example.id==='equipment'?{available:'2',required:'1'}:{reviewed:false});await frame();
+  assert(demo.host.calls.length===1,'Shared source/evaluator did not notify');assert(demo.view.snapshot().subscriptions[0].delivery.status===example.response,'Host outcome coerced');const record=demo.view.querySelector('[data-subscription-id]'),identity=record;
+  demo.host.publish(demo.host.source.snapshot.values,{revision:demo.host.source.snapshot.revision});await frame();assert(demo.host.calls.length===1,'Identical revision repeated delivery');assert(demo.view.querySelector('[data-subscription-id]')===identity,'State update remounted controls');
+  [...record.querySelectorAll('button')].find(node=>node.textContent==='Disable').click();await frame();assert(demo.view.snapshot().subscriptions[0].state==='disabled','Disable failed');
+  [...record.querySelectorAll('button')].find(node=>node.textContent==='Unsubscribe').click();await frame();assert(demo.view.snapshot().subscriptions.length===0,'Unsubscribe retained source attachment');
+ }finally{demo.dispose();}}
+});
+await test('Subscription cancellation retains dispatch uncertainty and late callbacks cannot replace native content',async()=>{
+ const example=CONDITIONAL_SUBSCRIPTION_EXAMPLES[1],host=createSyntheticSubscriptionHost(example);let release;
+ host.adapters.deliver=(request,{onDispatched})=>{onDispatched({requestId:request.requestId,receipt:'synthetic-handoff'});return new Promise(resolve=>release=resolve);};const view=createConditionalSubscriptions({owner:host.owner},host.adapters);fixture.append(view);
+ try{await view.subscribe(example.config);await frame();view.disable(example.id);const cancelled=view.snapshot().subscriptions[0];assert(cancelled.delivery.status==='unknown'&&cancelled.delivery.dispatch==='confirmed','Cancel claimed reversal');view.unsubscribe(example.id);await view.subscribe({...example.config,trigger:{...example.config.trigger,initial:'baseline'}});const node=view.querySelector('[data-subscription-id]');release({});await frame();assert(view.querySelector('[data-subscription-id]')===node&&view.snapshot().subscriptions[0].delivery===null,'Late result modified replacement');view.dispose();assert(!view.childNodes.length,'Disposed view retained content');}finally{view.dispose();}
+});
+await test('Subscription views retain independent receipts and owned toast cleanup',async()=>{
+ const example=CONDITIONAL_SUBSCRIPTION_EXAMPLES[0],left=createSyntheticSubscriptionHost(example),right=createSyntheticSubscriptionHost(example),a=createConditionalSubscriptions({owner:left.owner},left.adapters),b=createConditionalSubscriptions({owner:right.owner},right.adapters);fixture.append(a,b);
+ try{await a.subscribe(example.config);await b.subscribe(example.config);left.publish({available:'2',required:'1'});await frame();assert(a.snapshot().requestCount===1&&b.snapshot().requestCount===0,'Instances leaked source/request state');assert(a.querySelector('[data-ui=toast]'),'Owned feedback missing');a.dispose();assert(!a.childNodes.length&&b.snapshot().subscriptions.length===1,'Feedback disposal altered another instance');}finally{a.dispose();b.dispose();}
+});
 await test('Existing collection-builder extension demo independently selects synthetic actions and disposes their views',async()=>{
  const {extensionDemo}=await import('./extension-demos.js'),demo=extensionDemo({id:'collection-builder'});fixture.append(demo.node);
  try{const managers=demo.node.querySelectorAll('[data-collection-manager]'),views=demo.node.querySelectorAll('[data-collection-action]');assert(managers.length===2&&views.length===3,'Original sessions or synthetic domains missing');const select=managers[1].querySelector('select');select.value='workshops';select.dispatchEvent(new Event('change',{bubbles:true}));assert(views[0].hidden&&views[0].inert&&!views[2].hidden,'Selection forced or rerouted action views');const preview=await views[2].review();assert(preview.rows[0].id==='workshops-1','Wrong configured domain');}finally{demo.dispose();}assert(!demo.node.querySelector('[data-collection-action]')?.childNodes.length,'Disposed action content retained');
