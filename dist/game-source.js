@@ -1,10 +1,11 @@
-import {DataChannel} from './core/data.js';
+import {DataChannel,createScopedContext} from './core/data.js';
 import {newGameProject,editGameProject,gameProjectBackup,gameFrame} from './game-project.js';
 
 // Game-specific host adapter. No generic binding registry, DOM or global context.
 export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={}){
  let project=null,sceneId=null,brushId=null,cellIndex=null,revision=0,blocked=false,disposed=false,frameId='base',selection=null;
  const identity=Object.freeze({});
+ let contextOwner=null,operationBinding=null,contextProjectId=null,contextSignature=null;
  const channel=new DataChannel(),subscriptions=new Set();
  const immutable=value=>{
   if(value&&typeof value==='object'){Object.values(value).forEach(immutable);Object.freeze(value);}
@@ -12,7 +13,15 @@ export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={})
  };
  function publish(message=''){
   if(disposed)return;
-  channel.update({bindingIdentity:identity,sourceId:'game-project',projectId:project?.id??null,revision,
+  if(contextProjectId!==(project?.id??null)){
+   operationBinding?.dispose();contextOwner?.dispose();contextProjectId=project?.id??null;contextSignature=null;
+   contextOwner=project?createScopedContext({sourceId:'game-project',scopeId:project.id}):null;operationBinding=contextOwner?.bind()??null;
+  }
+  const contextState=blocked?'error':project?'ready':'missing',recordId=project&&!blocked?(selection?.id||project.id):null;
+  const signature=JSON.stringify([contextState,recordId,revision]);
+  if(contextOwner&&signature!==contextSignature){contextOwner.publish({recordId,revision:blocked?null:revision,state:contextState,error:blocked?message:''});contextSignature=signature;}
+  const contextTarget=project&&!blocked?operationBinding.capture():null;
+  channel.update({contextTarget,context:operationBinding?.snapshot??null,bindingIdentity:identity,sourceId:'game-project',projectId:project?.id??null,revision,
    frameId,selection:immutable(structuredClone(selection)),project:immutable(structuredClone(project)),sceneId,brushId,cellIndex,blocked,message});
  }
  function adopt(next,reset=false){
@@ -30,12 +39,14 @@ export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={})
  }
  function requireTarget(target){
   if(disposed||!project||target?.bindingIdentity!==identity||target.projectId!==project.id||target.revision!==revision)throw Error('Project target changed; review the current selection');
+  operationBinding.assertCurrent(target.contextTarget);
  }
  function save(next){adopt(repository.save(next));}
  try{adopt(repository.load());publish();}
  catch(error){blocked=true;publish('Saved project could not be read: '+error.message);}
  return Object.freeze({
   get snapshot(){return channel.snapshot;},
+  bindContext(){if(disposed||!contextOwner)throw Error('Open a game project before binding');return contextOwner.bind();},
   subscribe(listener,options){if(disposed)throw Error('Game source disposed');const detach=channel.subscribe(listener,options);const stop=()=>{detach();subscriptions.delete(stop);};subscriptions.add(stop);return stop;},
   list:()=>repository.list(),
   create:name=>perform(()=>{adopt(repository.create(newGameProject(name,makeId())),true);},'Project saved locally.'),
@@ -52,7 +63,7 @@ export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={})
    },'Project saved locally.');
   },
   reload(){if(disposed)return false;try{adopt(repository.load(),true);blocked=false;publish('Saved projects reloaded.');return true;}catch(error){blocked=true;publish(error.message);return false;}},
-  dispose(){disposed=true;for(const stop of subscriptions)stop();},
+  dispose(){disposed=true;for(const stop of subscriptions)stop();operationBinding?.dispose();contextOwner?.dispose();},
   selectRecord(target,id){try{requireTarget(target);if(!project.records.some(r=>r.id===id))return false;selection={kind:'record',id};cellIndex=null;publish();return true;}catch{return false;}},
   selectProject(target){try{requireTarget(target);selection={kind:'project',id:project.id};cellIndex=null;publish();return true;}catch{return false;}},
   selectPlacement(target,id){try{requireTarget(target);if(!project.placements.some(r=>r.id===id))return false;selection={kind:'placement',id};cellIndex=null;publish();return true;}catch{return false;}},

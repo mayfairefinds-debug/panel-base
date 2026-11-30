@@ -2,6 +2,12 @@
 
 Compact current-work routing and handoff. Follow root AGENTS.md and its required reads; architecture, registries and detailed history remain in their canonical files.
 
+## CTX / World Development reconciliation candidate — 2026-11-30
+
+Owner-requested separate branch `integration/world-development-scoped-context` combines WD `a46786a` with CTX `050afadbe93703daa211b85bb0f7d49bc94128ac`. Both development references remain intact. STATUS conflict resolved by retaining both receipts; no runtime conflict. Game source now consumes CTX `createScopedContext` for actual project selection, uses source-issued captures to reject stale/foreign writes (including A/B/A at unchanged content revision), exposes independent disposable consumer bindings and disposes scope lifetimes on project switch. Existing domain payload/operations remain; CTX core/host/workspace bytes are unchanged from its branch. Explicit Review preserves same-project/record drafts while refreshing stale context; it does not silently authorize writes or overwrite authoritative conflicts.
+
+First combined full checks: syntax **444 files**; Node **502 pass / 1 fail / 1 skip** (504 total), sole protected baseline admission failure for 16 root game helper/mount modules. **12/12 native browser scenarios pass**, including combined real-game/synthetic A/B/inventory/finance isolation, source selection, drafts, configuration switching and consumer removal/reopening. Expanded explicit draft-review assertions and actual configuration capture are rerunning; extracted combined package verification is running. No test, guardrail, baseline or catalog ID was weakened/removed. Independent architecture admission and the broader WD limits remain open. No push, promotion, deployment or complete WD acceptance is claimed.
+
 ## WD integrated implementation candidate — 2026-11-30
 
 Owner-authorized continuation assembled independent properties, typed linked definition banks, project notebook, spatial levels/field visualization/extent map, structure placement records, protected generation preview, conditional rule authoring and isolated saved scenarios in the existing configuration. Fixed the pre-existing Base asset boundary that returned 404 for every game module. No new kit capability/registry/entry page or enforcement change. See [actual behavior and remaining acceptance](WORLD-DEVELOPMENT-IMPLEMENTATION.md).
@@ -20,6 +26,12 @@ Owner requests concurrent work from both ends of the binding boundary, with inde
 | WD | feature/workspace-configuration-switch | Game source/repository and independent domain tool mounts, game authoring features | WD-01/02 native acceptance; WD-03 substeps below |
 
 Keep CTX changes out of game-specific source and WD changes out of generic context infrastructure. Both use existing DataChannel and explicit injected sources/operations; agree on concrete adapter shape at integration, not a second context engine. Avoid concurrent edits to app.js and shared browser fixtures where possible; record overlaps. Neither branch assumes the other's implementation is available. Final review compares exact branch diffs, reconciles shared files, checks architecture/reuse evidence and runs combined native isolation and game regression before any merge. No deployment or guardrail changes authorized.
+
+### CTX candidate receipt — 2026-11-30
+
+Owner-run test receipt at b6fcb4f: 13/13 focused, syntax 427 files, full 478 pass / 9 fail / 1 skip. CTX uninstall lifecycle regression addressed by 6725c0f and 36eb1cb, awaiting rerun. Seven packaging failures and one baseline failure concern existing game files; no game or guardrail edits on CTX. Synthetic launch default resolution implemented in b6fcb4f. Native CTX scenarios, exact shared-baseline comparison, independent review and combined WD acceptance remain gates.
+
+CTX-01 inspected DataChannel, descriptors, FeatureHost, Merchant item-context/read-cache/shows source, configuration host and owning contracts. CTX-02 extends existing core/data.js with explicit per-owner scoped selection and per-consumer disposable bindings (e635ca7); no new layer, registry or global context. CTX-03 focused tests authored (587c2d5). CTX-04 optional FeatureHost context injection (cdcb957), hosted isolation/draft/lifecycle tests (30bb24a), existing Features panel synthetic five-panel demonstration (9dd436d, 913c442). No app.js or game-specific source edits. Configuration switches retain explicit bindings; selecting a default for newly launched real tools remains pending. Full regression, native browser, independent review and combined WD acceptance remain open. See FEATURE-CONTRACT.md for interface. Do not merge or deploy based on candidate status.
 
 ## Active priority — World Development configuration (2026-11-30)
 

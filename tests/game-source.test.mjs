@@ -44,3 +44,13 @@ test('invalid selection leaves state unchanged',()=>{
  assert.equal(s.selectBrush(before,'missing'),false);
  assert.equal(s.snapshot,before);
 });
+test('game adapter consumes CTX generations and exposes disposable independent consumer bindings',()=>{
+ const f=fixture(),s=f.source;setup(s);const a=s.bindContext(),b=s.bindContext();
+ const observed=[];a.subscribe(v=>observed.push(v.recordId));s.selectCell(s.snapshot,'room',0);const old=s.snapshot,token=a.capture();
+ assert.equal(a.snapshot.sourceId,'game-project');assert.equal(a.snapshot.scopeId,s.snapshot.projectId);assert.equal(a.snapshot.recordId,'room:base:0');
+ assert.throws(()=>b.assertCurrent(token),/foreign/);s.selectCell(s.snapshot,'room',1);s.selectCell(s.snapshot,'room',0);
+ assert.equal(s.snapshot.revision,old.revision);assert.equal(s.edit(old,{type:'paint',sceneId:'room',index:0,tileId:'grass'}),false);assert.match(s.snapshot.message,/Stale/);
+ assert.deepEqual(s.snapshot.project.scenes[0].cells,[null,null,null,null]);assert.equal(a.isCurrent(token),false);
+ const before=observed.length;a.dispose();s.selectCell(s.snapshot,'room',2);assert.equal(observed.length,before);assert.equal(b.snapshot.recordId,'room:base:2');
+ const active=b.capture();s.create('Another');assert.equal(b.isCurrent(active),false);assert.throws(()=>b.snapshot);assert.equal(s.bindContext().snapshot.scopeId,s.snapshot.projectId);s.dispose();
+});

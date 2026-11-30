@@ -17,7 +17,7 @@ export async function exerciseGameDesigner(page,baseURL,assert){
  assert(await inspector.getByRole('textbox',{name:'Climate',exact:true}).inputValue()==='Wet draft','Selection lost dirty inspector draft');
  await config.selectOption('default');await config.selectOption('game');
  assert(await inspector.getByRole('textbox',{name:'Climate',exact:true}).inputValue()==='Wet draft','Configuration switch lost draft');
- await inspector.getByRole('button',{name:'Apply properties'}).click();
+ await inspector.getByRole('button',{name:'Review draft against current record'}).click();await inspector.getByRole('button',{name:'Apply properties'}).click();assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('panelbase-game-project-v2')).projects[0].scenes[0].overrides[0].climate)==='Wet draft','Reviewed CTX draft did not apply');
  await inspector.evaluate(p=>{if(p.hasAttribute('open'))p.toggle();});await world.evaluate(p=>p.raise());
  await world.getByText('Authoring levels and reusable structures',{exact:true}).click();
  await world.getByRole('textbox',{name:'New level name'}).fill('Detail');await world.getByRole('spinbutton',{name:'Cell size in project units'}).fill('0.25');await world.getByRole('button',{name:'Add authoring level'}).click();
@@ -34,6 +34,7 @@ export async function exerciseGameDesigner(page,baseURL,assert){
  await definitions.getByRole('textbox',{name:'Rule input ID',exact:true}).fill('XP');
  const expression=definitions.locator('[data-game-field="expression"]');await expression.getByRole('combobox',{name:'Expression node'}).first().selectOption('mul');await expression.getByRole('combobox',{name:'Expression node'}).nth(1).selectOption('input');await expression.getByRole('textbox',{name:'Expression input ID'}).fill('XP');await expression.getByRole('combobox',{name:'Expression node'}).nth(2).selectOption('decimal');await expression.getByRole('textbox',{name:'Expression decimal'}).fill('2');await definitions.getByRole('button',{name:'Create definition',exact:true}).click();
  assert(await definitions.getByRole('button',{name:'Quality rule',exact:true}).count()===1,'Conditional rule form did not save');
+ await definitions.getByRole('combobox',{name:'Definition kind'}).selectOption('item');await definitions.getByRole('textbox',{name:'Definition name'}).fill('Retained new item');await world.locator('[data-cell="1"]').evaluate(n=>n.click());await definitions.getByRole('button',{name:'Create definition',exact:true}).click();assert(await definitions.getByRole('textbox',{name:'Definition name'}).inputValue()==='Retained new item','Stale creation lost draft');await definitions.getByRole('button',{name:'Review new definition target'}).click();await definitions.getByRole('button',{name:'Create definition',exact:true}).click();assert(await definitions.getByRole('button',{name:'Retained new item',exact:true}).count()===1,'Reviewed new definition did not save');
  const notebook=page.locator('#game-notebook-panel');await open('game-notebook-panel');await notebook.getByRole('textbox',{name:'Definition name'}).fill('Research');await notebook.getByRole('textbox',{name:'Notebook / research'}).fill('Original design research');await notebook.getByRole('button',{name:'Create definition',exact:true}).click();
  const preview=page.locator('#game-preview-panel');await open('game-preview-panel');const mala=await page.evaluate(()=>JSON.parse(localStorage.getItem('panelbase-game-project-v2')).projects[0].records.find(r=>r.name==='Mala').id);await preview.getByRole('combobox',{name:'Preview recipe'}).selectOption(mala);
  await preview.getByRole('textbox',{name:'Scenario XP',exact:true}).fill('5');
@@ -52,5 +53,27 @@ export async function exerciseGameDesigner(page,baseURL,assert){
   const retained=input.value==='B draft'&&b.snapshot.project.name==='B',foreign=a.edit(b.snapshot,{type:'rename',kind:'project',name:'Wrong'});
   stopA();stopB();a.dispose();b.dispose();one.remove();two.remove();return retained&&!foreign;
  });assert(isolation,'Independent injected contexts leaked identity or drafts');
+ await world.getByRole('combobox',{name:'Scene tool'}).selectOption('select');await world.locator('[data-cell="0"]').evaluate(n=>n.click());await open('game-inspector-panel');await page.screenshot({path:new URL('../.local/browser/game-designer.png',import.meta.url).pathname});
  console.log('PASS game designer: cell inspector/drafts, grid zoom, structured recipe/notebook, isolated preview, full backup/import/reload and independent scopes.');
+}
+
+export async function exerciseScopedGameIntegration(page,baseURL,assert){
+ await page.goto(baseURL+'/');const configuration=page.getByRole('combobox',{name:'Workspace configuration'});await configuration.selectOption('game');
+ await page.getByRole('textbox',{name:'Project name',exact:true}).fill('Real game context');await page.locator('#game-create').click();
+ const before=await page.evaluate(()=>localStorage.getItem('panelbase-game-project-v2'));
+ await configuration.selectOption('features');
+ const features=page.locator('#feature-host');await features.evaluate(p=>p.raise());
+ await features.getByRole('button',{name:'Open synthetic context panels',exact:true}).click();await page.locator('#feature-ctx_finance').waitFor();
+ const viewer=page.locator('#feature-ctx_viewer'),hierarchy=page.locator('#feature-ctx_hierarchy'),inspector=page.locator('#feature-ctx_inspector'),inventory=page.locator('#feature-ctx_inventory'),finance=page.locator('#feature-ctx_finance');
+ for(const [panel,text] of [[inspector,'Project B draft'],[inventory,'Inventory draft'],[finance,'Tax draft']]){await panel.evaluate(p=>p.raise());await panel.getByRole('textbox',{name:'Independent session draft'}).fill(text);}
+ await viewer.evaluate(p=>p.raise());await viewer.getByRole('button',{name:'Select other',exact:true}).click();
+ assert((await hierarchy.locator('output').textContent()).includes('project-a / other'),'Shared CTX viewer and hierarchy did not synchronize');assert((await inspector.locator('output').textContent()).includes('project-b / same'),'Independent project B context was retargeted');assert((await inventory.locator('output').textContent()).includes('inventory / sample / same'),'Inventory context was retargeted');assert((await finance.locator('output').textContent()).includes('finance / sample / same'),'Finance context was retargeted');
+ await configuration.selectOption('game');assert(await page.evaluate(()=>localStorage.getItem('panelbase-game-project-v2'))===before,'Synthetic selection mutated real game records');
+ assert(await inspector.getByRole('textbox',{name:'Independent session draft'}).inputValue()==='Project B draft','Configuration switch lost independent draft');
+ await viewer.locator('.handle').focus();await viewer.locator('.close').click();await configuration.selectOption('features');await features.evaluate(p=>p.raise());
+ await features.getByRole('button',{name:'Remove synthetic context panels',exact:true}).click();assert(await page.locator('[id^="feature-ctx_"]').count()===0,'CTX removal left mounted consumers');
+ await features.getByRole('button',{name:'Open synthetic context panels',exact:true}).click();await page.locator('#feature-ctx_finance').waitFor();assert((await page.locator('#feature-ctx_hierarchy output').textContent()).includes('project-a / other'),'Reopened consumer did not retain source selection');
+ await features.evaluate(p=>p.raise());await features.getByRole('button',{name:'Remove synthetic context panels',exact:true}).click();
+ await configuration.selectOption('game');await page.locator('#game-project-panel').evaluate(p=>p.raise());assert((await page.locator('#game-project-panel').textContent()).includes('Real game context'),'Real project binding was lost');
+ console.log('PASS combined CTX/WD: shared synthetic A, independent B/inventory/finance, real game preservation, drafts, config switching and remove/reopen.');
 }
