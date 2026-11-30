@@ -95,12 +95,19 @@ import('./feature-workspace.js?v=feature-bridge-2').then(({mountFeatureWorkspace
   });
 }).catch(featureLoadError);
 // Optional game tools use the existing workspace and do not block shell startup.
-Promise.all([import('./game-workspace.js'),import('./game-research-panels.js')]).then(([{mountGameWorkspace},{mountGameResearchPanels}])=>{
+import('./game-workspace.js').then(({mountGameWorkspace})=>{
   const game=mountGameWorkspace({projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel')});
-  mountGameResearchPanels({datasetPanel:$('#game-dataset-panel'),flowchartPanel:$('#game-flowchart-panel'),source:game.source});
+  // Optional research tools must not disable an already mounted game workspace.
+  return import('./game-research-panels.js').then(({mountGameResearchPanels})=>{
+    mountGameResearchPanels({datasetPanel:$('#game-dataset-panel'),flowchartPanel:$('#game-flowchart-panel'),source:game.source});
+  }).catch(error=>{
+    console.error('Research tools failed:',error);
+    for(const id of ['game-dataset-panel','game-flowchart-panel'])
+      $('#'+id).replaceChildren(element('p',{role:'alert'},'Research tools unavailable: '+error.message));
+  });
 }).catch(error=>{
   console.error('Game workspace failed:',error);
-  for(const id of ['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-dataset-panel','game-flowchart-panel'])
+  for(const id of ['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel'])
     $('#'+id).replaceChildren(element('p',{role:'alert'},'Game tools unavailable: '+error.message));
 });
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
