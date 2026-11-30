@@ -89,7 +89,7 @@ function featureLoadError(error){
 // Load as a bounded extension after the core workspace has initialized.
 import('./feature-workspace.js?v=feature-bridge-2').then(({mountFeatureWorkspace})=>{
   featureWorkspace=mountFeatureWorkspace({
-    workspace,libraryPanel:$('#feature-library'),capabilityPanel:$('#feature-capabilities'),
+    workspace,configurationSource,libraryPanel:$('#feature-library'),capabilityPanel:$('#feature-capabilities'),
     featuresPanel:$('#feature-host'),
     onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}
   });
@@ -138,14 +138,28 @@ let restoring = true;
 const configurationSelect = $('#workspace-configuration');
 // Host-owned references to existing tools; presentation is not authorization.
 const configurations = new Map([
-  ['default', {tools:[]}],
-  ['library', {tools:['feature-library','feature-capabilities']}],
-  ['features', {tools:['feature-host']}],
+  ['default', {tools:[], sourceId:'base-demo'}],
+  ['library', {tools:['feature-library','feature-capabilities'], sourceId:'kit-catalog'}],
+  ['features', {tools:['feature-host'], sourceId:'local-features'}],
 ]);
 const configurationIds = new Set(configurations.keys());
+const customConfigurations = new Map();
+const configurationName = $('#configuration-name');
+const configurationFeedback = $('#configuration-feedback');
 const configurationToolIds = new Set([...configurations.values()].flatMap(config => config.tools));
 const configurationLayouts = new Map();
 let activeConfiguration = 'default';
+const configurationSource = new DataChannel({id:'default',sourceId:'base-demo'});
+function publishConfigurationContext(){
+  configurationSource.update({id:activeConfiguration,sourceId:configurations.get(activeConfiguration).sourceId});
+}
+function addConfiguration(id,label,sourceId){
+  if(!/^custom-[a-f0-9-]{36}$/.test(id)||configurationIds.has(id)||typeof label!=='string'||!label.trim()||label.length>60||customConfigurations.size>=20||!['base-demo','kit-catalog','local-features'].includes(sourceId))throw new TypeError('Invalid configuration reference');
+  const record={label:label.trim(),sourceId};
+  customConfigurations.set(id,record); configurations.set(id,{tools:[],sourceId});configurationIds.add(id);
+  const option=document.createElement('option');option.value=id;option.textContent=record.label;configurationSelect.append(option);
+}
+configurationSource.subscribe(context=>{$('#configuration-source').textContent=context.sourceId;});
 let customAccent = null;
 let demoPaused = false;
 let demoTimer;
@@ -157,6 +171,7 @@ function snapshot() {
     workspaceRevision: 1,
     configuration: activeConfiguration,
     configurationLayouts: Object.fromEntries(configurationLayouts),
+    customConfigurations: Array.from(customConfigurations,([id,record])=>({id,...record})),
     note: $('#note').value,
     theme: $('#theme').value,
     density: $('#density').value,
@@ -225,10 +240,26 @@ function switchConfiguration(next) {
     return;
   } finally { restoring = false; }
   configurationSelect.value = activeConfiguration;
+  publishConfigurationContext();
   refreshPanelList(); refreshLaunchers(); save();
   $('#announcement').textContent = 'Configuration: ' + configurationSelect.selectedOptions[0].textContent;
 }
 configurationSelect.addEventListener('change', () => switchConfiguration(configurationSelect.value));
+$('#configuration-create').addEventListener('click',()=>{
+  if(restoring)return;
+  try{
+    const layout=workspaceController.snapshot(),id='custom-'+crypto.randomUUID();
+    addConfiguration(id,configurationName.value,configurations.get(activeConfiguration).sourceId);
+    configurationLayouts.set(id,layout);switchConfiguration(id);
+    configurationName.value='';configurationFeedback.textContent='Configuration created from your current arrangement.';
+  }catch(error){configurationFeedback.textContent=error.message;}
+});
+$('#configuration-rename').addEventListener('click',()=>{
+  const record=customConfigurations.get(activeConfiguration),label=configurationName.value.trim();
+  if(!record||!label||label.length>60){configurationFeedback.textContent='Select a custom configuration and enter a name.';return;}
+  record.label=label;configurationSelect.selectedOptions[0].textContent=label;
+  configurationName.value='';save();configurationFeedback.textContent='Configuration renamed.';
+});
 
 function refreshLaunchers() {
   for (const button of workspace.querySelectorAll('[aria-controls][data-open]')) {
@@ -431,6 +462,9 @@ const stored = repository.read();
 try {
   const saved = stored.value;
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    for(const record of Array.isArray(saved.customConfigurations)?saved.customConfigurations.slice(0,20):[]){
+      try{addConfiguration(record.id,record.label,record.sourceId);}catch{configurationFeedback.textContent='An invalid saved configuration was skipped.';}
+    }
     if (configurationIds.has(saved.configuration)) activeConfiguration = saved.configuration;
     for (const id of configurationIds) {
       if (id === activeConfiguration || !saved.configurationLayouts?.[id]) continue;
@@ -478,6 +512,7 @@ try {
   }
 } finally {
   restoring = false;
+  publishConfigurationContext();
   applySettings(); updatePauseButton(); workspaceController.layout(); refreshPanelList(); refreshLaunchers(); startTimers();
   setNoteSummary($('#notes'), $('#note'));
   for (const panel of panels().filter(panel => panel.dataset.custom === 'true')) setNoteSummary(panel, panel.querySelector('textarea'));
