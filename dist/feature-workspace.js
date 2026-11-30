@@ -266,6 +266,6 @@ export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,fe
   if(disposed)return;disposed=true;contextLife.abort();
   demo?.dispose?.();
   for(const overlay of tooltips)overlay.dispose();
-  host.dispose();for(const source of sources.values())source.context.dispose();root.remove();capabilityRoot.remove();featureRoot.remove();
+  host.dispose();uninstall();uninstallFixture();for(const source of sources.values())source.context.dispose();root.remove();capabilityRoot.remove();featureRoot.remove();
  }};
 }
