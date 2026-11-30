@@ -251,6 +251,7 @@ $('#configuration-create').addEventListener('click',()=>{
     const layout=workspaceController.snapshot(),id='custom-'+crypto.randomUUID();
     addConfiguration(id,configurationName.value,configurations.get(activeConfiguration).sourceId);
     configurationLayouts.set(id,layout);switchConfiguration(id);
+    if(activeConfiguration!==id){configurationLayouts.delete(id);customConfigurations.delete(id);configurations.delete(id);configurationIds.delete(id);[...configurationSelect.options].find(option=>option.value===id)?.remove();throw Error('Configuration could not be applied.');}
     configurationName.value='';configurationFeedback.textContent='Configuration created from your current arrangement.';
   }catch(error){configurationFeedback.textContent=error.message;}
 });
