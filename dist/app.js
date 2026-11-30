@@ -223,11 +223,13 @@ function switchConfiguration(next) {
     // First visit uses current geometry with explicit existing tool references.
     // Subsequent visits restore user presentation choices, not a forced preset.
     const tools = new Set(configurations.get(next).tools);
-    const target = panelLayout(configurationLayouts.get(next) || {
-      ...previous, panels: previous.panels.map(panel => configurationToolIds.has(panel.id)
-        ? {...panel, hidden:!tools.has(panel.id), ...(tools.has(panel.id) ? {minimized:false, open:true} : {})}
-        : panel)
-    });
+    const savedLayout = configurationLayouts.get(next);
+    const defaultsForTools = previous.panels.filter(panel => configurationToolIds.has(panel.id))
+      .map(panel => ({...panel, hidden:!tools.has(panel.id), ...(tools.has(panel.id) ? {minimized:false, open:true} : {})}));
+    // Older snapshots predate some tools. Supply defaults only for absent tool IDs.
+    const target = panelLayout(savedLayout ? {
+      ...savedLayout, panels:[...savedLayout.panels,...defaultsForTools.filter(panel=>!savedLayout.panels.some(saved=>saved.id===panel.id))]
+    } : {...previous, panels:previous.panels.map(panel=>defaultsForTools.find(tool=>tool.id===panel.id)||panel)});
     // The preview is a global opt-in, not a configuration-owned permission.
     for (const panel of target.panels) if (panel.id === 'monetization-panel' && !$('#monetization-preview').checked) panel.hidden = true;
     applying = true;
