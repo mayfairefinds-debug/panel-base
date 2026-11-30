@@ -94,6 +94,47 @@ export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,fe
    sources.set(key,{context,selectRecord,read:recordId=>records.get(recordId)?.text});
   }
  }
+ // Existing configuration references select a default only at explicit launch.
+ // These are synthetic adapters, not replacements for the real source owners.
+ const defaultSources=new Map([
+  ['base-demo',['demo','base-demo']],
+  ['kit-catalog',['demo','kit-catalog']],
+  ['local-features',['demo','local-features']],
+  ['game-project',['game','project-a']]
+ ]);
+ for(const [sourceId,scopeId] of defaultSources.values()){
+  const key=sourceId+'/'+scopeId;
+  if(sources.has(key))continue;
+  const context=createScopedContext({sourceId,scopeId});
+  const records=new Map([['same','Sample '+key],['other','Other '+key]]);
+  const selectRecord=recordId=>{
+   if(!records.has(recordId))throw Error('Record unavailable');
+   context.publish({recordId,revision:1});
+  };
+  selectRecord('same');
+  sources.set(key,{context,selectRecord,read:recordId=>records.get(recordId)});
+ }
+ let defaultCount=0;
+ const defaultIds=new Set();
+ const launchDefault=button('Open current configuration sample',{onClick:async()=>{
+  if(disposed)return;
+  try{
+   const configuration=configurationSource?.snapshot;
+   const pair=defaultSources.get(configuration?.sourceId);
+   if(!pair)throw Error('No synthetic adapter for the selected configuration');
+   const sourceKey=pair.join('/');
+   const source=sources.get(sourceKey);
+   const id='ctx_default_'+(++defaultCount);
+   await host.mount('example.scoped-record',{id,settings:{title:'Configuration sample: '+configuration.id,sourceKey},context:source.context});
+   defaultIds.add(id);
+   say('Opened '+sourceKey+'; existing panels retain their own bindings.');
+   onPanelsChanged();
+  }catch(error){say('Unable to open configuration sample: '+error.message);}
+ }});
+ const removeDefaults=button('Remove configuration samples',{onClick:()=>{
+  for(const id of defaultIds)host.unmount(id);
+  defaultIds.clear();onPanelsChanged();
+ }});
  const uninstallFixture=host.install({
   id:'example.scoped-record',version:'1.0.0',title:'Scoped record example',entry:'./feature-workspace.js',
   permissions:[],view:{preferred:'floating',minimumWidth:310,minimumHeight:210},operations:[{id:'read_selection',title:'Read selection',description:'Read synthetic selected record',effect:'read',inputSchema:{type:'object',properties:{},additionalProperties:false},outputSchema:{type:'object',properties:{recordId:{type:'string'}},required:['recordId'],additionalProperties:false}}]
@@ -169,7 +210,7 @@ export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,fe
  const featureSection=element('section',{className:'feature-workspace-installed'},[
   element('h3',{},'Hosted features'),
   element('p',{},'Install trusted feature implementations into this workspace. Their actions use the shared capability registry.'),
-  featureActions,fixtureMount,fixtureRemove,feedback
+  featureActions,fixtureMount,fixtureRemove,launchDefault,removeDefaults,feedback
  ]);
  const previewTitle=element('h3',{},'Select an atom');
  const source=element('small');
@@ -225,6 +266,6 @@ export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,fe
   if(disposed)return;disposed=true;contextLife.abort();
   demo?.dispose?.();
   for(const overlay of tooltips)overlay.dispose();
-  host.dispose();uninstall();uninstallFixture();for(const source of sources.values())source.context.dispose();root.remove();capabilityRoot.remove();featureRoot.remove();
+  host.dispose();for(const source of sources.values())source.context.dispose();root.remove();capabilityRoot.remove();featureRoot.remove();
  }};
 }
