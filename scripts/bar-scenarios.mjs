@@ -133,7 +133,18 @@ export async function exercisePanelBars(page, baseURL) {
   await page.locator('#game-add-scene').click();
   await page.locator('#game-scene-panel [data-cell="0"]').click();
   assert(await page.locator('#game-scene-panel [data-cell="0"]').getAttribute('aria-label')==='Cell 1, 1: Grass','Game paint failed');
+  const hierarchy=page.locator('#game-hierarchy-panel');
+  assert(await hierarchy.getAttribute('hidden')===null,'Hierarchy not enabled');
+  const beforeHierarchy=await page.evaluate(()=>localStorage.getItem('panelbase-game-project-v2'));
+  const cell=hierarchy.getByRole('button',{name:'Cell 2, 1',exact:true});
+  await cell.evaluate(node=>node.click());
+  assert(await page.locator('#game-scene-panel [data-cell="1"]').getAttribute('aria-pressed')==='true','Hierarchy selection did not reach scene');
+  assert(await page.evaluate(()=>localStorage.getItem('panelbase-game-project-v2'))===beforeHierarchy,'Hierarchy selection wrote project data');
+  await page.locator('#game-scene-panel').getByRole('combobox',{name:'Scene tool'}).selectOption('select');
+  await page.locator('#game-scene-panel [data-cell="2"]').evaluate(node=>node.click());
+  assert(await hierarchy.getByRole('button',{name:'Cell 1, 2',exact:true}).getAttribute('aria-pressed')==='true','Scene selection did not reach hierarchy');
   await configuration.selectOption('default');
+  assert(await hierarchy.getAttribute('hidden')!==null,'Hierarchy leaked into default configuration');
   assert(await page.locator('#game-scene-panel').getAttribute('hidden')!==null,'Game tool leaked into default configuration');
   await configuration.selectOption('game');
   assert(await page.locator('#game-scene-panel [data-cell="0"]').getAttribute('aria-label')==='Cell 1, 1: Grass','Switch lost game record');

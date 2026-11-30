@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGameSource} from '../dist/game-source.js';
+import {gameProjectRepository} from '../dist/game-project.js';
+function fixture(){const data=new Map();let fail=false,n=0,writes=0;const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('quota');writes++;data.set(k,v);}};const source=createGameSource(gameProjectRepository(storage),{makeId:()=>String(++n)});return {source,data,fail:()=>{fail=true;},writes:()=>writes};}
+function setup(s){assert.equal(s.create('World'),true);assert.equal(s.edit(s.snapshot,{type:'tile',id:'grass',name:'Grass',walkable:true}),true);assert.equal(s.edit(s.snapshot,{type:'scene',id:'room',name:'Room',width:2,height:2}),true);}
+test('shared subscribers see selection without writing records',()=>{
+ const f=fixture(),s=f.source;setup(s);let a,b;
+ const stopA=s.subscribe(v=>a=v),stopB=s.subscribe(v=>b=v);
+ const before=f.writes();
+ assert.equal(s.selectCell(s.snapshot,'room',2),true);
+ assert.equal(a.cellIndex,2);assert.equal(b,a);assert.equal(f.writes(),before);
+ stopA();s.selectCell(s.snapshot,'room',1);assert.equal(a.cellIndex,2);assert.equal(b.cellIndex,1);stopB();
+});
+test('source snapshots immutable; stale edits and cross-project targets rejected',()=>{
+ const f=fixture(),s=f.source;setup(s);const old=s.snapshot;
+ assert.throws(()=>{old.project.tiles[0].name='Wrong';},TypeError);
+ assert.equal(s.edit(old,{type:'paint',sceneId:'room',index:0,tileId:'grass'}),true);
+ assert.equal(s.edit(old,{type:'paint',sceneId:'room',index:1,tileId:'grass'}),false);
+ assert.equal(s.create('Other'),true);
+ assert.equal(s.edit(old,{type:'tile',id:'bad',name:'Wrong',walkable:true}),false);
+ assert.equal(s.snapshot.project.tiles.length,0);
+ assert.equal(s.open(old.projectId),true);
+ assert.deepEqual(s.snapshot.project.scenes[0].cells,['grass',null,null,null]);
+});
+test('independent sources and selection never leak',()=>{
+ const a=fixture(),b=fixture();setup(a.source);setup(b.source);
+ assert.equal(a.source.edit(b.source.snapshot,{type:'paint',sceneId:'room',index:0,tileId:'grass'}),false);
+ a.source.selectCell(a.source.snapshot,'room',3);
+ assert.equal(b.source.snapshot.cellIndex,null);
+ a.source.edit(a.source.snapshot,{type:'paint',sceneId:'room',index:3,tileId:'grass'});
+ assert.deepEqual(b.source.snapshot.project.scenes[0].cells,[null,null,null,null]);
+});
+test('failed write leaves prior record and revision intact',()=>{
+ const f=fixture(),s=f.source;setup(s);const before=s.snapshot;f.fail();
+ assert.equal(s.edit(before,{type:'paint',sceneId:'room',index:0,tileId:'grass'}),false);
+ assert.equal(s.snapshot.revision,before.revision);assert.deepEqual(s.snapshot.project,before.project);
+ assert.match(s.snapshot.message,/quota/);
+});
+test('invalid selection leaves state unchanged',()=>{
+ const s=fixture().source;setup(s);const before=s.snapshot;
+ assert.equal(s.selectCell(before,'room',4),false);
+ assert.equal(s.selectScene(before,'missing'),false);
+ assert.equal(s.selectBrush(before,'missing'),false);
+ assert.equal(s.snapshot,before);
+});

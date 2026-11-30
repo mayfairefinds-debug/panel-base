@@ -16,6 +16,25 @@ export function validateGameProject(input) {
     if(!s||!id(s.id)||scenes.has(s.id)||!label(s.name)||!Number.isInteger(s.width)||!Number.isInteger(s.height)||s.width<1||s.height<1||s.width>64||s.height>64||!Array.isArray(s.cells)||s.cells.length!==s.width*s.height||Array.from(s.cells).some(t=>t!==null&&!tiles.has(t)))throw Error('Invalid scene or missing tile reference');
     scenes.add(s.id);
   }
+  // Additive domain records; older saved projects remain readable.
+  const kinds=['region','structure','layer','asset','note','entity','creature','item','skill','specialization','action','effect','recipe','rule','scenario','permission'];
+  if(p.records===undefined)p.records=[];
+  if(!Array.isArray(p.records)||p.records.length>4000)throw Error('Invalid definition bank');
+  const records=new Set();
+  for(const r of p.records){
+    if(!r||!id(r.id)||records.has(r.id)||!kinds.includes(r.kind)||!label(r.name)||typeof r.description!=='string'||r.description.length>20000||!Array.isArray(r.references)||!r.properties||typeof r.properties!=='object'||Array.isArray(r.properties))throw Error('Invalid definition');
+    records.add(r.id);
+    if(JSON.stringify(r.properties).length>20000)throw Error('Definition properties too large');
+  }
+  for(const r of p.records)if(r.references.some(ref=>!records.has(ref)))throw Error('Missing definition reference');
+  for(const s of p.scenes){
+    if(s.parentId!==undefined&&s.parentId!==null&&!p.records.some(r=>r.id===s.parentId&&['region','structure'].includes(r.kind)))throw Error('Unknown spatial parent');
+    if(s.overrides===undefined)s.overrides={};
+    if(!s.overrides||typeof s.overrides!=='object'||Array.isArray(s.overrides))throw Error('Invalid cell overrides');
+    for(const [key,v] of Object.entries(s.overrides)){
+      if(!/^\d+$/.test(key)||Number(key)>=s.cells.length||!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(k=>!['walkable','height','terrain','climate','protected'].includes(k))||('walkable' in v&&typeof v.walkable!=='boolean')||('protected' in v&&typeof v.protected!=='boolean')||('height' in v&&!Number.isFinite(v.height))||['terrain','climate'].some(k=>k in v&&typeof v[k]!=='string'))throw Error('Invalid cell properties');
+    }
+  }
   return p;
 }
 export function editGameProject(project, operation) {
@@ -29,6 +48,20 @@ export function editGameProject(project, operation) {
     const s=p.scenes.find(s=>s.id===operation.sceneId);
     if(!s||!Number.isInteger(operation.index)||operation.index<0||operation.index>=s.cells.length)throw Error('Unknown scene cell');
     s.cells[operation.index]=operation.tileId;
+  } else if(operation.type==='cell-properties'){
+    const s=p.scenes.find(s=>s.id===operation.sceneId);
+    if(!s||!Number.isInteger(operation.index)||operation.index<0||operation.index>=s.cells.length)throw Error('Unknown scene cell');
+    s.overrides[operation.index]=structuredClone(operation.properties);
+  } else if(operation.type==='rename'){
+    const target=operation.kind==='project'?p:operation.kind==='scene'?p.scenes.find(s=>s.id===operation.id):operation.kind==='tile'?p.tiles.find(t=>t.id===operation.id):null;
+    if(!target)throw Error('Unknown record');target.name=operation.name;
+  } else if(operation.type==='record'){
+    const record=structuredClone(operation.record);
+    const i=p.records.findIndex(r=>r.id===record.id);
+    if(i<0)p.records.push(record);else p.records[i]=record;
+  } else if(operation.type==='placement'){
+    const s=p.scenes.find(s=>s.id===operation.sceneId);
+    if(!s)throw Error('Unknown scene');s.parentId=operation.parentId;
   } else if(operation.type==='permission'){
     const t=p.tiles.find(t=>t.id===operation.id);
     if(!t)throw Error('Unknown tile');
