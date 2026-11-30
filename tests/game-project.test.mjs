@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGameProject,editGameProject,gameProjectRepository,validateGameProject} from '../dist/game-project.js';
+import {newGameProject,editGameProject,gameProjectRepository,validateGameProject,gameProjectBackup,readGameProjectBackup} from '../dist/game-project.js';
 const make=()=>newGameProject('World','world');
 const tile={type:'tile',id:'grass',name:'Grass',walkable:true};
 const scene={type:'scene',id:'room',name:'Room',width:2,height:2};
@@ -34,4 +34,35 @@ test('repository reload and failed save preserve last valid record',()=>{
 test('unknown tile references are rejected on load',()=>{
  const p=editGameProject(make(),scene);p.scenes[0].cells[0]='missing';
  assert.throws(()=>validateGameProject(p));
+});
+
+test('legacy project migrates on explicit save, named projects remain isolated',()=>{
+ const data=new Map([['panelbase-game-project-v1',JSON.stringify(make())]]);
+ const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const repo=gameProjectRepository(storage);
+ assert.equal(repo.load().id,'world');
+ assert.equal(data.has('panelbase-game-project-v2'),false);
+ const other=newGameProject('Other','other');repo.save(other);
+ assert.deepEqual(repo.list().map(p=>p.id),['world','other']);
+ assert.equal(repo.open('world').id,'world');
+ assert.equal(gameProjectRepository(storage).load().id,'world');
+ assert.equal(JSON.parse(data.get('panelbase-game-project-v1')).id,'world');
+});
+test('backup round trip, duplicate import and corrupt backup never overwrite',()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const repo=gameProjectRepository(storage),p=editGameProject(editGameProject(make(),tile),scene);
+ const text=gameProjectBackup(p);
+ assert.deepEqual(readGameProjectBackup(text),p);
+ repo.importBackup(text);
+ const before=[...data];
+ assert.throws(()=>repo.importBackup(text),/already exists/);
+ assert.throws(()=>repo.importBackup('{'));
+ assert.deepEqual([...data],before);
+});
+test('observed stale project library cannot overwrite newer save',()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const a=gameProjectRepository(storage),b=gameProjectRepository(storage);
+ a.load();b.load();a.save(make());
+ assert.throws(()=>b.save(newGameProject('Other','other')),/changed/);
+ assert.equal(a.load().id,'world');
 });
