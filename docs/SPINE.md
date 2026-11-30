@@ -2,6 +2,16 @@
 
 Compact current-work routing and handoff. Follow root AGENTS.md and its required reads; architecture, registries and detailed history remain in their canonical files.
 
+## Active continuation — named configuration switch (2026-11-29)
+
+- Owner requested the existing configuration standard and a simple bar selector, not a replacement architecture. Candidate branch `feature/workspace-configuration-switch` starts at accepted consolidated commit `cddc957b2498fb5888f2e9cfc5b3d24e8ce39808`.
+- Current plan and source routing: [COMPOSABLE-WORKSPACE-DIRECTION.md — named configuration selection](COMPOSABLE-WORKSPACE-DIRECTION.md#named-configuration-selection--owner-direction-2026-11-29). CFG-01–05 are work labels, not new capabilities.
+- Inspected existing `dist/feature-workspace.js`, `dist/app.js`, `dist/index.html`, `dist/components/workspace.js`, `dist/core/panel-settings.js`, `dist/platform/panel-settings.js` and relevant contracts/tests. Existing workspace scope repository and geometry application support the first proof without a new runtime. Main Base currently has separate settings and existing movable bars; do not replace them wholesale.
+- CFG-01 candidate: added an A/B/A scoped geometry regression to `tests/panel-settings.test.mjs` at `60faa1334eb291f93eac0edd9ec7ed7622fd114a`. This uses an injected fake workspace, not a native browser/content lifecycle proof. No runtime source changed. Tests authored, not executed in this connector session.
+- Next: run `node --test tests/panel-settings.test.mjs` on exact branch HEAD in a clean worktree, then inspect existing Base save/restore paths and implement the smallest bar selector proof under CFG-02. Do not claim completion before native browser switching and independent saved state are exercised. Preserve the previous single-workspace behavior. Material dirty-draft, inactive lifecycle and durable configuration choices remain explicit decisions.
+- Pokémon team planning is the practical composition proof in CFG-05; no new game-specific runtime or provider integration authorized. World notebook recovery remains separate. UC-20 and commercial acceptance remain unchanged and independent.
+- This is an additive remote candidate handoff, not a replacement for private/local SPINE or STATUS. The historical next-task section below belongs to the older checkpoint; use this active section for this isolated branch only. No merge, deployment, publication, spending or provider action.
+
 ## Reviewed development checkpoint — 2026-11-28
 
 - Branch: `checkpoint/panel-base-2026-11-28`, based on parent `8c8d059a14130cac7b10c480ba934f679adc3653`. Use the branch's Git commit as the checkpoint SHA; this document cannot embed its own commit hash.
