@@ -10,10 +10,12 @@ Owner explicitly requests implementation of the game editor inside the existing 
 |---|---|---|
 | WD-01 | Existing selector opens game project, tile bank and scene editor; actual shared project operations; switch away/back and reload retain records; invalid writes rejected | Implemented candidate; browser and regression execution pending |
 | WD-02 | Project import/export and validated backup round trip; safe recovery and named projects | Pending |
-| WD-03 | Scene/world hierarchy, reusable structures and explicit placement relationships; room-first or world-first | Pending |
-| WD-04 | Spatial layers, per-cell permissions, differing grid densities, chunk/extent access, terrain and climate authoring | Pending; topology and generation algorithms unresolved |
-| WD-05 | Linked notebook, asset and definition banks, entities/items/creatures, rules/actions, skills/crafting and progression design | Pending; preserve source decisions and explorations |
-| WD-06 | Isolated preview and validation, player creation scope and runtime handoff | Pending; no engine choice assumed |
+| WD-03 | Persistent world viewer, real hierarchy tree and independent granular inspector follow one selected record/cell; reusable structures and explicit placements; room-first or world-first | Pending |
+| WD-04 | Zoom selects active authoring grid level without data loss; spatial layers, per-cell permissions, chunk/extent access, terrain and climate authoring | Pending; topology and generation algorithms unresolved |
+| WD-05 | Linked notebook and definition banks; entities/items/creatures, common XP skills, specialization grants/restrictions, companion rules and mala assembly/inventory/quality design | Pending; preserve source decisions and explorations |
+| WD-06 | Isolated preview, solo viability, parallel activity and novice crafting scenarios, player creation scope and runtime handoff | Pending; no engine choice assumed |
+
+Read the [chat addendum implementation crosswalk](WORLD-DEVELOPMENT-CHAT-ADDENDUM.md#panel-base-reuse-and-acceptance-crosswalk) before each WD slice; it routes existing contracts and candidate reuse without granting new capability approval. WD-03 shared selection is a real binding proof for CFG-03, not a reason to build new configuration infrastructure. WD-02 may deliver bounded backup first; extend its round-trip gate as each new record type is added.
 
 Implement smallest usable end-to-end slices using existing panels, atoms, source bindings and project-owned records. No extra workspace engine, registry or entry point. Existing local single-project schema is a bounded first slice, not world storage. Do not mark a slice verified without actual relevant checks; CFG-03/04 remain partially open independently. Commercial outreach remains an independent owner priority.
 
