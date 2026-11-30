@@ -8,7 +8,7 @@ Owner explicitly requests implementation of the game editor inside the existing 
 
 | Work slice | Acceptance | State |
 |---|---|---|
-| WD-01 | Existing selector opens game project, tile bank and scene editor; actual shared project operations; switch away/back and reload retain records; invalid writes rejected | Active: game-project.js exists but is not mounted |
+| WD-01 | Existing selector opens game project, tile bank and scene editor; actual shared project operations; switch away/back and reload retain records; invalid writes rejected | Implemented candidate; browser and regression execution pending |
 | WD-02 | Project import/export and validated backup round trip; safe recovery and named projects | Pending |
 | WD-03 | Scene/world hierarchy, reusable structures and explicit placement relationships; room-first or world-first | Pending |
 | WD-04 | Spatial layers, per-cell permissions, differing grid densities, chunk/extent access, terrain and climate authoring | Pending; topology and generation algorithms unresolved |
@@ -16,6 +16,8 @@ Owner explicitly requests implementation of the game editor inside the existing 
 | WD-06 | Isolated preview and validation, player creation scope and runtime handoff | Pending; no engine choice assumed |
 
 Implement smallest usable end-to-end slices using existing panels, atoms, source bindings and project-owned records. No extra workspace engine, registry or entry point. Existing local single-project schema is a bounded first slice, not world storage. Do not mark a slice verified without actual relevant checks; CFG-03/04 remain partially open independently. Commercial outreach remains an independent owner priority.
+
+WD-01 source receipt: game-workspace.js composition, app.js and index.html integration (2f18baf, a122394, 74f5f01); missing tool defaults for legacy layouts (81c6a19); domain tests and browser scenario (a598557, e4a89ac). Local single project, named tile definitions, scene creation, cell paint/erase and tile-wide permission editing. No artwork, world hierarchy, per-cell permission, multi-project recovery or engine. No full checkout available (GitHub DNS failure in execution container); tests authored, not executed. Next gate: run focused Node test, syntax and native panel-bars scenario; fix observed failures before accepting WD-01, then WD-02.
 
 ## Active continuation — named configuration switch (2026-11-29)
 
