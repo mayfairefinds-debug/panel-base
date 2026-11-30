@@ -2,6 +2,23 @@
 
 Compact current-work routing and handoff. Follow root AGENTS.md and its required reads; architecture, registries and detailed history remain in their canonical files.
 
+## Queued — panel/tool add standard, Flowchart and Dataset Explorer (2026-11-30)
+
+Owner requested documentation now; implementation when ready. Read [Panel-tool development](PANEL-TOOL-DEVELOPMENT.md), [Flowchart](FLOWCHART-TOOL.md) and [Dataset Explorer](DATASET-EXPLORER-TOOL.md). These are independent reusable tools, not a configuration or new architecture. Existing panel housing/group/context and capability contracts govern. Pools and executable operations are requirements to investigate, not pre-approved new systems.
+
+| Slice | Next gate | State |
+|---|---|---|
+| PT-01 | Standard documents and retrospective against existing tools | Documentation candidate |
+| PT-02/03 | Exact capability/source/caller/test audit; compose/extend/new classification and independent review | Pending owner continuation |
+| FC-01 | Independently usable descriptive Flowchart | Queued |
+| DE-01 | Independently usable conventional Dataset Explorer | Queued |
+| FC-02 / DE-02 | Explicit source/collection references and reusable results across independent panels | Queued |
+| FC-03 / DE-03 | Bounded admitted execution and deterministic analysis | Queued |
+| FC-04 / DE-04 | Negative analysis and counterexamples; advanced behavior only after review | Queued |
+| PT-05/06 | Native verification, unrelated-domain reuse and owning documentation/status receipts | Queued |
+
+Documentation branch starts from shared CTX/WD checkpoint; reconcile this additive section with the latest complete spine before integration. Do not overwrite newer receipts, alter active branches, deploy or implement until resumed. No tests executed for this documentation-only change.
+
 ## Parallel active tracks — scoped context and World Development (2026-11-30)
 
 Owner requests concurrent work from both ends of the binding boundary, with independent review and combined acceptance before merge. Shared behavioral contract: [Concurrent context bindings](COMPOSABLE-WORKSPACE-DIRECTION.md#concurrent-context-bindings--owner-direction-2026-11-30). Conceptual L0 context / L0.5 configuration do not change the seven implementation layers. A configuration supplies defaults; explicit independent panel bindings may coexist. Focus or selection in an unrelated context must not retarget game tools or authorize writes.
