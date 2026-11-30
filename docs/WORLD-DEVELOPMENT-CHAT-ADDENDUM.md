@@ -55,3 +55,10 @@ This is a use-case routing aid, not a parallel architecture document, registry o
 
 ### Decisions explicitly not made here
 World shape/projection and scale thresholds; storage backend or multiplayer; simulation engine and combat timing; final skill curve, specialization slot counts, healing policy, crafting odds, loss amounts, item quality tiers and inventory capacity; final panel arrangement. These stay editable design data or open decisions, not implicit requirements.
+
+
+## Independent tool delivery and concurrent contexts (owner direction 2026-11-30)
+
+Inherit [concurrent context bindings](COMPOSABLE-WORKSPACE-DIRECTION.md#concurrent-context-bindings--owner-direction-2026-11-30). Game Developer supplies the default game binding, not an exclusive application mode. Independent tools may remain bound to another project or unrelated source in the same workspace. Do not infer scope from panel focus, placement, selected configuration or domain label. A linked tool follows its supplied shared selection; an independently bound tool retains its own context. Opening a tool must not mutate or redirect other bindings.
+
+Develop each panel's content as an independent mount against an injected source and explicit operations; the composition only arranges tools. Project manager, hierarchy, property inspector, world viewer and definition bank are separate acceptance stages WD-03A–G in SPINE. Existing game-project data and WD-01/02 operations remain intact. Game-owned observable source adapter may use existing DataChannel, without owning generic binding infrastructure or introducing a global context singleton. Shared generic context work proceeds separately on feature/scoped-panel-context; reconcile adapter details and overlapping host changes at integration, after independent reviews of both branches. No new generic capability assumed approved. The original spatial, gameplay and crafting requirements remain unchanged.
