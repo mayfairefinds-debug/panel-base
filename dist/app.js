@@ -185,7 +185,8 @@ function switchConfiguration(next) {
   if (!configurationIds.has(next) || next === activeConfiguration || restoring) {
     configurationSelect.value = activeConfiguration; return;
   }
-  let previous;
+  let previous, applying = false;
+  restoring = true;
   try {
     previous = workspaceController.snapshot();
     // First visit starts from the existing arrangement, with the Library tool visible.
@@ -195,17 +196,21 @@ function switchConfiguration(next) {
     });
     // The preview is a global opt-in, not a configuration-owned permission.
     for (const panel of target.panels) if (panel.id === 'monetization-panel' && !$('#monetization-preview').checked) panel.hidden = true;
-    restoring = true;
+    applying = true;
     workspaceController.applyLayout(target);
     configurationLayouts.set(activeConfiguration, previous);
     configurationLayouts.delete(next);
     activeConfiguration = next;
   } catch (error) {
-    if (previous) try { workspaceController.applyLayout(previous); } catch (rollbackError) {
+    let rollbackFailed = false;
+    if (applying && previous) try { workspaceController.applyLayout(previous); } catch (rollbackError) {
+      rollbackFailed = true;
       console.error('Configuration layout rollback failed:', rollbackError);
     }
     console.error('Configuration switch failed:', error);
-    $('#announcement').textContent = 'Unable to switch configuration. Previous selection retained.';
+    $('#announcement').textContent = rollbackFailed
+      ? 'Unable to restore the previous layout. Reload before editing the arrangement.'
+      : 'Unable to switch configuration. Previous selection retained.';
     configurationSelect.value = activeConfiguration;
     return;
   } finally { restoring = false; }
