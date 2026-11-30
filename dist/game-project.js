@@ -9,11 +9,11 @@ export function validateGameProject(input) {
   if(!p||p.version!==1||!id(p.id)||!label(p.name)||!Array.isArray(p.tiles)||!Array.isArray(p.scenes)||p.tiles.length>1000||p.scenes.length>1000)throw Error('Invalid game project');
   const tiles=new Set(),scenes=new Set();
   for(const t of p.tiles){
-    if(!id(t.id)||tiles.has(t.id)||!label(t.name)||typeof t.walkable!=='boolean')throw Error('Invalid tile definition');
+    if(!t||!id(t.id)||tiles.has(t.id)||!label(t.name)||typeof t.walkable!=='boolean')throw Error('Invalid tile definition');
     tiles.add(t.id);
   }
   for(const s of p.scenes){
-    if(!id(s.id)||scenes.has(s.id)||!label(s.name)||!Number.isInteger(s.width)||!Number.isInteger(s.height)||s.width<1||s.height<1||s.width>64||s.height>64||!Array.isArray(s.cells)||s.cells.length!==s.width*s.height||s.cells.some(t=>t!==null&&!tiles.has(t)))throw Error('Invalid scene or missing tile reference');
+    if(!s||!id(s.id)||scenes.has(s.id)||!label(s.name)||!Number.isInteger(s.width)||!Number.isInteger(s.height)||s.width<1||s.height<1||s.width>64||s.height>64||!Array.isArray(s.cells)||s.cells.length!==s.width*s.height||Array.from(s.cells).some(t=>t!==null&&!tiles.has(t)))throw Error('Invalid scene or missing tile reference');
     scenes.add(s.id);
   }
   return p;
@@ -36,11 +36,57 @@ export function editGameProject(project, operation) {
   } else throw Error('Unknown operation');
   return validateGameProject(p);
 }
-// Separate local key; failed writes retain the previous committed snapshot.
+// Bounded domain backup, separate from workspace layout and notebook assets.
+const MAX_BACKUP=4_000_000;
+export function gameProjectBackup(project){
+ const text=JSON.stringify({format:'panelbase-game-project',version:1,project:validateGameProject(project)});
+ if(text.length>MAX_BACKUP)throw Error('Project exceeds bounded backup size');
+ return text;
+}
+export function readGameProjectBackup(text){
+ if(typeof text!=='string'||text.length>MAX_BACKUP)throw Error('Invalid or oversized project backup');
+ const data=JSON.parse(text);
+ if(!data||data.format!=='panelbase-game-project'||data.version!==1)throw Error('Unsupported project backup');
+ return validateGameProject(data.project);
+}
+// Keep the legacy key readable. New named projects live in one atomic local snapshot.
 export function gameProjectRepository(storage=globalThis.localStorage){
-  const key='panelbase-game-project-v1';
-  return {
-    load(){const raw=storage.getItem(key);return raw===null?null:validateGameProject(JSON.parse(raw));},
-    save(project){const p=validateGameProject(project);storage.setItem(key,JSON.stringify(p));return p;}
-  };
+ const key='panelbase-game-project-v2',legacy='panelbase-game-project-v1';
+ let observed;
+ function read(){
+  const raw=storage.getItem(key),old=raw===null?storage.getItem(legacy):null;
+  const snapshot=raw===null?{version:2,activeId:null,projects:[]}:JSON.parse(raw);
+  if(!snapshot||snapshot.version!==2||!Array.isArray(snapshot.projects)||snapshot.projects.length>100)throw Error('Invalid project library');
+  const projects=snapshot.projects.map(validateGameProject);
+  if(raw===null&&old!==null){const p=validateGameProject(JSON.parse(old));projects.push(p);snapshot.activeId=p.id;}
+  if(new Set(projects.map(p=>p.id)).size!==projects.length||(projects.length?!projects.some(p=>p.id===snapshot.activeId):snapshot.activeId!==null))throw Error('Invalid project library references');
+  return {raw,old,activeId:snapshot.activeId,projects};
+ }
+ function current(){
+  const state=read();
+  if(observed&&(state.raw!==observed.raw||state.old!==observed.old))throw Error('Project library changed; reload before saving');
+  return state;
+ }
+ function write(state,projects,activeId){
+  const raw=JSON.stringify({version:2,activeId,projects});
+  storage.setItem(key,raw);
+  observed={raw,old:null};
+ }
+ return {
+  load(){const state=read();observed=state;return state.projects.find(p=>p.id===state.activeId)||null;},
+  list(){return current().projects.map(({id,name})=>({id,name}));},
+  open(id){const state=current(),p=state.projects.find(p=>p.id===id);if(!p)throw Error('Unknown project');write(state,state.projects,id);return p;},
+  save(project){
+   const p=validateGameProject(project),state=current(),index=state.projects.findIndex(x=>x.id===p.id);
+   if(index<0&&state.projects.length>=100)throw Error('Project library is full');
+   const projects=state.projects.slice();if(index<0)projects.push(p);else projects[index]=p;
+   write(state,projects,p.id);return p;
+  },
+  importBackup(text){
+   const p=readGameProjectBackup(text),state=current();
+   if(state.projects.some(x=>x.id===p.id))throw Error('Project ID already exists; existing project was not replaced');
+   if(state.projects.length>=100)throw Error('Project library is full');
+   write(state,[...state.projects,p],p.id);return p;
+  }
+ };
 }
