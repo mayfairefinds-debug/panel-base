@@ -142,6 +142,24 @@ export async function exercisePanelBars(page, baseURL) {
   assert(await configuration.inputValue()==='game','Reload lost Game Developer configuration');
   assert(await page.locator('#game-scene-panel [data-cell="0"]').getAttribute('aria-label')==='Cell 1, 1: Grass','Reload lost painted cell');
   await configuration.selectOption('default');
+  // Named project and backup controls: no replacement on duplicate identity.
+  await configuration.selectOption('game');
+  await page.getByRole('button',{name:'Export backup',exact:true}).click();
+  const gameBackup=page.getByRole('textbox',{name:'Project backup'});
+  const exported=await gameBackup.inputValue();
+  assert(JSON.parse(exported).project.scenes[0].cells[0]!==null,'Backup lost painted cell');
+  await page.getByRole('textbox',{name:'Project name'}).fill('Second world');
+  await page.locator('#game-create').click();
+  const projects=page.getByRole('combobox',{name:'Saved projects'});
+  assert(await projects.locator('option').count()===2,'Named project creation failed');
+  assert(await page.locator('#game-scene-panel [data-cell]').count()===0,'New project leaked old cells');
+  await gameBackup.fill(exported);
+  await page.getByRole('button',{name:'Import as separate project'}).click();
+  assert((await page.locator('#game-status').textContent()).includes('already exists'),'Duplicate backup was not rejected');
+  await projects.selectOption({label:'World fixture'});
+  await page.getByRole('button',{name:'Open project',exact:true}).click();
+  assert(await page.locator('#game-scene-panel [data-cell="0"]').getAttribute('aria-label')==='Cell 1, 1: Grass','Opening original project lost cells');
+  await configuration.selectOption('default');
   // Legacy snapshots retain their content and layout while new header panels get defaults.
   await page.evaluate(() => localStorage.setItem('base-workspace-v1', JSON.stringify({ version: 2, note: 'Legacy draft', panels: [{ id: 'notes', x: '600px', y: '100px', hidden: false }] })));
   await page.reload(); await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
