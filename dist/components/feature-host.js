@@ -22,7 +22,7 @@ export class FeatureHost {
   const definition=featureManifest(manifest);
   if(typeof factory!=='function'||this.#installed.has(definition.id))throw new TypeError('Install a unique trusted feature factory');
   this.#installed.set(definition.id,{definition,factory});
-  return ()=>{if([...this.#mounted.values()].some(x=>x.featureId===definition.id)||[...this.#pending.values()].some(x=>x.featureId===definition.id))throw Error('Unmount feature instances before uninstalling');this.#installed.delete(definition.id);};
+  return ()=>{if(this.#disposed)return;if([...this.#mounted.values()].some(x=>x.featureId===definition.id)||[...this.#pending.values()].some(x=>x.featureId===definition.id))throw Error('Unmount feature instances before uninstalling');this.#installed.delete(definition.id);};
  }
  get installed(){return [...this.#installed.values()].map(x=>x.definition);}
  get instances(){return [...this.#mounted.values()].map(x=>({id:x.id,featureId:x.featureId,panel:x.panel}));}
@@ -99,5 +99,5 @@ export class FeatureHost {
   for(const cleanup of instance.cleanups??[])try{cleanup();}catch{}
   instance.panel.remove();return true;
  }
- dispose(){if(this.#disposed)return;this.#disposed=true;for(const pending of this.#pending.values())try{pending.disposeContext?.();}catch{}for(const id of [...this.#mounted.keys()])this.unmount(id);}
+ dispose(){if(this.#disposed)return;this.#disposed=true;for(const pending of this.#pending.values())try{pending.disposeContext?.();}catch{}for(const id of [...this.#mounted.keys()])this.unmount(id);this.#installed.clear();}
 }
