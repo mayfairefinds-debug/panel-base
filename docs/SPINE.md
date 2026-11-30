@@ -10,9 +10,9 @@ States: idea, planned, active, candidate (code exists), verified (revision-bound
 
 | ID | Work / aliases | State | Owning contract / evidence | Next gate |
 |---|---|---|---|---|
-| CFG | Configuration, config selector, Program bar | Candidate; CFG-01/02 owner-tested earlier; CFG-03/04 partial | [Workspace direction](COMPOSABLE-WORKSPACE-DIRECTION.md), [prior receipt](https://github.com/mayfairefinds-debug/panel-base/blob/e4bcab4f4ffb344e97386a6a5373837b4835af71/docs/SPINE.md) | CFG-03 real source binding; CFG-04 save/rename; CFG-05 Pokémon composition |
+| CFG | Configuration, config selector, Program bar, CFG-03, CF03, CF-03 | Candidate; CFG-01/02 owner-tested earlier; CFG-03/04 partial | [Workspace direction](COMPOSABLE-WORKSPACE-DIRECTION.md), [prior receipt](https://github.com/mayfairefinds-debug/panel-base/blob/e4bcab4f4ffb344e97386a6a5373837b4835af71/docs/SPINE.md) | CFG-03 real source binding; CFG-04 save/rename; CFG-05 Pokémon composition |
 | CTX | Scoped context, shared/independent binding | Candidate | [Feature contract](FEATURE-CONTRACT.md), [receipt](https://github.com/mayfairefinds-debug/panel-base/blob/050afadbe93703daa211b85bb0f7d49bc94128ac/docs/SPINE.md) | Rerun uninstall fix; full regression; native isolation; independent review and combined WD acceptance |
-| WD | World development, game creator, world editor | Active; pinned snapshot | [World addendum](WORLD-DEVELOPMENT-CHAT-ADDENDUM.md), [historical WD receipt](https://github.com/mayfairefinds-debug/panel-base/blob/e4bcab4f4ffb344e97386a6a5373837b4835af71/docs/SPINE.md) | WD-01/02 native and backup acceptance; WD-03A–G tool-by-tool; WD-04–06 open (stage requirements in owning contract) |
+| WD | World development, game creator, game developer, world editor | Active; pinned snapshot | [World addendum](WORLD-DEVELOPMENT-CHAT-ADDENDUM.md), [historical WD receipt](https://github.com/mayfairefinds-debug/panel-base/blob/e4bcab4f4ffb344e97386a6a5373837b4835af71/docs/SPINE.md) | WD-01/02 native and backup acceptance; WD-03A–G tool-by-tool; WD-04–06 open (stage requirements in owning contract) |
 | PT | Panel-tool standard, add tool | Planned; docs included | [Standard](PANEL-TOOL-DEVELOPMENT.md) | PT-02/03 reuse audit and independent review; PT-05/06 verification and records |
 | FC | Flowchart, pools, workflows | Planned | [Flowchart](FLOWCHART-TOOL.md) | FC-01 descriptive tool; FC-02 references; FC-03 execution; FC-04 negative analysis |
 | DE | Dataset Explorer, data explorer, combinations | Planned | [Dataset Explorer](DATASET-EXPLORER-TOOL.md) | DE-01 conventional explorer; DE-02 references/results; DE-03 analysis; DE-04 negative analysis |
@@ -21,7 +21,7 @@ States: idea, planned, active, candidate (code exists), verified (revision-bound
 | SHOP | Shopify theme, Mantis Gaming Studios | Existing native delivery; pilot open | [Theme](SHOPIFY-THEME.md) | Independent native adapter and consented pilot |
 | MAY | MayFaire site, inventory, branding | Mixed backlog | [Update queue](PANEL-BASE-UPDATE-QUEUE.md), [MayFaire](MAYFAIRE-FIRE.md) | Promote one verified assembly at a time |
 | MER | Merchant’s Square, Whatnot, intake | Existing application; scoped backlog | [Merchant](MERCHANTS-SQUARE.md), [Systems](SYSTEMS.md) | Follow owning system; no automatic provider writes |
-| DEV | Development Pulse, Agent Guild, progress | Proposed | [Development Pulse](DEVELOPMENT-PULSE.md) | Reuse existing contracts; Guild owns tickets |
+| DEV | Development Pulse, Panel-Base Developer, Agent Guild, progress | Proposed | [Development Pulse](DEVELOPMENT-PULSE.md) | Reuse existing contracts; Guild owns tickets |
 | OVERLAY | Desktop/mobile overlay, extension, headless | Proposed | [Workspace direction](COMPOSABLE-WORKSPACE-DIRECTION.md) | Host-specific feasibility |
 | PROVIDER | Alerts, MCP, hosted config, marketing | Deferred/independent | [Connectors](CONNECTORS.md), [Marketing](MARKETING-DISCOVERY.md) | Explicit authorization |
 | DELIVERY | Packaging, publication, outreach, Maine Vintage Toys | Independent; acceptance open | [Distribution](DISTRIBUTION.md), [Publishing](PUBLISHING.md) | Local testing; owner authorization for external actions |
