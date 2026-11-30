@@ -25,6 +25,8 @@ Use SYSTEMS and discovery references for further routing. Do not load all histor
 
 ## Check commands
 
+Route owner terminology using `npm run spine:find -- "term"` (or `node scripts/spine-check.mjs --find "term"`); read the returned owning contract/source, not a broad repository scan. Remote agents may read the same SPINE term table and SYSTEMS index directly. Run `npm run spine:check` or `node scripts/spine-check.mjs` to validate the work index.
+
 Discover with `node scripts/capabilities.mjs search "requirement" --limit 5`; inspect canonical IDs and references using `inspect` / `refs`. See [discovery contract](docs/ATOM-CAPABILITIES.md#local-developer-interface-phase-5-candidate) and [independent architecture review](docs/ARCHITECTURE.md#development-architecture-enforcement-candidate). These checks do not grant approval.
 
-`npm run check` and `npm test`. Without npm, use `node scripts/check.mjs` and `node --test`. See docs/VERIFICATION.md for browser scenarios.
+`npm run check` and `npm test`. Without npm, use `node scripts/check.mjs`, `node scripts/spine-check.mjs` and `node --test`. See docs/VERIFICATION.md for browser scenarios.

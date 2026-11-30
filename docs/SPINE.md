@@ -3,7 +3,7 @@
 Single development entry point. Read this first, then [AGENTS](../AGENTS.md), [PANELBASE](../PANELBASE.md) and only the mapped owning contracts. PANELBASE remains the universal architecture authority. Do not load historical receipts or scan the repository by default.
 
 ## Resume
-Repository: mayfairefinds-debug/panel-base. Accepted shared branch: development/consolidated. Current combined test candidate: integration/spine-single-entry. Check live remote heads and local status; unpushed work is not visible. This candidate is not accepted. Do not overwrite active branches. No production deployment or provider action.
+Repository: mayfairefinds-debug/panel-base. Accepted shared branch and stable entry URL: [development/consolidated](https://github.com/mayfairefinds-debug/panel-base/blob/development/consolidated/docs/SPINE.md). Current combined test candidate: integration/spine-single-entry. After combined acceptance, fast-forward the accepted branch to the reviewed candidate and update this Resume/ledger there; the stable entry then becomes this spine directly. Until then the accepted branch has only a pointer. Check live remote heads and local status; unpushed work is not visible. This candidate is not accepted. Do not overwrite active branches. No production deployment or provider action.
 
 ## Work index
 States: idea, planned, active, candidate (code exists), verified (revision-bound acceptance evidence), integrated (accepted into shared development). Unknown is not success. Work IDs are not runtime capability IDs.
@@ -38,6 +38,8 @@ States: idea, planned, active, candidate (code exists), verified (revision-bound
 CTX and WD use DataChannel and explicit injected sources; configuration provides defaults, not exclusive context. Groups, context, information flow and visual ownership are distinct. Before acceptance compare exact diffs, reconcile adapter shape, run combined native isolation/game regression and packaging. Do not merge to accepted development until gates pass.
 
 ## Term routing
+
+Local deterministic lookup: `npm run spine:find -- "flyin"` (also supports work IDs and SYSTEMS row names). Remote agents can read the same table; no secondary registry or repository scan.
 | Term | Owning contract | Source / discovery |
 |---|---|---|
 | Atom, capability, catalog, library, Explorer | [ATOMS](ATOMS.md), [ATOM-CAPABILITIES](ATOM-CAPABILITIES.md) | dist/capability-catalog.js; dist/checklist.js; dist/extensions.js; scripts/capabilities.mjs |

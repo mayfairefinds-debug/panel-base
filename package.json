@@ -29,6 +29,7 @@
     "start:shopify-fixture": "node scripts/shopify/fixture-preview.mjs",
     "package:embed": "node scripts/package-embed.mjs",
     "verify:embed": "node scripts/embed-browser-check.mjs",
-    "spine:check": "node scripts/spine-check.mjs"
+    "spine:check": "node scripts/spine-check.mjs",
+    "spine:find": "node scripts/spine-check.mjs --find"
   }
 }

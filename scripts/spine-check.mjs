@@ -4,6 +4,28 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const columns = line => line.trim().slice(1,-1).split('|').map(v=>v.trim());
+// Resolve the existing spine rows and SYSTEMS index; no second terminology registry.
+const normalized = value => value.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const tableRows = (source,title) => {
+  const lines=source.split('\n');
+  const start=lines.indexOf('## '+title);
+  if(start<0)return [];
+  const end=lines.findIndex((l,i)=>i>start&&l.startsWith('## '));
+  return lines.slice(start+1,end<0?undefined:end).filter(l=>l.startsWith('|')).slice(2).map(columns);
+};
+export function findSpineRoutes(spine,systems,query){
+  const q=normalized(query);
+  if(!q)return [];
+  const work=tableRows(spine,'Work index').map(row=>({kind:'work',row,aliases:[row[0],...row[1].split(',')]}));
+  const terms=tableRows(spine,'Term routing').map(row=>({kind:'term',row,aliases:row[0].split(',')}));
+  const records=[...work,...terms];
+  const exact=records.filter(record=>record.aliases.some(alias=>normalized(alias)===q));
+  if(exact.length)return exact.map(({kind,row})=>({kind,row}));
+  const contained=records.filter(record=>record.aliases.some(alias=>{const a=normalized(alias);return a&&(' '+q+' ').includes(' '+a+' ');}));
+  if(contained.length)return contained.map(({kind,row})=>({kind,row}));
+  return systems.split('\n').filter(l=>l.startsWith('|')).map(columns).filter(row=>row.length===4&&row[0]!=='System'&&normalized(row[0])&&normalized(row[0]).includes(q)).map(row=>({kind:'system',row}));
+}
+
 export async function validateSpine(source, {rootDir=root, exists=async p=>{try{await access(p);return true;}catch{return false;}}}={}) {
   const errors=[];
   const section = title => source.split('\n').slice(source.split('\n').findIndex(l=>l===`## ${title}`)+1).join('\n').split(/\n## /)[0];
@@ -36,6 +58,14 @@ export async function validateSpine(source, {rootDir=root, exists=async p=>{try{
   return errors;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- const errors=await validateSpine(await readFile(resolve(root,'docs/SPINE.md'),'utf8'));
+ const source=await readFile(resolve(root,'docs/SPINE.md'),'utf8');
+ if(process.argv[2]==='--find'){
+   const query=process.argv.slice(3).join(' ');
+   const results=findSpineRoutes(source,await readFile(resolve(root,'docs/SYSTEMS.md'),'utf8'),query);
+   if(!results.length){console.error('No route for '+JSON.stringify(query)+'. Consult canonical capability discovery; capture an unresolved requirement if needed.');process.exitCode=1;}
+   else for(const {kind,row} of results)console.log(kind.toUpperCase()+': '+row.join(' | '));
+ }else{
+ const errors=await validateSpine(source);
  if(errors.length){console.error(errors.join('\n'));process.exitCode=1;}else console.log('Spine structure, work IDs, branch revisions, term aliases and local links passed.');
+ }
 }
