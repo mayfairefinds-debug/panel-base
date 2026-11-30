@@ -6,7 +6,7 @@ Current product/site brief: [Panel Base and the linked shops](PRODUCT-DIRECTION.
 
 This repository contains two independent programs: Panel Base at `http://127.0.0.1:4174` (`npm start`) and Merchant’s Square at `http://127.0.0.1:4173/merchant.html` (`npm run start:merchant`). `npm run start:all` starts both. Shared kit changes reach both programs from the same files. Read [program boundaries](PROGRAMS.md) and [general grouping/function slots](PANEL-GROUPS.md).
 
-The root [Panel-Base contract](../PANELBASE.md) is the first read; this page is a navigation guide. The live acceptance list is [Atom library master checklist.md](<Atom library master checklist.md>); its machine-readable source is `dist/checklist.js` (194 entries, seven layers).
+[SPINE](SPINE.md) is the development entry point; the root [Panel-Base contract](../PANELBASE.md) governs all work. This page is a navigation guide. The live acceptance list is [Atom library master checklist.md](<Atom library master checklist.md>); its machine-readable source is `dist/checklist.js` (194 entries, seven layers).
 
 | Want to… | Open | Read / edit |
 |---|---|---|

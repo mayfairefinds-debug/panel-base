@@ -1,6 +1,6 @@
 # Working rules
 
-Start with [PANELBASE.md](PANELBASE.md), the inherited universal contract. Read [docs/SPINE.md](docs/SPINE.md) for current work and [docs/STATUS.md](docs/STATUS.md) for evidence; use [docs/SYSTEMS.md](docs/SYSTEMS.md) to select relevant contracts. Keep original implementation code; do not copy application code or introduce dependencies without a concrete need.
+Start at [docs/SPINE.md](docs/SPINE.md) for every Panel-Base session, including read-only questions and new ideas. Resolve the requested term/work ID there, then read [PANELBASE.md](PANELBASE.md), the inherited universal contract, and only the mapped owning contracts/source/tests. Use STATUS only for relevant evidence. Check the current shared development and candidate refs before work; a stale checkout is not authority for current tracking. Keep original implementation code; do not copy application code or introduce dependencies without a concrete need.
 
 ## Required system process
 
@@ -11,7 +11,7 @@ Start with [PANELBASE.md](PANELBASE.md), the inherited universal contract. Read 
 4. Discover and reuse existing capability contracts first. For new reusable source or registry changes, supply the revision-bound reuse evidence described in docs/USE-CASE-DEVELOPMENT.md for independent architecture review. Do not self-approve a gap or alter enforcement to pass.
    Implement the smallest coherent change in the owning layer. Original code; standard platform APIs; preserve public contracts unless the change explicitly requires otherwise.
 5. Verify the contract: run relevant tests, syntax checks, and browser scenarios for changed UI. Collect independent scenario failures together; fix shared causes in the owning implementation and rerun the affected/full regression as appropriate. A syntax check is not interaction verification. Record unavailable checks and blockers honestly.
-6. Update contracts, examples, and docs/STATUS.md in the same change. Report what changed, why, verification, and limitations.
+6. Update the existing spine work row (or register a new stable work ID), owning contracts, examples, and docs/STATUS.md in the same coherent change. Capture ideas even if not approved for implementation; preserve unresolved decisions. Record exact revision, branch, evidence and next gate; never append historical receipts to the spine. Do not create another work index. Report what changed, why, verification, and limitations.
 
 ## Read only the relevant contracts
 
