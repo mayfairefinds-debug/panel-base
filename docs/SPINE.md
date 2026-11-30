@@ -15,6 +15,8 @@ Keep CTX changes out of game-specific source and WD changes out of generic conte
 
 ### CTX candidate receipt — 2026-11-30
 
+Owner-run test receipt at b6fcb4f: 13/13 focused, syntax 427 files, full 478 pass / 9 fail / 1 skip. CTX uninstall lifecycle regression addressed by 6725c0f and 36eb1cb, awaiting rerun. Seven packaging failures and one baseline failure concern existing game files; no game or guardrail edits on CTX. Synthetic launch default resolution implemented in b6fcb4f. Native CTX scenarios, exact shared-baseline comparison, independent review and combined WD acceptance remain gates.
+
 CTX-01 inspected DataChannel, descriptors, FeatureHost, Merchant item-context/read-cache/shows source, configuration host and owning contracts. CTX-02 extends existing core/data.js with explicit per-owner scoped selection and per-consumer disposable bindings (e635ca7); no new layer, registry or global context. CTX-03 focused tests authored (587c2d5). CTX-04 optional FeatureHost context injection (cdcb957), hosted isolation/draft/lifecycle tests (30bb24a), existing Features panel synthetic five-panel demonstration (9dd436d, 913c442). No app.js or game-specific source edits. Configuration switches retain explicit bindings; selecting a default for newly launched real tools remains pending. Full regression, native browser, independent review and combined WD acceptance remain open. See FEATURE-CONTRACT.md for interface. Do not merge or deploy based on candidate status.
 
 ## Active priority — World Development configuration (2026-11-30)
