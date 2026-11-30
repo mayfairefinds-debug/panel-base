@@ -8,8 +8,8 @@ Owner explicitly requests implementation of the game editor inside the existing 
 
 | Work slice | Acceptance | State |
 |---|---|---|
-| WD-01 | Existing selector opens game project, tile bank and scene editor; actual shared project operations; switch away/back and reload retain records; invalid writes rejected | Implemented candidate; browser and regression execution pending |
-| WD-02 | Project import/export and validated backup round trip; safe recovery and named projects | Pending |
+| WD-01 | Existing selector opens game project, tile bank and scene editor; actual shared project operations; switch away/back and reload retain records; invalid writes rejected | Domain tests passed; browser and full regression pending |
+| WD-02 | Project import/export and validated backup round trip; safe recovery and named projects | Bounded candidate; 7 focused tests passed; browser/recovery pending |
 | WD-03 | Persistent world viewer, real hierarchy tree and independent granular inspector follow one selected record/cell; reusable structures and explicit placements; room-first or world-first | Pending |
 | WD-04 | Zoom selects active authoring grid level without data loss; spatial layers, per-cell permissions, chunk/extent access, terrain and climate authoring | Pending; topology and generation algorithms unresolved |
 | WD-05 | Linked notebook and definition banks; entities/items/creatures, common XP skills, specialization grants/restrictions, companion rules and mala assembly/inventory/quality design | Pending; preserve source decisions and explorations |
@@ -20,6 +20,10 @@ Read the [chat addendum implementation crosswalk](WORLD-DEVELOPMENT-CHAT-ADDENDU
 Implement smallest usable end-to-end slices using existing panels, atoms, source bindings and project-owned records. No extra workspace engine, registry or entry point. Existing local single-project schema is a bounded first slice, not world storage. Do not mark a slice verified without actual relevant checks; CFG-03/04 remain partially open independently. Commercial outreach remains an independent owner priority.
 
 WD-01 source receipt: game-workspace.js composition, app.js and index.html integration (2f18baf, a122394, 74f5f01); missing tool defaults for legacy layouts (81c6a19); domain tests and browser scenario (a598557, e4a89ac). Local single project, named tile definitions, scene creation, cell paint/erase and tile-wide permission editing. No artwork, world hierarchy, per-cell permission, multi-project recovery or engine. No full checkout available (GitHub DNS failure in execution container); tests authored, not executed. Next gate: run focused Node test, syntax and native panel-bars scenario; fix observed failures before accepting WD-01, then WD-02.
+
+WD-02 bounded candidate: named projects and v1-to-v2 migration on explicit write, JSON backup/import with duplicate-ID rejection, observed stale-snapshot rejection, separate project/layout keys. Source commits 85940eb, 5119987; tests 7585002, c9f036a. Node v22.16.0 executed exact reconstructed game-project.js and game-project.test.mjs (Git blob hashes 654cae457a5cfc1a8f33ada4d28b9d61c23816f1 and 4631f6f2389847ba70c34a4a1aafefe8ebb52cbd match remote): 7/7 tests passed, including WD-01 domain checks. Full checkout still blocked by GitHub DNS; native browser and full regression not executed. Browser-local bounded snapshot is not transactional cross-tab synchronization, cloud storage or final world/chunk storage. Backup is copy/paste JSON for current game records only; duplicate identity rejects rather than replacing, and corrupt local library blocks writes; repair/recovery and future notebook/assets remain open.
+
+Next: native WD-01/02 acceptance, then WD-03 hierarchy/shared selection and granular inspector. Do not mark either slice complete solely from focused tests.
 
 ## Active continuation — named configuration switch (2026-11-29)
 
