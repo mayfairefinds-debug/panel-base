@@ -15,25 +15,25 @@ export function mountGameHierarchyPanel(panel,source){
  const host=element('div',{'aria-label':'Project hierarchy'});
  const root=element('section',{className:'section-content'},host);
  panel.append(root);
- let currentProject=null,expanded=new Map(),target;
+ let currentProject=null,expanded=new Map();
  const stop=source.subscribe(s=>{
-  target=s;
-  if(currentProject!==s.projectId){expanded.clear();currentProject=s.projectId;}
-  const active=host.contains(document.activeElement)?document.activeElement?.dataset?.hierarchyKey:null;
-  for(const detail of host.querySelectorAll('details[data-hierarchy-key]'))expanded.set(detail.dataset.hierarchyKey,detail.open);
+  const sameProject=currentProject===s.projectId;
+  const active=sameProject&&host.contains(document.activeElement)?document.activeElement?.dataset?.hierarchyKey:null;
+  if(sameProject){for(const detail of host.querySelectorAll('details[data-hierarchy-key]'))expanded.set(detail.dataset.hierarchyKey,detail.open);}
+  else {expanded.clear();currentProject=s.projectId;}
   if(!s.project){host.replaceChildren(element('p',{},'Open a project first.'));return;}
   const controls=new Map(),branches=[];
   function projectNodes(nodes){return nodes.map(n=>{
    const selected=n.tileId!==undefined?s.brushId===n.tileId:n.sceneId!==undefined?s.sceneId===n.sceneId&&(n.index===undefined?s.cellIndex===null:s.cellIndex===n.index):false;
    const selectable=n.sceneId!==undefined||n.tileId!==undefined;
    const label=selectable?button(n.label,{'data-hierarchy-key':n.key,'aria-pressed':String(selected),disabled:s.blocked,onClick:event=>{
-    event.stopPropagation();
-    if(n.tileId!==undefined)source.selectBrush(target,n.tileId);
-    else if(n.index!==undefined)source.selectCell(target,n.sceneId,n.index);
-    else source.selectScene(target,n.sceneId);
+    event.preventDefault();event.stopPropagation();
+    if(n.tileId!==undefined)source.selectBrush(s,n.tileId);
+    else if(n.index!==undefined)source.selectCell(s,n.sceneId,n.index);
+    else source.selectScene(s,n.sceneId);
    }}):n.label;
    if(selectable)controls.set(n.key,label);
-   if(n.children){branches.push(n.key);return {label,open:expanded.get(n.key)??(n.sceneId===undefined||n.sceneId===s.sceneId),children:projectNodes(n.children)};}
+   if(n.children){branches.push(n.key);return {label,open:n.sceneId===s.sceneId&&s.cellIndex!==null?true:expanded.get(n.key)??(n.sceneId===undefined||n.sceneId===s.sceneId),children:projectNodes(n.children)};}
    return {label};
   });}
   const view=tree(projectNodes(gameHierarchy(s)));
