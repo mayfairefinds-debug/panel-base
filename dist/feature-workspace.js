@@ -124,9 +124,9 @@ export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,fe
   capabilitySource.textContent=item?item.layerName+' / '+item.group+' / '+item.source:'';
   capabilityStatus.textContent=item?'Reusable component in catalog. No live instance or remote MCP permission is automatically registered.':'No selected component.';
   if(!item)return;
+  const original=originals.get(item.id);
+  const ext=extended.get(item.id);
   try{
-   const original=originals.get(item.id);
-   const ext=extended.get(item.id);
    demo=original?demoFor(original):ext?extensionDemo(ext):null;
    if(demo)preview.append(demo.node);
   }catch(error){preview.replaceChildren(element('p',{},'Preview unavailable: '+error.message));}
