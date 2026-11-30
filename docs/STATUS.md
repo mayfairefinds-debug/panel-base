@@ -1,5 +1,8 @@
 # Current status
 
+- **WD-02 bounded candidate: named projects and v1-to-v2 migration on explicit write, JSON backup/import with duplicate-ID rejection, observed stale-snapshot rejection, separate project/layout keys. Source commits 85940eb, 5119987; tests 7585002, c9f036a. Node v22.16.0 executed exact reconstructed game-project.js and game-project.test.mjs (Git blob hashes 654cae457a5cfc1a8f33ada4d28b9d61c23816f1 and 4631f6f2389847ba70c34a4a1aafefe8ebb52cbd match remote): 7/7 tests passed, including WD-01 domain checks. Full checkout still blocked by GitHub DNS; native browser and full regression not executed. Browser-local bounded snapshot is not transactional cross-tab synchronization, cloud storage or final world/chunk storage. Backup is copy/paste JSON for current game records only; duplicate identity rejects rather than replacing, and corrupt local library blocks writes; repair/recovery and future notebook/assets remain open.**
+
+
 - **WD-01 candidate (2026-11-30):** existing Game Developer selector mounts ordinary project, tile bank and scene panels via game-workspace.js and game-project.js. Explicit edits persist to the existing local project key; legacy layout defaults cover new tool IDs. Unit tests and native switch/reload scenario authored. Full checkout blocked by DNS; no passing test or browser claim. See SPINE for sequence and limits.
 
 
