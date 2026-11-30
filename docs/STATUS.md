@@ -1,5 +1,7 @@
 # Current status
 
+- **CTX candidate (2026-11-30):** existing DataChannel scoped selection and FeatureHost mount injection; synthetic shared game A, independent game B, inventory and finance panels in existing feature workspace. Commits e635ca7, 587c2d5, cdcb957, 30bb24a, 9dd436d, 913c442. Six focused core tests previously reported passing; hosted tests authored, not executed in this pass. Full checkout blocked by DNS; no native browser/full regression or independent review claim. Configuration default launch resolution and real WD adapter reconciliation pending. No real source writes, game changes, deployment or merge.
+
 - **WD-02 bounded candidate: named projects and v1-to-v2 migration on explicit write, JSON backup/import with duplicate-ID rejection, observed stale-snapshot rejection, separate project/layout keys. Source commits 85940eb, 5119987; tests 7585002, c9f036a. Node v22.16.0 executed exact reconstructed game-project.js and game-project.test.mjs (Git blob hashes 654cae457a5cfc1a8f33ada4d28b9d61c23816f1 and 4631f6f2389847ba70c34a4a1aafefe8ebb52cbd match remote): 7/7 tests passed, including WD-01 domain checks. Full checkout still blocked by GitHub DNS; native browser and full regression not executed. Browser-local bounded snapshot is not transactional cross-tab synchronization, cloud storage or final world/chunk storage. Backup is copy/paste JSON for current game records only; duplicate identity rejects rather than replacing, and corrupt local library blocks writes; repair/recovery and future notebook/assets remain open.**
 
 
