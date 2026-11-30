@@ -96,10 +96,10 @@ import('./feature-workspace.js?v=feature-bridge-2').then(({mountFeatureWorkspace
 }).catch(featureLoadError);
 // Optional game tools use the existing workspace and do not block shell startup.
 import('./game-workspace.js').then(({mountGameWorkspace})=>{
-  mountGameWorkspace({projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel')});
+  mountGameWorkspace({projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel')});
 }).catch(error=>{
   console.error('Game workspace failed:',error);
-  for(const id of ['game-project-panel','game-bank-panel','game-scene-panel'])
+  for(const id of ['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel'])
     $('#'+id).replaceChildren(element('p',{role:'alert'},'Game tools unavailable: '+error.message));
 });
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
@@ -149,7 +149,7 @@ const configurations = new Map([
   ['default', {tools:[], sourceId:'base-demo'}],
   ['library', {tools:['feature-library','feature-capabilities'], sourceId:'kit-catalog'}],
   ['features', {tools:['feature-host'], sourceId:'local-features'}],
-  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel'], sourceId:'game-project'}],
+  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel'], sourceId:'game-project'}],
 ]);
 const configurationIds = new Set(configurations.keys());
 const customConfigurations = new Map();
