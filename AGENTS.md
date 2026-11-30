@@ -1,6 +1,6 @@
 # Working rules
 
-Start with [PANELBASE.md](PANELBASE.md), the inherited universal contract. Read [docs/SPINE.md](docs/SPINE.md) for current work and [docs/STATUS.md](docs/STATUS.md) for evidence; use [docs/SYSTEMS.md](docs/SYSTEMS.md) to select relevant contracts. Keep original implementation code; do not copy application code or introduce dependencies without a concrete need.
+For every development session begin at [the canonical current spine](https://github.com/mayfairefinds-debug/panel-base/blob/integration/spine-single-entry/docs/SPINE.md). Use the branch it identifies, not this accepted checkpoint's historical work state. Then read the target branch's rules and universal contract. Preserve the accepted runtime until independent acceptance; do not overwrite active branches.
 
 ## Required system process
 

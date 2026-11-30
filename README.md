@@ -1,6 +1,6 @@
 # Panel Base
 
-Start with [PANELBASE.md](PANELBASE.md) for the universal contract. This README describes local use, distribution and program navigation; current development and verification live in [SPINE](docs/SPINE.md) and [STATUS](docs/STATUS.md).
+Start development at [the canonical current spine](https://github.com/mayfairefinds-debug/panel-base/blob/integration/spine-single-entry/docs/SPINE.md). This accepted checkpoint is not the current combined test candidate. This README describes local use and distribution.
 
 [Public item sharing](docs/PUBLIC-SHARING.md): optional public canonical-link actions for existing collections/panels, addon preview/export and local Shopify/Mayfaire compositions. Explicit native share, copy/manual fallback and configured visitor destinations; no automatic posting or publication.
 
