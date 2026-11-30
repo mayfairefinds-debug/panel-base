@@ -106,6 +106,21 @@ export async function exercisePanelBars(page, baseURL) {
   await configuration.selectOption('default');
   assert(await welcome.getAttribute('edge') === null, 'Reload lost inactive geometry');
   assert(await note.inputValue() === 'Configuration switching retains this draft', 'Reload lost shared draft');
+  // Configuration references are presentation defaults, not a separate feature host.
+  await page.waitForFunction(() => document.querySelector('#feature-library input[type=search]') && document.querySelector('#feature-host button'));
+  await configuration.selectOption('library');
+  const search = page.getByRole('searchbox', {name:'Search PanelBase library'});
+  await search.fill('button');
+  await page.evaluate(() => { window.configurationSearchNode = document.querySelector('#feature-library input[type=search]'); });
+  await configuration.selectOption('features');
+  assert(await page.locator('#feature-host').getAttribute('hidden') === null, 'Feature configuration did not show its existing tool');
+  assert(await page.locator('#feature-library').getAttribute('hidden') !== null, 'First visit retained unrelated Library presentation');
+  await configuration.selectOption('library');
+  assert(await search.inputValue() === 'button', 'Library search state lost on switch');
+  assert(await page.evaluate(() => window.configurationSearchNode === document.querySelector('#feature-library input[type=search]')), 'Library tool was remounted');
+  await configuration.selectOption('features');
+  assert(await page.locator('#feature-host').getAttribute('hidden') === null, 'Returning to Features lost its arrangement');
+  await configuration.selectOption('default');
   // Legacy snapshots retain their content and layout while new header panels get defaults.
   await page.evaluate(() => localStorage.setItem('base-workspace-v1', JSON.stringify({ version: 2, note: 'Legacy draft', panels: [{ id: 'notes', x: '600px', y: '100px', hidden: false }] })));
   await page.reload(); await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
