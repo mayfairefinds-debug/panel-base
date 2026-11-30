@@ -136,7 +136,14 @@ let counter = 0;
 let restoring = true;
 // Base-host arrangement preferences; not a second workspace or feature registry.
 const configurationSelect = $('#workspace-configuration');
-const configurationIds = new Set(['default','library']);
+// Host-owned references to existing tools; presentation is not authorization.
+const configurations = new Map([
+  ['default', {tools:[]}],
+  ['library', {tools:['feature-library','feature-capabilities']}],
+  ['features', {tools:['feature-host']}],
+]);
+const configurationIds = new Set(configurations.keys());
+const configurationToolIds = new Set([...configurations.values()].flatMap(config => config.tools));
 const configurationLayouts = new Map();
 let activeConfiguration = 'default';
 let customAccent = null;
@@ -189,10 +196,13 @@ function switchConfiguration(next) {
   restoring = true;
   try {
     previous = workspaceController.snapshot();
-    // First visit starts from the existing arrangement, with the Library tool visible.
+    // First visit uses current geometry with explicit existing tool references.
+    // Subsequent visits restore user presentation choices, not a forced preset.
+    const tools = new Set(configurations.get(next).tools);
     const target = panelLayout(configurationLayouts.get(next) || {
-      ...previous, panels: previous.panels.map(panel => next === 'library' && panel.id === 'feature-library'
-        ? {...panel, hidden:false, minimized:false, open:true} : panel)
+      ...previous, panels: previous.panels.map(panel => configurationToolIds.has(panel.id)
+        ? {...panel, hidden:!tools.has(panel.id), ...(tools.has(panel.id) ? {minimized:false, open:true} : {})}
+        : panel)
     });
     // The preview is a global opt-in, not a configuration-owned permission.
     for (const panel of target.panels) if (panel.id === 'monetization-panel' && !$('#monetization-preview').checked) panel.hidden = true;
