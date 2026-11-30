@@ -48,3 +48,21 @@ Example: capturing a picture produces an image, not inherently an inventory item
 - Keep implementation status separate from target direction. Verify direct UI paths, saved arrangements, data reuse, lifecycle and authorization; later verify authorized AI invocation against the same operation.
 
 References: [Architecture](ARCHITECTURE.md), [Feature contract](FEATURE-CONTRACT.md), [Atom capabilities](ATOM-CAPABILITIES.md).
+
+## Named configuration selection — owner direction, 2026-11-29
+
+A configuration is the user's choice of context and tools in the existing workspace, not another application. The selector is an ordinary control in a user-positionable bar (top left is an example). Selecting Inventory, World development or another named configuration presents its configured tools and source context; returning restores the earlier arrangement and work. Existing panel positions may be captured as initial defaults. Do not require exhaustive capability mapping, a new workspace engine, a replacement schema or a domain-specific production entry point.
+
+### Implementation sequence (small increments)
+
+| Step | Existing owner / action | Exit evidence |
+|---|---|---|
+| CFG-01 — prove layout switching | Existing `core/panel-settings.js`, `platform/panel-settings.js`, `PanelWorkspace.snapshot/applyLayout`. Exercise explicit disconnect/connect with distinct workspace scopes and existing panel identities. | A → B → A restores each layout without cross-scope writes; existing content identities untouched. |
+| CFG-02 — selector in existing bar | Inspect `dist/index.html`, `dist/app.js` and existing select/bar primitives; use the same PanelWorkspace and existing Base settings host. Preserve legacy single-workspace settings and unrelated panels. | Native keyboard/pointer selection, ordinary movable bar, no parallel root, default arrangement from existing panels. |
+| CFG-03 — context and tools | Use existing composition, trusted FeatureHost, source/permission adapters and mounted panel visibility; supply explicit configuration references and defaults. Do not make a new universal manifest. | Two distinct configurations using actual existing tools; switch and return without losing draft/data identity, leaking scope or performing implicit writes. |
+| CFG-04 — user configuration | Reuse existing layout snapshots/repositories and explicit host persistence; allow user-selected tools and arrangements, not imposed domain groupings. | Reload and switch restore saved preferences; unknown references and failed restoration visible; no source data in geometry storage. |
+| CFG-05 — practical proof | Compose Pokémon team planning from supplied records, comparisons, collection builder, related records, collection queries and conditional calculation. World-development configuration remains separate requirements extraction; no game engine, capture, automation or provider access. | Existing components reused, supplied data provenance and unknowns retained, no new capability without evidence. |
+
+CFG identifiers are local work labels, not new capability IDs. CFG-01 is the immediate proof; subsequent steps are proposals until inspected and material interaction/persistence decisions are confirmed. In particular, confirm whether switching retains inactive tools mounted or explicitly suspends them, how dirty drafts are handled, and how user-created configurations are stored. Do not silently settle cross-device persistence, permissions or background work. Reuse the existing distinct feature, composition and public embed contracts. A configuration selector must not bypass host authorization.
+
+Pokémon planning example: record identity and game/version; base stats, IVs, EVs, nature, ability, learned moves, held item, status conditions; team membership, role, type and stat comparison; move/item/ability interactions; conditional damage and recovery; breeding costs/parent requirements; shopping filters. These are requested or explored use-case facts, not new universal capabilities. Exact PokeMMO rules, learnsets and prices require verification; unknown values must stay unknown. No live game overlay or automated gameplay is included.
