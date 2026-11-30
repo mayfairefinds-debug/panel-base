@@ -2,6 +2,41 @@
 
 Compact current-work routing and handoff. Follow root AGENTS.md and its required reads; architecture, registries and detailed history remain in their canonical files.
 
+## Exact integration pushed; independent admission packet prepared — 2026-11-30
+
+Owner authorized an exact-SHA push only. Remote [integration/world-development-scoped-context](https://github.com/mayfairefinds-debug/panel-base/tree/integration/world-development-scoped-context) was created by a non-force explicit-SHA refspec and independently read back at **`173925905fe609329635046e35c773ab85f3e2ff`**. The integration checkout/branch remains pinned to that exact commit. No merge into consolidated, deployment, publication, guard/baseline modification or second branch push occurred.
+
+Pre/post remote refs match: WD `feature/workspace-configuration-switch` **`e603731cfa5b8295315e8059fa56be108f71a6d6`**; CTX `feature/scoped-panel-context` **`050afadbe93703daa211b85bb0f7d49bc94128ac`**; consolidated **`0c37e547c5cd5d668aa85bf6a306958f59005bfa`**. These are the observed GitHub tips; the local WD implementation parent remains `a46786a` and was not separately pushed. [Push/ref receipt](reviews/world-context-1739259/push-receipt.json).
+
+To keep the requested integration SHA fixed, this additive spine/STATUS update and prepared review evidence live in a separate **local** branch `review/world-development-context-admission-1739259`, worktree `/tmp/panel-world-context-admission`. That branch has not been pushed. The remote integration's existing spine at 1739259 retains the earlier implementation/verification receipts; it cannot contain this later push receipt without a different commit.
+
+### Independent architecture admission handoff
+
+Prepared against exact candidate **173925905fe609329635046e35c773ab85f3e2ff** using the existing clean trusted checkout at **4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb**. The trusted checker reads committed objects without executing candidate modules. [Exact checker report](reviews/world-context-1739259/trusted-review.json): exit **1**, **16 unlisted-entry admission violations**, **reuseIssues []**. [Revision-bound reuse evidence](reviews/world-context-1739259/reuse-evidence.json) carries the accepted inherited foundation decisions, explicitly distinguishing structural evidence from approval. [Module admission matrix](reviews/world-context-1739259/module-admission.json) supplies all 16 paths, exact Git blob and SHA-256 identities, actual imports/exports, physical ownership, related domain/native test references and individual review questions. Discovery and complete existing verification logs accompany the packet.
+
+Outstanding decisions for an independently controlled reviewer:
+
+1. Inspect every game helper/mount and decide whether application/provider ownership and root paths are appropriate; the heuristic flags helpers as entry candidates and is not proof of another application. Admit or request changes individually, bound to the exact candidate; no self-approval or automatic baseline update.
+2. Review protected Base asset admission (`apps/panel-base/serve.mjs`), SYSTEMS routing, synthetic FeatureHost mount/admission (`dist/feature-workspace.js`) and inherited extension changes reported from the older trusted baseline. Manually review the CTX core/source/host semantics as well as path/line heuristics.
+3. Record an explicit independent admission decision or required corrections. Any subsequent baseline/admission change requires its own authorization under the existing root contract; this task neither performs nor authorizes guard changes. Rerun the architecture check and relevant regressions after any authorized implementation/admission correction. Current full Node still has the protected admission failure.
+
+Reproduce from the trusted checkout, with this packet outside it:
+
+```bash
+node scripts/review-architecture.mjs \
+  4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb \
+  173925905fe609329635046e35c773ab85f3e2ff \
+  /tmp/panel-world-context-admission/docs/reviews/world-context-1739259/reuse-evidence.json
+```
+
+No full regression was repeated for this push/review-only task. Retained exact executable-source results are **444 syntax files**, **502 Node pass / 1 admission fail / 1 skip**, **12/12 native browser scenarios passed**, and **extracted distribution passed**. Candidate 1739259 differs from tested runtime 038081b only in SPINE/STATUS receipts. Complete logs and their hash manifests are in the prepared review packet; these observations do not establish architectural approval.
+
+### Remaining World Development acceptance
+
+The [implementation contract](WORLD-DEVELOPMENT-IMPLEMENTATION.md#honest-acceptance-limits) remains authoritative for the bounded implemented scope. Full WD-01–06 acceptance is **not complete**. Remaining requirements include: original N01–N27/C01–C31 Library comparison; blob-backed asset/capture notebook integration; terrain layer stacks and provider streaming; reusable structure geometry transformed through placements; charted XP curves/milestones; automatic assembly, quality and failure transitions; semantic enforcement of specialization/team/recovery relationships; and side-by-side scenario result comparison. Solo preview currently checks explicit capability coverage, and independent actor XP inputs do not execute a progression/game engine. Malformed local library data can be exported intact but still needs external repair. Authoring, preview and runtime/host authorization remain distinct; no missing probabilities, balance, topology, healing or loss rules were invented.
+
+Next review action is exact-candidate independent admission, followed by authorized remaining WD work through the existing slices. Push is not promotion or acceptance. Launch the pinned integration worktree with `npm run start:base`, open port 4174 and select **Game Developer**.
+
 ## Combined CTX / WD verified integration candidate — 2026-11-30
 
 Separate branch `integration/world-development-scoped-context`: merge `59ccc096a76431fbd6134bd249541f4b162c08ec`, final runtime/style candidate `038081b31f076c0778127ba93bfc6169c5befec6`. Parents preserved: WD `a46786a0991ba35a79633b13f10db0f5474f4a9f`, CTX `050afadbe93703daa211b85bb0f7d49bc94128ac`. CTX core/data, FeatureHost and feature-workspace byte-equal its branch; integration-only game adapter consumes CTX captures/lifetimes. Actual shared documentation conflict reconciled without dropping either receipt. No development-branch overwrite, push, promotion or deployment.

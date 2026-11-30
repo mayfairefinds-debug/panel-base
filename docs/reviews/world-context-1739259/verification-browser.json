@@ -1,0 +1,8 @@
+{
+  "path": "verification-browser.txt",
+  "sha256": "46de7ef42ae48e8dd41b1632ff4fb51d3667afc35ea130de3ca82cbed58789ea",
+  "size": 2004,
+  "executionRuntime": "038081b31f076c0778127ba93bfc6169c5befec6",
+  "candidate": "173925905fe609329635046e35c773ab85f3e2ff",
+  "candidateDifference": "SPINE/STATUS receipts only; executable source unchanged"
+}
