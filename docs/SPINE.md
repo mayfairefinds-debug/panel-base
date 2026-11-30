@@ -2,6 +2,17 @@
 
 Compact current-work routing and handoff. Follow root AGENTS.md and its required reads; architecture, registries and detailed history remain in their canonical files.
 
+## Parallel active tracks — scoped context and World Development (2026-11-30)
+
+Owner requests concurrent work from both ends of the binding boundary, with independent review and combined acceptance before merge. Shared behavioral contract: [Concurrent context bindings](COMPOSABLE-WORKSPACE-DIRECTION.md#concurrent-context-bindings--owner-direction-2026-11-30). Conceptual L0 context / L0.5 configuration do not change the seven implementation layers. A configuration supplies defaults; explicit independent panel bindings may coexist. Focus or selection in an unrelated context must not retarget game tools or authorize writes.
+
+| Track | Branch | Owns | Next gate |
+|---|---|---|---|
+| CTX | feature/scoped-panel-context | Generic source/binding behavior, scope isolation, existing channel/host integration and cross-domain fixture tests | CTX-01 inspect existing source contracts; CTX-02 scoped follow/independent binding proof; CTX-03 lifecycle and stale-target tests; CTX-04 host integration and independent review |
+| WD | feature/workspace-configuration-switch | Game source/repository and independent domain tool mounts, game authoring features | WD-01/02 native acceptance; WD-03 substeps below |
+
+Keep CTX changes out of game-specific source and WD changes out of generic context infrastructure. Both use existing DataChannel and explicit injected sources/operations; agree on concrete adapter shape at integration, not a second context engine. Avoid concurrent edits to app.js and shared browser fixtures where possible; record overlaps. Neither branch assumes the other's implementation is available. Final review compares exact branch diffs, reconciles shared files, checks architecture/reuse evidence and runs combined native isolation and game regression before any merge. No deployment or guardrail changes authorized.
+
 ## Active priority — World Development configuration (2026-11-30)
 
 Owner explicitly requests implementation of the game editor inside the existing workspace. This supersedes the earlier planning-only restriction for editor work, not approval of undecided game mechanics or a separate runtime. The 27-note World Design Notebook and World Development Configuration requirements extraction (31 requirements; library originals, including source ledger, capability matrix, modular configuration, stress tests, open decisions and coverage) are the requirements baseline. Preserve originals; do not substitute this spine for them. Later owner corrections and skills/crafting discussion are captured in [WORLD-DEVELOPMENT-CHAT-ADDENDUM.md](WORLD-DEVELOPMENT-CHAT-ADDENDUM.md), which supplements C01–C31. The world viewer remains the central independent panel; tree/cell selection drives granular contextual editing; zoom changes active grid level. Do not substitute a connections map, fixed bottom tabs or a nested editor shell.
@@ -23,7 +34,21 @@ WD-01 source receipt: game-workspace.js composition, app.js and index.html integ
 
 WD-02 bounded candidate: named projects and v1-to-v2 migration on explicit write, JSON backup/import with duplicate-ID rejection, observed stale-snapshot rejection, separate project/layout keys. Source commits 85940eb, 5119987; tests 7585002, c9f036a. Node v22.16.0 executed exact reconstructed game-project.js and game-project.test.mjs (Git blob hashes 654cae457a5cfc1a8f33ada4d28b9d61c23816f1 and 4631f6f2389847ba70c34a4a1aafefe8ebb52cbd match remote): 7/7 tests passed, including WD-01 domain checks. Full checkout still blocked by GitHub DNS; native browser and full regression not executed. Browser-local bounded snapshot is not transactional cross-tab synchronization, cloud storage or final world/chunk storage. Backup is copy/paste JSON for current game records only; duplicate identity rejects rather than replacing, and corrupt local library blocks writes; repair/recovery and future notebook/assets remain open.
 
-Next: native WD-01/02 acceptance, then WD-03 hierarchy/shared selection and granular inspector. Do not mark either slice complete solely from focused tests.
+Next: native WD-01/02 acceptance and independent tool separation. Do not mark either slice complete solely from focused tests.
+
+WD-03 is now an incremental tool-by-tool track; existing WD-01/02 data and operations remain intact:
+
+| Step | Independently deliverable tool / boundary | Acceptance |
+|---|---|---|
+| WD-03A | Game-owned source adapter | One observable scoped selection and explicit source-owned operations; no generic context engine; independent injected consumers |
+| WD-03B | Project manager panel | Create/open/backup controls independent of other tool DOM; preserve current records and imports |
+| WD-03C | Hierarchy panel | Navigate actual source hierarchy by stable identity; no dependency on world viewer or inspector |
+| WD-03D | Property inspector panel | Supplied fields and explicit target-scoped Apply; no implicit mutation on selection |
+| WD-03E | World viewer panel | Mounted independent spatial view; selection and paint separated; same source identity |
+| WD-03F | Definition bank panel | Independent search/selection/definitions and explicit operations |
+| WD-03G | Configuration composition | Assemble verified tool mounts; preserve drafts and independent contexts; reconcile CTX adapter at final review |
+
+WD-04/05/06 likewise split by independently testable tool or provider capability, not by adding more coupled render branches to game-workspace.js. Domain tools may be specialized; generic reusable gaps still require existing independent architecture review. Stage names are work labels, not capability IDs.
 
 ## Active continuation — named configuration switch (2026-11-29)
 
