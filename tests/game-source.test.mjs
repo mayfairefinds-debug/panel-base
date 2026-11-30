@@ -25,6 +25,7 @@ test('source snapshots immutable; stale edits and cross-project targets rejected
 });
 test('independent sources and selection never leak',()=>{
  const a=fixture(),b=fixture();setup(a.source);setup(b.source);
+ assert.equal(a.source.edit(b.source.snapshot,{type:'paint',sceneId:'room',index:0,tileId:'grass'}),false);
  a.source.selectCell(a.source.snapshot,'room',3);
  assert.equal(b.source.snapshot.cellIndex,null);
  a.source.edit(a.source.snapshot,{type:'paint',sceneId:'room',index:3,tileId:'grass'});
