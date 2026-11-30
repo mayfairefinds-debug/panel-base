@@ -10,7 +10,7 @@ export function mountGameProjectPanel(panel,source){
  const open=button('Open project',{onClick:()=>source.open(list.value)});
  const restore=button('Import as separate project',{onClick:()=>source.importBackup(backup.value)});
  const exportButton=button('Export backup',{onClick:()=>{try{backup.value=source.exportBackup();status.textContent='Backup JSON ready to copy and save.';}catch(e){status.textContent=e.message;}}});
- const root=element('section',{className:'section-content'},[field('Project name',name),create,field('Saved projects',list),open,summary,exportButton,field('Project backup JSON',backup),restore,status]);
+ const root=element('section',{className:'section-content'},[field('Project name',name),create,field('Saved projects',list),open,summary,exportButton,field('Project backup JSON',backup),restore,button('Export recovery snapshot',{onClick:()=>{try{backup.value=source.exportRecovery();status.textContent='Raw library copied to this field, including unreadable records. Save it before external repair; no storage changed.';}catch(e){status.textContent=e.message;}}}),button('Reload saved projects',{onClick:()=>source.reload()}),status]);
  panel.append(root);
  const stop=source.subscribe(s=>{
   name.disabled=create.disabled=list.disabled=open.disabled=restore.disabled=s.blocked;

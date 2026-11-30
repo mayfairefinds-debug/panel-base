@@ -2,6 +2,14 @@
 
 Compact current-work routing and handoff. Follow root AGENTS.md and its required reads; architecture, registries and detailed history remain in their canonical files.
 
+## WD integrated implementation candidate — 2026-11-30
+
+Owner-authorized continuation assembled independent properties, typed linked definition banks, project notebook, spatial levels/field visualization/extent map, structure placement records, protected generation preview, conditional rule authoring and isolated saved scenarios in the existing configuration. Fixed the pre-existing Base asset boundary that returned 404 for every game module. No new kit capability/registry/entry page or enforcement change. See [actual behavior and remaining acceptance](WORLD-DEVELOPMENT-IMPLEMENTATION.md).
+
+Observed WD checks: syntax **443 files**; full unrestricted Node **493 passed / 1 failed / 1 skipped** (495 total). The sole failure is the protected architecture baseline reporting the root game modules, including existing WD roots; do not regenerate or weaken it. Native browser **11/11 scenarios passed**, including actual game controls, dirty drafts, grid zoom, definitions/conditional rules/notebook, preview isolation, backup/import/reload and identical-ID independent sources. Extracted package verification is running; no completed claim yet. Earlier failed browser attempts exposed missing server asset admission and a collapsed cells branch; both were corrected and the affected/full browser suites reran successfully.
+
+Latest owner direction: reconcile CTX `050afadbe93703daa211b85bb0f7d49bc94128ac` and this WD candidate in a separate integration branch, preserving both development branches and all tests. This supersedes the prior no-merge gate only for that isolated integration/testing work. Actual branch overlap so far is SPINE/STATUS; CTX also changes core/data and feature host/workspace APIs consumed by the WD host. No combined acceptance is claimed before reconciliation and fresh suites. Advanced requirements/original-library coverage remain open per the implementation contract; this candidate is not WD-01–06 complete.
+
 ## Parallel active tracks — scoped context and World Development (2026-11-30)
 
 Owner requests concurrent work from both ends of the binding boundary, with independent review and combined acceptance before merge. Shared behavioral contract: [Concurrent context bindings](COMPOSABLE-WORKSPACE-DIRECTION.md#concurrent-context-bindings--owner-direction-2026-11-30). Conceptual L0 context / L0.5 configuration do not change the seven implementation layers. A configuration supplies defaults; explicit independent panel bindings may coexist. Focus or selection in an unrelated context must not retarget game tools or authorize writes.

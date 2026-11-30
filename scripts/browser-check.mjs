@@ -1,3 +1,4 @@
+import {exerciseGameDesigner} from './game-scenarios.mjs';
 import { exerciseMonetizationPreview } from './monetization-scenarios.mjs';
 import { spawn } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -114,6 +115,7 @@ try {
 
   },{mobile:true});
   await scenario('startup-recovery',page=>exerciseStartupRecovery(page,baseURL));
+  await scenario('game-designer',async(page)=>{await exerciseGameDesigner(page,baseURL,assert);});
   await scenario('panel-bars',page=>exercisePanelBars(page,baseURL));
   await scenario('personal-panels',page=>exercisePersonalPanels(page,baseURL,artifact));
   await scenario('monetization-preview',page=>exerciseMonetizationPreview(page,baseURL,artifact));

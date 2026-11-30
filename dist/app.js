@@ -96,10 +96,10 @@ import('./feature-workspace.js?v=feature-bridge-2').then(({mountFeatureWorkspace
 }).catch(featureLoadError);
 // Optional game tools use the existing workspace and do not block shell startup.
 import('./game-workspace.js').then(({mountGameWorkspace})=>{
-  mountGameWorkspace({projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel')});
+  mountGameWorkspace({projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel'),inspectorPanel:$('#game-inspector-panel'),definitionsPanel:$('#game-definitions-panel'),notebookPanel:$('#game-notebook-panel'),previewPanel:$('#game-preview-panel')});
 }).catch(error=>{
   console.error('Game workspace failed:',error);
-  for(const id of ['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel'])
+  for(const id of ['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel'])
     $('#'+id).replaceChildren(element('p',{role:'alert'},'Game tools unavailable: '+error.message));
 });
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
@@ -149,7 +149,7 @@ const configurations = new Map([
   ['default', {tools:[], sourceId:'base-demo'}],
   ['library', {tools:['feature-library','feature-capabilities'], sourceId:'kit-catalog'}],
   ['features', {tools:['feature-host'], sourceId:'local-features'}],
-  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel'], sourceId:'game-project'}],
+  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel'], sourceId:'game-project'}],
 ]);
 const configurationIds = new Set(configurations.keys());
 const customConfigurations = new Map();
@@ -225,7 +225,7 @@ function switchConfiguration(next) {
     const tools = new Set(configurations.get(next).tools);
     const savedLayout = configurationLayouts.get(next);
     const defaultsForTools = previous.panels.filter(panel => configurationToolIds.has(panel.id))
-      .map(panel => ({...panel, hidden:!tools.has(panel.id), ...(tools.has(panel.id) ? {minimized:false, open:true} : {})}));
+      .map(panel => ({...panel, hidden:!tools.has(panel.id), ...(tools.has(panel.id) ? {minimized:false, open:panel.edge ? panel.open : true} : {})}));
     // Older snapshots predate some tools. Supply defaults only for absent tool IDs.
     const target = panelLayout(savedLayout ? {
       ...savedLayout, panels:[...savedLayout.panels,...defaultsForTools.filter(panel=>!savedLayout.panels.some(saved=>saved.id===panel.id))]

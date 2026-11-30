@@ -29,3 +29,5 @@ Browser origin is part of local storage and browser-key identity. Merchant keeps
 Dependency checks follow Base/kit imports transitively and reject Merchant application/backend dependencies. HTTP checks verify separate entries, blocked cross-program assets/routes, CSP, anonymous session behavior and identical shared implementation bytes. The Chrome runner routes Base pages to `BASE_URL` (4174) and Merchant pages to `MERCHANT_URL` (4173); fixtures stay with their owning application. The optional broad Base runner no longer requires Merchant to run.
 
 General grouping and the function placeholder are implemented. Merchant shared item context and separate Cameras/Input/Queue/Item viewer panels are now implemented; the function builder remains deferred. See PANEL-GROUPS.md and STATUS.md.
+
+Game Developer is a configuration of the existing Base program. The explicit Base asset allowlist includes its root `game-*.js` modules; these are application-owned, not shared kit or Merchant assets. The normal standalone packager selects the same allowlist and validates its dependency closure. See [World Development implementation](WORLD-DEVELOPMENT-IMPLEMENTATION.md).
