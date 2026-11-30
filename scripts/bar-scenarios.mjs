@@ -80,6 +80,32 @@ export async function exercisePanelBars(page, baseURL) {
   const restoredBounds = await welcome.boundingBox();
   const ownerBounds = await page.locator('#workspace').boundingBox();
   assert(restoredBounds && ownerBounds && Math.abs(restoredBounds.y-ownerBounds.y-parseFloat(desktopPosition['--y']))<=1, 'Desktop did not restore rendered Y coordinate');
+  // Named arrangements use the same mounted workspace and preserve independent geometry.
+  const configuration = page.getByRole('combobox', { name: 'Workspace configuration', exact: true });
+  await page.evaluate(() => {
+    window.configurationNoteNode = document.querySelector('#note');
+    window.configurationLibraryNode = document.querySelector('#feature-library');
+  });
+  await note.fill('Configuration switching retains this draft');
+  const defaultGeometry = await geometry();
+  await configuration.selectOption('library');
+  assert(await page.locator('#feature-library').getAttribute('hidden') === null, 'Library configuration did not reveal existing tool');
+  await page.locator('#welcome select.location').selectOption('right');
+  assert(await welcome.getAttribute('edge') === 'right', 'Alternate arrangement did not change');
+  await configuration.selectOption('default');
+  assert(await welcome.getAttribute('edge') === null, 'Default arrangement lost its placement');
+  assert(JSON.stringify(await geometry()) === JSON.stringify(defaultGeometry), 'Default arrangement lost its requested geometry');
+  assert(await page.evaluate(() => document.querySelector('#note') === window.configurationNoteNode && document.querySelector('#feature-library') === window.configurationLibraryNode), 'Configuration switch replaced mounted nodes');
+  assert(await note.inputValue() === 'Configuration switching retains this draft', 'Configuration switch lost draft');
+  await configuration.selectOption('library');
+  assert(await welcome.getAttribute('edge') === 'right', 'Alternate arrangement lost its placement');
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#startup-status').hidden);
+  assert(await configuration.inputValue() === 'library', 'Reload lost selected configuration');
+  assert(await welcome.getAttribute('edge') === 'right', 'Reload lost active geometry');
+  await configuration.selectOption('default');
+  assert(await welcome.getAttribute('edge') === null, 'Reload lost inactive geometry');
+  assert(await note.inputValue() === 'Configuration switching retains this draft', 'Reload lost shared draft');
   // Legacy snapshots retain their content and layout while new header panels get defaults.
   await page.evaluate(() => localStorage.setItem('base-workspace-v1', JSON.stringify({ version: 2, note: 'Legacy draft', panels: [{ id: 'notes', x: '600px', y: '100px', hidden: false }] })));
   await page.reload(); await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
