@@ -1,12 +1,14 @@
 import {element} from './atoms/ui.js';
 import {button,input,field} from './atoms/inputs.js';
-import {newGameProject,editGameProject,gameProjectRepository} from './game-project.js';
+import {newGameProject,editGameProject,gameProjectRepository,gameProjectBackup} from './game-project.js';
 
 // Host composition: one shared game record, ordinary Base panels, no new registry.
 export function mountGameWorkspace({projectPanel,bankPanel,scenePanel,repository=gameProjectRepository()}){
  let project=null,sceneId='',brush='',blocked=false;
  const status=element('output',{role:'status','aria-live':'polite',id:'game-status'});
  const projectName=input({maxlength:120,'aria-label':'Project name'});
+ const projectList=element('select',{'aria-label':'Saved projects'});
+ const backup=input({type:'textarea','aria-label':'Project backup',rows:4});
  const tileName=input({maxlength:120,'aria-label':'Tile name'});
  const walkable=input({type:'checkbox',checked:true,'aria-label':'Tile walkable'});
  const sceneName=input({maxlength:120,'aria-label':'Scene name'});
@@ -30,8 +32,8 @@ export function mountGameWorkspace({projectPanel,bankPanel,scenePanel,repository
   catch(error){say('Not saved: '+error.message);return false;}
  }
  const create=button('Create project',{id:'game-create',onClick:()=>{
-  if(project){say('A project already exists.');return;}
-  try{commit(newGameProject(projectName.value.trim(),id()));}catch(error){say(error.message);}
+  if(blocked)return;
+  try{if(commit(newGameProject(projectName.value.trim(),id())))projectName.value='';}catch(error){say(error.message);}
  }});
  const addTile=button('Add tile',{id:'game-add-tile',onClick:()=>{
   const tileId=id();
@@ -46,10 +48,12 @@ export function mountGameWorkspace({projectPanel,bankPanel,scenePanel,repository
   if(tile)edit({type:'permission',id:tile.id,walkable:!tile.walkable});
  }});
  function render(){
-  create.disabled=Boolean(project)||blocked;
+  create.disabled=blocked;
   addTile.disabled=addScene.disabled=!project||blocked;
-  projectName.disabled=Boolean(project)||blocked;
-  if(project)projectName.value=project.name;
+  projectName.disabled=blocked;
+  projectList.disabled=blocked;
+  if(!blocked){try{projectList.replaceChildren(...repository.list().map(p=>element('option',{value:p.id},p.name)));projectList.value=project?.id||'';}catch(error){say(error.message);}}
+  
   summary.textContent=project?project.tiles.length+' tiles · '+project.scenes.length+' scenes':'No project yet';
   if(!project)return;
   if(brush&&!project.tiles.some(t=>t.id===brush))brush='';
@@ -76,7 +80,18 @@ export function mountGameWorkspace({projectPanel,bankPanel,scenePanel,repository
   }
  }
  scenes.addEventListener('change',()=>{sceneId=scenes.value;render();});
- projectPanel.append(element('section',{className:'section-content'},[field('Project name',projectName),create,summary,status]));
+ const openProject=button('Open project',{onClick:()=>{
+  if(blocked)return;
+  try{project=repository.open(projectList.value);sceneId=brush='';render();say('Project opened.');}catch(error){say(error.message);}
+ }});
+ const exportProject=button('Export backup',{onClick:()=>{
+  try{if(!project)throw Error('Open a project first');backup.value=gameProjectBackup(project);say('Backup JSON ready to copy and save.');}catch(error){say(error.message);}
+ }});
+ const importProject=button('Import as separate project',{onClick:()=>{
+  if(blocked)return;
+  try{project=repository.importBackup(backup.value);sceneId=brush='';render();say('Backup imported; existing projects preserved.');}catch(error){say(error.message);}
+ }});
+ projectPanel.append(element('section',{className:'section-content'},[field('Project name',projectName),create,field('Saved projects',projectList),openProject,summary,exportProject,field('Project backup JSON',backup),importProject,status]));
  bankPanel.append(element('section',{className:'section-content'},[field('Tile name',tileName),field('Walkable',walkable),addTile,selection,tiles,permission]));
  scenePanel.append(element('section',{className:'section-content'},[field('Scene name',sceneName),element('div',{className:'toolbar'},[field('Width',width),field('Height',height),addScene]),field('Scene',scenes),element('div',{style:{overflow:'auto',maxWidth:'100%'}},grid)]));
  try{project=repository.load();}catch(error){blocked=true;say('Saved project could not be read: '+error.message);}
