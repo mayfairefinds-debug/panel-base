@@ -1,5 +1,7 @@
 # Panel Base
 
+**Development:** start at [the canonical current development spine](https://github.com/mayfairefinds-debug/panel-base/blob/integration/spine-single-entry/docs/SPINE.md). This release checkout is not the current development candidate. Follow the spine's branch and work routing before searching source or adding requirements.
+
 [Shopify theme prototype](docs/SHOPIFY-THEME.md): original editable panel sections with native Shopify commerce and SEO. `npm run package:shopify` creates a separate uploadable ZIP locally; it never publishes or replaces a store theme. Real unpublished-store acceptance is still required.
 
 [Portable SEO](docs/SEO.md): the starter includes site/page metadata settings, an explicit static generator and read-only store-context suggestions. `npm run seo:preview` reports changes without applying or publishing them.
