@@ -4,7 +4,7 @@ Compact current-work routing and handoff. Follow root AGENTS.md and its required
 
 ## Active priority — World Development configuration (2026-11-30)
 
-Owner explicitly requests implementation of the game editor inside the existing workspace. This supersedes the earlier planning-only restriction for editor work, not approval of undecided game mechanics or a separate runtime. The 27-note World Design Notebook and World Development Configuration requirements extraction (31 requirements; library originals, including source ledger, capability matrix, modular configuration, stress tests, open decisions and coverage) are the requirements baseline. Preserve originals; do not substitute this spine for them.
+Owner explicitly requests implementation of the game editor inside the existing workspace. This supersedes the earlier planning-only restriction for editor work, not approval of undecided game mechanics or a separate runtime. The 27-note World Design Notebook and World Development Configuration requirements extraction (31 requirements; library originals, including source ledger, capability matrix, modular configuration, stress tests, open decisions and coverage) are the requirements baseline. Preserve originals; do not substitute this spine for them. Later owner corrections and skills/crafting discussion are captured in [WORLD-DEVELOPMENT-CHAT-ADDENDUM.md](WORLD-DEVELOPMENT-CHAT-ADDENDUM.md), which supplements C01–C31. The world viewer remains the central independent panel; tree/cell selection drives granular contextual editing; zoom changes active grid level. Do not substitute a connections map, fixed bottom tabs or a nested editor shell.
 
 | Work slice | Acceptance | State |
 |---|---|---|
