@@ -1,6 +1,6 @@
 # Working rules
 
-For any Panel-Base development or project question, first open [the canonical current development spine](https://github.com/mayfairefinds-debug/panel-base/blob/integration/spine-single-entry/docs/SPINE.md), not this release checkout's historical files. Follow its target branch, owning contracts and current next gates. Main is a release checkout, not the current development source. Do not merge or deploy the candidate without acceptance.
+For any Panel-Base development or project question, first open [the canonical current development spine](https://github.com/mayfairefinds-debug/panel-base/blob/development/consolidated/docs/SPINE.md), not this release checkout's historical files. Follow its target branch, owning contracts and current next gates. Main is a release checkout, not the current development source. Do not merge or deploy the candidate without acceptance.
 
 ## Required system process
 
