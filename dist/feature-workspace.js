@@ -96,7 +96,7 @@ export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,fe
  }
  const uninstallFixture=host.install({
   id:'example.scoped-record',version:'1.0.0',title:'Scoped record example',entry:'./feature-workspace.js',
-  permissions:[],view:{preferred:'floating',minimumWidth:310,minimumHeight:210},operations:[]
+  permissions:[],view:{preferred:'floating',minimumWidth:310,minimumHeight:210},operations:[{id:'read_selection',title:'Read selection',description:'Read synthetic selected record',effect:'read',inputSchema:{type:'object',properties:{},additionalProperties:false},outputSchema:{type:'object',properties:{recordId:{type:'string'}},required:['recordId'],additionalProperties:false}}]
  },({panel,settings,context})=>{
   const source=sources.get(settings.sourceKey);
   if(!source||context.snapshot.sourceId+'/'+context.snapshot.scopeId!==settings.sourceKey)throw Error('Source mismatch');
@@ -109,7 +109,7 @@ export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,fe
    element('p',{},'Panel-local draft (not saved to source)'),draft
   ]);
   context.subscribe(value=>{status.textContent=value.sourceId+' / '+value.scopeId+' / '+value.recordId+' · '+source.read(value.recordId);});
-  return {node,actions:{},dispose(){node.replaceChildren();}};
+  return {node,actions:{read_selection:{validateInput:value=>Object.keys(value).length===0,execute:()=>({recordId:context.snapshot.recordId}),validateOutput:value=>typeof value.recordId==='string'}},dispose(){node.replaceChildren();}};
  });
  const fixtureIds=[];
  let fixtureBusy=false;
