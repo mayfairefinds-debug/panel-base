@@ -4,13 +4,14 @@ import {newGameProject,editGameProject,gameProjectBackup} from './game-project.j
 // Game-specific host adapter. No generic binding registry, DOM or global context.
 export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={}){
  let project=null,sceneId=null,brushId=null,cellIndex=null,revision=0,blocked=false;
+ const identity=Object.freeze({});
  const channel=new DataChannel();
  const immutable=value=>{
   if(value&&typeof value==='object'){Object.values(value).forEach(immutable);Object.freeze(value);}
   return value;
  };
  function publish(message=''){
-  channel.update({sourceId:'game-project',projectId:project?.id??null,revision,
+  channel.update({bindingIdentity:identity,sourceId:'game-project',projectId:project?.id??null,revision,
    project:immutable(structuredClone(project)),sceneId,brushId,cellIndex,blocked,message});
  }
  function adopt(next,reset=false){
@@ -26,7 +27,7 @@ export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={})
   catch(error){publish('Not saved: '+error.message);return false;}
  }
  function requireTarget(target){
-  if(!project||target?.projectId!==project.id||target.revision!==revision)throw Error('Project target changed; review the current selection');
+  if(!project||target?.bindingIdentity!==identity||target.projectId!==project.id||target.revision!==revision)throw Error('Project target changed; review the current selection');
  }
  function save(next){adopt(repository.save(next));}
  try{adopt(repository.load());publish();}
