@@ -14,7 +14,7 @@ import {FeatureHost} from './components/feature-host.js';
  * Reuses the existing 194-entry library, demo factories and PanelBase host.
  * Does not create a second workspace, arrangement engine or independent page.
  */
-export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,featuresPanel,onPanelsChanged=()=>{}}){
+export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,featuresPanel,configurationSource,onPanelsChanged=()=>{}}){
  const entries=capabilityCatalog();
  const originals=new Map(CHECKLIST.map(item=>[item.id,item]));
  const extended=new Map(EXTENSIONS.map(item=>['extension-'+item.id,item]));
@@ -30,6 +30,8 @@ export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,fe
  const feedback=element('output',{className:'feature-workspace-feedback',role:'status','aria-live':'polite'});
  let current=null,demo=null,disposed=false,instance=null;
  const tooltips=[];
+ const contextLife=new AbortController();
+ const contextLabel=element('p',{role:'status','data-feature-source-context':''});
  const registry=new AtomCapabilityRegistry({
   allowWrites:true,
   // Local demonstration only; a remote caller needs authenticated host policy.
@@ -149,11 +151,14 @@ export function mountFeatureWorkspace({workspace,libraryPanel,capabilityPanel,fe
  const filterRow=element('div',{className:'feature-workspace-filters'},[search,layer,tally]);
  root.append(element('p',{className:'feature-workspace-note'},'The existing atom library, inside PanelBase. Select an atom to preview its implementation.'),filterRow,
   element('div',{className:'feature-workspace-browser'},[list,detail]));
- featureRoot.append(featureSection);
+ featureRoot.append(contextLabel,featureSection);
+ configurationSource?.subscribe(context=>{
+  contextLabel.textContent='Selected source: '+context.sourceId+' · Local feature permissions unchanged.';
+ },{signal:contextLife.signal});
  libraryPanel.append(root);capabilityPanel.append(capabilityRoot);featuresPanel.append(featureRoot);
  render();
  return {node:root,registry,host,dispose(){
-  if(disposed)return;disposed=true;
+  if(disposed)return;disposed=true;contextLife.abort();
   demo?.dispose?.();
   for(const overlay of tooltips)overlay.dispose();
   host.dispose();uninstall();root.remove();capabilityRoot.remove();featureRoot.remove();
