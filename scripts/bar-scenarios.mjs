@@ -121,6 +121,27 @@ export async function exercisePanelBars(page, baseURL) {
   await configuration.selectOption('features');
   assert(await page.locator('#feature-host').getAttribute('hidden') === null, 'Returning to Features lost its arrangement');
   await configuration.selectOption('default');
+  // Game tools bind to the same project and survive configuration switches and reload.
+  await configuration.selectOption('game');
+  await page.getByRole('textbox',{name:'Project name'}).fill('World fixture');
+  await page.locator('#game-create').click();
+  await page.getByRole('textbox',{name:'Tile name'}).fill('Grass');
+  await page.locator('#game-add-tile').click();
+  await page.getByRole('textbox',{name:'Scene name'}).fill('Room');
+  await page.getByRole('spinbutton',{name:'Scene width'}).fill('2');
+  await page.getByRole('spinbutton',{name:'Scene height'}).fill('2');
+  await page.locator('#game-add-scene').click();
+  await page.locator('#game-scene-panel [data-cell="0"]').click();
+  assert(await page.locator('#game-scene-panel [data-cell="0"]').getAttribute('aria-label')==='Cell 1, 1: Grass','Game paint failed');
+  await configuration.selectOption('default');
+  assert(await page.locator('#game-scene-panel').getAttribute('hidden')!==null,'Game tool leaked into default configuration');
+  await configuration.selectOption('game');
+  assert(await page.locator('#game-scene-panel [data-cell="0"]').getAttribute('aria-label')==='Cell 1, 1: Grass','Switch lost game record');
+  await page.reload();
+  await page.locator('#game-scene-panel [data-cell="0"]').waitFor();
+  assert(await configuration.inputValue()==='game','Reload lost Game Developer configuration');
+  assert(await page.locator('#game-scene-panel [data-cell="0"]').getAttribute('aria-label')==='Cell 1, 1: Grass','Reload lost painted cell');
+  await configuration.selectOption('default');
   // Legacy snapshots retain their content and layout while new header panels get defaults.
   await page.evaluate(() => localStorage.setItem('base-workspace-v1', JSON.stringify({ version: 2, note: 'Legacy draft', panels: [{ id: 'notes', x: '600px', y: '100px', hidden: false }] })));
   await page.reload(); await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
