@@ -2,7 +2,7 @@
 import './components/panels.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {workspaceSettings} from './components/workspace-settings.js';
-import {workspacePreferences} from './core/panel-settings.js';
+import {panelLayout,workspacePreferences} from './core/panel-settings.js';
 import './components/metric.js';
 import './components/display.js';
 import './components/content.js';
@@ -134,6 +134,11 @@ const data = new DataChannel({ sales: 2840, orders: 24, visitors: 128 });
 const revenueHistory = [];
 let counter = 0;
 let restoring = true;
+// Base-host arrangement preferences; not a second workspace or feature registry.
+const configurationSelect = $('#workspace-configuration');
+const configurationIds = new Set(['default','library']);
+const configurationLayouts = new Map();
+let activeConfiguration = 'default';
 let customAccent = null;
 let demoPaused = false;
 let demoTimer;
@@ -143,6 +148,8 @@ function snapshot() {
   return {
     version: 2,
     workspaceRevision: 1,
+    configuration: activeConfiguration,
+    configurationLayouts: Object.fromEntries(configurationLayouts),
     note: $('#note').value,
     theme: $('#theme').value,
     density: $('#density').value,
@@ -173,6 +180,41 @@ function save() {
   const { error } = repository.write(snapshot());
   $('#save-status').textContent = error ? 'Storage unavailable — not saved' : 'Saved on this device';
 }
+// Only arrangement state changes. Mounted content and existing source ownership stay intact.
+function switchConfiguration(next) {
+  if (!configurationIds.has(next) || next === activeConfiguration || restoring) {
+    configurationSelect.value = activeConfiguration; return;
+  }
+  let previous;
+  try {
+    previous = workspaceController.snapshot();
+    // First visit starts from the existing arrangement, with the Library tool visible.
+    const target = panelLayout(configurationLayouts.get(next) || {
+      ...previous, panels: previous.panels.map(panel => next === 'library' && panel.id === 'feature-library'
+        ? {...panel, hidden:false, minimized:false, open:true} : panel)
+    });
+    // The preview is a global opt-in, not a configuration-owned permission.
+    for (const panel of target.panels) if (panel.id === 'monetization-panel' && !$('#monetization-preview').checked) panel.hidden = true;
+    restoring = true;
+    workspaceController.applyLayout(target);
+    configurationLayouts.set(activeConfiguration, previous);
+    configurationLayouts.delete(next);
+    activeConfiguration = next;
+  } catch (error) {
+    if (previous) try { workspaceController.applyLayout(previous); } catch (rollbackError) {
+      console.error('Configuration layout rollback failed:', rollbackError);
+    }
+    console.error('Configuration switch failed:', error);
+    $('#announcement').textContent = 'Unable to switch configuration. Previous selection retained.';
+    configurationSelect.value = activeConfiguration;
+    return;
+  } finally { restoring = false; }
+  configurationSelect.value = activeConfiguration;
+  refreshPanelList(); refreshLaunchers(); save();
+  $('#announcement').textContent = 'Configuration: ' + configurationSelect.selectedOptions[0].textContent;
+}
+configurationSelect.addEventListener('change', () => switchConfiguration(configurationSelect.value));
+
 function refreshLaunchers() {
   for (const button of workspace.querySelectorAll('[aria-controls][data-open]')) {
     const target = document.getElementById(button.dataset.open);
@@ -374,6 +416,13 @@ const stored = repository.read();
 try {
   const saved = stored.value;
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    if (configurationIds.has(saved.configuration)) activeConfiguration = saved.configuration;
+    for (const id of configurationIds) {
+      if (id === activeConfiguration || !saved.configurationLayouts?.[id]) continue;
+      try { configurationLayouts.set(id, panelLayout(saved.configurationLayouts[id])); }
+      catch { $('#announcement').textContent = 'A saved configuration layout was invalid; defaults will be used.'; }
+    }
+    configurationSelect.value = activeConfiguration;
     workspaceController.configure(workspacePreferences(saved.workspace));
     if (typeof saved.note === 'string') $('#note').value = saved.note;
     if (['light', 'graphite', 'midnight'].includes(saved.theme)) $('#theme').value = saved.theme;
