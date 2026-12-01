@@ -11,8 +11,8 @@ const edgeRules = Object.entries(DOCK_EDGES).map(([name, edge]) => {
     ? `${edge.anchor}:0;${edge.opposite}:auto;top:calc(var(--panel-bar-height,0px) + var(--dock-inset,28px));bottom:auto`
     : `${edge.anchor}:${name === 'top' ? 'var(--panel-bar-height,0px)' : '0'};${edge.opposite}:auto;left:var(--dock-gutter,36px);right:auto`;
   const tab = side
-    ? `${edge.anchor}:100%;${edge.opposite}:auto;top:var(--tab-offset,20px);bottom:auto`
-    : `${edge.anchor}:100%;${edge.opposite}:auto;left:var(--tab-offset,20px);right:auto`;
+    ? `${edge.anchor}:calc(100% + var(--tab-lane-offset,0px));${edge.opposite}:auto;top:var(--tab-offset,20px);bottom:auto`
+    : `${edge.anchor}:calc(100% + var(--tab-lane-offset,0px));${edge.opposite}:auto;left:var(--tab-offset,20px);right:auto`;
   const stacked = side
     ? 'top:calc(var(--workspace-top,0px) + var(--dock-inset,28px));height:var(--flyout-height,var(--flyout-span,calc(100dvh - var(--workspace-top,0px) - 2 * var(--dock-inset,28px))))'
     : `${edge.anchor}:${name === 'top' ? 'var(--workspace-top,0px)' : '0'}`;
@@ -68,8 +68,10 @@ ${edgeRules}
 :host([data-panel-owned][edge][open]) .tab{left:var(--owned-tab-x,0px);top:var(--owned-tab-y,0px)}
 :host([data-panel-owner-no-space]) .shell{visibility:hidden!important;pointer-events:none!important}
 :host([data-panel-owner-suspended]){display:none!important}
-:host([layout=stack]:not([edge])){position:relative;left:auto!important;top:auto!important;width:calc(100% - 2 * var(--dock-gutter,36px))!important;max-height:none;margin:16px var(--dock-gutter,36px) 14px}
+:host([layout=stack]:not([edge])){position:relative;left:auto!important;top:auto!important;width:calc(100% - var(--stack-left-gutter,var(--dock-gutter,36px)) - var(--stack-right-gutter,var(--dock-gutter,36px)))!important;max-height:none;margin:16px var(--stack-right-gutter,var(--dock-gutter,36px)) 14px var(--stack-left-gutter,var(--dock-gutter,36px))}
 :host([layout=stack][minimized]:not([edge])){width:var(--minimized-width,192px)!important}
+/* Closed mobile content is inert; its attached navigation tabs remain above scrolling panels. */
+:host([layout=stack][edge]:not([open]):not([data-panel-owned])){z-index:2147482000!important}
 :host([layout=stack][edge]){position:fixed;max-height:calc(100dvh - var(--workspace-top,0px) - var(--dock-clearance,40px))}
 :host([data-panel-fit]:not([edge]):not([placement=bar]):not([layout=stack])){left:clamp(0px,var(--x,40px),var(--fit-max-x));top:clamp(var(--fit-min-y),var(--y,30px),var(--fit-max-y))}
  /* Bar placement uses the same shell and slot, with compact chrome. */

@@ -110,3 +110,8 @@ Closed panel-owned hosts enforce pointer-events:none, while their native tabs (a
 ## Passive geometry fitting (verified candidate)
 
 `BasePanel.move()` commits explicit movement to `--x`/`--y`; `fitPosition()` projects owner bounds through transient `--fit-*` presentation tokens without replacing stored `--x`, `--y`, `--w`, or `--h`. Workspace layout, resize, initial connection and reopen/restore fitting preserve requested geometry. Explicit placement and resize actions may change saved state. Responsive stack/floating transitions and legacy snapshot migration passed the full browser regression at `3e2fafc5c1823ac74c2289c89e936ff905a0cbb2`; see SYSTEM-CONSOLIDATION for scope and limitations.
+
+
+## Narrow viewport edge-tab overflow
+
+World Developer native phone verification exposed later edge tabs beyond the viewport. PanelWorkspace now packs measured tab lengths into additional inward lanes in stacked mode, preserving order, native controls and mounted content. Measured left/right gutters reserve these lanes. Closed stacked flyouts keep their attached navigation tabs above scrolling panels; their hidden content remains inert. This also protects horizontal edge tabs during long-page scrolling. Pure positions stay in core/docking; panel chrome consumes transient --tab-lane-offset. Desktop offsets and saved panel geometry remain unchanged. The actual phone authoring scenario is a full browser regression. This does not promise unlimited lanes or fitting an individual label longer than the available edge; ordinary Tools/open controls remain available.

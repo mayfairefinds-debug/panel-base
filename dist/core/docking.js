@@ -13,3 +13,10 @@ export function tabOffsets(lengths, { start = 20, gap = 8 } = {}) {
   let position = start;
   return lengths.map(length => { const offset = position; position += length + gap; return offset; });
 }
+
+/** Preserve order and measured sizes while wrapping overflowing edge tabs. */
+export function tabPositions(lengths,{available,start=20,gap=8,laneSize=28}={}){
+ if(![available,start,gap,laneSize,...lengths].every(v=>Number.isFinite(v)&&v>=0))throw new TypeError('Finite nonnegative tab packing bounds required');
+ let offset=start,lane=0;
+ return lengths.map(length=>{if(offset>start&&offset+length>available){offset=start;lane++;}const position={offset,laneOffset:lane*(laneSize+gap)};offset+=length+gap;return position;});
+}

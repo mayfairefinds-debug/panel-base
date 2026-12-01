@@ -73,3 +73,21 @@ export async function exerciseGameResearchPersistence(page,baseURL,assert){
   const {gameProjectRepository}=await import('/game-project.js');const parsed=JSON.parse(backup);const data=new Map();const repo=gameProjectRepository({getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)});repo.importBackup(backup);return repo.load().graphs;
  },backup);assert(reopened[0].nodes[0].label==='Backed up','Graph import/reload lost document');
 }
+
+export async function exerciseCrowdedTabs(page,baseURL,assert){
+ await page.goto(baseURL+'/');
+ await page.evaluate(async()=>{
+  const {PanelWorkspace}=await import('/components/workspace.js');
+  const root=document.createElement('main');root.id='crowded-tabs';Object.assign(root.style,{position:'fixed',inset:0,zIndex:999999,background:'var(--bg,#20232b)'});document.body.append(root);
+  for(const edge of ['left','right','top','bottom'])for(let i=0;i<8;i++){const panel=document.createElement('base-panel');panel.id='crowded-'+edge+'-'+i;panel.setAttribute('edge',edge);panel.setAttribute('title',edge+' overflow tool '+i);panel.textContent='Retained content '+i;root.append(panel);}
+  window.crowdedTabs=new PanelWorkspace(root);
+ });
+ await page.waitForFunction(()=>document.querySelector('#crowded-right-7').style.getPropertyValue('--tab-lane-offset')&&parseFloat(document.querySelector('#crowded-right-7').style.getPropertyValue('--tab-lane-offset'))>0);
+ const geometry=await page.evaluate(()=>[...document.querySelectorAll('#crowded-tabs base-panel')].map(panel=>{const rect=panel.tabElement.getBoundingClientRect();return {id:panel.id,x:rect.x,y:rect.y,right:rect.right,bottom:rect.bottom};}));
+ assert(geometry.every(r=>r.x>=-1&&r.y>=-1&&r.right<=390+1&&r.bottom<=844+1),'Crowded tabs escaped phone viewport: '+JSON.stringify(geometry.filter(r=>r.x< -1||r.y< -1||r.right>391||r.bottom>845)));
+ for(const edge of ['left','right','top','bottom']){const p=page.locator('#crowded-'+edge+'-7');await p.locator('base-tab').click();assert(await p.getAttribute('open')!==null,'Crowded '+edge+' tab inaccessible');await page.keyboard.press('Escape');}
+ await page.setViewportSize({width:1440,height:1000});
+ await page.waitForFunction(()=>[...document.querySelectorAll('#crowded-tabs base-panel')].every(p=>p.style.getPropertyValue('--tab-lane-offset')==='0px'&&!p.hasAttribute('layout')));
+ assert(await page.locator('#crowded-tabs base-panel').count()===32,'Resize replaced panel identities');
+ await page.evaluate(()=>{window.crowdedTabs.dispose();document.querySelector('#crowded-tabs').remove();});
+}
