@@ -1,10 +1,12 @@
+import {createRecordComparison} from './components/record-comparison.js';
 import {element} from './atoms/ui.js';
 import {input,field,button,select} from './atoms/inputs.js';
-import {previewGameDesign,validateGameDesign,gameRuntimeHandoff} from './game-preview.js';
+import {previewGameDesign,validateGameDesign,gameRuntimeHandoff,gameScenarioComparison} from './game-preview.js';
 import {gameFields} from './game-fields.js';
 import {keyValue} from './display/values.js';
 export function mountGamePreviewPanel(panel,source){
- let current,inventoryForm,ruleInputs=new Map(),lastRevision;
+ let current,inventoryForm,ruleInputs=new Map(),lastRevision,comparison=null,comparisonSequence=0;
+ const captures=[];
  const scenario=select([],{label:'Saved design scenario'}),scenarioName=input({'aria-label':'Scenario name',maxlength:120}),scenarioType=select(['solo','parallel','crafting','replacement','player-creation'],{label:'Scenario purpose'});
  const container=select([],{label:'Preview container'});
  const player=select([],{label:'Solo player'}),specialization=select([],{label:'Solo specialization'}),required=select([],{multiple:true,label:'Solo required actions'}),assignmentHost=element('div'),assignmentRows=[];
@@ -15,7 +17,7 @@ export function mountGamePreviewPanel(panel,source){
    const values=Object.fromEntries([...ruleInputs].map(([key,c])=>[key,c.value===''?null:c.dataset.ruleType==='boolean'?c.value==='true':c.value]));
    const v=inventoryForm.read(),convert=rows=>(rows||[]).map(c=>({id:c.itemId,quantity:c.quantity}));
    const output=previewGameDesign(current.project,{recipeId:recipe.value||null,inventory:convert(v.inventory),loss:convert(v.loss),replacement:convert(v.replacement),values,activities:[...activities.selectedOptions].map(o=>o.value),permissionId:permission.value||null,requested:[...requested.selectedOptions].map(o=>o.value),playerId:player.value||null,specializationId:specialization.value||null,requiredActions:[...required.selectedOptions].map(o=>o.value),assignments:assignmentRows.map(r=>({actorId:r.actor.value,actionId:r.action.value,xp:r.xp.value===''?null:Number(r.xp.value)})),containerId:container.value||null});
-   lastRevision=current.revision;results.replaceChildren(element('h3',{},'Isolated results · '+current.project.name+' · revision '+lastRevision));
+   comparison?.dispose();comparison=null;lastRevision=current.revision;results.replaceChildren(element('h3',{},'Isolated results · '+current.project.name+' · revision '+lastRevision));
    const names=new Map(current.project.records.map(r=>[r.id,r.name]));
    results.append(keyValue('Inventory capacity',output.capacity.status),element('p',{},output.capacity.reason));
    results.append(keyValue('Assembly coverage',output.coverage?output.coverage.completed+' / '+output.coverage.total:'No recipe selected'));
@@ -24,6 +26,9 @@ export function mountGamePreviewPanel(panel,source){
    for(const activity of output.activities)results.append(keyValue(activity.name,activity.status+' · parallel '+(activity.parallel??'unknown')+' · XP links '+activity.xp.length));
    for(const row of output.parallel)results.append(keyValue(names.get(row.actorId)+' · '+names.get(row.actionId),row.status+' · independent XP '+(row.xp??'unknown')));
    results.append(keyValue('Player creation',output.creation.status),element('p',{},output.creation.reason),keyValue('Solo viability',output.solo.status),element('p',{},output.solo.reason),...output.issues.map(v=>element('p',{},v)));
+   captures.push({id:'preview-'+(++comparisonSequence),label:(scenarioName.value.trim()||'Preview '+comparisonSequence)+' · '+current.project.name,revision:lastRevision,result:structuredClone(output)});
+   if(captures.length>2)captures.shift();
+   if(captures.length===2){comparison=createRecordComparison(gameScenarioComparison(captures));results.append(comparison);}
    status.textContent='Preview complete. No project writes. Change inputs and rerun to compare novice / experienced or partial-loss cases.';
   }catch(e){status.textContent='Preview failed: '+e.message;}
  }});
@@ -51,8 +56,8 @@ export function mountGamePreviewPanel(panel,source){
     c.dataset.ruleType=spec.type;ruleInputs.set(key,c);rules.append(field(spec.label||key,c));
    }
   }
-  if(changedProject){results.replaceChildren();handoff.value='';lastRevision=null;}else if(lastRevision!==undefined&&lastRevision!==s.revision)status.textContent='Design changed; previous preview is retained at revision '+lastRevision+'. Rerun to refresh.';
+  if(changedProject){comparison?.dispose();comparison=null;captures.length=0;results.replaceChildren();handoff.value='';lastRevision=null;}else if(lastRevision!==undefined&&lastRevision!==s.revision)status.textContent='Design changed; previous preview is retained at revision '+lastRevision+'. Rerun to refresh.';
  }
  const stop=source.subscribe(render);
- return ()=>{stop();drafts.clear();root.remove();};
+ return ()=>{stop();comparison?.dispose();captures.length=0;drafts.clear();root.remove();};
 }

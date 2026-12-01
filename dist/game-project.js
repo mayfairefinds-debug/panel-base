@@ -1,3 +1,4 @@
+import {validateGraph} from './core/descriptive-graph.js';
 import {GAME_KINDS,validateDefinitionFields} from './game-definitions.js';
 // Game-domain source; independent of panel layout and Merchant data.
 export function newGameProject(name, id=crypto.randomUUID()) {
@@ -69,6 +70,10 @@ export function validateGameProject(input) {
     if(!v||!id(v.id)||placements.has(v.id)||!p.records.some(r=>r.id===v.structureId&&r.kind==='structure')||!scenes.has(v.sceneId)||!Number.isFinite(v.x)||!Number.isFinite(v.y))throw Error('Invalid structure placement');
     placements.add(v.id);
   }
+  if(p.graphs===undefined)p.graphs=[];
+  if(!Array.isArray(p.graphs)||p.graphs.length>100)throw Error('Invalid graph documents');
+  const graphIds=new Set();
+  for(const g of p.graphs){validateGraph(g);if(graphIds.has(g.id))throw Error('Duplicate graph document');graphIds.add(g.id);}
   return p;
 }
 export function editGameProject(project, operation) {
@@ -123,6 +128,9 @@ export function editGameProject(project, operation) {
   } else if(operation.type==='placement'){
     const s=p.scenes.find(s=>s.id===operation.sceneId);
     if(!s)throw Error('Unknown scene');s.parentId=operation.parentId;
+  } else if(operation.type==='graph'){
+    const graph=validateGraph(operation.graph),i=p.graphs.findIndex(g=>g.id===graph.id);
+    if(i<0)p.graphs.push(graph);else p.graphs[i]=graph;
   } else if(operation.type==='permission'){
     const t=p.tiles.find(t=>t.id===operation.id);
     if(!t)throw Error('Unknown tile');

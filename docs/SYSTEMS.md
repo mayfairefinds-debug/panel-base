@@ -10,7 +10,7 @@ Product-checker → SEO: `core/product-seo.js`; `merchant/{seo-preview,queue-vie
 
 Portable SEO: `scripts/{site-seo,seo-suggest}.mjs`, `scripts/release/seo*.mjs`, `seo.config.json`, original package/preview tools. [SEO.md](SEO.md) defines static metadata, explicit preview/Apply/backups, blank customer canonical, source-bound public-store drafts and no provider writes. Checks: site-seo.test.mjs, distribution/program/Cloudflare suites and generated-page browser inspection. This is packaging/tooling outside the reusable kit; no atom registry changes.
 
-This is the implementation entry point for each system. Follow the process in ../AGENTS.md. Contracts describe this version's behavior; future behavior requires an explicit change.
+This is the implementation routing index for individual systems, reached from [SPINE](SPINE.md). Follow the process in ../AGENTS.md. Contracts describe this version's behavior; future behavior requires an explicit change.
 
 For panels/flyouts, also read [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md): compact integrated titles and top-right close controls, traveling edge tabs, transition/focus rules, and the required implementation process.
 
