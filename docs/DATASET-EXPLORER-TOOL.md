@@ -1,6 +1,6 @@
 # Dataset Explorer panel-tool
 
-Inherits [PANELBASE.md](../PANELBASE.md), [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md) and [PANEL-TOOL-DEVELOPMENT.md](PANEL-TOOL-DEVELOPMENT.md). Status: owner-requested requirements; not implemented or independently approved capability gaps.
+Inherits [PANELBASE.md](../PANELBASE.md), [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md) and [PANEL-TOOL-DEVELOPMENT.md](PANEL-TOOL-DEVELOPMENT.md). Status: bounded implementation candidate; independent admission and shared-development acceptance pending.
 
 ## 1. Purpose and trigger
 Open an independent Dataset Explorer, supply a dataset or sets of datasets, inspect and analyze them, and optionally expose results to other tools. A conventional searchable data view is a primary use, not dependent on Flowchart. The owner chooses what information and operations to use.
@@ -32,3 +32,9 @@ First use case: PokeMMO Pokémon, move, learnset, ability, item, usage and battl
 
 ## 8. Open decisions
 Initial file types, source adapter shape, joins and relationship UI, calculation and search limits, AI provider/consent, result persistence, export and cross-source permissions. Determine reuse before specifying APIs or introducing services.
+
+## Current bounded DE-01 candidate
+
+`components/dataset-explorer.js:createDatasetExplorer(source,{onSelect})` consumes a host subscription carrying `{scopeId,revision,datasets}`; datasets have unique explicit IDs and use existing descriptors. Scope is required; duplicate record/source IDs reject visibly. Search and typed sorting reuse queryRows/table; explicit field filtering, record inspection and compatible chart selection use the same filtered record set. Table view state persists through representation/source updates. `partial:true` is host-supplied coverage evidence, not a new descriptor state. Descriptor loading/error/missing/empty states are reused. Selecting reports `{scopeId,sourceId,recordId,revision}` and writes no records. Scope replacement clears selection/query; independent instances retain their own state. Disposal detaches the supplied subscription.
+
+The game host projects existing project records into descriptors. Pokémon and inventory are synthetic fixtures of the same portable composition, not verified game data. Native scenarios cover desktop/mobile query/filter/sort/selection, representations, scope replacement, errors, independent lifetimes and disposal. Actual revision-bound outcomes are in STATUS. No registry entry, advanced analysis, arbitrary import, implicit joins or source writes. Independent reusable composition admission remains pending; implementation is not accepted shared development.

@@ -19,7 +19,7 @@ export const GAME_FIELDS=Object.freeze({
  effect:[f('target','Target property'),f('change','Authored change / expression'),f('duration','Duration policy'),refs('conditions','Conditions')],
  ability:[refs('actions','Granted actions'),refs('restrictions','Restrictions'),refs('effects','Effects')],
  skill:[f('growthMode','Growth model','choice',{options:['XP']}),f('xpUnit','XP unit'),refs('growth','XP growth rules'),refs('actions','Contributing activities'),f('attemptPolicy','Difficult attempt policy')],
- growth:[f('input','XP input'),f('output','Growth output'),refs('rules','Growth calculations'),f('curve','Curve / milestones','longtext')],
+ growth:[f('input','XP input'),f('output','Growth output'),refs('rules','Growth calculations'),f('curve','Curve policy / notes','longtext'),f('milestones','Authored XP samples','milestones')],
  specialization:[refs('grants','Additional ability grants'),refs('restrictions','Meaningful restrictions'),refs('baseline','Preserved baseline'),f('switching','Switching policy')],
  companion:[refs('entity','Creature / entity'),refs('roles','Roles'),refs('skills','Independent XP skills'),refs('behavior','Behavior rules'),refs('recovery','Recovery rules')],
  team:[refs('members','Companions / player'),refs('restrictions','Composition restrictions'),refs('roles','Roles'),f('solo','Solo viability policy')],
@@ -46,6 +46,7 @@ export function validateDefinitionFields(record,records){
   const v=record.properties[field.key];if(v===undefined||v===null)continue;
   if(field.type==='rule-inputs'&&(!Array.isArray(v)||v.length>32||v.some(i=>!i||typeof i.id!=='string'||! /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(i.id)||!['decimal','boolean'].includes(i.type)||i.unit!==undefined&&i.unit!==null&&typeof i.unit!=='string')||new Set(v.map(i=>i.id)).size!==v.length))throw Error('Invalid typed rule inputs');
   if(field.type==='expression'&&(!v||typeof v!=='object'||Array.isArray(v)))throw Error('Invalid rule expression');
+  if(field.type==='milestones'&&(!Array.isArray(v)||v.length>256||v.some((point,i)=>!point||!Number.isFinite(point.xp)||point.xp<0||!Number.isFinite(point.output)||i>0&&point.xp<=v[i-1].xp)))throw Error('XP samples require at most 256 strictly increasing nonnegative XP inputs and finite outputs');
   if(field.type==='number'&&(!Number.isFinite(v)))throw Error(field.label+' must be a finite number');
   if(field.type==='boolean'&&typeof v!=='boolean')throw Error(field.label+' must be boolean');
   if(['text','longtext','choice'].includes(field.type)&&typeof v!=='string')throw Error(field.label+' must be text');

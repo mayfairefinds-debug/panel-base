@@ -54,3 +54,15 @@ test('game adapter consumes CTX generations and exposes disposable independent c
  const before=observed.length;a.dispose();s.selectCell(s.snapshot,'room',2);assert.equal(observed.length,before);assert.equal(b.snapshot.recordId,'room:base:2');
  const active=b.capture();s.create('Another');assert.equal(b.isCurrent(active),false);assert.throws(()=>b.snapshot);assert.equal(s.bindContext().snapshot.scopeId,s.snapshot.projectId);s.dispose();
 });
+test('typed selection, frame and brush changes invalidate captures even with colliding IDs',()=>{
+ const f=fixture(),s=f.source;setup(s);
+ s.edit(s.snapshot,{type:'tile',id:'room',name:'Room tile',walkable:true});
+ s.selectBrush(s.snapshot,'room');const tile=s.snapshot;
+ s.selectScene(s.snapshot,'room');assert.equal(s.edit(tile,{type:'permission',id:'grass',walkable:false}),false);
+ s.edit(s.snapshot,{type:'frame',sceneId:'room',id:'detail',name:'Detail',width:2,height:2,cellSize:0.5});
+ s.selectScene(s.snapshot,'room');const base=s.snapshot;
+ s.selectFrame(s.snapshot,'detail');assert.equal(s.edit(base,{type:'permission',id:'grass',walkable:false}),false);
+ s.selectBrush(s.snapshot,'grass');const brush=s.snapshot;
+ s.selectBrush(s.snapshot,null);assert.equal(s.edit(brush,{type:'permission',id:'grass',walkable:false}),false);
+ assert.equal(s.snapshot.project.tiles.find(t=>t.id==='grass').walkable,true);s.dispose();
+});

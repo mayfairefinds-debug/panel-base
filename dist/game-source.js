@@ -18,7 +18,7 @@ export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={})
    contextOwner=project?createScopedContext({sourceId:'game-project',scopeId:project.id}):null;operationBinding=contextOwner?.bind()??null;
   }
   const contextState=blocked?'error':project?'ready':'missing',recordId=project&&!blocked?(selection?.id||project.id):null;
-  const signature=JSON.stringify([contextState,recordId,revision]);
+  const signature=JSON.stringify([contextState,selection,sceneId,frameId,brushId,revision]);
   if(contextOwner&&signature!==contextSignature){contextOwner.publish({recordId,revision:blocked?null:revision,state:contextState,error:blocked?message:''});contextSignature=signature;}
   const contextTarget=project&&!blocked?operationBinding.capture():null;
   channel.update({contextTarget,context:operationBinding?.snapshot??null,bindingIdentity:identity,sourceId:'game-project',projectId:project?.id??null,revision,

@@ -17,7 +17,7 @@ export function createDatasetExplorer(source,{onSelect=()=>{}}={}){
  const options=(control,items,value)=>{control.replaceChildren(...items.map(([key,label])=>element('option',{value:key},label)));control.value=value??'';};
  options(direction,[['asc','Ascending'],['desc','Descending']],'asc');
  function inspect(notify=false){
-  inspector.replaceChildren();const row=descriptor?.rows.find(r=>r.id===recordId);if(!row)return;
+  if(disposed)return;inspector.replaceChildren();const row=descriptor?.rows.find(r=>r.id===recordId);if(!row)return;
   for(const f of descriptor.fields)inspector.append(element('div',{'data-ui':'key-value'},[f.label,autoValue(row[f.key],f)]));
   if(notify)onSelect({sourceId,scopeId:scope,recordId,revision});
  }
@@ -62,6 +62,7 @@ export function createDatasetExplorer(source,{onSelect=()=>{}}={}){
   if(disposed)return;const nextScope=snapshot.scopeId??null;
   if(nextScope!==scope){recordId='';sourceId='';scope=nextScope;view={query:'',sort:undefined,direction:'asc',page:1};search.value=filter.value='';filterField.value='';}
   revision=snapshot.revision??null;snapshotError=snapshot.error??'';datasets=Array.isArray(snapshot.datasets)?snapshot.datasets:[];
+  const ids=new Set();if(datasets.some(d=>!d||typeof d.id!=='string'||!d.id||ids.has(d.id)||!ids.add(d.id))){snapshotError='Datasets require unique explicit source IDs';datasets=[];}
   if(!datasets.some(d=>d.id===sourceId))sourceId=datasets[0]?.id??'';
   options(sources,datasets.map(d=>[d.id,d.title??d.id]),sourceId);render();
  });

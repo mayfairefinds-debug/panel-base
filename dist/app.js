@@ -94,12 +94,15 @@ import('./feature-workspace.js?v=feature-bridge-2').then(({mountFeatureWorkspace
     onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}
   });
 }).catch(featureLoadError);
+let gameWorkspace=null,stopResearch=null,gameDisposed=false;
 // Optional game tools use the existing workspace and do not block shell startup.
 import('./game-workspace.js').then(({mountGameWorkspace})=>{
-  const game=mountGameWorkspace({projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel'),inspectorPanel:$('#game-inspector-panel'),definitionsPanel:$('#game-definitions-panel'),notebookPanel:$('#game-notebook-panel'),previewPanel:$('#game-preview-panel')});
+  if(gameDisposed)return;
+  const game=gameWorkspace=mountGameWorkspace({projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel'),inspectorPanel:$('#game-inspector-panel'),definitionsPanel:$('#game-definitions-panel'),notebookPanel:$('#game-notebook-panel'),previewPanel:$('#game-preview-panel')});
   // Optional research tools must not disable an already mounted game workspace.
   return import('./game-research-panels.js').then(({mountGameResearchPanels})=>{
-    mountGameResearchPanels({datasetPanel:$('#game-dataset-panel'),flowchartPanel:$('#game-flowchart-panel'),source:game.source});
+    if(gameDisposed)return;
+    stopResearch=mountGameResearchPanels({datasetPanel:$('#game-dataset-panel'),flowchartPanel:$('#game-flowchart-panel'),source:game.source});
   }).catch(error=>{
     console.error('Research tools failed:',error);
     for(const id of ['game-dataset-panel','game-flowchart-panel'])
@@ -157,7 +160,7 @@ const configurations = new Map([
   ['default', {tools:[], sourceId:'base-demo'}],
   ['library', {tools:['feature-library','feature-capabilities'], sourceId:'kit-catalog'}],
   ['features', {tools:['feature-host'], sourceId:'local-features'}],
-  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel'], sourceId:'game-project'}],
+  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel','game-dataset-panel','game-flowchart-panel'], sourceId:'game-project'}],
 ]);
 const configurationIds = new Set(configurations.keys());
 const customConfigurations = new Map();
@@ -539,6 +542,6 @@ try {
   if (stored.error) $('#save-status').textContent = 'Saved workspace unavailable';
 }
 window.addEventListener('pagehide', stopTimers);
-window.addEventListener('pagehide', event => { if (!event.persisted) { featureWorkspace?.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
+window.addEventListener('pagehide', event => { if (!event.persisted) { gameDisposed=true;stopResearch?.();gameWorkspace?.dispose();featureWorkspace?.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
 window.addEventListener('pageshow', startTimers);
 document.addEventListener('visibilitychange', startTimers);

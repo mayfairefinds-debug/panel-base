@@ -32,3 +32,9 @@ test('existing descriptor and channel support distinct domain fixtures',()=>{
  assert.ok(validCharts(d).includes('bar'));
  world.update({revision:3});assert.equal(shop.snapshot.revision,2);
 });
+test('graph bounds reject oversized documents and preserve valid boundary coordinates',()=>{
+ assert.throws(()=>validateGraph({...graph,nodes:Array(1001).fill(graph.nodes[0])}));
+ assert.throws(()=>editGraph(graph,{type:'rename',id:'a',label:'x'.repeat(201)}));
+ assert.throws(()=>editGraph(graph,{type:'move',id:'a',x:100001,y:0}));
+ assert.equal(editGraph(graph,{type:'move',id:'a',x:100000,y:100000}).nodes[0].x,100000);
+});

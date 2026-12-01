@@ -1,6 +1,6 @@
 # Flowchart panel-tool
 
-Inherits [PANELBASE.md](../PANELBASE.md), [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md) and [PANEL-TOOL-DEVELOPMENT.md](PANEL-TOOL-DEVELOPMENT.md). Status: owner-requested requirements; not implemented or independently approved capability gaps.
+Inherits [PANELBASE.md](../PANELBASE.md), [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md) and [PANEL-TOOL-DEVELOPMENT.md](PANEL-TOOL-DEVELOPMENT.md). Status: bounded implementation candidate; independent admission and shared-development acceptance pending.
 
 ## 1. Purpose and trigger
 Open a Flowchart tool independently to draw and edit a process, relationship or plan; optionally bind steps to available operations and inspect execution. A graph is useful without execution or Dataset Explorer. Users decide the arrangement, labels, connections and whether to group panels.
@@ -32,3 +32,11 @@ FC-01: existing housing + editable descriptive graph, save/reopen, keyboard and 
 
 ## 8. Open decisions
 Graph persistence format, graph/node palette, exact binding UI, loop and concurrency semantics, execution persistence, hidden-run behavior, pool representation and import/export formats require owning-contract audit or owner decisions. Do not block basic descriptive graph on advanced execution decisions.
+
+## Current bounded FC-01 candidate
+
+`core/descriptive-graph.js` validates/copied-edits `{id,nodes,edges}` with stable node/edge IDs, labels, explicit optional scoped references and nonnegative positions. Descriptive cycles are valid; dangling/duplicate references reject. Bounds: 1,000 nodes, 4,000 edges, 200-character IDs/labels/reference IDs, coordinates at most 100,000 editor units. No operation execution or inferred relationship semantics.
+
+`components/flowchart.js:createFlowchart(graph,{save,revision,makeId})` provides native node selection/name/position/connect/disconnect/remove controls plus pointer movement. Host callback receives copied graph and `{expectedRevision,signal}`. Only a receipt `{graphId,revision}` for the captured graph acknowledges a save; false/undefined/rejection retains dirty content. One save at a time; edits during a held save remain dirty after acknowledgment; disposal aborts the host lifetime and fences late UI work. Closing/hiding normal panels does not dispose content.
+
+Game composition saves graph documents through existing source.edit and project repository, so project revision/context and storage fences apply. Graph content participates in complete project JSON backup/import/reload. Project switching retains the graph's old binding and dirty draft; explicit export preserves its JSON, and explicit Discard graph draft and reopen chooses a new document. This is host-owned behavior, not a second storage/context service. Native two-width scenarios cover pointer/keyboard authoring, rejected/pending saves, reopen, stale binding, export and backup/import. STATUS owns actual outcomes. Independent pure-model gap/host admission remains pending; no baseline enforcement changes.

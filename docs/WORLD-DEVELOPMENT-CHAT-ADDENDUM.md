@@ -1,6 +1,6 @@
 # World Development — recovered chat addendum (2026-11-30)
 
-Inherits PANELBASE.md. Supplements, never replaces, the World Design Notebook N01–N27, consolidated working notes and requirements C01–C31 in the owner's library. This captures later chat direction; D = explicit direction, E = exploration, O = open. No new registry IDs or finalized game balance are implied.
+Inherits PANELBASE.md. Historical recovery evidence supporting the canonical [World Development requirements](WORLD-DEVELOPMENT-REQUIREMENTS.md). The earlier external-library prerequisite was a consolidation defect; use the repository contract for implementation. This captures later chat direction; D = explicit direction, E = exploration, O = open. No new registry IDs or finalized game balance are implied.
 
 ## Editor interaction — later owner corrections
 - D (C02/C05/C08/C09/C15): The world is the continuously available working surface. The world viewer is an independent ordinary Panel-Base panel, not a nested application. Other tools are independent panels too, with ordinary movable/dockable/flyout behavior and user-owned defaults. No imposed bottom tab strip, connections map or internal window manager.
@@ -80,4 +80,4 @@ Develop each panel's content as an independent mount against an injected source 
 | WD-05 | Linked notebook and definition banks; entities/items/creatures, common XP skills, specialization grants/restrictions, companion rules and mala assembly/inventory/quality design; preserve open decisions. |
 | WD-06 | Isolated preview, solo viability, parallel activity and novice crafting scenarios, player creation scope and runtime handoff; no engine choice assumed. |
 
-Current work and branch revisions are in SPINE; detailed test evidence belongs in STATUS. Historical WD-01/02 model-only receipts do not establish native acceptance. Preserve the external original notebook and C01–C31 requirements package.
+Current work and branch revisions are in SPINE; detailed test evidence belongs in STATUS. Historical WD-01/02 model-only receipts do not establish native acceptance. Use WORLD-DEVELOPMENT-REQUIREMENTS.md for recovered coverage and explicitly unrecovered original wording; external originals are not a prerequisite.
