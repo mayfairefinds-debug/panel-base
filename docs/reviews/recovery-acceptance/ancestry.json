@@ -1,0 +1,219 @@
+{
+  "base": "da8a5392cb6fbc43d1903dd638c676bc62871241",
+  "tracks": [
+    {
+      "ref": "origin/development/consolidated",
+      "revision": "0c37e547c5cd5d668aa85bf6a306958f59005bfa",
+      "ancestor": true,
+      "missingCommits": []
+    },
+    {
+      "ref": "development/consolidated",
+      "revision": "cddc957b2498fb5888f2e9cfc5b3d24e8ce39808",
+      "ancestor": true,
+      "missingCommits": []
+    },
+    {
+      "ref": "origin/feature/scoped-panel-context",
+      "revision": "050afadbe93703daa211b85bb0f7d49bc94128ac",
+      "ancestor": true,
+      "missingCommits": []
+    },
+    {
+      "ref": "feature/workspace-configuration-switch",
+      "revision": "a46786a0991ba35a79633b13f10db0f5474f4a9f",
+      "ancestor": true,
+      "missingCommits": []
+    },
+    {
+      "ref": "origin/feature/dataset-flowchart-world-reuse",
+      "revision": "6f8080b87e9e07a10f32996c6cfea6ff5e1e8f50",
+      "ancestor": true,
+      "missingCommits": []
+    },
+    {
+      "ref": "integration/world-tools-reconciliation-20261130",
+      "revision": "93b79809592a3bcc7f19261643aa0a32b436aec5",
+      "ancestor": true,
+      "missingCommits": []
+    },
+    {
+      "ref": "docs/world-tools-spine-reconciliation-20261130",
+      "revision": "91a41dfd4045b99e945583d21e889d0fe31f8f64",
+      "ancestor": false,
+      "missingCommits": [
+        "91a41dfd4045b99e945583d21e889d0fe31f8f64 Reconcile authoritative spine with tested world tools and recovered requirements"
+      ]
+    },
+    {
+      "ref": "origin/integration/spine-single-entry",
+      "revision": "488500a72b838ebf1c56702f57e8f209d54b7132",
+      "ancestor": false,
+      "missingCommits": [
+        "488500a72b838ebf1c56702f57e8f209d54b7132 docs: register offline AI Chat Builder development contract",
+        "91a41dfd4045b99e945583d21e889d0fe31f8f64 Reconcile authoritative spine with tested world tools and recovered requirements"
+      ]
+    },
+    {
+      "ref": "recovery/capability-reuse",
+      "revision": "548d9fdeccf2339481a7cc1749c8e57c365920c9",
+      "ancestor": true,
+      "missingCommits": []
+    },
+    {
+      "ref": "recovery/assets-sprites-animation",
+      "revision": "da8a5392cb6fbc43d1903dd638c676bc62871241",
+      "ancestor": true,
+      "missingCommits": []
+    },
+    {
+      "ref": "feature/development-efficiency",
+      "revision": "7ac7d99aea7b2cc8f5f45073d5f52804c92456c6",
+      "ancestor": false,
+      "missingCommits": [
+        "7ac7d99aea7b2cc8f5f45073d5f52804c92456c6 Keep verification receipts valid across tool invocations",
+        "5c43c565d059e4994fe7c4ce5acd17e7ad988291 Bind verification freshness to tool and optional dependency state",
+        "0770a94a4802bab5612850cf957a6c4c48a03d57 Implement compact revision-bound development workflow on canonical spine"
+      ]
+    },
+    {
+      "ref": "ai-chat-builder",
+      "revision": "f013a486eadff7385a463878f37b588aec957ff3",
+      "ancestor": false,
+      "missingCommits": [
+        "f013a486eadff7385a463878f37b588aec957ff3 Correct final Android lint advisory count",
+        "ef17847cafb4e6b1bd26d6eb611e6190640d2391 Record AIC APK provenance verification and phone acceptance gates",
+        "b666f728c65e0281d05ba6df3f88d5766687174a Build offline Android AI chat with persistent conversational learning",
+        "202cfde3b69efccc3b2b94d50cd14572c3ac0610 docs: register offline AI Chat Builder development contract"
+      ]
+    }
+  ],
+  "originalWorkspaceStatus": " M docs/DISTRIBUTION.md\n M docs/MARKETING-DISCOVERY.md\n M docs/PUBLISHING.md\n M docs/SPINE.md\n M docs/STATUS.md\n M docs/marketing-capabilities.json\n M package.json\n?? docs/COMMERCIAL-RELEASE-READINESS.md\n",
+  "method": "Ancestry and additive content reconciliation. Separate AIC and efficiency runtimes excluded; central documentation reconciled without replacing newer recovery work.",
+  "central91ContentComparison": [
+    {
+      "path": "docs/COMPOSABLE-WORKSPACE-DIRECTION.md",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/DATASET-EXPLORER-TOOL.md",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/FLOWCHART-TOOL.md",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/PANELS-FLYOUTS.md",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/SPINE.md",
+      "byteEqual": false,
+      "disposition": "newer recovery extension retained; see diff and current contract"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "byteEqual": false,
+      "disposition": "newer recovery extension retained; see diff and current contract"
+    },
+    {
+      "path": "docs/SYSTEMS.md",
+      "byteEqual": false,
+      "disposition": "newer recovery extension retained; see diff and current contract"
+    },
+    {
+      "path": "docs/WD-DE-FC-REUSE.md",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/WORLD-DEVELOPMENT-CHAT-ADDENDUM.md",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/WORLD-DEVELOPMENT-IMPLEMENTATION.md",
+      "byteEqual": false,
+      "disposition": "newer recovery extension retained; see diff and current contract"
+    },
+    {
+      "path": "docs/WORLD-DEVELOPMENT-REQUIREMENTS.md",
+      "byteEqual": false,
+      "disposition": "newer recovery extension retained; see diff and current contract"
+    },
+    {
+      "path": "docs/reviews/world-tools-reconciliation/README.md",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/reviews/world-tools-reconciliation/independent-review.json",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/reviews/world-tools-reconciliation/module-admission.json",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/reviews/world-tools-reconciliation/proposed-admission.patch",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/reviews/world-tools-reconciliation/push-receipt.json",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/reviews/world-tools-reconciliation/reuse-evidence.json",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    },
+    {
+      "path": "docs/reviews/world-tools-reconciliation/verification.json",
+      "byteEqual": true,
+      "disposition": "already retained exactly"
+    }
+  ],
+  "preservedDirtyFiles": [
+    {
+      "path": "docs/DISTRIBUTION.md",
+      "sha256": "eeea6257f6a81690d5f1f3c9ca1c19d9f8b2ccddc3cce3d1982ca29d9f589e3d"
+    },
+    {
+      "path": "docs/MARKETING-DISCOVERY.md",
+      "sha256": "b1847f8a7c729a7c6eaeb515374f13d1c49d1dd68dbeddc6426c550512aee795"
+    },
+    {
+      "path": "docs/PUBLISHING.md",
+      "sha256": "a68ac9e538ba2c3080144e006e1d038bf7c3295c80e139d08cbb093d5261fdc8"
+    },
+    {
+      "path": "docs/SPINE.md",
+      "sha256": "9a58b80a19796d4e01ff03f5d48cf39ec25b7c9c0e9d9da44a48f442efbdc0d3"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "sha256": "d9a867ee4f58da476abb5f5fd8d240df8fb4e0661e3a5b14b18db1ff0bb363e3"
+    },
+    {
+      "path": "docs/marketing-capabilities.json",
+      "sha256": "783f6fcbeba7248f740f4cd1a935b869810c337db17bd950ba775b2e962b7a49"
+    },
+    {
+      "path": "package.json",
+      "sha256": "4b452ae323fe32fe6471f4be56c4171d94e8be4e9e82087cbbf0d938059b41db"
+    },
+    {
+      "path": "docs/COMMERCIAL-RELEASE-READINESS.md",
+      "sha256": "dda838ad830cce76261523d9eed725835e2a7dede3e16cdc41962d5f16f1f689"
+    }
+  ]
+}

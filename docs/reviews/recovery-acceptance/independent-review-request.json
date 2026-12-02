@@ -1,0 +1,37 @@
+{
+  "kind": "Independent architecture decision request; author-prepared packet, not a reviewer decision",
+  "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+  "runtime": "53f63065c5463838a56328ff43f8dc0e47e80445",
+  "independentSemanticApproval": false,
+  "ownerControlledAdmission": false,
+  "priorIndependentEvidence": "../world-tools-reconciliation/independent-review.json",
+  "priorEvidenceScope": "93b79809592a3bcc7f19261643aa0a32b436aec5 only; no approval transfer to changed recovery source",
+  "decisionsRequired": [
+    {
+      "scope": "17 unlisted game entries and inherited mounts",
+      "status": "pending independent review",
+      "evidence": "module-admission.json; prior unapplied proposal"
+    },
+    {
+      "scope": "Reusable geometry and existing-source semantic extensions",
+      "status": "pending independent review",
+      "evidence": "reuse-evidence.json; recovered-capabilities tests"
+    },
+    {
+      "scope": "Independent asset IDs and extracted blob transactions, old data compatibility",
+      "status": "pending independent review",
+      "evidence": "audit.md; native asset-storage-compatibility"
+    },
+    {
+      "scope": "RGBA sprite/frame/part models, draft and portable UI gaps",
+      "status": "pending independent review",
+      "evidence": "reuse-evidence.json; sprites tests and native artwork workflows"
+    },
+    {
+      "scope": "Two catalog additions, app repository ownership and game reference/backup integration",
+      "status": "pending independent review",
+      "evidence": "module-admission.json; combined native game-assets scenario"
+    }
+  ],
+  "guardrails": "Unchanged; proposals remain unapplied; no accepted branch promotion or deployment"
+}

@@ -124,6 +124,15 @@ try {
   await scenario('artwork-desktop',async page=>{artworkTransfer=await exerciseArtwork(page,baseURL,assert);});
   await scenario('artwork-fresh-import',async page=>{assert(artworkTransfer,'Artwork export scenario did not complete');await exerciseArtworkImport(page,baseURL,assert,artworkTransfer.backup,artworkTransfer.project);});
   await scenario('artwork-phone',async page=>{await exerciseArtwork(page,baseURL,assert,{mobile:true});},{mobile:true});
+  await scenario('game-assets-combined',async page=>{
+    await exerciseGameDesigner(page,baseURL,assert);
+    const before=await page.evaluate(()=>JSON.parse(localStorage.getItem('panelbase-game-project-v2')).projects);
+    const transfer=await exerciseArtwork(page,baseURL,assert);
+    const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('panelbase-game-project-v2')).projects);
+    for(const project of before)assert(JSON.stringify(after.find(p=>p.id===project.id))===JSON.stringify(project),'Artwork workflow changed an existing Game Developer project');
+    const fresh=await browser.newContext({viewport:{width:390,height:844}});
+    try{await exerciseArtworkImport(await fresh.newPage(),baseURL,assert,transfer.backup,transfer.project);}finally{await fresh.close();}
+  });
   await scenario('game-designer',async(page)=>{await exerciseGameDesigner(page,baseURL,assert);});
   await scenario('game-designer-mobile',async(page)=>{await exerciseGameDesigner(page,baseURL,assert);},{mobile:true});
   await scenario('scoped-context-integration',async(page)=>{await exerciseScopedGameIntegration(page,baseURL,assert);});

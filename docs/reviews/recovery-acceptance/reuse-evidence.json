@@ -1,0 +1,552 @@
+{
+  "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+  "candidate": "da8a5392cb6fbc43d1903dd638c676bc62871241",
+  "acceptedParent": "0178d4f47448cc66fce1bd22c4e47816c7f7b240",
+  "decisions": [
+    {
+      "paths": [
+        "dist/components/collection-manager.js"
+      ],
+      "classification": "extend",
+      "requirement": "Inherited UC-11 session collection composition, already owner-accepted in parent 2af26101ced5dc96e45dfed2fa55ac2938f679ab",
+      "query": "node scripts/capabilities.mjs search \"collection builder\" --limit 5; inspect and refs extension-collection-builder; saved collections initially no_match and now resolves the same canonical ID.",
+      "rationale": "Unchanged accepted UC-11 implementation retaining independent existing builders; its review evidence is carried because the protected trusted revision predates the accepted parent. No UC-11 engine or API change in UC-05.",
+      "consideredIds": [
+        "extension-collection-builder"
+      ],
+      "inspectedPaths": [
+        "dist/components/collection-builder.js",
+        "dist/core/collection-builder.js",
+        "dist/core/collections.js",
+        "dist/components/item-collection.js",
+        "dist/components/record-details.js",
+        "dist/platform/storage.js",
+        "dist/extension-demos.js",
+        "dist/library-checks.js",
+        "tests/collection-builder.test.mjs",
+        "dist/atoms/overlays.js",
+        "dist/atoms/inputs.js"
+      ],
+      "testPaths": [
+        "tests/collection-builder.test.mjs",
+        "tests/layers.test.mjs"
+      ],
+      "browserPaths": [
+        "dist/library-checks.js",
+        "scripts/merchant-browser-check.mjs",
+        "scripts/session-collection-scenarios.mjs"
+      ]
+    },
+    {
+      "paths": [
+        "dist/core/conditional-calculation.js"
+      ],
+      "classification": "new",
+      "requirement": "Inherited owner-accepted UC-05 at 14484e5705a40652366780eb0ff6697431582552. Owner-approved UC-05 data-only typed exact conditional arithmetic, named acyclic references/cache, eligibility/reasons/four result states, explicit precision/stages and final-only output overrides with fixed bounds.",
+      "query": "capabilities search calculation/constraint/measure; inspect extension-collection-builder, extension-reference-comparison, foundation-utilities-2 and ui-inputs-2; refs extension-reference-comparison. Correction: inspect and refs extension-conditional-calculation; reuse its existing dataCopy validation boundary.",
+      "rationale": "Existing reference math is difference/ratio; collections are known-ID quantity totals and fixed constraints; formatters/measures are presentation. Reuse copyFieldValue for compatible scalar validation, preserve existing contracts and application auction policies. Register one additive capability; no new atom, language, runtime or collection engine. Follow-up correction extends only the existing private data copier: require exact dense canonical own indices and preserve validated indices, without normalization. Existing numerical bounds, evaluator, registry identity and API are unchanged; no new reusable gap or capability is claimed. UC-14 leaves this accepted core source unchanged and composes its evaluator in synthetic configurations.",
+      "gap": "No inspected primitive provides the approved bounded typed expression graph, exact rational arithmetic, conditional execution, eligibility states and rounding-stage semantics. The owner explicitly approved one genuinely new additive pure core capability after this audit.",
+      "consideredIds": [
+        "extension-collection-builder",
+        "extension-reference-comparison",
+        "foundation-utilities-2",
+        "ui-inputs-2"
+      ],
+      "inspectedPaths": [
+        "dist/core/reference-comparison.js",
+        "dist/core/collection-builder.js",
+        "dist/core/record-comparison.js",
+        "dist/core/statistics.js",
+        "dist/core/scales.js",
+        "dist/core/format.js",
+        "dist/core/descriptor.js",
+        "dist/core/input-information.js",
+        "dist/display/measures.js",
+        "dist/components/composition.js",
+        "dist/merchant/legacy/backend/_shared/auction-pricing.mjs",
+        "dist/extensions.js"
+      ],
+      "testPaths": [
+        "tests/conditional-calculation.test.mjs",
+        "tests/layers.test.mjs"
+      ]
+    },
+    {
+      "paths": [
+        "dist/components/conditional-calculation.js"
+      ],
+      "classification": "extend",
+      "requirement": "Optional independent manual Calculate/automatic-recalculation composition using the same pure evaluator, with copied snapshots, stale-result invalidation and disposal. Owner-approved UC-13 session source-event subscriptions with stable identity/explicit consent, condition transitions, bounded revision deduplication and honest delivery receipts.",
+      "query": "capabilities inspect ui-inputs-2; search input/currency/stat; refs ui-inputs-2.",
+      "rationale": "Reuse native input/select/field/button/toggle/stack, existing keyValue/formatValue displays and copyFieldValue. Mode/lifecycle stay outside core; the component delegates every calculation to the one new evaluator. No formula editor, arrangement or persistence. Extend this same component owner with createConditionalSubscriptions. Original calculation function, pure evaluator, DataChannel and EventBus remain unchanged; no new evaluator, bus, scheduler, persistent queue, notification service or capability ID. Copy only explicit primitive bindings; the private envelope guard is needed because DataChannel is shallow and connectorData enumerable projection is weaker than the approved own-property boundary.",
+      "consideredIds": [
+        "ui-inputs-2",
+        "ui-inputs-3",
+        "display-single-values-2",
+        "foundation-utilities-2",
+        "foundation-hooks-7",
+        "foundation-utilities-4",
+        "ui-overlays-and-feedback-7",
+        "extension-service-connectors"
+      ],
+      "inspectedPaths": [
+        "dist/atoms/inputs.js",
+        "dist/atoms/layout.js",
+        "dist/display/values.js",
+        "dist/core/input-information.js",
+        "dist/components/list-matcher.js",
+        "dist/extension-demos.js",
+        "dist/core/data.js",
+        "dist/core/format.js",
+        "dist/platform/foundation.js",
+        "dist/atoms/overlays.js",
+        "server/connectors.mjs"
+      ],
+      "testPaths": [
+        "tests/conditional-calculation.test.mjs",
+        "tests/layers.test.mjs",
+        "tests/conditional-subscriptions.test.mjs",
+        "tests/core.test.mjs",
+        "tests/connectors.test.mjs"
+      ],
+      "browserPaths": [
+        "dist/library-checks.js",
+        "scripts/conditional-calculation-scenarios.mjs",
+        "scripts/merchant-browser-check.mjs",
+        "scripts/conditional-subscription-scenarios.mjs"
+      ],
+      "acceptedParentConsideredIds": [
+        "extension-conditional-calculation"
+      ]
+    },
+    {
+      "paths": [
+        "dist/presets/conditional-calculation-examples.js"
+      ],
+      "classification": "compose",
+      "requirement": "Three unrelated retail, manufacturing and education data configurations exercising the same evaluator/composition.",
+      "query": "Existing preset source audit following capability discovery for reference-comparison and collection-builder.",
+      "rationale": "Follow existing data-only preset and extension demo mechanisms. AST helpers only construct approved JSON nodes; no domain calculator or runtime operation. The one evaluator is covered by the new-capability decision. All domain rules/labels remain supplied configuration.",
+      "consideredIds": [
+        "extension-reference-comparison",
+        "extension-collection-builder",
+        "foundation-utilities-2"
+      ],
+      "inspectedPaths": [
+        "dist/presets/collection-builder-examples.js",
+        "dist/presets/record-examples.js",
+        "dist/presets/business.js",
+        "dist/extension-demos.js"
+      ],
+      "testPaths": [
+        "tests/conditional-calculation.test.mjs"
+      ],
+      "browserPaths": [
+        "dist/library-checks.js",
+        "scripts/conditional-calculation-scenarios.mjs"
+      ]
+    },
+    {
+      "paths": [
+        "dist/extensions.js"
+      ],
+      "classification": "extend",
+      "requirement": "Owner-approved UC-14 reviewed multi-item action composition with exact identities/source/action bindings, host outcomes, failed-only fresh retry and uncertainty fencing. Preserve existing collection Apply and registry identity. UC-13 description adds discoverability under existing conditional-calculation identity.; RR-04/07/08 independent artwork and sprite/frame/part editing catalog candidates",
+      "query": "Search multi-item action preview, collection builder and connector; inspect/refs extension-collection-builder, extension-service-connectors and accepted-parent extension-conditional-calculation. Source audit in docs/MULTI-ITEM-ACTIONS.md and .local/uc14-contract/.",
+      "rationale": "Existing builder owns quantities/order/constraints/History and snapshots; existing session manager owns collection identity and independent mounted builders; host owns authoritative operations. Extend the existing component owner with createCollectionActionPreview; no new collection engine, action registry, scheduler, queue, executor or provider policy. Registry description only adds discoverability under the unchanged collection-builder identity. Existing builder implementation is byte-identical to accepted parent. Its boolean onApply remains unchanged; action results have separate session state. Corrected lifecycle retains the guard through result validation/recording and checks current retry eligibility before dispatch; unresolved originating attempts stay bounded by the existing row limit. UC-13 changes only the existing conditional-calculation description; every capability ID and baseline entry is preserved. No new registry or registration. Two appended Program/composition entries asset-browser and sprite-editor expose actual portable components. Library remains the capability catalog; all prior IDs and the 194 baseline are preserved. New gap/semantic admission remains open.",
+      "consideredIds": [
+        "extension-collection-builder",
+        "extension-service-connectors",
+        "ui-inputs-2",
+        "display-single-values-2"
+      ],
+      "inspectedPaths": [
+        "dist/components/collection-builder.js",
+        "dist/core/collection-builder.js",
+        "dist/core/collections.js",
+        "dist/core/connectors.js",
+        "server/connectors.mjs",
+        "dist/atoms/inputs.js",
+        "dist/display/values.js",
+        "dist/platform/shopify-storefront.js"
+      ],
+      "testPaths": [
+        "tests/collection-actions.test.mjs",
+        "tests/collection-builder.test.mjs",
+        "tests/connectors.test.mjs",
+        "tests/shopify-storefront.test.mjs",
+        "tests/sprites.test.mjs"
+      ],
+      "browserPaths": [
+        "dist/library-checks.js",
+        "scripts/collection-action-scenarios.mjs",
+        "scripts/merchant-browser-check.mjs"
+      ]
+    },
+    {
+      "paths": [
+        "dist/presets/collection-action-examples.js"
+      ],
+      "classification": "compose",
+      "requirement": "Three unrelated synthetic equipment, document and workshop host configurations through the same optional action composition.",
+      "query": "Existing builder/calculation/connector discovery plus actual preset and host source inspection; accepted UC-05 supplies conditional calculations.",
+      "rationale": "Data configurations and clearly labeled injected in-memory host fixtures only. Reuse existing collection validation/manager snapshots and UC-05 evaluator. Atomic fixture commits staged memory state as one operation, independent fixtures demonstrate partial/unknown outcomes and read-only reconciliation. No provider calls or durable ledger; no runtime operation registry. Per-item host effect/call maps exist only for bounded fixture verification. The fixture now retains only unresolved older receipts needed for read-only lookup after an unrelated retry.",
+      "consideredIds": [
+        "extension-collection-builder",
+        "foundation-utilities-2",
+        "extension-service-connectors"
+      ],
+      "acceptedParentConsideredIds": [
+        "extension-conditional-calculation"
+      ],
+      "inspectedPaths": [
+        "dist/presets/collection-builder-examples.js",
+        "dist/core/collection-builder.js",
+        "dist/core/connectors.js",
+        "server/connectors.mjs",
+        "dist/platform/shopify-storefront.js"
+      ],
+      "testPaths": [
+        "tests/collection-actions.test.mjs"
+      ],
+      "browserPaths": [
+        "dist/library-checks.js",
+        "scripts/collection-action-scenarios.mjs"
+      ]
+    },
+    {
+      "paths": [
+        "dist/presets/conditional-subscription-examples.js"
+      ],
+      "classification": "compose",
+      "requirement": "Three unrelated equipment, environmental and document conditions through the same session subscription composition and existing typed evaluator/channel.",
+      "query": "Prior UC-13 contract audit: search subscription/data channel, inspect and refs extension-conditional-calculation, foundation-hooks-7, foundation-utilities-4, ui-overlays-and-feedback-7 and extension-service-connectors.",
+      "rationale": "Data configurations and labeled injected memory responses reuse existing DataChannel and UC-05. No actual external delivery, source fetching, provider enrollment, new operation registry or background monitoring. Native consent/source controls are composed in the existing extension demo; predicates stay data in the existing AST.",
+      "consideredIds": [
+        "foundation-hooks-7",
+        "foundation-utilities-4",
+        "ui-inputs-2",
+        "ui-overlays-and-feedback-7",
+        "extension-service-connectors"
+      ],
+      "acceptedParentConsideredIds": [
+        "extension-conditional-calculation"
+      ],
+      "inspectedPaths": [
+        "dist/core/data.js",
+        "dist/core/format.js",
+        "dist/platform/foundation.js",
+        "dist/atoms/inputs.js",
+        "dist/atoms/overlays.js",
+        "server/connectors.mjs"
+      ],
+      "testPaths": [
+        "tests/conditional-subscriptions.test.mjs",
+        "tests/core.test.mjs"
+      ],
+      "browserPaths": [
+        "dist/library-checks.js",
+        "scripts/conditional-subscription-scenarios.mjs",
+        "scripts/merchant-browser-check.mjs"
+      ]
+    },
+    {
+      "paths": [
+        "dist/components/dataset-explorer.js"
+      ],
+      "classification": "compose",
+      "requirement": "DE-01 explicitly scoped searchable/filterable/sortable typed source explorer with independent selection and compatible representations",
+      "query": "capabilities search collection/canvas; refs extension-item-collection; canonical descriptor, table and queryRows inspected",
+      "rationale": "Compose existing descriptor validation, queryRows, table state/onChange, dataState/autoValue, compatible renderer and native controls; source ownership and mutations stay in host",
+      "consideredIds": [
+        "extension-item-collection",
+        "extension-collection-query",
+        "workspace-panels-5"
+      ],
+      "inspectedPaths": [
+        "dist/core/descriptor.js",
+        "dist/core/collections.js",
+        "dist/display/collections.js",
+        "dist/display/renderer.js",
+        "dist/charts/render.js",
+        "dist/core/data.js"
+      ],
+      "testPaths": [
+        "tests/dataset-flowchart.test.mjs"
+      ],
+      "browserPaths": [
+        "scripts/research-scenarios.mjs"
+      ]
+    },
+    {
+      "paths": [
+        "dist/core/descriptive-graph.js",
+        "dist/components/flowchart.js"
+      ],
+      "classification": "new",
+      "requirement": "FC-01 bounded independently mounted descriptive graph content editing with stable identities, native pointer/keyboard, explicit host revision-safe save and disposal",
+      "query": "capabilities search canvas; inspect workspace-panels-5, Notes links and CanvasWorkspace sources; WD-DE-FC-REUSE",
+      "rationale": "Compose existing native inputs and SVG. Keep pure graph content separate from BasePanel arrangement geometry and note-specific identities/repository. No execution or new context/storage/runtime.",
+      "gap": "CanvasWorkspace hardcodes BASE-PANEL nodes, geometry, arrangement history/repository; Notes links require note revisions. Neither owns arbitrary descriptive graph documents. Independent semantic reviewer confirmed owning boundary; owner-controlled gap admission still pending.",
+      "consideredIds": [
+        "workspace-panels-5",
+        "extension-item-collection"
+      ],
+      "inspectedPaths": [
+        "dist/components/canvas.js",
+        "dist/core/notes.js",
+        "dist/core/note-structure.js",
+        "dist/components/note-board.js",
+        "dist/atoms/svg.js",
+        "dist/atoms/inputs.js",
+        "dist/atoms/ui.js"
+      ],
+      "testPaths": [
+        "tests/dataset-flowchart.test.mjs",
+        "tests/game-authoring.test.mjs"
+      ],
+      "browserPaths": [
+        "scripts/research-scenarios.mjs",
+        "scripts/game-scenarios.mjs"
+      ]
+    },
+    {
+      "query": "capabilities search asset library/blob/sprite/animation/canvas/image/history/notes --limit 5; inspect/refs extension-note-view, workspace-canvas-1; actual Notes/ink/geometry/export/canvas/source inspection",
+      "consideredIds": [
+        "extension-note-widget",
+        "extension-note-view",
+        "workspace-canvas-1"
+      ],
+      "inspectedPaths": [
+        "dist/platform/notebooks.js",
+        "dist/core/notes.js",
+        "dist/core/collections.js",
+        "dist/core/geometry.js",
+        "dist/platform/export.js",
+        "dist/components/canvas.js",
+        "dist/components/note-widget.js"
+      ],
+      "testPaths": [
+        "tests/sprites.test.mjs",
+        "tests/notes.test.mjs",
+        "tests/layers.test.mjs"
+      ],
+      "browserPaths": [
+        "scripts/asset-scenarios.mjs",
+        "dist/library-checks.js",
+        "scripts/browser-check.mjs"
+      ],
+      "paths": [
+        "dist/platform/blob-records.js"
+      ],
+      "classification": "extend",
+      "requirement": "Extract existing atomic record/blob transactions for reuse by Notes and independently owned assets",
+      "rationale": "Move/reuse NotebookRepository transaction behavior in one shared primitive. Preserve default database/version/stores, historical keys, original facade/backup, CAS and compound-key isolation. Asset ownership is not notebook ownership. New multi-record atomic save and cancellation are bounded extensions; no second database/storage service. Legacy stored envelopes, originals, conflicts and backup tested in actual IndexedDB. Caller owns the repository lifetime."
+    },
+    {
+      "query": "capabilities search asset library/blob/sprite/animation/canvas/image/history/notes --limit 5; inspect/refs extension-note-view, workspace-canvas-1; actual Notes/ink/geometry/export/canvas/source inspection",
+      "consideredIds": [
+        "extension-note-widget",
+        "extension-note-view",
+        "workspace-canvas-1"
+      ],
+      "inspectedPaths": [
+        "dist/platform/notebooks.js",
+        "dist/core/notes.js",
+        "dist/core/collections.js",
+        "dist/core/geometry.js",
+        "dist/platform/export.js",
+        "dist/components/canvas.js",
+        "dist/components/note-widget.js"
+      ],
+      "testPaths": [
+        "tests/sprites.test.mjs",
+        "tests/notes.test.mjs",
+        "tests/layers.test.mjs"
+      ],
+      "browserPaths": [
+        "scripts/asset-scenarios.mjs",
+        "dist/library-checks.js",
+        "scripts/browser-check.mjs"
+      ],
+      "paths": [
+        "dist/core/assets.js",
+        "dist/platform/assets.js",
+        "dist/components/asset-browser.js"
+      ],
+      "classification": "new",
+      "requirement": "RR-04 independent artwork identities/originals/derived versions, stable references, management and complete byte backup",
+      "rationale": "No existing asset manager after capability and source audit. Library is the catalog, Notes owns captured notes, HTTPS image inspection is read-only. Independent asset metadata and portable management content use the extracted existing storage owner and ordinary panels. Main app owns one shared repository; tool disposal only disposes owned views/drafts. No notebook, alternate Library/workspace, auth service or storage engine. Asset backup/import is validated and atomic; project export remains a separate existing owner with companion referenced-art export.",
+      "gap": "Existing notebook capture/blob persistence is tightly coupled to notebook metadata; no independently owned original+derived asset record with stable version references or portable management tool. Owner explicitly directed extraction/reuse without notebook membership. This is a candidate gap rationale, not self-admission."
+    },
+    {
+      "query": "capabilities search asset library/blob/sprite/animation/canvas/image/history/notes --limit 5; inspect/refs extension-note-view, workspace-canvas-1; actual Notes/ink/geometry/export/canvas/source inspection",
+      "consideredIds": [
+        "extension-note-widget",
+        "extension-note-view",
+        "workspace-canvas-1"
+      ],
+      "inspectedPaths": [
+        "dist/platform/notebooks.js",
+        "dist/core/notes.js",
+        "dist/core/collections.js",
+        "dist/core/geometry.js",
+        "dist/platform/export.js",
+        "dist/components/canvas.js",
+        "dist/components/note-widget.js"
+      ],
+      "testPaths": [
+        "tests/sprites.test.mjs",
+        "tests/notes.test.mjs",
+        "tests/layers.test.mjs"
+      ],
+      "browserPaths": [
+        "scripts/asset-scenarios.mjs",
+        "dist/library-checks.js",
+        "scripts/browser-check.mjs"
+      ],
+      "paths": [
+        "dist/core/sprites.js",
+        "dist/core/sprite-draft.js",
+        "dist/platform/sprite-images.js",
+        "dist/components/sprite-editor.js"
+      ],
+      "classification": "new",
+      "requirement": "RR-07/08/09 portable pixel/frame/part authoring with scoped History, immutable version Save and deterministic transparent export",
+      "rationale": "Panel canvas is geometry, ink stores pressure strokes and image inspector only displays supplied references. Reuse gridCells, native atoms/stack, existing History, DataChannel/scoped context and host-owned saves; native image codecs and the original existing export owner supply pixels/PNG. SlipSprite algorithms/workflows are reference-only; original code fixes non-square clipping, inverse sampling, alpha and bounds. SwatchBox registry/Flutter/storage/autosave not imported. Two unrelated tile/cursor examples and actual native artwork/project workflows use the same implementation.",
+      "gap": "No existing admitted RGBA document with ordered timed frames, part rectangles/pivots/keyframes or independently housed editor. Proposed bounded model and UI are new reusable capabilities requiring independent gap/semantic review; no game mechanics selected."
+    }
+  ],
+  "manualExtensions": [
+    {
+      "path": "dist/components/collection-builder.js",
+      "classification": "extend",
+      "acceptedParent": "14484e5705a40652366780eb0ff6697431582552",
+      "publicExport": "createCollectionActionPreview",
+      "contract": "docs/MULTI-ITEM-ACTIONS.md",
+      "existingCollectionBuilderBodyUnchanged": true,
+      "notes": "New private validation is required because connectorData enumerable-only copying does not reject all own symbols/custom properties; no generic copier or core runtime was added. Follow-up corrections hold the pending guard through complete settlement, recheck retry eligibility immediately before host invocation and retain originating correlation for unresolved rows. Existing public methods, registry identities and boolean builder Apply are unchanged."
+    },
+    {
+      "path": "dist/components/conditional-calculation.js",
+      "classification": "extend",
+      "acceptedParent": "0178d4f47448cc66fce1bd22c4e47816c7f7b240",
+      "publicExport": "createConditionalSubscriptions",
+      "contract": "docs/CONDITIONAL-SUBSCRIPTIONS.md",
+      "originalCalculationBodyUnchanged": true,
+      "notes": "Owner-approved fixed bounds, plus additional repeated-revision dedupe across enable generations; no external delivery. After acceptance, commercial release readiness is next rather than expanding the numbered backlog."
+    }
+  ],
+  "integrationNotes": {
+    "WD": "a46786a0991ba35a79633b13f10db0f5474f4a9f",
+    "CTX": "050afadbe93703daa211b85bb0f7d49bc94128ac",
+    "classification": "Application composition with existing CTX extension consumed unchanged",
+    "manualReview": [
+      "dist/core/data.js CTX createScopedContext extension",
+      "dist/components/feature-host.js CTX binding lifetime injection",
+      "dist/feature-workspace.js existing synthetic adapter composition",
+      "dist/game-source.js domain adapter consumes CTX captures",
+      "17 root game modules require owner-controlled exact path admission after independent semantic review"
+    ],
+    "inheritedEvidence": "Inherited exact accepted foundation decision rationales from .local/uc13/reuse-evidence.json; rebinding candidate is structural evidence, not independent approval.",
+    "candidateNotes": "Exact runtime 236ca6c6200d37749eadd6b0857e510858d0353d includes reviewed game capture/save/bounds corrections, XP samples, scenario comparison, and shared mobile edge-tab reachability correction. Historical a4d7c5d phone-extracted failure is retained; final native/package reruns supersede it only when observed. No entry/gap approval is granted."
+  },
+  "manualReuseExtensions": [
+    {
+      "paths": [
+        "dist/core/docking.js",
+        "dist/components/workspace.js",
+        "dist/components/panel-styles.js"
+      ],
+      "classification": "extend",
+      "requirement": "Actual phone world-authoring inspector/preview tab cannot be reached because linear packing exits viewport or scrolling panels intercept the tab",
+      "consideredIds": [
+        "workspace-panels-5"
+      ],
+      "inspectedPaths": [
+        "dist/core/docking.js",
+        "dist/components/workspace.js",
+        "dist/components/panel-styles.js",
+        "dist/components/panels.js",
+        "dist/atoms/tab.js",
+        "dist/atom-checks.js"
+      ],
+      "rationale": "Measured pure tab positions extend existing docking owner; existing workspace composes them only for stacked mode and reserves side gutters. Existing panel chrome keeps closed native tabs above scrolling content; hidden content remains inert. No new tab atom, registry, panel copy, context or persisted geometry. Desktop offsets retained and lane tokens reset.",
+      "testPaths": [
+        "tests/core.test.mjs"
+      ],
+      "browserPaths": [
+        "scripts/game-scenarios.mjs",
+        "scripts/research-scenarios.mjs"
+      ],
+      "reviewBoundary": "Conservative reuseTargets does not report changed existing source; independent semantic review must inspect this extension explicitly."
+    }
+  ],
+  "recoveryBase": "548d9fdeccf2339481a7cc1749c8e57c365920c9",
+  "semanticDecisions": [
+    {
+      "paths": [
+        "dist/core/geometry.js"
+      ],
+      "classification": "extend",
+      "requirement": "RR-02 bounded integer grid geometry consumed by existing world source for atomic authoring; independent semantic admission remains required",
+      "query": "node scripts/capabilities.mjs search geometry --limit 5; search pixel/sprite/animation/canvas/asset/history/notes; inspect and refs workspace-canvas-1, extension-note-board",
+      "rationale": "Existing chart geometry, panel CSS geometry and stroke documents do not implement row-major connected fill/line/rectangle. Extend existing pure geometry owner with bounded integer operations, consumed by existing game composition; do not copy React editor, register alternate panel/workspace/context/history/storage or claim an admitted bitmap tool. Canonical IDs remain unchanged.",
+      "consideredIds": [
+        "workspace-canvas-1",
+        "extension-note-board"
+      ],
+      "inspectedPaths": [
+        "dist/core/geometry.js",
+        "dist/core/collections.js",
+        "dist/core/ink.js",
+        "dist/core/notes.js",
+        "dist/components/canvas.js",
+        "dist/components/note-widget.js"
+      ],
+      "testPaths": [
+        "tests/recovered-capabilities.test.mjs",
+        "tests/game-source.test.mjs"
+      ]
+    },
+    {
+      "paths": [
+        "dist/platform/notebooks.js",
+        "dist/platform/export.js",
+        "dist/core/geometry.js"
+      ],
+      "classification": "extend",
+      "requirement": "Preserve notebook facade/data, add direct RGBA PNG and explicit bounded raster geometry option",
+      "rationale": "Existing-file extensions are outside the trusted checker new-source target heuristic, so retain explicit manual review. Notes delegates one storage implementation; existing SVG/canvas exports unchanged; RGBA PNG avoids low-alpha rounding; grid default remains 4096 with explicit maxCells up to 65536 for sprite callers.",
+      "testPaths": [
+        "tests/sprites.test.mjs",
+        "tests/notes.test.mjs",
+        "tests/recovered-capabilities.test.mjs"
+      ],
+      "browserPaths": [
+        "scripts/asset-scenarios.mjs",
+        "dist/library-checks.js"
+      ]
+    },
+    {
+      "paths": [
+        "dist/app.js",
+        "dist/index.html",
+        "dist/game-definitions.js",
+        "dist/game-fields.js",
+        "dist/game-project-panel.js",
+        "dist/game-workspace.js"
+      ],
+      "classification": "compose",
+      "requirement": "Ordinary global tool mounts, explicit stable game pins/Open, companion project art backup and host-owned repository lifetime",
+      "rationale": "No new root program. Two ordinary panels use existing shell/housing/settings; Library untouched. Assets are usable before choosing Game Developer and remain pinned across configurations. Game forms preserve external reference data and emit explicit Open intent; existing project export and injected asset owner export remain distinct. Existing 17 root game admission remains pending with updated exact blobs."
+    }
+  ],
+  "semanticReviewNote": "Existing geometry.js edits are not a new-source reuseTargets trigger. The separate semantic decision remains mandatory manual review evidence; formal decisions retain only exact triggered paths as required by the unchanged trusted schema.",
+  "approval": {
+    "gapApproved": false,
+    "ownerControlledPathAdmission": false,
+    "baselineChanged": false,
+    "independentSemanticReview": "requested; not performed by this agent"
+  }
+}
