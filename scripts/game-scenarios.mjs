@@ -83,3 +83,31 @@ export async function exerciseScopedGameIntegration(page,baseURL,assert){
  await configuration.selectOption('game');await page.locator('#game-project-panel').evaluate(p=>p.raise());assert((await page.locator('#game-project-panel').textContent()).includes('Real game context'),'Real project binding was lost');
  console.log('PASS combined CTX/WD: shared synthetic A, independent B/inventory/finance, real game preservation, drafts, config switching and remove/reopen.');
 }
+
+export async function exerciseRecoveredCapabilities(page,baseURL,assert){
+ await page.goto(baseURL+'/');await page.getByRole('combobox',{name:'Workspace configuration'}).selectOption('game');
+ const manager=page.locator('#game-project-panel'),world=page.locator('#game-scene-panel');
+ await manager.getByRole('textbox',{name:'Project name',exact:true}).fill('Recovery owner');await manager.getByRole('button',{name:'Create project',exact:true}).click();
+ await manager.getByText('Recover legacy map / seed references',{exact:true}).click();
+ const legacy=manager.getByRole('textbox',{name:'Legacy recovery JSON'}),promote=manager.getByRole('button',{name:'Promote reviewed recovery as separate project'});
+ const map={name:'Recovered fixture',width:3,height:2,ground_data:[0,1,0,1,1,0],zone_data:[0,1,0,0,1,2],collision_data:[0,1,0,0,0,0],objects_data:[{id:'well',x:1,y:1,w:1,h:1,action:'battle'}]};
+ const saved=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('panelbase-game-project-v2')));
+ const before=JSON.stringify(await saved());await legacy.fill(JSON.stringify(map));await manager.getByRole('button',{name:'Stage legacy recovery',exact:true}).click();await promote.waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('#game-project-panel button')?.disabled);
+ await page.waitForFunction(()=>[...document.querySelectorAll('#game-project-panel button')].some(b=>b.textContent==='Promote reviewed recovery as separate project'&&!b.disabled));
+ assert(JSON.stringify(await saved())===before,'Staging wrote project data');
+ await manager.getByRole('button',{name:'Export staged backup'}).click();assert((await manager.getByRole('textbox',{name:'Project backup',exact:true}).inputValue()).includes('legacy-map-reference'),'Staged export missing provenance');
+ await promote.click();let state=await saved();assert(state.projects.length===2,'Promotion replaced existing project');const recovered=state.projects.find(p=>p.id===state.activeId);assert(recovered.records.some(r=>r.description.includes('battle')),'Action reference lost');
+ await world.evaluate(p=>p.raise());await world.getByRole('combobox',{name:'Scene tool'}).selectOption('rectangle');await world.locator('[data-cell="0"]').click();await world.locator('[data-cell="5"]').click();
+ state=await saved();assert(state.projects.find(p=>p.id===state.activeId).scenes[0].cells.every(v=>v===null),'Rectangle erase was not atomic');
+ await world.getByRole('button',{name:'Undo project edit'}).click();state=await saved();assert(state.projects.find(p=>p.id===state.activeId).scenes[0].cells.every(v=>v!==null),'Undo did not restore grid');
+ await world.getByRole('button',{name:'Redo project edit'}).click();state=await saved();assert(state.projects.find(p=>p.id===state.activeId).scenes[0].cells.every(v=>v===null),'Redo failed');
+ const bank=page.locator('#game-bank-panel');await bank.evaluate(p=>p.raise());await bank.getByRole('button',{name:'Legacy ground 0 · blocked',exact:true}).click();await world.evaluate(p=>p.raise());
+ await world.getByRole('combobox',{name:'Scene tool'}).selectOption('line');await world.locator('[data-cell="0"]').focus();await page.keyboard.press('Enter');await world.locator('[data-cell="5"]').focus();await page.keyboard.press('Enter');
+ state=await saved();assert(state.projects.find(p=>p.id===state.activeId).scenes[0].cells.filter(v=>v!==null).length===3,'Native keyboard line failed');
+ await world.getByRole('combobox',{name:'Scene tool'}).selectOption('fill');await world.locator('[data-cell="0"]').click();state=await saved();assert(state.projects.find(p=>p.id===state.activeId).scenes[0].cells[0]==='legacy-ground-0','Native connected fill failed');
+ await manager.evaluate(p=>p.raise());await manager.getByRole('combobox',{name:'Recovery format'}).selectOption('seed');
+ const seed={format:'panelbase-legacy-seed-stage',version:1,sourceHash:'a'.repeat(64),records:[{sourceId:'SEED_ABILITIES:hit',collection:'SEED_ABILITIES',legacyId:'hit',data:{power:900}}]};
+ await legacy.fill(JSON.stringify(seed));await manager.getByRole('button',{name:'Stage legacy recovery',exact:true}).click();await page.waitForFunction(()=>[...document.querySelectorAll('#game-project-panel button')].some(b=>b.textContent==='Promote reviewed recovery as separate project'&&!b.disabled));
+ await promote.click();state=await saved();assert(state.projects.length===3&&state.projects.find(p=>p.id===state.activeId).records[0].kind==='note','Seed promotion activated mechanics or lost projects');
+ await manager.getByRole('button',{name:'Export backup',exact:true}).click();const backup=await manager.getByRole('textbox',{name:'Project backup',exact:true}).inputValue();await page.reload();await page.getByRole('combobox',{name:'Workspace configuration'}).selectOption('game');await page.locator('#game-project-panel').getByRole('button',{name:'Export backup',exact:true}).click();assert(await page.locator('#game-project-panel').getByRole('textbox',{name:'Project backup',exact:true}).inputValue()===backup,'Reload changed reference backup');
+}

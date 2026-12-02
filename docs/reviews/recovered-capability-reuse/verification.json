@@ -1,0 +1,133 @@
+{
+  "runtimeCandidate": "recorded in following evidence receipt",
+  "base": "ece4833",
+  "acceptance": "candidate only; independent admission pending; no deployment",
+  "checks": {
+    "syntax": {
+      "log": ".local/recovery/check-final.log",
+      "sha256": "cee1a34171071e64c5c83ed65b7b43ea5dbc727ee52166a990202842af9a21ba",
+      "files": 453,
+      "exitCode": 0
+    },
+    "node": {
+      "log": ".local/recovery/tests-final.log",
+      "sha256": "42e34995debce284c32a0e78734c0e58c0069834dcd4da799019216795ff7c38",
+      "passed": 525,
+      "failed": 1,
+      "skipped": 1,
+      "failure": "Unchanged protected architecture admission: 17 root game modules",
+      "exitCode": 1
+    },
+    "focusedNode": {
+      "log": ".local/recovery/focused-final.log",
+      "sha256": "02fe68ec8440eec76ec1e2f90b80e7302f521566621f299cdb8df53e320fcfce",
+      "passed": 35,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "fullBrowser": {
+      "log": ".local/recovery/browser.log",
+      "sha256": "23b8b0ab766486954680abb2369013e7f536263d6da7a2e686f407e3d6f674ee",
+      "passed": 19,
+      "failed": 0,
+      "exitCode": 0,
+      "scope": "Before final wording-only UI edit and expanded keyboard assertions; final affected desktop/phone scenarios reran."
+    },
+    "focusedFinalBrowser": {
+      "log": ".local/recovery/focused-browser-final.log",
+      "sha256": "95e0da27f3358011f748287ed387165dda42b45eb15f663ff7e8adaf21266f87",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "scope": "Final runtime: native line/rectangle/fill, undo/redo, staging/export/promotion and reload on desktop/phone"
+    }
+  },
+  "actualRecoveredData": [
+    {
+      "width": 1440,
+      "mapCells": 3600,
+      "mapNotes": 10,
+      "seedNotes": 168,
+      "backupBytes": 95767,
+      "reload": "exact",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "mapCells": 3600,
+      "mapNotes": 10,
+      "seedNotes": 168,
+      "backupBytes": 95767,
+      "reload": "exact",
+      "errors": []
+    }
+  ],
+  "actualSourceCaveat": "Initial locator.fill attempts timed out on the partially scrolled large textarea; explicit scrolling/native focus and paste passed at both widths. One correction attempt also had an invalid fixture descendant locator. Failure logs retained. No runtime bypass or direct project writes used.",
+  "legacyProbes": {
+    "rotation": {
+      "input": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "width": 3,
+      "height": 2,
+      "actual": [
+        4,
+        1,
+        0,
+        5,
+        2,
+        0
+      ],
+      "expectedSwappedDimensions": {
+        "width": 2,
+        "height": 3,
+        "pixels": [
+          4,
+          1,
+          5,
+          2,
+          6,
+          3
+        ]
+      },
+      "adopt": false,
+      "reason": "Legacy fixed dimensions clip non-square rotation"
+    },
+    "tween": {
+      "midpoint": {
+        "x": 1,
+        "y": 2,
+        "rotation": 45,
+        "frame": 1
+      },
+      "endpoints": [
+        {
+          "frame": 0,
+          "x": 0,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "frame": 2,
+          "x": 2,
+          "y": 4,
+          "rotation": 90
+        }
+      ],
+      "adopt": false,
+      "reason": "Useful linear interpolation reference; no existing admitted pixel timeline/blob tool contract. Keyframe duplicate policy, pivots and animation scheme remain unadmitted."
+    }
+  },
+  "remaining": {
+    "RR-04": "blob/art ownership, complete byte backup and asset license gates",
+    "RR-07/08": "independent gap admission for pixel/frame/blob document contract before coherent editor/timeline",
+    "RR-05/06/10": "reference-only pending owner mechanics notes",
+    "RR-11": "deferred"
+  },
+  "standalonePackage": "Final wording-only build verifying; result follows in receipt"
+}

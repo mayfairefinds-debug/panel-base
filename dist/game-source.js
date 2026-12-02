@@ -1,9 +1,11 @@
+import {History} from './core/collections.js';
 import {DataChannel,createScopedContext} from './core/data.js';
-import {newGameProject,editGameProject,gameProjectBackup,gameFrame} from './game-project.js';
+import {newGameProject,editGameProject,gameProjectBackup,gameFrame,validateGameProject} from './game-project.js';
 
 // Game-specific host adapter. No generic binding registry, DOM or global context.
 export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={}){
  let project=null,sceneId=null,brushId=null,cellIndex=null,revision=0,blocked=false,disposed=false,frameId='base',selection=null;
+ let history=null;
  const identity=Object.freeze({});
  let contextOwner=null,operationBinding=null,contextProjectId=null,contextSignature=null;
  const channel=new DataChannel(),subscriptions=new Set();
@@ -22,11 +24,12 @@ export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={})
   if(contextOwner&&signature!==contextSignature){contextOwner.publish({recordId,revision:blocked?null:revision,state:contextState,error:blocked?message:''});contextSignature=signature;}
   const contextTarget=project&&!blocked?operationBinding.capture():null;
   channel.update({contextTarget,context:operationBinding?.snapshot??null,bindingIdentity:identity,sourceId:'game-project',projectId:project?.id??null,revision,
-   frameId,selection:immutable(structuredClone(selection)),project:immutable(structuredClone(project)),sceneId,brushId,cellIndex,blocked,message});
+   frameId,selection:immutable(structuredClone(selection)),canUndo:history?.canUndo??false,canRedo:history?.canRedo??false,project:immutable(structuredClone(project)),sceneId,brushId,cellIndex,blocked,message});
  }
  function adopt(next,reset=false){
   const changed=project?.id!==next?.id;
   project=next;revision++;
+  if(reset||changed||!history)history=next?new History(next):null;
   if(reset||changed){sceneId=brushId=cellIndex=null;frameId='base';selection=next?{kind:'project',id:next.id}:null;}
   if(!project?.scenes.some(s=>s.id===sceneId)){sceneId=project?.scenes[0]?.id??null;cellIndex=null;}
   if(!project?.tiles.some(t=>t.id===brushId))brushId=null;
@@ -41,7 +44,8 @@ export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={})
   if(disposed||!project||target?.bindingIdentity!==identity||target.projectId!==project.id||target.revision!==revision)throw Error('Project target changed; review the current selection');
   operationBinding.assertCurrent(target.contextTarget);
  }
- function save(next){adopt(repository.save(next));}
+ function save(next){const saved=repository.save(next);history.commit(saved);adopt(saved);}
+ function travel(target,direction){return perform(()=>{requireTarget(target);if(!history[direction==='undo'?'canUndo':'canRedo'])throw Error('No '+direction+' available');const next=history[direction]();try{adopt(repository.save(next));frameId='base';cellIndex=null;selection={kind:'project',id:project.id};}catch(error){history[direction==='undo'?'redo':'undo']();throw error;}},'Project '+direction+' saved locally.');}
  try{adopt(repository.load());publish();}
  catch(error){blocked=true;publish('Saved project could not be read: '+error.message);}
  return Object.freeze({
@@ -52,9 +56,19 @@ export function createGameSource(repository,{makeId=()=>crypto.randomUUID()}={})
   create:name=>perform(()=>{adopt(repository.create(newGameProject(name,makeId())),true);},'Project saved locally.'),
   open:id=>perform(()=>{adopt(repository.open(id),true);},'Project opened.'),
   importBackup:text=>perform(()=>{adopt(repository.importBackup(text),true);},'Backup imported; existing projects preserved.'),
+  promoteRecovery(target,staged){
+   return perform(()=>{
+    if(!target||target.bindingIdentity!==identity||target.projectId!==(project?.id??null)||target.revision!==revision)throw Error('Recovery target changed; stage and review again');
+    if(project)requireTarget(target);
+    // Existing repository import is the sole authoritative write; duplicate IDs never replace.
+    adopt(repository.importBackup(gameProjectBackup(validateGameProject(staged))),true);
+   },'Recovered references promoted as a separate project. Existing projects preserved.');
+  },
   exportRecovery(){return repository.recoveryBackup();},
   exportBackup(){if(!project)throw Error('Open a project first');return gameProjectBackup(project);},
   newId:makeId,
+  undo:target=>travel(target,'undo'),
+  redo:target=>travel(target,'redo'),
   edit(target,operation){
    return perform(()=>{requireTarget(target);save(editGameProject(project,operation));
     if(operation.type==='tile')brushId=operation.id;

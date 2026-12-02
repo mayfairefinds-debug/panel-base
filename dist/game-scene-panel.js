@@ -9,7 +9,9 @@ export function mountGameScenePanel(panel,source){
  const map=element('div'),placements=element('div',{'aria-label':'Placed structures'});
  const scenes=element('select',{'aria-label':'Select scene'});
  const grid=element('div',{'aria-label':'Scene cells',style:{display:'grid',overflow:'auto',gap:'2px'}});
- const mode=element('select',{'aria-label':'Scene tool'},[element('option',{value:'paint'},'Paint'),element('option',{value:'select'},'Select')]);
+ let anchor=null;
+ const mode=element('select',{'aria-label':'Scene tool'},[element('option',{value:'paint'},'Paint'),element('option',{value:'select'},'Select'),...['line','rectangle','fill'].map(value=>element('option',{value},value))]);
+ mode.addEventListener('change',()=>{anchor=null;info.textContent='Line / rectangle: choose start and end cells. Fill: choose one cell. Protected cells reject the entire edit.';});
  const overlay=element('select',{'aria-label':'World display layer'},['tiles','terrain','height','climate','temperature','moisture','wind','sky','road','permissionId','protected','origin'].map(key=>element('option',{value:key},key)));overlay.addEventListener('change',()=>render(target));
  const level=element('select',{'aria-label':'Authoring level'}),zoom=input({type:'range',min:16,max:96,value:40,'aria-label':'World zoom'}),info=element('output',{role:'status'});
  const levelName=input({'aria-label':'New level name',maxlength:120}),cellSize=input({type:'number',min:0.000001,step:'any',value:1,'aria-label':'Cell size in project units'});
@@ -36,11 +38,14 @@ export function mountGameScenePanel(panel,source){
  let target;
  const add=button('Add scene',{id:'game-add-scene',onClick:()=>{if(source.edit(target,{type:'scene',id:source.newId(),name:name.value.trim(),width:Number(width.value),height:Number(height.value)}))name.value='';}});
  scenes.addEventListener('change',()=>source.selectScene(target,scenes.value));
- const root=element('section',{className:'section-content'},[element('details',{},[element('summary',{},'World extents'),map]),field('Scene name',name),element('div',{className:'toolbar'},[field('Width',width),field('Height',height),add]),field('Scene',scenes),field('Tool',mode),field('Display layer',overlay),field('Zoom / active resolution',zoom),field('Authoring level',level),info,placements,element('details',{},[element('summary',{},'Authoring levels and reusable structures'),field('New level name',levelName),field('Cell size',cellSize),addLevel,field('Structure',structure),field('X',px),field('Y',py),place]),element('details',{},[element('summary',{},'Generation preview — uniform fill'),element('p',{},'Fills only known empty, unmodified cells in this extent. No terrain algorithm is assumed.'),preview,applyGeneration,generation]),element('div',{style:{overflow:'auto',maxWidth:'100%'}},grid)]);
+ const undo=button('Undo project edit',{onClick:()=>source.undo(target)}),redo=button('Redo project edit',{onClick:()=>source.redo(target)});
+ const root=element('section',{className:'section-content'},[element('details',{},[element('summary',{},'World extents'),map]),field('Scene name',name),element('div',{className:'toolbar'},[field('Width',width),field('Height',height),add]),field('Scene',scenes),field('Tool',mode),element('div',{className:'toolbar'},[undo,redo]),field('Display layer',overlay),field('Zoom / active resolution',zoom),field('Authoring level',level),info,placements,element('details',{},[element('summary',{},'Authoring levels and reusable structures'),field('New level name',levelName),field('Cell size',cellSize),addLevel,field('Structure',structure),field('X',px),field('Y',py),place]),element('details',{},[element('summary',{},'Generation preview — uniform fill'),element('p',{},'Fills only known empty, unmodified cells in this extent. No terrain algorithm is assumed.'),preview,applyGeneration,generation]),element('div',{style:{overflow:'auto',maxWidth:'100%'}},grid)]);
  panel.append(root);
  function render(s){
   map.replaceChildren(gameWorldMap(s,source));
   placements.replaceChildren(...(s.project?.placements||[]).filter(v=>v.sceneId===s.sceneId).map(v=>button((s.project.records.find(r=>r.id===v.structureId)?.name||v.structureId)+' @ '+v.x+', '+v.y,{onClick:()=>source.selectPlacement(s,v.id)})));
+  if(anchor&&(anchor.target.projectId!==s.projectId||anchor.target.revision!==s.revision||anchor.target.contextTarget!==s.contextTarget))anchor=null;
+  undo.disabled=!s.canUndo||s.blocked;redo.disabled=!s.canRedo||s.blocked;
   target=s;add.disabled=!s.project||s.blocked;
   scenes.replaceChildren(...(s.project?.scenes||[]).map(scene=>element('option',{value:scene.id},scene.name)));
   scenes.value=s.sceneId||'';
@@ -60,7 +65,14 @@ export function mountGameScenePanel(panel,source){
    const content=scene.loaded===false?'?':overlay.value!=='tiles'?String(override[overlay.value]??'unknown'):tile?((override.walkable??tile.walkable)?'':'×')+tile.name.slice(0,3):'·';
    grid.append(button(content,{'aria-label':label+': '+(scene.loaded===false?'unloaded':overlay.value!=='tiles'?String(override[overlay.value]??'unknown'):tile?tile.name:'empty'),title:tile?tile.name:'Empty','aria-pressed':String(s.cellIndex===i),'data-cell':String(i),disabled:s.blocked||scene.loaded===false,
     style:{minHeight:'32px',padding:'2px',overflow:'hidden',opacity:tile?1:0.65},
-    onClick:()=>{const ok=mode.value==='select'?source.selectCell(s,sceneRecord.id,i):source.edit(s,{type:'paint',sceneId:sceneRecord.id,index:i,tileId:s.brushId,frameId:s.frameId});if(ok)grid.querySelector('[data-cell="'+i+'"]')?.focus();}
+    onClick:()=>{
+     const point={x:i%scene.width,y:Math.floor(i/scene.width)};let ok;
+     if(mode.value==='select')ok=source.selectCell(s,sceneRecord.id,i);
+     else if(mode.value==='paint')ok=source.edit(s,{type:'paint',sceneId:sceneRecord.id,index:i,tileId:s.brushId,frameId:s.frameId});
+     else if(mode.value!=='fill'&&!anchor){anchor={target:s,point};info.textContent='Start selected; choose end cell.';return;}
+     else {const start=anchor?.point||point;anchor=null;ok=source.edit(s,{type:'grid-paint',sceneId:sceneRecord.id,frameId:s.frameId,tileId:s.brushId,tool:mode.value,start,end:point});info.textContent=source.snapshot.message;}
+     if(ok)grid.querySelector('[data-cell="'+i+'"]')?.focus();
+    }
    }));
   }
  }

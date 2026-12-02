@@ -1,3 +1,4 @@
+import {gridCells} from './core/geometry.js';
 import {validateGraph} from './core/descriptive-graph.js';
 import {GAME_KINDS,validateDefinitionFields} from './game-definitions.js';
 // Game-domain source; independent of panel layout and Merchant data.
@@ -90,6 +91,14 @@ export function editGameProject(project, operation) {
     if(operation.index>=frame.cells.length)throw Error('Unknown frame cell');
     if(frame.overrides[operation.index]?.protected)throw Error('Cell is protected');
     frame.cells[operation.index]=operation.tileId;frame.overrides[operation.index]={...frame.overrides[operation.index],origin:'manual'};
+  } else if(operation.type==='grid-paint'){
+    const scene=p.scenes.find(s=>s.id===operation.sceneId);if(!scene)throw Error('Unknown scene');
+    const frame=gameFrame(scene,operation.frameId);if(frame.loaded===false)throw Error('Grid is unloaded');
+    if(operation.tileId!==null&&!p.tiles.some(t=>t.id===operation.tileId))throw Error('Unknown tile');
+    const indices=gridCells(frame.width,frame.height,{tool:operation.tool,start:operation.start,end:operation.end,cells:frame.cells});
+    // One validated operation: encountering protected content rejects the whole edit.
+    if(indices.some(i=>frame.overrides[i]?.protected))throw Error('Cell is protected; no cells changed');
+    for(const i of indices){frame.cells[i]=operation.tileId;frame.overrides[i]={...frame.overrides[i],origin:'manual'};}
   } else if(operation.type==='cell-properties'){
     const s=p.scenes.find(s=>s.id===operation.sceneId);
     if(!s||!Number.isInteger(operation.index)||operation.index<0||operation.index>=gameFrame(s,operation.frameId).cells.length)throw Error('Unknown scene cell');
@@ -196,3 +205,52 @@ export function gameProjectRepository(storage=globalThis.localStorage){
 }
 
 export function gameFrame(scene,id='base'){const frame=!id||id==='base'?scene:scene?.frames?.find(f=>f.id===id);if(!frame)throw Error('Unknown authoring level');return frame;}
+
+// Read-only legacy staging. Caller supplies a new identity; nothing is stored here.
+export function stageRecoveredMap(input,{id,name='Recovered map',sourceHash}={}) {
+ validateGameProject({...newGameProject(name,id),legacyInput:input});
+ if(!/^[a-f0-9]{64}$/.test(sourceHash))throw Error('Source SHA-256 required');
+ if(!input||!Number.isInteger(input.width)||!Number.isInteger(input.height)||input.width<1||input.height<1||input.width>64||input.height>64)throw Error('Legacy map dimensions must fit a 64 × 64 local extent');
+ const count=input.width*input.height;
+ for(const key of ['ground_data','zone_data','collision_data'])if(!Array.isArray(input[key])||input[key].length!==count||Array.from(input[key]).some(v=>!Number.isInteger(v)||v<0||v>65535))throw Error('Invalid legacy '+key);
+ if(input.collision_data.some(v=>v<0||v>2))throw Error('Unmapped collision value');
+ if(!Array.isArray(input.objects_data)||input.objects_data.length>1000)throw Error('Invalid legacy objects');
+ const p=newGameProject(name,id),provenance={sourceHash,format:'slap-map',name:input.name??'',preset:input.preset_id??''};
+ const ids=[...new Set(input.ground_data)].sort((a,b)=>a-b);
+ // Walkability remains explicitly unknown through per-cell metadata; no legacy flag is an access grant.
+ p.tiles=ids.map(v=>({id:'legacy-ground-'+v,name:'Legacy ground '+v,walkable:false}));
+ p.scenes=[{id:'legacy-map',name:'Recovered ground',width:input.width,height:input.height,cells:input.ground_data.map(v=>'legacy-ground-'+v)}];
+ const raw={kind:'note',id:'legacy-map-reference',name:'Legacy map source — review required',description:JSON.stringify(provenance),references:[],properties:{}};
+ // Keep zone/collision layers as exact row-major reference data, not invented spatial/permission semantics.
+ const layers=['zone_data','collision_data'].map(key=>({kind:'note',id:'legacy-'+key,name:'Legacy '+key,description:JSON.stringify({sourceHash,width:input.width,height:input.height,values:input[key]}),references:['legacy-map-reference'],properties:{}}));
+ const seen=new Set();
+ const objects=input.objects_data.map((o,i)=>{
+  if(!o||typeof o.id!=='string'||!o.id||seen.has(o.id)||!Number.isInteger(o.x)||!Number.isInteger(o.y)||!Number.isInteger(o.w)||!Number.isInteger(o.h)||o.x<0||o.y<0||o.w<1||o.h<1||o.x+o.w>input.width||o.y+o.h>input.height)throw Error('Invalid or duplicate legacy object');
+  seen.add(o.id);
+  return {kind:'note',id:'legacy-object-'+i,name:'Legacy object '+o.id,description:JSON.stringify({sourceHash,legacy:o}),references:['legacy-map-reference'],properties:{}};
+ });
+ p.records=[raw,...layers,...objects];
+ const project=validateGameProject(p);gameProjectBackup(project);
+ return {project,diagnostics:['Ground indices mapped to labeled legacy tiles; walkability defaults to blocked pending explicit designer review.','Zones and collisions preserved as reference notes; not runtime permissions.','Objects, dimensions and action names preserved as reference notes; no actions or structure geometry activated.','Stage only: no repository write, current-project merge, runtime or asset import.'],sourceHash};
+}
+
+export function stageRecoveredSeed(input,{id,name='Recovered seed references'}={}) {
+ validateGameProject({...newGameProject(name,id),legacyInput:input});
+ if(!input||input.format!=='panelbase-legacy-seed-stage'||input.version!==1||!/^[a-f0-9]{64}$/.test(input.sourceHash)||!Array.isArray(input.records)||input.records.length>1000)throw Error('Invalid seed stage');
+ const p=newGameProject(name,id),identities=new Map(),diagnostics=[];
+ for(const [index,r] of input.records.entries()){
+  if(!r||typeof r.sourceId!=='string'||!r.sourceId||r.sourceId.length>300||identities.has(r.sourceId)||typeof r.collection!=='string'||typeof r.legacyId!=='string'||r.sourceId!==r.collection+':'+r.legacyId||!r.data||typeof r.data!=='object'||Array.isArray(r.data))throw Error('Invalid or duplicate seed source identity');
+  identities.set(r.sourceId,'legacy-seed-'+index);
+ }
+ p.records=input.records.map(r=>{
+  const references=[];
+  if(r.data.ability_pool!==undefined){
+   if(!Array.isArray(r.data.ability_pool)||r.data.ability_pool.some(v=>typeof v!=='string'))throw Error('Invalid ability reference list');
+   for(const key of r.data.ability_pool){const target=identities.get('SEED_ABILITIES:'+key);if(target)references.push(target);else diagnostics.push(r.sourceId+': unresolved ability '+key);}
+  }
+  // Legacy mechanical numbers remain opaque reference text, never typed executable definitions.
+  return {id:identities.get(r.sourceId),kind:'note',name:('Legacy '+r.legacyId).slice(0,120),description:JSON.stringify({sourceHash:input.sourceHash,sourceId:r.sourceId,legacy:r.data}),references:[...new Set(references)],properties:{}};
+ });
+ const project=validateGameProject(p);gameProjectBackup(project);
+ return {project,sourceHash:input.sourceHash,diagnostics:[...diagnostics,'All seed records are linked reference notes. No old mechanics, player data, asset bytes or permissions imported.','Sprite paths remain unresolved external references; original art licensing and Library blob integration remain open.']};
+}

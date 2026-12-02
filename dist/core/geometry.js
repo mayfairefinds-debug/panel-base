@@ -47,3 +47,33 @@ export function geoPath(geometry, width, height) {
   if (geometry.type === 'MultiPolygon') return geometry.coordinates.flatMap(polygon => polygon.map(ring)).join(' ');
   throw new TypeError('Geo regions must be Polygon or MultiPolygon');
 }
+
+/** Bounded row-major grid geometry, independent of camera/panel coordinates.
+ * Integer endpoints inside the grid; both endpoints included; output unique.
+ * Grid safety bound is 4096 cells, shared by existing local world frames.
+ */
+export function gridCells(width, height, {tool, start, end = start, cells} = {}) {
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width * height > 4096) throw new TypeError('Invalid grid bounds');
+  const point = p => p && Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= 0 && p.y >= 0 && p.x < width && p.y < height;
+  if (!point(start) || !point(end)) throw new TypeError('Grid endpoint outside bounds');
+  const indices = new Set(), add = (x,y) => { if (x >= 0 && y >= 0 && x < width && y < height) indices.add(y * width + x); };
+  if (tool === 'line') {
+    // Canonical direction makes tie choices identical for reversed endpoints.
+    let a = start, b = end;
+    if (a.y * width + a.x > b.y * width + b.x) [a,b] = [b,a];
+    let x = a.x, y = a.y, dx = Math.abs(b.x-x), dy = Math.abs(b.y-y), error = dx-dy;
+    const sx = x < b.x ? 1 : -1, sy = y < b.y ? 1 : -1;
+    for (;;) { add(x,y); if (x === b.x && y === b.y) break; const twice = error*2; if (twice > -dy) {error -= dy; x += sx;} if (twice < dx) {error += dx; y += sy;} }
+  } else if (tool === 'rectangle') {
+    for (let y = Math.min(start.y,end.y); y <= Math.max(start.y,end.y); y++) for (let x = Math.min(start.x,end.x); x <= Math.max(start.x,end.x); x++) add(x,y);
+  } else if (tool === 'fill') {
+    if (!Array.isArray(cells) || cells.length !== width * height || Object.keys(cells).length !== cells.length) throw new TypeError('Complete grid cells required');
+    const original = cells[start.y * width + start.x], pending = [start.y * width + start.x];
+    while (pending.length) {
+      const i = pending.pop(); if (indices.has(i) || cells[i] !== original) continue;
+      indices.add(i); const x = i % width, y = Math.floor(i / width);
+      if (x > 0) pending.push(i-1); if (x+1 < width) pending.push(i+1); if (y > 0) pending.push(i-width); if (y+1 < height) pending.push(i+width);
+    }
+  } else throw new TypeError('Unknown grid tool');
+  return [...indices];
+}

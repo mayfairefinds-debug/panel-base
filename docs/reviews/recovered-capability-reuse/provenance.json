@@ -1,0 +1,933 @@
+{
+  "manifestSha256": "f1e0e7a6d1f579ba3a5aad51555fa010427aaa3567b37ba0f6334614f68dded1",
+  "selected": [
+    {
+      "path": "reference/slap-mapeditor/slap-mapeditor/extract-squabbers-map.mjs",
+      "archive_member": "slap-mapeditor/extract-squabbers-map.mjs",
+      "sha256": "8acc53ade19a1c9050880cdb0e8ee33f46a34551259b6c93b850928d1325795a",
+      "bytes": 5295,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slap-mapeditor/slap-mapeditor/MapEditor.jsx",
+      "archive_member": "slap-mapeditor/MapEditor.jsx",
+      "sha256": "4f75921a06ae8c9c91865f41386947aa64eb2b65f90479b5704b25abeba24e31",
+      "bytes": 24014,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slap-mapeditor/slap-mapeditor/squabbers-map.json",
+      "archive_member": "slap-mapeditor/squabbers-map.json",
+      "sha256": "40476fe949cefb7705c662569347d9c2f4c8677db2b50f27d9189069e14a9d70",
+      "bytes": 22416,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slap-mapeditor/slap-mapeditor/_geometry.js",
+      "archive_member": "slap-mapeditor/_geometry.js",
+      "sha256": "1adcfae77c8b41bb89b7e8d980ac15bdfa577e8bbeb787fde7da4be1b64136d1",
+      "bytes": 640,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/components/AnimPreview.jsx",
+      "archive_member": "slippsprite/src/components/AnimPreview.jsx",
+      "sha256": "efc251e4d2c2ee27fea5ecc4353fbb56f07932c0f062997a4a97244e891ebab9",
+      "bytes": 1469,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/components/FrameStrip.jsx",
+      "archive_member": "slippsprite/src/components/FrameStrip.jsx",
+      "sha256": "0ad0c1e97fb391803129f5c8811fdcaf3cf1fc36dab496d3405983198c0ec9d6",
+      "bytes": 5641,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/components/PartsPanel.jsx",
+      "archive_member": "slippsprite/src/components/PartsPanel.jsx",
+      "sha256": "4a0aaafb1a0e75053650a4414819ee020a3ba3e1db4301fc592a6ac4856235ca",
+      "bytes": 8116,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/components/SpriteCanvas.jsx",
+      "archive_member": "slippsprite/src/components/SpriteCanvas.jsx",
+      "sha256": "8d9477ba91efb27e76a954ba2fd2a43b8286ef6060bbffe64daf3acb5c056220",
+      "bytes": 4090,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/colorTools.js",
+      "archive_member": "slippsprite/src/lib/colorTools.js",
+      "sha256": "dd3d8ff088868d894ec2abb13d1cbe6833feb700f508fdb7d4c21decc1426f88",
+      "bytes": 1198,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/exporters.js",
+      "archive_member": "slippsprite/src/lib/exporters.js",
+      "sha256": "2b029b0a964ea3d0654e79a3eb1df79164fba0f38e565920b0b2e837b02fc99d",
+      "bytes": 3724,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/fileOps.js",
+      "archive_member": "slippsprite/src/lib/fileOps.js",
+      "sha256": "a6038f38c595c4906d3716d2c54ed5b6a3804814fa0cd51d4c8cb8e14ca9d2f1",
+      "bytes": 2706,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/geometry.js",
+      "archive_member": "slippsprite/src/lib/geometry.js",
+      "sha256": "879ecb5dd9304424298ddc94504c43a5856d2dd76f4bacd30f41e1a0a732d887",
+      "bytes": 2978,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/imageUtils.js",
+      "archive_member": "slippsprite/src/lib/imageUtils.js",
+      "sha256": "0f64299e650d9b09cc0ba3fc3efc7c055ce599cb489459e0942727fe3ba13929",
+      "bytes": 1175,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/transforms.js",
+      "archive_member": "slippsprite/src/lib/transforms.js",
+      "sha256": "94b13181fe0809f1ca8e4a7ed13b26f5662d8dc5172f5d9767570e7395c914e4",
+      "bytes": 1528,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/tween.js",
+      "archive_member": "slippsprite/src/lib/tween.js",
+      "sha256": "93e14187b37120f6ac43fe3e4ba7aff5a1ce9b24cd992ae9ba95b7af50f29f8a",
+      "bytes": 3733,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/sprite-gen-worker/sprite-gen-worker/worker.mjs",
+      "archive_member": "sprite-gen-worker/worker.mjs",
+      "sha256": "4ed7a3a272390bcf00368a00d5e4e4f0c88aeffe0f5fcef36f22c9007c2b8604",
+      "bytes": 18770,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/01-ARCHITECTURE.md",
+      "archive_member": "squabberdoodles/01-ARCHITECTURE.md",
+      "sha256": "599fc8640fcf59a46da52d6849ae6c387b5ebcb07925e4802fa7130df6a8ee2a",
+      "bytes": 6604,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/02-CONTRACTS.md",
+      "archive_member": "squabberdoodles/02-CONTRACTS.md",
+      "sha256": "6f52e9387665c73992b533eeb384e2853559ba342d4c04f867cc2029fb358cdf",
+      "bytes": 4622,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/03-PRIMITIVES.md",
+      "archive_member": "squabberdoodles/03-PRIMITIVES.md",
+      "sha256": "8cc11f3cd309a1d47c412646fc977fa7236f0e7d5001d1b7f63179105baac3e2",
+      "bytes": 5248,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/04-PHASES.md",
+      "archive_member": "squabberdoodles/04-PHASES.md",
+      "sha256": "3846159fd958f90ed800baf8e86e0bcdb1e7e84f55eef75287cf94d0a613801b",
+      "bytes": 4287,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/ability_sampler.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/ability_sampler.py",
+      "sha256": "bf9efa9e0bbc8dfbc0975c9a4b20a0405848bd2212532e471fa582ebcd91d95d",
+      "bytes": 1583,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/achievement_engine.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/achievement_engine.py",
+      "sha256": "d1301c17a5fc7d4f2a7c794854841b51de49ef07f25f84c4a6662bf6b71d4aac",
+      "bytes": 887,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/ai_engine.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/ai_engine.py",
+      "sha256": "6854c98891c64919b795fd184af28cd0000c7fff65d0a02ea2f49120e1ed8a0d",
+      "bytes": 4155,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/battle_engine.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/battle_engine.py",
+      "sha256": "71b80346b34693f689e605293fc8bb4b8abf8814629c730cfaf7c27961c014fb",
+      "bytes": 24346,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/minigame_engine.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/minigame_engine.py",
+      "sha256": "5037b5e20a4c5b24e4be1a8adc7a879c0d8661754f8cc20161b94a0cd40af204",
+      "bytes": 29394,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/models.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/models.py",
+      "sha256": "855db57aea002e83e84ccba655494ead5d933f3fcf1ac12e0341a69c155ac83a",
+      "bytes": 7765,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/reward_engine.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/reward_engine.py",
+      "sha256": "2f9583ab3dfc7a24850775de05ba3e8c2f35aa0b3f49b7a5277102790cbea4fb",
+      "bytes": 1332,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/schemas.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/schemas.py",
+      "sha256": "4e7ab44f7065ae985cecccee778313f24f25b54591402ff1a953ec4ee050774c",
+      "bytes": 23830,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/seed_data.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/seed_data.py",
+      "sha256": "811f5d4977842748c79fdbb3469742e09ab6b757e3b619ed8f2993cd4d7a7947",
+      "bytes": 53180,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/shop_engine.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/shop_engine.py",
+      "sha256": "d69dc20eecb27ae1fdd77e70b580d3079cabb300b16399d1ab6594258cba0ec7",
+      "bytes": 1464,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/stat_roller.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/stat_roller.py",
+      "sha256": "c2738368d7c6a7ec74d305aa9cbbe8f1d5e160da929adad5d1511db0edff8a46",
+      "bytes": 2097,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/synergy_engine.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/synergy_engine.py",
+      "sha256": "3616539f0a5381de058cee7ba17544a630ba546e167ecbbd9a060c35a765a360",
+      "bytes": 3209,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/trade_engine.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/trade_engine.py",
+      "sha256": "44c060e4dc52d0cd8b61a8664d0c1533f2d2c7db16bbb54f9bac95b61cfd8cf9",
+      "bytes": 2374,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/training_engine.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/training_engine.py",
+      "sha256": "314aaddf9bb43d16ceb3c11995ca167da1d6c4c98fe752cfccbc637a644f99b6",
+      "bytes": 8740,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/squabberdoodles/wilderness_engine.py",
+      "archive_member": "squabberdoodles/backend/squabberdoodles/wilderness_engine.py",
+      "sha256": "c95b765cf21039d4094b6d02785ccda4a6b4cb3d00a60f9348adfd82d22e251b",
+      "bytes": 5283,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/tests/test_ability_sampler.py",
+      "archive_member": "squabberdoodles/backend/tests/test_ability_sampler.py",
+      "sha256": "27d7bad2e3634dd7deb3a5b6bed064986a17bc6469aba1c5256b73e16e4fa63b",
+      "bytes": 4033,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/tests/test_battle_engine.py",
+      "archive_member": "squabberdoodles/backend/tests/test_battle_engine.py",
+      "sha256": "6cdafb6d36508a31c3efa0c0982d0ea9d87c906291baac8860d87603c575f0f4",
+      "bytes": 25709,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/tests/test_minigame_engine.py",
+      "archive_member": "squabberdoodles/backend/tests/test_minigame_engine.py",
+      "sha256": "a3dc524363edc8c7ddcc8156469ceb20d3c9e1984ccfe65bc6b82ce1e44c9b9f",
+      "bytes": 45247,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/tests/test_stat_roller.py",
+      "archive_member": "squabberdoodles/backend/tests/test_stat_roller.py",
+      "sha256": "cd01eba02ab6ed22b9a75ff2ec7dd316210368c33bc335e1907b01c6b135352b",
+      "bytes": 3460,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/tests/test_synergy_engine.py",
+      "archive_member": "squabberdoodles/backend/tests/test_synergy_engine.py",
+      "sha256": "ac21b6b4ff9a1f5adf7c43503617db48c13da9c11c624ff7bd3801899f4f5570",
+      "bytes": 5910,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/backend/tests/test_training_engine.py",
+      "archive_member": "squabberdoodles/backend/tests/test_training_engine.py",
+      "sha256": "f1b821eadd8edbe943dedbaeb2e257ec4cad68a30da8b8710f408c638757f7e7",
+      "bytes": 16975,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/squabberdoodles/squabberdoodles/DECISIONS.md",
+      "archive_member": "squabberdoodles/DECISIONS.md",
+      "sha256": "9b148b8a6e898e11325d6e14c9447497e3c5986e1c34871dee64568791a2798e",
+      "bytes": 5574,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/engine/tool_intent_adapter.dart",
+      "archive_member": "lib/canvas/engine/tool_intent_adapter.dart",
+      "sha256": "bf8a59aa2e7591dc37f1e8a52c00b5fe9fa478b16a60be64723ee65fd41893dd",
+      "bytes": 2766,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/input/canvas_pointer.dart",
+      "archive_member": "lib/canvas/input/canvas_pointer.dart",
+      "sha256": "61921341c6ee941e6b96ce9322a2837c0433b783828451b124b6ea741b276411",
+      "bytes": 940,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/input/pointer_handler.dart",
+      "archive_member": "lib/canvas/input/pointer_handler.dart",
+      "sha256": "df35eb6fe4522ca918fba6b9f018d0362b039eb1dc9b83eab2d161171329d772",
+      "bytes": 7496,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/models/canvas_config.dart",
+      "archive_member": "lib/canvas/models/canvas_config.dart",
+      "sha256": "7816195f2eb55320a1a65d9397d105115d2556a22b1106e05780f03bfc396ae1",
+      "bytes": 893,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/models/edit_command.dart",
+      "archive_member": "lib/canvas/models/edit_command.dart",
+      "sha256": "a98f85cd05dbd8e17b33c3613c04c2c77e70b8067c0557c6ed0a77a113ff1caa",
+      "bytes": 4292,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/models/layer_data.dart",
+      "archive_member": "lib/canvas/models/layer_data.dart",
+      "sha256": "f46e5ba1e8d5c9eb87536b74733cd5db6f41b6f50eaf94ba2771b704732d5ba7",
+      "bytes": 1470,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/models/stroke.dart",
+      "archive_member": "lib/canvas/models/stroke.dart",
+      "sha256": "e7651a94b6069ef7b0972c3e4390660289ca579c2ebb9e1ebc0f3d9323f677dd",
+      "bytes": 943,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/rendering/canvas_widget.dart",
+      "archive_member": "lib/canvas/rendering/canvas_widget.dart",
+      "sha256": "ae030cdb9e855c899d8fde7e6ff6eb39f1a7a5321841083e2e1d635ac99d2551",
+      "bytes": 6784,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/rendering/layer_painter.dart",
+      "archive_member": "lib/canvas/rendering/layer_painter.dart",
+      "sha256": "ad874cf71fa9c5ede2d2beb07a04bbcee5f873aa29381b2d9da3592997fbf2f6",
+      "bytes": 895,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/rendering/layer_thumbnail_cache.dart",
+      "archive_member": "lib/canvas/rendering/layer_thumbnail_cache.dart",
+      "sha256": "e5209776d5435bc03e264c8a6e55bc982b704c9ef514ce561f6cdcc708bcf24e",
+      "bytes": 3650,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/rendering/stroke_renderer.dart",
+      "archive_member": "lib/canvas/rendering/stroke_renderer.dart",
+      "sha256": "8a7779680f05afbbfe222d7097c8d28022991c76b3dcc98c82cd93daa2d66405",
+      "bytes": 2655,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/state/canvas_state.dart",
+      "archive_member": "lib/canvas/state/canvas_state.dart",
+      "sha256": "da09f8027bb39258199d6f13725ffb47042944da2cf8572099e022f9e13ca4a0",
+      "bytes": 9395,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/viewport/canvas_viewport.dart",
+      "archive_member": "lib/canvas/viewport/canvas_viewport.dart",
+      "sha256": "6553b13cea5a521da213159edf11a723e5edf3df33efde4ed01fccf4d0601774",
+      "bytes": 1709,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/viewport/viewport_handler.dart",
+      "archive_member": "lib/canvas/viewport/viewport_handler.dart",
+      "sha256": "d90c6947cc46decff1351098779a26c6e582f5ccf6a16ece815602d1c2fd15cd",
+      "bytes": 8322,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/viewport/viewport_state.dart",
+      "archive_member": "lib/canvas/viewport/viewport_state.dart",
+      "sha256": "ad6f979668e8674ae03b77c4af1e1405cb350d9cc538bdaaa6deea0760c1bb1e",
+      "bytes": 814,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/01-ARCHITECTURE.md",
+      "archive_member": "lib/docs/01-ARCHITECTURE.md",
+      "sha256": "9b06607a3827c10b8110361183efe3667dc971b991dd313909174c677603ff92",
+      "bytes": 6345,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/02-CONTRACTS.md",
+      "archive_member": "lib/docs/02-CONTRACTS.md",
+      "sha256": "a242a8fcd6534e28309a9caaa292607e3c7134dbfd0e59fa27f40fa05da726c6",
+      "bytes": 7229,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/03-PRIMITIVES.md",
+      "archive_member": "lib/docs/03-PRIMITIVES.md",
+      "sha256": "81031e4fd0f5bea2978295de00b6168d2173acafc026226ef79282fabc7aa993",
+      "bytes": 14698,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/04-PHASES.md",
+      "archive_member": "lib/docs/04-PHASES.md",
+      "sha256": "2900e0d66a50bbed2a7664098ca150c40746a520602fcee37ddfcb595da96a46",
+      "bytes": 6442,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/CHANGELOG.md",
+      "archive_member": "lib/docs/CHANGELOG.md",
+      "sha256": "b95ba97ecea2b03041d17b087ab633098d6ffc7f4f16ccd1e92e1aef7d5239bc",
+      "bytes": 1513,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/DECISIONS.md",
+      "archive_member": "lib/docs/DECISIONS.md",
+      "sha256": "e1a93ef3d15c3b9f9c411fd5ece8633e08ea06e2fd95ebf115104dee7d38904a",
+      "bytes": 2984,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/NOTES-LAYERS-PANEL.md",
+      "archive_member": "lib/docs/NOTES-LAYERS-PANEL.md",
+      "sha256": "6c094ab567f380c3c9ace35c89f7549fdc8484e94813c0cfee28cf39f3da6573",
+      "bytes": 4168,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/README.md",
+      "archive_member": "lib/docs/README.md",
+      "sha256": "5678e8e56ac8268dde7b50853b31cd3cc68d407ee67205f29303931bd6243453",
+      "bytes": 1677,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/SEPARATION-RULES.md",
+      "archive_member": "lib/docs/SEPARATION-RULES.md",
+      "sha256": "400c42dc7a65b874bc06fc69ec4adcf5444fc4743e94bcb33aab8fc8743f0570",
+      "bytes": 3069,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/SESSION-START.md",
+      "archive_member": "lib/docs/SESSION-START.md",
+      "sha256": "5e1c9a3dac66ffa31bf6b48a800ec7f9845654fb637b050c47313c19568f4c01",
+      "bytes": 6200,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/docs/SPEC-PILL-TOOLBAR.md",
+      "archive_member": "lib/docs/SPEC-PILL-TOOLBAR.md",
+      "sha256": "1fe330efdaa7782bdbf602efaae692a020aff57e9ffc326cc064dbda2a5d31dd",
+      "bytes": 11156,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/flipbook/flipbook_notifier.dart",
+      "archive_member": "lib/flipbook/flipbook_notifier.dart",
+      "sha256": "99793a1dd15b884a6c024999b535f0b6b1bebef02bd389cff7f5ebf3ee480c54",
+      "bytes": 6706,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/flipbook/frames_strip.dart",
+      "archive_member": "lib/flipbook/frames_strip.dart",
+      "sha256": "03a33156468a00962619972971bb5df026eba91994fe673248d5e37cdc52f477",
+      "bytes": 8017,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/flipbook/frame_data.dart",
+      "archive_member": "lib/flipbook/frame_data.dart",
+      "sha256": "2b89e81d683feef328a33840ba05ef22e2e0a10f7de77d52a6956bc41fbff8c2",
+      "bytes": 1485,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/persistence/drawing_manifest.dart",
+      "archive_member": "lib/persistence/drawing_manifest.dart",
+      "sha256": "5e419b608fc273bb3d636e187f046da59342d648975f013789077fc8f1a25fdf",
+      "bytes": 3145,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/persistence/save_notifier.dart",
+      "archive_member": "lib/persistence/save_notifier.dart",
+      "sha256": "566c766b412a48eb9f600e39028ec46a36d3809165d6ff4ea263e6fbfafe63cc",
+      "bytes": 8344,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/persistence/sprite_export_service.dart",
+      "archive_member": "lib/persistence/sprite_export_service.dart",
+      "sha256": "c6b54619348c63b560efd8a79c87078603ae059e69616b91710f701ee4486809",
+      "bytes": 1320,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/all_tools.dart",
+      "archive_member": "lib/tools/all_tools.dart",
+      "sha256": "37b33f0632b26a8c09607ae5c9c592c0074745f221a9083ae9c7a77d27a36e91",
+      "bytes": 957,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tools/eraser_tool.dart",
+      "archive_member": "lib/tools/tools/eraser_tool.dart",
+      "sha256": "498cbc92f94ef2505dd35aa1af15233270432a94c6ec19e6db17145b2808ab99",
+      "bytes": 475,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tools/eyedropper_tool.dart",
+      "archive_member": "lib/tools/tools/eyedropper_tool.dart",
+      "sha256": "2e1f907197b7fa59ab08d5c8a6963aedefab43f8da61244356d54e84c39e203a",
+      "bytes": 407,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tools/fill_tool.dart",
+      "archive_member": "lib/tools/tools/fill_tool.dart",
+      "sha256": "f5f6ca058a67ed2d85b7b0b705362110756736007d1f1323986fc75c73adabde",
+      "bytes": 386,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tools/ink_tool.dart",
+      "archive_member": "lib/tools/tools/ink_tool.dart",
+      "sha256": "fbc70c0d707b734620346054819252aa3784b76dfc9edf082df224cd7645cf72",
+      "bytes": 488,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tools/layers_tool.dart",
+      "archive_member": "lib/tools/tools/layers_tool.dart",
+      "sha256": "c1eb4aeb0ce0b6ad1b86712f3b99f234c12df1df2af02f7bf78c64aa9f69d5fa",
+      "bytes": 382,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tools/marker_tool.dart",
+      "archive_member": "lib/tools/tools/marker_tool.dart",
+      "sha256": "83499c126c77b8a821ada7b98913dc7067059c4c1012f20119c565a74ca5dee3",
+      "bytes": 511,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tools/palette_tool.dart",
+      "archive_member": "lib/tools/tools/palette_tool.dart",
+      "sha256": "4cef74bc45d217271da37a0689bb5293447ee3cdd2d1e6d99ac150d58ff0c85d",
+      "bytes": 388,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tools/pencil_tool.dart",
+      "archive_member": "lib/tools/tools/pencil_tool.dart",
+      "sha256": "1eb9f095f3d3a9f676755dc09571038d4f656be9f32102b1a00155046a96dbb9",
+      "bytes": 507,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tools/pixel_tool.dart",
+      "archive_member": "lib/tools/tools/pixel_tool.dart",
+      "sha256": "1193217416388f47bf0b9bbe1db664f21e20dbc4c1a45de76bb59224a9d5e046",
+      "bytes": 517,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tool_registration.dart",
+      "archive_member": "lib/tools/tool_registration.dart",
+      "sha256": "38f282d38a92c22bb5b79b3f66da5973c29f8df25cf38ca79d0b440996a44181",
+      "bytes": 3978,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tool_registry.dart",
+      "archive_member": "lib/tools/tool_registry.dart",
+      "sha256": "c15199b8a9e560f68d249d290a6af5f31adb33e5dda097e0cef9e215f162ac83",
+      "bytes": 1957,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tool_state.dart",
+      "archive_member": "lib/tools/tool_state.dart",
+      "sha256": "c7af284ea63af84ed8c84430885640116e458055d2916da3eb51eb9b0ab80d1b",
+      "bytes": 6790,
+      "verified": true,
+      "reviewFlags": [],
+      "disposition": "reference-only; original implementation candidate may reuse algorithms, no source copying",
+      "license": "no grant established by selected manifest"
+    }
+  ],
+  "archives": [
+    {
+      "name": "slap-mapeditor.zip",
+      "expectedSha256": "ef17164229a33770c5179f6c4f9a15f922a63b0f8bbdf0a29d9561689b0391d0",
+      "originalArchiveAvailable": true,
+      "observedSha256": "ef17164229a33770c5179f6c4f9a15f922a63b0f8bbdf0a29d9561689b0391d0",
+      "matchesManifest": true,
+      "path": "/home/finds/Downloads/sprites/slap-mapeditor.zip",
+      "selectedMembersVerified": 4,
+      "licensePathsForReview": []
+    },
+    {
+      "name": "slippsprite.zip",
+      "expectedSha256": "666fda6d481ba92425e91d74d895c867fd09e80349fb32d5c886bb6b8c949062",
+      "originalArchiveAvailable": true,
+      "observedSha256": "666fda6d481ba92425e91d74d895c867fd09e80349fb32d5c886bb6b8c949062",
+      "matchesManifest": true,
+      "path": "/home/finds/Downloads/sprites/slippsprite.zip",
+      "selectedMembersVerified": 11,
+      "licensePathsForReview": []
+    },
+    {
+      "name": "sprite-gen-worker.zip",
+      "expectedSha256": "d5f3ecb3c1b40c510fb06802f3d965c7cb4ba8d1923b1cd6b84022911b4e20b7",
+      "originalArchiveAvailable": true,
+      "observedSha256": "d5f3ecb3c1b40c510fb06802f3d965c7cb4ba8d1923b1cd6b84022911b4e20b7",
+      "matchesManifest": true,
+      "path": "/home/finds/Downloads/sprites/sprite-gen-worker.zip",
+      "selectedMembersVerified": 1,
+      "licensePathsForReview": []
+    },
+    {
+      "name": "squabberdoodles.zip",
+      "expectedSha256": "e59d2c99f644eb86b9af89bec71916059e0d4eec2fee02e208dd6954629f60ac",
+      "originalArchiveAvailable": true,
+      "observedSha256": "e59d2c99f644eb86b9af89bec71916059e0d4eec2fee02e208dd6954629f60ac",
+      "matchesManifest": true,
+      "path": "/home/finds/Downloads/sprites/squabberdoodles.zip",
+      "selectedMembersVerified": 26,
+      "licensePathsForReview": []
+    },
+    {
+      "name": "swatchbox.zip",
+      "expectedSha256": "87ce459bb9200a4afc7f27b9defe5eba09d134bdc9217fb8014d53c318031f4b",
+      "originalArchiveAvailable": true,
+      "observedSha256": "87ce459bb9200a4afc7f27b9defe5eba09d134bdc9217fb8014d53c318031f4b",
+      "matchesManifest": true,
+      "path": "/home/finds/Downloads/sprites/swatchbox.io/swatchbox.zip",
+      "selectedMembersVerified": 45,
+      "licensePathsForReview": []
+    }
+  ],
+  "summary": {
+    "filesVerified": 87,
+    "credentialPatternFiles": [],
+    "originalArchives": "All five exact originals found under Downloads/sprites; SHA-256 and selected archive member comparisons completed read-only.",
+    "assets": "Seed identifies Wildhollow, MPWSP01 and other external art. No art redistribution grant established; do not import."
+  }
+}
