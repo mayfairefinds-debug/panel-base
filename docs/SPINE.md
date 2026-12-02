@@ -1,5 +1,9 @@
 # Panel Base — development spine
 
+## Recovered Capability Reuse — 2026-12-01
+
+Owner requests RR-01–11 as a documented subordinate WD workstream. See [recovery contract and capability tree](RECOVERED-CAPABILITY-REUSE.md). Proceed with provenance/discovery, map and staged asset/definition recovery, then sprite/animation and command patterns. Preserve old battle/training/runtime implementations as references; adoption awaits new owner notes. AI production deferred. Existing WD/CTX independent admission, original-library coverage and protected guards remain unchanged. Separate documentation branch based on `173925905fe609329635046e35c773ab85f3e2ff`; reconcile newer local receipts before implementation.
+
 Compact current-work routing and handoff. Follow root AGENTS.md and its required reads; architecture, registries and detailed history remain in their canonical files.
 
 ## Combined CTX / WD verified integration candidate — 2026-11-30
