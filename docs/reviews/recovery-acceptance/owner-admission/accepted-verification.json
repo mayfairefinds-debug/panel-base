@@ -1,0 +1,116 @@
+{
+  "status": "Owner-approved local accepted development baseline; APK implementation unopened",
+  "date": "2026-12-02",
+  "branch": "integration/recovery-accepted",
+  "verifiedSourceCommit": "c238a9948b4f43a6729ee4c291d2b7172ce7d3ae",
+  "runtimeCommit": "11f7338047c2918eb4d48cb289c2c3ac8b8724bb",
+  "reviewCheckpoint": "39cd27c1e2e0d201e3094651e9c685fa1ddb2615",
+  "ownerApproval": "owner-approval.json",
+  "approvedPatchSha256": "06374cd275079489e0b3ef8ff4a52c0234d8ca45b71b786142d33f613f99b569",
+  "runtimeEquality": "git diff 11f7338 c238a99 -- dist apps scripts package.json is empty; only tests change is the exact sixteen-entry approved baseline patch",
+  "checks": {
+    "architecture": {
+      "exitCode": 0,
+      "added": [],
+      "removed": [],
+      "issues": []
+    },
+    "syntaxAndSpine": {
+      "exitCode": 0,
+      "syntaxFiles": 462
+    },
+    "node": {
+      "exitCode": 0,
+      "tests": 538,
+      "passed": 537,
+      "failed": 0,
+      "skipped": 1
+    },
+    "native": {
+      "exitCode": 0,
+      "passedScenarios": 27,
+      "failedScenarios": 0,
+      "sizes": [
+        "1440x1000",
+        "390x844"
+      ]
+    },
+    "package": {
+      "exitCode": 0,
+      "contentHash": "fb611a003055545ec2e5c2087738d419cfbce9ece434d0edcebb7e6c40893a28",
+      "files": 247,
+      "publicFiles": 234,
+      "archives": {
+        "starter": {
+          "path": "/tmp/panel-base-architecture-acceptance/releases/panel-base-0.7.0-fb611a003055-starter.zip",
+          "bytes": 530874,
+          "sha256": "77c0e39fc6b0b412b08829a010cea17d10acc9c16bb2be3c3a888af951d550b4"
+        },
+        "website": {
+          "path": "/tmp/panel-base-architecture-acceptance/releases/panel-base-0.7.0-fb611a003055-website.zip",
+          "bytes": 495450,
+          "sha256": "1ca1fe896c1de4db7050d69b260266af8d2fe721ff9f4ce22cb2a00319b9279f"
+        }
+      }
+    },
+    "finalDocumentation": {
+      "spine": "pass",
+      "apkRoute": "pass",
+      "diffWhitespace": "pass",
+      "scope": "Final receipt changes documentation only; runtime tests above remain exact-source evidence"
+    }
+  },
+  "logs": {
+    "architecture.log": {
+      "path": ".local/architecture-acceptance/approved/architecture.log",
+      "sha256": "b452857857b97af7a2545b038ca112c0618cdfb69c8fafef924b9af323093ada",
+      "bytes": 51
+    },
+    "check.log": {
+      "path": ".local/architecture-acceptance/approved/check.log",
+      "sha256": "d1a1335bfd6f5393e750019b4b87a7346ba50dc50b16b01bf1a1204a82d81d70",
+      "bytes": 278
+    },
+    "node-final.log": {
+      "path": ".local/architecture-acceptance/approved/node-final.log",
+      "sha256": "73f66436b01240bd80427c38a5b552f4bbf51261adc3c10b7083e220d9f65a6e",
+      "bytes": 128134
+    },
+    "browser.log": {
+      "path": ".local/architecture-acceptance/approved/browser.log",
+      "sha256": "6c447892c00a1f45e45d19d8460eade6542ab9d6f6e68c03720742d000b9d720",
+      "bytes": 3604
+    },
+    "package.log": {
+      "path": ".local/architecture-acceptance/approved/package.log",
+      "sha256": "4845ce93005ae7043ab82cabdd516df30000bc464a0532fe41209f3953ce7976",
+      "bytes": 12078
+    },
+    "spine-final.log": {
+      "path": ".local/architecture-acceptance/approved/spine-final.log",
+      "sha256": "885c085270cf3125ce0e4e80d608fc418005eba4607fd38bf56d7b662f4861bd",
+      "bytes": 82
+    },
+    "apk-route.log": {
+      "path": ".local/architecture-acceptance/approved/apk-route.log",
+      "sha256": "1197b6fee2665a5f97e67a083150e2cf7d870ab791381c33f146c971d5ff31c4",
+      "bytes": 554
+    }
+  },
+  "preservedHeads": {
+    "integration/recovery-acceptance": "57e9bb6eb0d8790180c3bee4ccef2c106abed0a8",
+    "ai-chat-builder": "f013a486eadff7385a463878f37b588aec957ff3",
+    "feature/development-efficiency": "7ac7d99aea7b2cc8f5f45073d5f52804c92456c6",
+    "recovery/assets-sprites-animation": "da8a5392cb6fbc43d1903dd638c676bc62871241",
+    "recovery/capability-reuse": "548d9fdeccf2339481a7cc1749c8e57c365920c9"
+  },
+  "limits": [
+    "Local accepted checkpoint only; development/consolidated and remotes not promoted",
+    "No deployment, provider operations, billing or Android implementation",
+    "Physical Android, screen reader and other-engine acceptance not claimed; existing APK plan remains next implementation task"
+  ],
+  "initialRestrictedAttempt": {
+    "log": ".local/architecture-acceptance/approved/node.log",
+    "result": "Failed file suites before Git metadata and loopback permissions were granted; retained, superseded by complete passing node-final.log"
+  }
+}

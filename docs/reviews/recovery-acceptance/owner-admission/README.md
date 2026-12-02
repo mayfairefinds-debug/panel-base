@@ -1,6 +1,6 @@
 # Single recovery owner admission decision
 
-Input checkpoint: **57e9bb6eb0d8790180c3bee4ccef2c106abed0a8**. Corrected runtime: **11f7338047c2918eb4d48cb289c2c3ac8b8724bb** on isolated `review/recovery-architecture-acceptance`. All original branches remain intact. This is a proposal, not admission.
+Input checkpoint: **57e9bb6eb0d8790180c3bee4ccef2c106abed0a8**. Corrected runtime: **11f7338047c2918eb4d48cb289c2c3ac8b8724bb** on isolated `review/recovery-architecture-acceptance`. All original branches remain intact. The exact proposal below was explicitly approved by the owner; the patch is applied and final checks pass. Historical review receipts remain unchanged.
 
 Independent reviewer `/root/independent_acceptance_review` inspected committed source from the clean trusted **4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb** checkout, separately from implementation. [Initial semantic receipt](initial-independent-review.json), [independent structural receipt](initial-independent-structure.json). [Exact corrected independent follow-up](independent-review.json), [trusted structural result](independent-structure.json), [independent narrow-patch inspection](independent-proposal.json), and [verification](verification.json) accompany this proposal. No further confirmed blocking semantic/ownership defect was found.
 
@@ -40,9 +40,9 @@ Exact corrected runtime `11f7338`: complete native **27/27**, Node **536 passed 
 
 ## One owner decision
 
-Approve the exact **sixteen** remaining application entry paths and the independently reviewed corrected asset/blob/sprite capability ownership together, then apply the [narrow admission patch](proposed-admission.patch), rerun enforcement/regressions and establish one local `integration/recovery-accepted` development baseline. Preserve all original branches, AIC/efficiency routes and dirty work. No push or deployment.
+The owner approved the exact **sixteen** application entry paths and independently reviewed corrected asset/blob/sprite capability ownership together. Applied the [narrow admission patch](proposed-admission.patch), rerun enforcement/regressions and establish one local `integration/recovery-accepted` development baseline. Preserve all original branches, AIC/efficiency routes and dirty work. No push or deployment.
 
-The patch changes only sixteen explicit `paths` entries in `tests/architecture-baseline.json`; version, sourceCommit, all frozen identities, pattern/checker/tests and permissions remain unchanged. [Structured exact path/hash request](owner-decision.json). An in-memory projection check passes; the actual baseline remains unchanged and its expected admission failure stays visible until approval. This projection is not a claim of already passing admission.
+The patch changes only sixteen explicit `paths` entries in `tests/architecture-baseline.json`; version, sourceCommit, all frozen identities, pattern/checker/tests and permissions remain unchanged. [Structured exact path/hash request](owner-decision.json). The approved baseline now passes actual enforcement; [final verification](accepted-verification.json) binds the complete passing checks.
 
 [PANELBASE §7](../../../../PANELBASE.md) says “Never self-approve a new gap or modify enforcement to pass a check.” [ARCHITECTURE independent review](../../../ARCHITECTURE.md#development-architecture-enforcement-candidate) requires explicit review and forbids automatic baseline regeneration. These requirements are why one owner decision is needed after the correction/review/verification work is complete.
 
@@ -51,3 +51,7 @@ RR05/06/10 reference-only; RR11 deferred. Advanced WD and CFG requirements remai
 ## Recovery handoff completion — 2026-12-02
 
 Final package completed successfully; both archives and current-source equality were freshly verified. The previously missing [verification.json](verification.json) now binds the four recovered logs, exact package identity, archive hashes, all sixteen reviewed entry hashes and protected proof. No runtime changed during recovery. Merchant direction through central `d78944b` is reconciled additively; [Android readiness](../../../ANDROID-PACKAGING.md) remains planning only. This checkpoint is ready for the one owner decision; it is not an accepted baseline.
+
+## Final owner-approved acceptance
+
+Owner approval was received in this chat on 2026-12-02 against review checkpoint `39cd27c`. The exact patch was applied and committed at `c238a9948b4f43a6729ee4c291d2b7172ce7d3ae` on local `integration/recovery-accepted`. Final architecture, spine, 462-file syntax, 537-pass Node (one Windows skip), 27-scenario native browser and extracted package checks pass. [Approval](owner-approval.json), [exact evidence](accepted-verification.json). The historical proposal and independent receipts above remain as reviewed. No self-approval, remote promotion, deployment or APK implementation.

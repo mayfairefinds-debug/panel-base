@@ -1,5 +1,5 @@
 {
-  "status": "Owner approved exact admission; patch applied; final regression verification in progress",
+  "status": "Owner approved exact admission; patch applied and final checks passed",
   "approval": {
     "source": "Owner reply in this Codex chat",
     "text": "approved",
@@ -42,5 +42,7 @@
   ],
   "independentReview": "independent-review.json",
   "independentProposalReview": "independent-proposal.json",
-  "priorVerification": "verification.json"
+  "priorVerification": "verification.json",
+  "verifiedSourceCommit": "c238a9948b4f43a6729ee4c291d2b7172ce7d3ae",
+  "finalVerification": "accepted-verification.json"
 }

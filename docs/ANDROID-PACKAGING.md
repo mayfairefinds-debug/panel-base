@@ -6,7 +6,7 @@ Trigger: package a selected existing Panel-Base configuration as an installable 
 
 ## Inspected local identities
 
-- Corrected candidate: `11f7338047c2918eb4d48cb289c2c3ac8b8724bb`, `review/recovery-architecture-acceptance`, `/tmp/panel-base-architecture-acceptance`. Admission pending. Browser distribution content identity `fb611a003055545ec2e5c2087738d419cfbce9ece434d0edcebb7e6c40893a28` verified; this is not an APK.
+- Corrected candidate: `11f7338047c2918eb4d48cb289c2c3ac8b8724bb`, `review/recovery-architecture-acceptance`, `/tmp/panel-base-architecture-acceptance`. Owner admission completed at `c238a9948b4f43a6729ee4c291d2b7172ce7d3ae` on local `integration/recovery-accepted`; final regression evidence is in the owner-admission packet. Browser distribution content identity `fb611a003055545ec2e5c2087738d419cfbce9ece434d0edcebb7e6c40893a28` verified; this is not an APK.
 - AIC: `f013a486eadff7385a463878f37b588aec957ff3`, `/tmp/panel-base-ai-chat-builder`, clean at inspection; implementation `b666f728c65e0281d05ba6df3f88d5766687174a`. Android source and its debug APK exist independently. Its receipt reports build/signature/host inference verification and leaves physical phone acceptance open. No AIC runtime or admission is integrated here.
 - Central product direction: `d78944bad340014bc96f8166ebcd96565c723894`; four documentation changes reconciled without replacing newer local recovery documents. Target introductory Merchant Base price approximately $0.99; implementation/release/charging remains separate.
 
@@ -26,7 +26,7 @@ Trigger: package a selected existing Panel-Base configuration as an installable 
 
 ## Minimal subsequent implementation sequence
 
-1. Apply only the exact reviewed admission patch after explicit owner approval; run final architecture/spine/syntax/Node verification. Reuse unchanged runtime/browser/package receipts where exact equality warrants it; run changed/affected scenarios when necessary. Commit one clean local accepted baseline and record exact SHA/evidence. No push or deployment.
+1. Acceptance prerequisite complete: explicit owner approval, exact admission patch applied, all final architecture/spine/syntax/Node/native/package checks pass. Start from local `integration/recovery-accepted` and its final receipt commit; no push or deployment.
 2. From that baseline, reuse the AIC Android asset-serving/build approach for one small shared host. Keep AIC branch and its app identity untouched. Package Base's existing configuration with current kit bytes; no inference dependency or new runtime registry. Record source SHA, asset hashes, build settings, tool/dependency identities and signing-certificate identity without committing a private key.
 3. Prove host reuse with two existing simple configuration selections through the same source/build path. Verify isolated package identity, persistent layout/Notes/assets using existing repositories, restart/update continuity and dependency/privacy checks. This establishes reusable packaging before Merchant services enter the proof.
 4. Make Merchant Base the first commercial configuration. Reuse capture/intake, inventory, research/listing preparation, review, Shopify and other implemented features; simplify default mobile navigation. Audit API/session origin assumptions first. A hosted-service WebView composition may preserve same-origin backend contracts, but any privileged bridge must remain restricted to trusted bundled content. Choose the service/origin adapter through contract review before changing auth, cookies or persistence; no silent cross-origin workaround.
@@ -34,7 +34,7 @@ Trigger: package a selected existing Panel-Base configuration as an installable 
 
 ## Start gate and limits
 
-Ready to begin the bounded shared-host implementation after acceptance; no implementation requested beyond preparation in this task. Owner decisions are required only when implementing unresolved public/data/permission behavior, not to continue read-only discovery. Exact Merchant launch feature scope and Android/service authorization flow remain subsequent requirements, not assumptions settled here.
+Accepted baseline and bounded shared-host development starting point are ready; no implementation requested beyond preparation in this task. Owner decisions are required only when implementing unresolved public/data/permission behavior, not to continue read-only discovery. Exact Merchant launch feature scope and Android/service authorization flow remain subsequent requirements, not assumptions settled here.
 
 Tool availability inspected in this recovery environment: `adb` is on PATH; Java and Gradle are not on PATH. AIC has prior completed build receipts; that does not establish current SDK/JDK availability. Locate/reuse its toolchain before installing another. No new dependency download or APK build was performed.
 
