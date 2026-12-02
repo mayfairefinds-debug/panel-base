@@ -1,5 +1,13 @@
 # Current status
 
+## AI Chat Builder Android candidate — 2026-12-01
+
+- Source **b666f728c65e0281d05ba6df3f88d5766687174a**, isolated `ai-chat-builder`; [receipt](reviews/aic/verification.json), [reuse audit](reviews/aic/reuse.md), [build/install guide](../android/ai-chat/README.md). Existing panels, native controls and Notes composed unchanged. New app-owned chat/learning plus native private persistence/inference/file packaging; no WD, kit, registry or enforcement edits.
+- AIC-01/02/04 implementation and focused/browser verification complete as a candidate. AIC-03 native ARM64 APK built, same JNI source ran a real Qwen2.5 model on Linux. AIC-05 signed APK/private atomic storage/backup/update path implemented; AIC-06 verification/handoff completed to available host scope. Android execution, persistence/lifecycle and phone acceptance remain **unverified**; no connected device. Do not mark all stages phone-accepted.
+- Final tests: syntax **459**, spine/check/find pass; **9 focused**, **16 deterministic Chrome scenarios** at desktop/390px; full Node **526 passed / 1 admission failure / 1 skip**. Existing full extracted package regression passed, **242/242 library** both sizes, Notes/input/panel/product and root/subdirectory/independent server. Android compile passed; lint **0 errors / 4 warnings**. APK v2 signing verified, no requested permissions, exact **145 asset** hashes and packaged set verified.
+- APK: `releases/ai-chat-b666f72/panel-ai-chat-0.1.0-arm64-debug.apk`, **1,843,723 bytes**, SHA256 `9fb165418a2efc505eb66670ad9be91912c570d983e4720e0183fbd137ef0a88`. Durable copy is under the original panel-base workspace releases directory. Weights excluded. Private debug key preserved locally for updates; never committed. Source-bound APK manifest identifies b666f72; later checkpoint commits are docs only.
+- Independent semantic review fixed confirmed defects and found none remaining on final re-review; protected exact review **exit 1** retains **17 inherited WD entries + AIC entry**, and flags AIC composition for mount review. No self-admission or baseline change. [Review output](reviews/aic/architecture-review.json). No merge, deployment or external publication. Required next gate: install on Moto, import GGUF, airplane-mode conversation/correction/reflection, restart/backup/restore/model-swap/same-signature update and measured phone RAM/latency; then owner-controlled admission.
+
 ## World tools reconciliation candidate — 2026-11-30
 
 - Exact tested runtime **236ca6c6200d37749eadd6b0857e510858d0353d** on isolated `integration/world-tools-reconciliation-20261130`; WD/CTX/DE/FC and the prior admission packet reconciled. Original active worktrees and private/commercial changes retained. Consolidated remains unchanged.

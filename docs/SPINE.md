@@ -28,7 +28,7 @@ States: idea, planned, active, candidate (code exists), verified (revision-bound
 | MAY | MayFaire site, inventory, branding | Mixed backlog | [Update queue](PANEL-BASE-UPDATE-QUEUE.md), [MayFaire](MAYFAIRE-FIRE.md) | Promote one verified assembly at a time |
 | MER | Merchant’s Square, Whatnot, intake | Existing application; scoped backlog | [Merchant](MERCHANTS-SQUARE.md), [Systems](SYSTEMS.md) | Follow owning system; no automatic provider writes |
 | DEV | Development Pulse, Panel-Base Developer, Agent Guild, progress | Candidate local efficiency workflow at 7ac7d99; Pulse/Guild integration proposed | [Development Pulse](DEVELOPMENT-PULSE.md) | Reuse existing contracts; Guild owns tickets |
-| AIC | AI Chat Builder, personal AI, offline chatbot, Android APK, conversational learning | Planned; branch created; no implementation verified | [AI Chat Builder](AI-CHAT-BUILDER.md) | AIC-01 through AIC-06; phone-testable APK; independent of WD/general AI |
+| AIC | AI Chat Builder, personal AI, offline chatbot, Android APK, conversational learning | Candidate; signed ARM64 APK built; host verification passed, phone acceptance open | [AI Chat Builder](AI-CHAT-BUILDER.md), [exact receipt](reviews/aic/verification.json) | Install/import/airplane-mode phone acceptance and independent entry admission; no WD changes |
 | OVERLAY | Desktop/mobile overlay, extension, headless | Proposed | [Workspace direction](COMPOSABLE-WORKSPACE-DIRECTION.md) | Host-specific feasibility |
 | PROVIDER | Alerts, MCP, hosted config, marketing | Deferred/independent | [Connectors](CONNECTORS.md), [Marketing](MARKETING-DISCOVERY.md) | Explicit authorization |
 | DELIVERY | Packaging, publication, outreach, Maine Vintage Toys | Independent; acceptance open | [Distribution](DISTRIBUTION.md), [Publishing](PUBLISHING.md) | Local testing; owner authorization for external actions |
@@ -47,7 +47,7 @@ States: idea, planned, active, candidate (code exists), verified (revision-bound
 | Central spine origin | integration/spine-single-entry | 16a9a8adec0fa4be5354208d223c46bde1fedcf2 | Starting central routing revision; current documentation checkpoint follows |
 | Combined candidate | integration/world-tools-reconciliation-20261130 | 236ca6c6200d37749eadd6b0857e510858d0353d | Exact tested/reviewed runtime; 17 native pass, 517 Node pass/1 admission fail/1 skip; not accepted |
 | Configuration requirement | docs/configuration-demo-default | 5020d34d50831b8a41daf3f32fe287f4d57346f7 | CFG-06 owner requirement retained in workspace direction; runtime open |
-| AI Chat Builder | ai-chat-builder | 93b79809592a3bcc7f19261643aa0a32b436aec5 | Exact fork base; documentation checkpoint follows; no implementation/APK verified |
+| AI Chat Builder | ai-chat-builder | b666f728c65e0281d05ba6df3f88d5766687174a | Exact APK source; 9 focused/16 browser/real host JNI pass; Android build/signature verified; phone and admission open |
 | Efficiency local | feature/development-efficiency | 7ac7d99aea7b2cc8f5f45073d5f52804c92456c6 | Local workflow track; not integrated or independently accepted here |
 
 
@@ -70,7 +70,7 @@ Local deterministic lookup: `npm run spine:find -- "flyin"` (also supports work 
 | World viewer, hierarchy, scene, tiles, definition bank, project manager | [World requirements](WORLD-DEVELOPMENT-REQUIREMENTS.md), [implementation](WORLD-DEVELOPMENT-IMPLEMENTATION.md) | dist/game-project.js; dist/game-source.js; dist/game-workspace.js; dist/game-*-panel.js |
 | Inventory, item viewer, Queue, intake, Shows | [INVENTORY](INVENTORY.md), [ITEM-VIEWER](ITEM-VIEWER.md), [QUEUE](QUEUE.md), [SHOWS](SHOWS.md) | [SYSTEMS](SYSTEMS.md) maps Merchant source/tests |
 | Collection, matching, completion, builder, comparison | [COLLECTIONS](COLLECTIONS.md), [LIST-MATCHING](LIST-MATCHING.md), [COLLECTION-COMPLETION](COLLECTION-COMPLETION.md), [COLLECTION-BUILDER](COLLECTION-BUILDER.md), [RECORD-COMPARISON](RECORD-COMPARISON.md) | [SYSTEMS](SYSTEMS.md) maps source/tests |
-| AI Chat Builder, chatbot, chat panel, conversational memory, reflection, offline Android APK | [AI Chat Builder](AI-CHAT-BUILDER.md) | Existing panel/Notes/assets/configuration discovery; local model adapter and Android host planned |
+| AI Chat Builder, chatbot, chat panel, conversational memory, reflection, offline Android APK | [AI Chat Builder](AI-CHAT-BUILDER.md) | Existing panels/Notes/native controls composed; app-owned learning and native Android host built; phone acceptance pending |
 | Development, tickets, spine, progress | [AGENTS](../AGENTS.md), [DEVELOPMENT-PULSE](DEVELOPMENT-PULSE.md) | This spine owns task routing; no duplicate registry |
 
 Other terms: use [SYSTEMS](SYSTEMS.md) row names, then [capability discovery](ATOM-CAPABILITIES.md). Search only mapped owners and references. If no match, state the gap and register a proposed requirement rather than silently redefining terms.

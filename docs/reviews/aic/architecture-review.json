@@ -1,0 +1,32 @@
+{
+  "trusted": "202cfde3b69efccc3b2b94d50cd14572c3ac0610",
+  "candidate": "b666f728c65e0281d05ba6df3f88d5766687174a",
+  "review": [
+    "dist/ai-chat/app.js"
+  ],
+  "violations": [
+    "Unlisted entry candidate: dist/ai-chat.html",
+    "Unlisted entry candidate: dist/game-bank-panel.js",
+    "Unlisted entry candidate: dist/game-definitions-panel.js",
+    "Unlisted entry candidate: dist/game-definitions.js",
+    "Unlisted entry candidate: dist/game-fields.js",
+    "Unlisted entry candidate: dist/game-hierarchy-panel.js",
+    "Unlisted entry candidate: dist/game-inspector-panel.js",
+    "Unlisted entry candidate: dist/game-preview-panel.js",
+    "Unlisted entry candidate: dist/game-preview.js",
+    "Unlisted entry candidate: dist/game-project-panel.js",
+    "Unlisted entry candidate: dist/game-project.js",
+    "Unlisted entry candidate: dist/game-research-panels.js",
+    "Unlisted entry candidate: dist/game-rule-form.js",
+    "Unlisted entry candidate: dist/game-rule.js",
+    "Unlisted entry candidate: dist/game-scene-panel.js",
+    "Unlisted entry candidate: dist/game-source.js",
+    "Unlisted entry candidate: dist/game-workspace.js",
+    "Unlisted entry candidate: dist/game-world-map.js"
+  ],
+  "mountCandidates": [
+    "dist/ai-chat/app.js"
+  ],
+  "reuseTargets": [],
+  "reuseIssues": []
+}

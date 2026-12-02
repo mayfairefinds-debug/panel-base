@@ -1,0 +1,65 @@
+{
+  "source": "b666f728c65e0281d05ba6df3f88d5766687174a",
+  "branch": "ai-chat-builder",
+  "date": "2026-12-01",
+  "apk": {
+    "path": "releases/ai-chat-b666f72/panel-ai-chat-0.1.0-arm64-debug.apk",
+    "bytes": 1843723,
+    "sha256": "9fb165418a2efc505eb66670ad9be91912c570d983e4720e0183fbd137ef0a88",
+    "applicationId": "site.panelbase.aichat",
+    "versionCode": 1,
+    "abi": "arm64-v8a",
+    "minSdk": 28,
+    "targetSdk": 35,
+    "signerCertificateSha256": "99f8987aea47cbb61e5bb114bbaaf1284a7f250ad0a7c0015e41e881d77598ef",
+    "assetFiles": 145,
+    "assetHashesAndExactSetVerified": true,
+    "requestedPermissions": []
+  },
+  "verification": {
+    "syntaxFiles": 459,
+    "spineCheck": "passed",
+    "spineFindAIC": "passed",
+    "focusedTestsPassed": 9,
+    "browserFixtureChecksPassed": 16,
+    "browserSizes": [
+      1440,
+      390
+    ],
+    "node": {
+      "passed": 526,
+      "failed": 1,
+      "skipped": 1,
+      "failure": "Unchanged architecture admission check: 17 inherited WD entry candidates plus new AIC entry"
+    },
+    "androidBuild": "assembleDebug passed from clean source",
+    "androidLint": "0 errors; 4 warnings (ARM64-only ChromeOS, required trusted JavaScript, storage-space advisory, no custom app icon)",
+    "packageRegression": "passed; existing extracted Base root/subdirectory/independent-server; library242/242 both sizes and original Notes/input/panel/product scenarios",
+    "signature": "APK v2 verified",
+    "nativeHostSmoke": {
+      "implementation": "same inference.cpp JNI source, Linux x86_64 build of pinned llama.cpp",
+      "model": "Qwen/Qwen2.5-1.5B-Instruct-GGUF q4_k_m",
+      "modelRevision": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+      "modelSha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "response": "How do you use creativity in your daily life?",
+      "loadAndReplyMs": 2883,
+      "cancellation": "pre-decode cancellation passed",
+      "phonePerformance": null
+    }
+  },
+  "independentReview": {
+    "reviewer": "independent AIC review agent",
+    "candidate": "b666f728c65e0281d05ba6df3f88d5766687174a",
+    "semanticResult": "No remaining confirmed implementation defects after fixes; 9 tests independently passed",
+    "protectedReviewExit": 1,
+    "receipt": "architecture-review.json",
+    "admitted": false
+  },
+  "remainingAcceptance": [
+    "No Android device connected (adb devices returned empty). APK installation and real Android execution unverified.",
+    "Phone airplane-mode replies, model fit/RAM/latency, cancel/background/force-stop/reopen, backup/restore and same-key update require device acceptance.",
+    "Independent architecture admission remains open; enforcement untouched."
+  ],
+  "evidenceLocal": ".local/aic/",
+  "buildInstructions": "android/ai-chat/README.md"
+}
