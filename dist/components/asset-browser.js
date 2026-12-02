@@ -42,7 +42,7 @@ export function createAssetBrowser({repository,onEdit,onReference,readOnly=false
 /** Existing-panel composition; no workspace, registry or storage engine. */
 export function mountAssetTools({browserPanel,editorPanel,repository,onReference}){
  let disposed=false,ticket=0;const drafts=new Map(),chooser=element('select',{'data-atom':'select','aria-label':'Open artwork drafts'}),content=element('div');
- editorPanel.append(field('Open draft',chooser),content);
+ const draftField=field('Open draft',chooser);editorPanel.append(draftField,content);
  function show(key){const draft=drafts.get(key);if(!draft)return;for(const [id,d] of drafts){d.view.hidden=id!==key;if(id!==key)d.view.closeSurfaces();}chooser.value=key;editorPanel.restore();editorPanel.raise();}
  chooser.addEventListener('change',()=>show(chooser.value));
  async function openReference(reference){
@@ -59,5 +59,5 @@ export function mountAssetTools({browserPanel,editorPanel,repository,onReference
  }
  const browser=createAssetBrowser({repository,onReference,onEdit:openReference});browserPanel.append(browser);
  const observer=new MutationObserver(()=>{if(editorPanel.hidden||editorPanel.hasAttribute('minimized')||editorPanel.hasAttribute('edge')&&!editorPanel.hasAttribute('open'))for(const d of drafts.values())d.view.closeSurfaces();});observer.observe(editorPanel,{attributes:true,attributeFilter:['hidden','minimized','open']});
- return {repository,browser,openReference,dispose(){if(disposed)return;disposed=true;ticket++;observer.disconnect();browser.dispose();for(const d of drafts.values()){d.view.dispose();d.session.dispose();}drafts.clear();chooser.remove();content.remove();browser.remove();}};
+ return {repository,browser,openReference,dispose(){if(disposed)return;disposed=true;ticket++;observer.disconnect();browser.dispose();for(const d of drafts.values()){d.view.dispose();d.session.dispose();}drafts.clear();draftField.remove();content.remove();browser.remove();}};
 }
