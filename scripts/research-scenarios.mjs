@@ -91,3 +91,24 @@ export async function exerciseCrowdedTabs(page,baseURL,assert){
  assert(await page.locator('#crowded-tabs base-panel').count()===32,'Resize replaced panel identities');
  await page.evaluate(()=>{window.crowdedTabs.dispose();document.querySelector('#crowded-tabs').remove();});
 }
+
+export async function exerciseCalculationAuthoring(page,baseURL,assert){
+ await page.goto(baseURL+'/');
+ await page.evaluate(async()=>{
+  const {createCalculationInputsEditor,createCalculationExpressionEditor}=await import('./components/conditional-calculation.js');
+  const host=document.createElement('main');host.id='calculation-authoring-fixture';Object.assign(host.style,{position:'fixed',inset:0,zIndex:999999,overflow:'auto',background:'var(--bg)',padding:'12px'});document.body.append(host);window.calculationAuthoring=[];
+  for(const [id,unit] of [['inventory','kg'],['world','m']]){
+   const root=document.createElement('section');root.id='author-'+id;
+   const inputs=createCalculationInputsEditor([{id:'amount',label:'Amount',type:'decimal',unit}]),expression=createCalculationExpressionEditor({op:'if',args:[{literal:{type:'boolean',value:false}},{literal:{type:'decimal',value:'0',dimension:{unit,currency:null}}},{ref:'amount'}]});
+   root.append(inputs.root,expression.root);host.append(root);window.calculationAuthoring.push({inputs,expression});
+  }
+ });
+ const inventory=page.locator('#author-inventory');await inventory.getByRole('textbox',{name:'Rule input label',exact:true}).fill('Mass');await inventory.getByRole('button',{name:'Add rule input'}).click();
+ await inventory.getByRole('textbox',{name:'Rule input ID',exact:true}).last().fill('enabled');await inventory.getByRole('combobox',{name:'Rule input type',exact:true}).last().selectOption('boolean');
+ const values=await page.evaluate(()=>window.calculationAuthoring.map(v=>({inputs:v.inputs.read(),expression:v.expression.read()})));
+ assert(values[0].inputs.length===2&&values[0].inputs[1].unit===null&&values[0].inputs[0].label==='Mass','Typed input authoring failed');
+ assert(values[1].inputs.length===1&&values[1].inputs[0].label==='Amount'&&values[1].inputs[0].unit==='m','Calculation authoring changed another consumer');
+ assert(values.every(v=>v.expression.args[0].literal.value===false&&v.expression.args[1].literal.value==='0'),'AST authoring lost explicit false/zero');
+ await inventory.getByRole('button',{name:'Remove rule input'}).last().click();assert(await inventory.getByRole('textbox',{name:'Rule input ID',exact:true}).count()===1,'Input removal failed');
+ await page.evaluate(()=>{document.querySelector('#calculation-authoring-fixture').remove();delete window.calculationAuthoring;});
+}

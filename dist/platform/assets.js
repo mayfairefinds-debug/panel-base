@@ -3,6 +3,7 @@ import {validateAsset,validateAssetReference,assetBlobIds} from '../core/assets.
 import {validateSprite} from '../core/sprites.js';
 import {inspectRasterBlob} from './sprite-images.js';
 
+const ASSET_BYTE_LIMIT=70*1024*1024;
 const digest=async blob=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))].map(v=>v.toString(16).padStart(2,'0')).join('');
 /** Independent asset ownership on the same original record/blob transaction store. */
 export class AssetRepository {
@@ -31,18 +32,18 @@ export class AssetRepository {
   const ref=validateAssetReference(reference),d=validateSprite(document),loaded=await this.load(ref.assetId);signal?.throwIfAborted();
   if(expectedRevision!==undefined?loaded.revision!==expectedRevision:loaded.asset.activeVersionId!==ref.versionId)throw Object.assign(Error('Asset has a newer saved version; draft retained. Open the saved version or save a separate copy.'),{name:'ConflictError'});
   const documentBlob=new Blob([JSON.stringify(d)],{type:'application/json'}),sha256=await digest(documentBlob),blobId=crypto.randomUUID(),versionId=crypto.randomUUID(),now=new Date().toISOString(),asset=validateAsset({...loaded.asset,updatedAt:now,activeVersionId:versionId,versions:[...loaded.asset.versions,{id:versionId,parentId:ref.versionId,blobId,kind:'sprite',sha256,createdAt:now}]});
-  loaded.assets.set(blobId,documentBlob);if([...loaded.assets.values()].reduce((n,b)=>n+b.size,0)>70*1024*1024)throw Error('Asset exceeds the complete-backup byte bound');await this.#records.save(asset,loaded.assets,{expectedRevision:loaded.revision,signal});return {reference:{assetId:asset.id,versionId},asset,storageRevision:loaded.revision+1};
+  loaded.assets.set(blobId,documentBlob);if([...loaded.assets.values()].reduce((n,b)=>n+b.size,0)>ASSET_BYTE_LIMIT)throw Error('Asset exceeds the complete-backup byte bound');await this.#records.save(asset,loaded.assets,{expectedRevision:loaded.revision,signal});return {reference:{assetId:asset.id,versionId},asset,storageRevision:loaded.revision+1};
  }
  async rename(id,name,{expectedRevision,signal}={}){const {asset,assets}=await this.load(id);return this.#records.save(validateAsset({...asset,name,updatedAt:new Date().toISOString()}),assets,{expectedRevision,signal});}
  async backup(ids){
-  const records=[];let bytes=0;for(const id of new Set(ids)){const {asset,assets}=await this.load(id);bytes+=[...assets.values()].reduce((n,b)=>n+b.size,0);if(bytes>70*1024*1024)throw Error('Complete asset backup exceeds its byte bound');records.push({asset,attachments:await encodeAttachments(assets)});}
+  const records=[];let bytes=0;for(const id of new Set(ids)){const {asset,assets}=await this.load(id);bytes+=[...assets.values()].reduce((n,b)=>n+b.size,0);if(bytes>ASSET_BYTE_LIMIT)throw Error('Complete asset backup exceeds its byte bound');records.push({asset,attachments:await encodeAttachments(assets)});}
   const text=JSON.stringify({format:'panelbase-asset-backup',version:1,records});if(text.length>100e6)throw Error('Asset backup exceeds 100 MB');return text;
  }
  async importBackup(text,{signal}={}){
   if(typeof text!=='string'||text.length>100e6)throw Error('Asset backup exceeds 100 MB');const input=JSON.parse(text);
   if(input.format!=='panelbase-asset-backup'||input.version!==1||!Array.isArray(input.records)||input.records.length>1000)throw Error('Invalid asset backup');
-  const staged=[],ids=new Set();
-  for(const v of input.records){const asset=validateAsset(v.asset),assets=decodeAttachments(v.attachments);if(ids.has(asset.id))throw Error('Duplicate asset identity in backup');ids.add(asset.id);for(const id of assetBlobIds(asset))if(!assets.has(id))throw Error('Backup is missing asset bytes');if(assets.get(asset.original.blobId).size!==asset.original.bytes||await digest(assets.get(asset.original.blobId))!==asset.original.sha256)throw Error('Original asset hash mismatch');for(const version of asset.versions){const blob=assets.get(version.blobId);if(await digest(blob)!==version.sha256)throw Error('Derived asset hash mismatch');validateSprite(JSON.parse(await blob.text()));}staged.push({asset,assets});}
+  const staged=[],ids=new Set();let bytes=0;
+  for(const v of input.records){const asset=validateAsset(v.asset),assets=decodeAttachments(v.attachments);bytes+=[...assets.values()].reduce((n,b)=>n+b.size,0);if(bytes>ASSET_BYTE_LIMIT)throw Error('Complete asset backup exceeds its byte bound');if(ids.has(asset.id))throw Error('Duplicate asset identity in backup');ids.add(asset.id);const owned=new Set(assetBlobIds(asset));if([...assets.keys()].some(id=>!owned.has(id)))throw Error('Backup contains unreferenced asset bytes');for(const id of owned)if(!assets.has(id))throw Error('Backup is missing asset bytes');if(assets.get(asset.original.blobId).size!==asset.original.bytes||await digest(assets.get(asset.original.blobId))!==asset.original.sha256)throw Error('Original asset hash mismatch');for(const version of asset.versions){const blob=assets.get(version.blobId);if(await digest(blob)!==version.sha256)throw Error('Derived asset hash mismatch');validateSprite(JSON.parse(await blob.text()));}staged.push({asset,assets});}
   // Validate the complete bundle first. Each record retains the existing atomic CAS transaction.
   const existing=new Set((await this.list()).map(a=>a.id));if(staged.some(v=>existing.has(v.asset.id)))throw Error('Asset ID already exists; no asset replaced');
   await this.#records.saveMany(staged.map(({asset,assets})=>({value:asset,assets,expectedRevision:0})),{signal});return staged.map(v=>v.asset.id);

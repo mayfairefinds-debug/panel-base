@@ -22,6 +22,13 @@ export async function exerciseAssetStorage(page,baseURL,assert){
    const backup=await assets.backup([a.asset.id]);await copy.importBackup(backup);check((await copy.document(saved.reference)).document.frames[0].pixels[0]===0xff000080,'Stable version reference did not survive import');
    await rejects(()=>copy.importBackup(backup),'Duplicate asset overwrite accepted');
    const broken=JSON.parse(backup);broken.records[0].attachments=[];await rejects(()=>copy.importBackup(JSON.stringify(broken)),'Missing original bytes accepted');
+   const extra=JSON.parse(backup);extra.records[0].asset.id='asset-unowned-bytes';extra.records[0].attachments.push({id:'unowned',type:'application/octet-stream',base64:'AA=='});
+   let extraError;try{await copy.importBackup(JSON.stringify(extra));}catch(e){extraError=e;}check(extraError?.message.includes('unreferenced'),'Unowned backup bytes accepted');check(!(await copy.list()).some(a=>a.id==='asset-unowned-bytes'),'Unowned-byte rejection wrote metadata');
+   // All attachments below are referenced, hash-valid bounded sprite documents.
+   // Their aggregate fits the JSON transport limit but exceeds the decoded backup bound.
+   const largeDoc=newSprite('Byte-bound fixture',256,256);largeDoc.frames[0].pixels.fill(0xffffffff);const largeText=JSON.stringify(largeDoc),largeBlob=new Blob([largeText],{type:'application/json'}),hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',await largeBlob.arrayBuffer()))].map(v=>v.toString(16).padStart(2,'0')).join('');
+   const count=Math.floor(70*1024*1024/largeBlob.size)+1,largeAsset={...now.asset,id:'asset-oversize-bundle',original:{...now.asset.original,blobId:'large-original',bytes:largeBlob.size,sha256:hash},versions:Array.from({length:count-1},(_,i)=>({id:'large-v'+i,parentId:i?'large-v'+(i-1):null,blobId:'large-b'+i,kind:'sprite',sha256:hash,createdAt:now.asset.createdAt})),activeVersionId:'large-v'+(count-2)};
+   const base64=btoa(largeText),largeBackup=JSON.stringify({format:'panelbase-asset-backup',version:1,records:[{asset:largeAsset,attachments:assetBlobIds(largeAsset).map(id=>({id,type:'application/json',base64}))}]});check(largeBackup.length<100e6,'Oversize fixture did not fit the transport contract');let boundError;try{await copy.importBackup(largeBackup);}catch(e){boundError=e;}check(boundError?.message.includes('byte bound'),'Decoded aggregate backup bound was not enforced');check(!(await copy.list()).some(a=>a.id===largeAsset.id),'Oversize rejected bundle committed a partial owner');
    primitives=new BlobRecordRepository({name:targetName,metadataKey:'asset',validate:validateAsset,attachmentIds:assetBlobIds});const fresh={...now.asset,id:'asset-atomic-new'};
    await rejects(()=>primitives.saveMany([{value:fresh,assets:now.assets,expectedRevision:0},{value:now.asset,assets:now.assets,expectedRevision:0}]),'CAS transaction conflict accepted');check(!(await copy.list()).some(v=>v.id===fresh.id),'Partial multi-owner transaction committed');
    const controller=new AbortController();controller.abort();await rejects(()=>primitives.save(fresh,now.assets,{signal:controller.signal}),'Aborted storage write accepted');
@@ -71,4 +78,22 @@ export async function exerciseArtworkImport(page,baseURL,assert,backup,project){
  await page.goto(baseURL+'/');await clickOpen(page,'asset-browser-panel');const browser=page.locator('#asset-browser-panel');await browser.getByLabel('Asset backup file',{exact:true}).setInputFiles({name:'art.assets.json',mimeType:'application/json',buffer:Buffer.from(backup)});await browser.getByRole('button',{name:'Import asset backup',exact:true}).click();await browser.getByRole('button',{name:'Independent artwork · 2 derived versions',exact:true}).waitFor();
  await page.getByRole('combobox',{name:'Workspace configuration'}).selectOption('game');const manager=page.locator('#game-project-panel');await manager.evaluate(p=>p.raise());await manager.getByRole('textbox',{name:'Project backup',exact:true}).fill(JSON.stringify({format:'panelbase-game-project',version:1,project}));await manager.getByRole('button',{name:'Import as separate project',exact:true}).click();const ref=project.records.find(r=>r.kind==='asset').properties.assetRef;
  const document=await page.evaluate(async ref=>{const {AssetRepository}=await import('./platform/assets.js');const r=new AssetRepository();try{return (await r.document(ref)).document;}finally{await r.dispose();}},ref);assert(document.animation.parts[0].keys.length===2,'Fresh-browser project reference did not resolve imported animation');
+}
+
+export async function exerciseAssetOpenIsolation(page,baseURL,assert){
+ await page.goto(baseURL+'/');
+ const result=await page.evaluate(async()=>{
+  const {mountAssetTools}=await import('./components/asset-browser.js'),{newSprite}=await import('./core/sprites.js');
+  const pending=[],repository={list:async()=>[],document:reference=>new Promise(resolve=>pending.push(()=>resolve({document:newSprite(reference.assetId,2,1),loaded:{revision:1}}))),saveDocument:async()=>{throw Error('Disposed view attempted a save');}};
+  const browserPanel=document.createElement('section'),editorPanel=document.createElement('section');editorPanel.restore=()=>{};editorPanel.raise=()=>{};document.body.append(browserPanel,editorPanel);
+  const tools=mountAssetTools({browserPanel,editorPanel,repository}),ref={assetId:'asset-shared',versionId:null};
+  const first=tools.openReference(ref),second=tools.openReference(ref);pending[1]();await second;pending[0]();await first;
+  const views=[...editorPanel.querySelectorAll('[aria-label="Sprite editor"]')],options=editorPanel.querySelectorAll('select[aria-label="Open artwork drafts"] option').length;
+  if(views.length!==1||options!==1)throw Error('Same-pin concurrent open created duplicate draft lifetimes');
+  const third=tools.openReference({assetId:'asset-late',versionId:null});await tools.openReference(ref);pending[2]();await third;
+  if(editorPanel.querySelector('select[aria-label="Open artwork drafts"]').value!=='asset-shared@original'||views[0].hidden)throw Error('Late load stole the last requested draft selection');
+  const controls=[...editorPanel.querySelectorAll('button')];tools.dispose();for(const control of controls)control.click();await Promise.resolve();
+  if(editorPanel.childNodes.length||browserPanel.childNodes.length)throw Error('Disposal retained mounted draft controls');browserPanel.remove();editorPanel.remove();return {oneDraft:true,lastRequest:true,disposed:true};
+ });
+ assert(result.oneDraft&&result.lastRequest&&result.disposed,'Concurrent asset open isolation failed');
 }

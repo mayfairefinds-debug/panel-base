@@ -1,5 +1,5 @@
-import {exerciseAssetStorage,exerciseArtwork,exerciseArtworkImport} from './asset-scenarios.mjs';
-import {exerciseResearchTools,exerciseGameResearchPersistence,exerciseCrowdedTabs} from './research-scenarios.mjs';
+import {exerciseAssetStorage,exerciseArtwork,exerciseArtworkImport,exerciseAssetOpenIsolation} from './asset-scenarios.mjs';
+import {exerciseResearchTools,exerciseGameResearchPersistence,exerciseCrowdedTabs,exerciseCalculationAuthoring} from './research-scenarios.mjs';
 import {exerciseGameDesigner,exerciseScopedGameIntegration,exerciseRecoveredCapabilities} from './game-scenarios.mjs';
 import { exerciseMonetizationPreview } from './monetization-scenarios.mjs';
 import { spawn } from 'node:child_process';
@@ -119,6 +119,9 @@ try {
   await scenario('startup-recovery',page=>exerciseStartupRecovery(page,baseURL));
   await scenario('recovered-capabilities',page=>exerciseRecoveredCapabilities(page,baseURL,assert));
   await scenario('recovered-capabilities-phone',page=>exerciseRecoveredCapabilities(page,baseURL,assert),{mobile:true});
+  await scenario('asset-open-isolation',page=>exerciseAssetOpenIsolation(page,baseURL,assert));
+  await scenario('calculation-authoring',page=>exerciseCalculationAuthoring(page,baseURL,assert));
+  await scenario('calculation-authoring-phone',page=>exerciseCalculationAuthoring(page,baseURL,assert),{mobile:true});
   await scenario('asset-storage-compatibility',page=>exerciseAssetStorage(page,baseURL,assert));
   let artworkTransfer;
   await scenario('artwork-desktop',async page=>{artworkTransfer=await exerciseArtwork(page,baseURL,assert);});

@@ -32,3 +32,6 @@ Component controls reuse the existing scoped native atom styles and inherited to
 
 
 Injected repositories remain caller-owned. Disposing an asset browser/editor closes views, playback, callbacks and owned draft lifetimes; it does not close a repository borrowed by another tool. The application owns one shared AssetRepository connection and disposes it only on application teardown. Game Project manager borrows that provider for **Export referenced artwork backup**; its ordinary project JSON explicitly discloses that artwork IDs require this companion byte backup. Export captures the project/asset identity at invocation and never writes a project or retargets a pending operation.
+
+
+Independent acceptance corrections: concurrent opens of the same stable pin share one mounted draft, with the last requested pin retaining selection even when older loads finish later. Asset backup import enforces the same aggregate 70 MiB decoded-byte limit as export before any transaction and rejects attachment IDs not owned by the original/version manifest. Notebook backup semantics are unchanged. Native regressions cover delayed opens/disposal, byte-complete attachment ownership, transport-valid over-limit bundles and no partial writes.

@@ -1,6 +1,6 @@
 import {dataDescriptor} from './core/descriptor.js';
 import {renderChart} from './charts/render.js';
-import {gameRuleExpression,gameRuleInputs} from './game-rule-form.js';
+import {createCalculationExpressionEditor,createCalculationInputsEditor} from './components/conditional-calculation.js';
 import {element} from './atoms/ui.js';
 import {input,field,select,button} from './atoms/inputs.js';
 // Domain form projection; kit fields retain their native semantics and validation.
@@ -10,7 +10,7 @@ export function gameFields(schema,values,records,onChange=()=>{}){
  for(const f of schema){
   const value=values[f.key];let control,read;
   if(f.type==='asset-reference'){control=element('div',{'aria-label':f.label},[element('output',{},value?value.assetId+' @ '+(value.versionId??'original'):'No pinned asset'),button('Open pinned artwork',{disabled:!value,onClick:()=>root.dispatchEvent(new CustomEvent('asset-reference-open',{bubbles:true,detail:{reference:structuredClone(value)}}))})]);read=()=>value;
-  }else if(f.type==='expression'||f.type==='rule-inputs'){const editor=f.type==='expression'?gameRuleExpression(value,onChange):gameRuleInputs(value,onChange);control=editor.root;read=editor.read;
+  }else if(f.type==='expression'||f.type==='rule-inputs'){const editor=f.type==='expression'?createCalculationExpressionEditor(value,onChange):createCalculationInputsEditor(value,onChange);control=editor.root;read=editor.read;
   }else if(f.type==='milestones'){
    control=element('div',{'aria-label':f.label});const rows=[],items=element('div'),chart=element('div');
    read=()=>rows.map(({xp,output})=>({xp:xp.value===''?null:Number(xp.value),output:output.value===''?null:Number(output.value)}));

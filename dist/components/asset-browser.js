@@ -47,8 +47,9 @@ export function mountAssetTools({browserPanel,editorPanel,repository,onReference
  chooser.addEventListener('change',()=>show(chooser.value));
  async function openReference(reference){
   if(disposed)throw Error('Asset tools are disposed');
-  const key=reference.assetId+'@'+(reference.versionId??'original');if(drafts.has(key)){show(key);return;}
-  const request=++ticket,opened=await repository.document(reference);if(disposed)return;
+  const request=++ticket,key=reference.assetId+'@'+(reference.versionId??'original');if(drafts.has(key)){show(key);return;}
+  const opened=await repository.document(reference);if(disposed)return;
+  if(drafts.has(key)){if(request===ticket)show(key);return;}
   let expectedRevision=opened.loaded.revision;
   const session=createSpriteDraft({document:opened.document,reference,save:async(document,{reference,signal})=>{
    const receipt=await repository.saveDocument(document,{reference,expectedRevision,signal});expectedRevision=receipt.storageRevision;
