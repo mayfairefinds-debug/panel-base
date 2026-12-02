@@ -1,5 +1,7 @@
 # Consolidated recovery acceptance candidate
 
+Current corrected runtime and owner decision: [owner-admission packet](owner-admission/README.md), runtime `11f7338047c2918eb4d48cb289c2c3ac8b8724bb`. The remainder below preserves the earlier checkpoint receipt; it does not supersede the corrected packet.
+
 Single entry: `integration/recovery-acceptance` → [development spine](../../SPINE.md). Based on checkpoint **da8a5392cb6fbc43d1903dd638c676bc62871241**. Tested integration candidate **3775b20bd6b9b2927023e6cb77db84026140077b**. Subsequent receipt commit changes documentation/evidence only. Runtime **53f63065c5463838a56328ff43f8dc0e47e80445** is retained without feature changes. This packet requests independent review; it does not grant architecture admission or promote the accepted branch.
 
 Trigger: assess the connected recovered authoring candidate for integration. Expected result: one revision-bound candidate with current routing, combined workflow verification and explicit review decisions still required. Invariants: immutable originals/stable pins, scoped sources, existing persistence/panels/Library, unchanged enforcement, preserved branches/private work, no game mechanic adoption or deployment. Affected layers in this consolidation: documentation and browser regression fixtures only.
