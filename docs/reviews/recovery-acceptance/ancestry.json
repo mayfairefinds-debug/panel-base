@@ -86,6 +86,12 @@
         "b666f728c65e0281d05ba6df3f88d5766687174a Build offline Android AI chat with persistent conversational learning",
         "202cfde3b69efccc3b2b94d50cd14572c3ac0610 docs: register offline AI Chat Builder development contract"
       ]
+    },
+    {
+      "ref": "origin/docs/recovered-capability-reuse",
+      "revision": "9a197fb6613d56891617e533678b6a375b0cb969",
+      "ancestor": true,
+      "missingCommits": []
     }
   ],
   "originalWorkspaceStatus": " M docs/DISTRIBUTION.md\n M docs/MARKETING-DISCOVERY.md\n M docs/PUBLISHING.md\n M docs/SPINE.md\n M docs/STATUS.md\n M docs/marketing-capabilities.json\n M package.json\n?? docs/COMMERCIAL-RELEASE-READINESS.md\n",

@@ -1,6 +1,6 @@
 # Consolidated recovery acceptance candidate
 
-Single entry: `integration/recovery-acceptance` → [development spine](../../SPINE.md). Based on checkpoint **da8a5392cb6fbc43d1903dd638c676bc62871241**. Runtime **53f63065c5463838a56328ff43f8dc0e47e80445** is retained without feature changes. This packet requests independent review; it does not grant architecture admission or promote the accepted branch.
+Single entry: `integration/recovery-acceptance` → [development spine](../../SPINE.md). Based on checkpoint **da8a5392cb6fbc43d1903dd638c676bc62871241**. Tested integration candidate **3775b20bd6b9b2927023e6cb77db84026140077b**. Subsequent receipt commit changes documentation/evidence only. Runtime **53f63065c5463838a56328ff43f8dc0e47e80445** is retained without feature changes. This packet requests independent review; it does not grant architecture admission or promote the accepted branch.
 
 Trigger: assess the connected recovered authoring candidate for integration. Expected result: one revision-bound candidate with current routing, combined workflow verification and explicit review decisions still required. Invariants: immutable originals/stable pins, scoped sources, existing persistence/panels/Library, unchanged enforcement, preserved branches/private work, no game mechanic adoption or deployment. Affected layers in this consolidation: documentation and browser regression fixtures only.
 
@@ -26,3 +26,5 @@ Intentionally excluded independent work: three `feature/development-efficiency` 
 RR-01 provenance/discovery, RR-02 bounded geometry, RR-03 bounded map recovery/editing, RR-04 seed/art references and byte backup, RR-07 sprite/tile editing, RR-08 frame/part animation and RR-09 session History are connected candidates. Durable command replay is not implemented. Saved versions persist; draft/history is session-only. RR-05/06/10 reference-only; RR-11 deferred. Advanced terrain stacks, structure geometry, notebook integration, crafting/constraints and CFG membership are separate unfinished WD work, not acceptance claims.
 
 Subsequent development starts at this branch's SPINE. First obtain independent exact-candidate review and owner-controlled admission; continue only already scoped independent fixes. Accepted branch promotion requires those gates. No deployment.
+
+Reproduce structural inspection from the unchanged trusted checkout: `node scripts/review-architecture.mjs 4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb 3775b20bd6b9b2927023e6cb77db84026140077b /tmp/panel-base-recovery-acceptance/docs/reviews/recovery-acceptance/reuse-evidence.json`. Expected exit is 1 while review/admission remains pending. The final receipt commit carries no runtime or browser-fixture changes beyond that candidate.

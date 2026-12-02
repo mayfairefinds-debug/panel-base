@@ -33,5 +33,6 @@
       "evidence": "module-admission.json; combined native game-assets scenario"
     }
   ],
-  "guardrails": "Unchanged; proposals remain unapplied; no accepted branch promotion or deployment"
+  "guardrails": "Unchanged; proposals remain unapplied; no accepted branch promotion or deployment",
+  "candidate": "3775b20bd6b9b2927023e6cb77db84026140077b"
 }

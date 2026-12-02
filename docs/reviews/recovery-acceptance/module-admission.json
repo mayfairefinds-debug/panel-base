@@ -414,5 +414,6 @@
   "baselineChanged": false,
   "runtimeCandidate": "53f63065c5463838a56328ff43f8dc0e47e80445",
   "acceptanceBase": "da8a5392cb6fbc43d1903dd638c676bc62871241",
-  "status": "Unapplied request; all runtime module hashes unchanged; independent exact-candidate review required"
+  "status": "Unapplied request; all runtime module hashes unchanged; independent exact-candidate review required",
+  "candidate": "3775b20bd6b9b2927023e6cb77db84026140077b"
 }

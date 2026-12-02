@@ -1,4 +1,136 @@
 {
-  "state": "final verification in progress; no independent admission",
-  "runtime": "53f63065c5463838a56328ff43f8dc0e47e80445"
+  "candidate": "3775b20bd6b9b2927023e6cb77db84026140077b",
+  "runtime": "53f63065c5463838a56328ff43f8dc0e47e80445",
+  "base": "da8a5392cb6fbc43d1903dd638c676bc62871241",
+  "branch": "integration/recovery-acceptance",
+  "status": "Verified bounded local integration candidate; independent semantic and owner-controlled admission pending",
+  "runtimeEquality": {
+    "paths": [
+      "dist",
+      "apps",
+      "package.json",
+      "tests"
+    ],
+    "gitDiffAgainstRuntime": "",
+    "followup": "Final receipt commit changes documentation/evidence only; browser fixtures equal tested candidate377."
+  },
+  "checks": {
+    "syntaxAndSpine": {
+      "log": ".local/recovery-acceptance/check-final.log",
+      "sha256": "c28f1c95575bdac51565ee50aea05d7d23b9b12ebf61abb8177d8257d2525545",
+      "exitCode": 0,
+      "files": 463
+    },
+    "focused": {
+      "log": ".local/recovery-acceptance/focused-final.log",
+      "sha256": "aa6edba0c27d1df61021dbc4ee48df68dac9b9bf3ec4a7f31db1738c832e9dd4",
+      "exitCode": 0,
+      "tests": 19,
+      "passed": 19
+    },
+    "fullNode": {
+      "log": ".local/recovery-acceptance/node-final.log",
+      "sha256": "1bb71d00a1c3c0d2ce44747783934dd0c3dba157ba87663a12469fa1cbf507d8",
+      "exitCode": 1,
+      "tests": 538,
+      "passed": 536,
+      "failed": 1,
+      "skipped": 1,
+      "failure": "Existing protected architecture baseline: same 17 unlisted game entries; no new failures"
+    },
+    "native": {
+      "log": ".local/recovery-acceptance/browser-final.log",
+      "sha256": "25aac7d3a3582cdff99c05a3d546273197120a95c7e28ae0a92c3c6511571824",
+      "exitCode": 0,
+      "passed": 24,
+      "failed": 0,
+      "combinedScenario": "Game Developer authoring and Assets in one origin/multiple projects; unchanged prior projects; separate fresh-phone asset/project restore"
+    },
+    "package": {
+      "log": ".local/recovery-acceptance/package.log",
+      "sha256": "aaaed0bfaf15e3b0c4fbe54a324bfdfe7c28da90c9c5945fc63de1d22fcbd992",
+      "exitCode": 0,
+      "library": "244/244 desktop and phone",
+      "version": "0.7.0",
+      "contentHash": "c1dd6ff03897cefce886957baffebe6f71d67c2e065f753ec950844e2c82ddf4",
+      "directory": "/tmp/panel-base-recovery-acceptance/releases/panel-base-0.7.0-c1dd6ff03897",
+      "publicFiles": 235,
+      "files": 248,
+      "archives": {
+        "starter": "/tmp/panel-base-recovery-acceptance/releases/panel-base-0.7.0-c1dd6ff03897-starter.zip",
+        "website": "/tmp/panel-base-recovery-acceptance/releases/panel-base-0.7.0-c1dd6ff03897-website.zip"
+      },
+      "archiveHashes": {
+        "starter": "0d26fcc9248ef70fe833341fbdac93b8e5fecabd2a17c706f3ec2b07efdf3f52",
+        "website": "c3930e706bc5a02660eb72e6a8db8b202d9303a0fcd2713cd7d1fa25d76588c8"
+      }
+    },
+    "trustedStructure": {
+      "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+      "candidate": "3775b20bd6b9b2927023e6cb77db84026140077b",
+      "exitCode": 1,
+      "violations": 17,
+      "reviewPaths": 7,
+      "reuseTargets": 18,
+      "reuseIssues": [],
+      "independentSemanticApproval": false
+    }
+  },
+  "browserFixtureHashes": {
+    "scripts/asset-scenarios.mjs": "39883ac6c11b5ebfe9adf8adeaba0668f3befddcba55dbb522bfb8051df6b09a",
+    "scripts/browser-check.mjs": "cd6b93c5dd89f365ef8342a303be4adb33a5d3e19090b7074e481cf8a447c54b"
+  },
+  "protectedProof": {
+    "AGENTS.md": {
+      "sha256": "8ab0e6e982735f5c4e6b89e605cba41043f03fc27c3451a8b6630e3328fbaac4",
+      "equalsRecovery548": true
+    },
+    "PANELBASE.md": {
+      "sha256": "132661727a8cc858c1dd9a24eff1e9113bd42cc2ea2f1808359d4003e6a68779",
+      "equalsRecovery548": true
+    },
+    "docs/ARCHITECTURE.md": {
+      "sha256": "39508d9f4ea8e8bf295528a598b456e306966352b58ab8e758ebe3b9e8099db1",
+      "equalsRecovery548": true
+    },
+    "docs/LAYERED-KIT.md": {
+      "sha256": "e275ec707610977c9a3ccd8055228dae966c39036e7bff1542f20ae6fd67662f",
+      "equalsRecovery548": true
+    },
+    "docs/USE-CASE-DEVELOPMENT.md": {
+      "sha256": "92626edd712b32fdc4310e12c77540b93c49c5e33a6ce98f9e8c3f0bf4a272ac",
+      "equalsRecovery548": true
+    },
+    "tests/architecture-baseline.json": {
+      "sha256": "eccd26fb3ccf56cda1f4f14fefa3bb0222c1d9b683fafef143b0574b25077957",
+      "equalsRecovery548": true
+    },
+    "scripts/check-architecture.mjs": {
+      "sha256": "5f885cf176ccaad7de08db1f5a899bad64a545125de5fdb2ccd06b91733fff9d",
+      "equalsRecovery548": true
+    },
+    "scripts/review-architecture.mjs": {
+      "sha256": "5b2cbe301a65deeecc6928766601cc3d0475e856db6e482751b81abd849a61a1",
+      "equalsRecovery548": true
+    },
+    "package.json": {
+      "sha256": "6ac7d59efef4ef56bcf3b150598fc93ddeded98bab9a5a78506378b6c88467b8",
+      "equalsRecovery548": true
+    }
+  },
+  "preservation": "All ancestry inventory refs and original dirty file hashes/status rechecked unchanged after verification",
+  "retainedAttempts": [
+    "browser.log: initial existing 23 scenarios passed",
+    "focused.log: sandbox worker failure; focused-final.log normal execution passed",
+    "Trusted command initially rejected abbreviated candidate SHA; corrected to exact SHA without guard changes"
+  ],
+  "limits": [
+    "No architecture admission or new independent semantic approval; request packet complete",
+    "Legacy stored data tested; mixed old/new client binaries not certified",
+    "Saved versions durable; draft/history session-only; durable replay not implemented",
+    "Project JSON and asset bytes separate owner exports; art-first restore",
+    "No physical-device/screen-reader/other-engine acceptance or external art redistribution grant",
+    "RR05/06/10 reference-only; RR11 deferred; advanced WD/CFG remains separate",
+    "No accepted branch promotion, deployment or publication"
+  ]
 }
