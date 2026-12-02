@@ -33,7 +33,7 @@
       "failure": "Unchanged architecture admission check: 17 inherited WD entry candidates plus new AIC entry"
     },
     "androidBuild": "assembleDebug passed from clean source",
-    "androidLint": "0 errors; 4 warnings (ARM64-only ChromeOS, required trusted JavaScript, storage-space advisory, no custom app icon)",
+    "androidLint": "0 errors; 5 warnings (ARM64-only ChromeOS, required trusted JavaScript, older-Android backup metadata advisory, storage-space advisory, no custom app icon)",
     "packageRegression": "passed; existing extracted Base root/subdirectory/independent-server; library242/242 both sizes and original Notes/input/panel/product scenarios",
     "signature": "APK v2 verified",
     "nativeHostSmoke": {
