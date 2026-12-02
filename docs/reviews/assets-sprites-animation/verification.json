@@ -1,6 +1,6 @@
 {
   "base": "548d9fdeccf2339481a7cc1749c8e57c365920c9",
-  "runtimeCandidate": "Exact implementation commit recorded by following evidence receipt",
+  "runtimeCandidate": "53f63065c5463838a56328ff43f8dc0e47e80445",
   "branch": "recovery/assets-sprites-animation",
   "acceptance": "implemented/verified bounded local candidate; independent gap/semantic/path admission pending; no deployment",
   "checks": {
@@ -21,11 +21,11 @@
       "failure": "Existing protected 17-root game admission; no enforcement edits"
     },
     "nativeFull": {
-      "log": ".local/assets/browser-full-corrected.log",
-      "sha256": "dc2a682bf9f86b34c48c8d7c889de9908755fd87921d934cd3292e9970a5fa68",
+      "log": ".local/assets/browser-implementation.log",
+      "sha256": "c08777e16b74bc3ca5182a32e7912187c588119ce32f3550be11b563f03b174e",
       "passed": 23,
       "failed": 0,
-      "scope": "Complete native suite before final atom styling and stricter original metadata; final affected scenarios reran"
+      "scope": "Exact final implementation: complete 23-scenario suite including final styling, owner/tool disposal, animation edits during playback, companion art backup and fresh-profile project/art import."
     },
     "nativeFinal": {
       "log": ".local/assets/browser-final.log",
@@ -33,46 +33,56 @@
       "passed": 4,
       "failed": 0,
       "storageCompatibility": true,
-      "scope": "Final desktop/phone pointer stroke undo/cancel, pixel/frame/part edits, save, original bytes, version-pinned game Open, two draft scopes, exact reload and fresh-profile art/project import"
+      "scope": "Historical focused checks; exact final full and extracted suites supersede this source receipt."
     },
     "package": {
-      "log": ".local/assets/package-final.log",
-      "sha256": "5ae91da5a8270c891a558e1fa806ce80a2dc62ef63e72d785f92818bf819e046",
+      "log": ".local/assets/package-implementation.log",
+      "sha256": "c994c93087ce970b199a7c87ae718d0757c1c3256c048bb51de1e22d8be2d87e",
       "exitCode": 0,
       "verifiedPayloadFiles": 248,
       "publicFiles": 235,
       "libraryChecks": "244/244 desktop and phone",
-      "websiteArchive": "panel-base-0.7.0-bd82adb284b9-website.zip",
-      "contentHash": "bd82adb284b9a0eb2ae4b6692fa9b2a1b192224d34d4399324b7635af23a262b",
-      "archiveSha256": "d8d73f51737fd18a4a4904f15a108349439d432506d7495ae417d311812b93ed",
-      "note": "Earlier observed verified artifact; final ownership/playback/export candidate package receipt follows."
+      "websiteArchive": "panel-base-0.7.0-c1dd6ff03897-website.zip",
+      "contentHash": "c1dd6ff03897cefce886957baffebe6f71d67c2e065f753ec950844e2c82ddf4",
+      "archiveSha256": "c3930e706bc5a02660eb72e6a8db8b202d9303a0fcd2713cd7d1fa25d76588c8",
+      "note": "Exact committed implementation payload. Subsequent commit changes documentation/evidence only."
     },
     "extractedArtwork": {
-      "log": ".local/assets/extracted-browser.log",
+      "log": ".local/assets/extracted-implementation.log",
       "sha256": "8f26af2d0d469fbbb0c9690f72d186839eecf5cf653c2d91045b11c4a3a867e1",
       "passed": 4,
       "failed": 0,
       "storageCompatibility": true,
-      "scope": "Same final native workflows on actual extracted ZIP, plus old IndexedDB envelope/bytes, owner separation, transaction rollback, CAS and notebook backup"
+      "scope": "Actual exact-implementation starter ZIP: four desktop/phone native artwork/fresh-import scenarios plus real IndexedDB legacy-owner and borrowed-source lifecycle checks."
     },
     "actualArt": {
       "log": ".local/assets/recovered-art-final.log",
       "sha256": "cc7c479f97ab2000c9aa83136e4b766f521f40fb9d0e46e716d651fbbd544eb4",
       "passed": 2,
       "failed": 0
+    },
+    "trustedStructure": {
+      "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+      "candidate": "53f63065c5463838a56328ff43f8dc0e47e80445",
+      "exitCode": 1,
+      "existingUnlistedRoots": 17,
+      "protectedLineagePaths": 7,
+      "reuseTargets": 18,
+      "reuseIssues": [],
+      "admission": "not independently approved"
     }
   },
   "nativeData": [
     {
       "width": 1440,
       "frames": 2,
-      "assetId": "asset-b7b16510-286c-4021-a714-3269818899b3",
+      "assetId": "asset-c3c608e9-fc1c-47d0-8232-04d04f7bcd8d",
       "backupBytes": 2477
     },
     {
       "width": 390,
       "frames": 2,
-      "assetId": "asset-b744a412-9d0b-4e6d-8d08-3029c6652f67",
+      "assetId": "asset-009ca923-3a0e-4e1f-ad89-192a2096e4bc",
       "backupBytes": 2477
     }
   ],
@@ -125,5 +135,31 @@
     "No claim of mixed old/new client code compatibility, physical-device/screen-reader/other-engine acceptance or external art redistribution rights",
     "RR-05/06/10 reference-only, RR-11 deferred"
   ],
-  "reviewScopeNote": "Valid legacy stored data is tested through the extracted facade. Mixed old/new client-code compatibility is not claimed; review historical store naming/envelope coexistence and require coherent installation before promotion."
+  "reviewScopeNote": "Valid legacy stored data is tested through the extracted facade. Mixed old/new client-code compatibility is not claimed; review historical store naming/envelope coexistence and require coherent installation before promotion.",
+  "sourceFingerprints": {
+    "dist/app.js": "880442fbb73ccb0c7dd7b44342c90b1e63ba8cbac63c85fdfbbccb344f64f838",
+    "dist/components/asset-browser.js": "1ca70eed222acb87c2f13f2d51eea87d90c99cecd57dbec41ab19b42eefc0c7f",
+    "dist/components/sprite-editor.js": "44cb0870459b41aed8dbda318eaa4a0bedf5066fab97542c771f69cfb74b6515",
+    "dist/core/assets.js": "00c8c7d6b6905cee77717f0e8450b3caeb71040bd62e76a655c2578ebce69e8f",
+    "dist/core/geometry.js": "d7d9d33f06be4112b251ddf827bd14967eb99942e85eaab03bd25bd9761eae91",
+    "dist/core/sprite-draft.js": "5ce5cf3afbc8d31941d2de0900cde292076e9ff5072816eac0501f3243806e74",
+    "dist/core/sprites.js": "5e2c58827a1f24418120360212ab4631a9b93627cf2bc64643c7f3c50f2625ab",
+    "dist/extension-demos.js": "c449242591d899b3934af7996023f8a1cb5a5e5d34917e53783bd0971f1c84a3",
+    "dist/extensions.js": "50f7085e472d6512e053940fc46e2dc8c20282ea9972b2a128768464229a9db5",
+    "dist/game-definitions.js": "72daebd0bd6f55243ed4eab1670909d3c0e5defc95e209b2f964227c4fc71d8c",
+    "dist/game-fields.js": "099d532c0e52cdd6412f97f0a82bd1fca71251976568f21c17298b009c45def2",
+    "dist/game-project-panel.js": "b833f05d85b8c8e3d4b4a63eca2d99724ddd9809e69d40de4a7ca1ef881b6d51",
+    "dist/game-workspace.js": "085b7a0d88f98a8b50abc27e5ab1f6e047e3c52745f6364b6d2d0ebac7b10cd5",
+    "dist/index.html": "6b703b46c6b5d5dc9fec8e961921943b92c4d7400b90fdd9b880bb0a2dca3c2c",
+    "dist/library-checks.js": "61081b41e9b60a2bc8be19c7a69f864f919cd9f760e7c52d8e7551f105ffced4",
+    "dist/platform/assets.js": "fefa4ad395f6b4b08fb0bc964dbcc14b197b9c40c68cc5575581de072608944d",
+    "dist/platform/blob-records.js": "8999faec820c72e7a61cc4f5e025afae7d61cdaac4e3f65189e26a1a2fb1532d",
+    "dist/platform/export.js": "7652e96e66fbb86d8590966ae16ab879b14bb44156070c40ffaa8f77c9c4e241",
+    "dist/platform/notebooks.js": "97b550115f7bdabd4daf20e545ab22947aa2d293d659317e01bb82424b69603f",
+    "dist/platform/sprite-images.js": "80aa6552d3a1af550213dcf73783722417b2a41ad70a0a58c55f7ce099ac512d",
+    "scripts/asset-scenarios.mjs": "1851de28cfef624d30c276d8f2cddebf8b574dca919a8440f80eeeb6243cd16f",
+    "scripts/browser-check.mjs": "c516f4ab728d0b6583781367335e2a29264a9ccafe0eb829f5819978b9e30679",
+    "tests/sprites.test.mjs": "104003b8bea72670cd0b9a5c5921c44178e584306beee9ccc8a35764370de51a"
+  },
+  "storageCoverage": "Valid legacy v1 metadata/bytes, owner-separated list/load, record CAS, aborted-before-dispatch signal, conflicting multi-record transaction rollback, original/derived roundtrip, duplicate/missing-byte rejection, borrowed-source disposal. No mixed old/new binary or cross-process crash certification."
 }
