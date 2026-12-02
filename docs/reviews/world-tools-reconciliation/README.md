@@ -1,6 +1,6 @@
 # Exact World tools admission packet
 
-Runtime candidate: `236ca6c6200d37749eadd6b0857e510858d0353d`. This packet is evidence and an approval request, never self-admission. Existing PANELBASE/ARCHITECTURE/USE-CASE-DEVELOPMENT procedures remain authoritative.
+Published candidate checkpoint: `93b79809592a3bcc7f19261643aa0a32b436aec5`. Its runtime/test source byte-equals tested `236ca6c6200d37749eadd6b0857e510858d0353d`; the independent reviewer verified all six source fingerprints and five test-log hashes. This packet is evidence and an approval request, never self-admission. Existing PANELBASE/ARCHITECTURE/USE-CASE-DEVELOPMENT procedures remain authoritative.
 
 - `module-admission.json`: exact 17 application/provider module blobs, hashes, imports/exports, ownership and review questions. The original 16 plus one research host; no silent baseline expansion.
 - `reuse-evidence.json`: revision-bound inherited accepted evidence, DE composition/FC pure-model gap rationale, and explicit manual review of changed existing docking/workspace/styles.

@@ -1,5 +1,5 @@
 {
-  "runtimeCandidate": "recorded in following evidence receipt",
+  "runtimeCandidate": "afbd26c5011249c1bbe3fa926856baffe18e32ef",
   "base": "ece4833",
   "acceptance": "candidate only; independent admission pending; no deployment",
   "checks": {
@@ -40,6 +40,22 @@
       "failed": 0,
       "exitCode": 0,
       "scope": "Final runtime: native line/rectangle/fill, undo/redo, staging/export/promotion and reload on desktop/phone"
+    },
+    "trustedStructuralReview": {
+      "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+      "candidate": "afbd26c5011249c1bbe3fa926856baffe18e32ef",
+      "exitCode": 1,
+      "violations": 17,
+      "protectedReviewPaths": 7,
+      "reuseIssues": [],
+      "semanticAdmission": "pending; structural receipt is not independent semantic approval"
+    },
+    "extractedRecovery": {
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "scope": "Final actual extracted starter ZIP: desktop/phone stage/export/promote, native line/rectangle/fill, undo/redo and exact backup reload",
+      "logSha256": "f61cb9c945ce6557264bbd2bd9589dcbd1752a4e5e33bb03af633a132c579b1d"
     }
   },
   "actualRecoveredData": [
@@ -129,5 +145,20 @@
     "RR-05/06/10": "reference-only pending owner mechanics notes",
     "RR-11": "deferred"
   },
-  "standalonePackage": "Final wording-only build verifying; result follows in receipt"
+  "standalonePackage": {
+    "exitCode": 0,
+    "verifiedFiles": 240,
+    "contentHash": "f92fb3487573689da87e58605b97854f5c6c8c7d527f4a14282a28eb676744b9",
+    "websiteArchive": "panel-base-0.7.0-f92fb3487573-website.zip",
+    "sha256": "df00aeaf0b67db00591afec6c570b2ff5679e572bc2d01bb803a83f844bbc9c1",
+    "logSha256": "ee4a34e4c97da6b98bd02bd3fb5511ba2da625d66177bc3e6783be3cc4c92742",
+    "scope": "Extracted starter integrity, desktop/phone library and prior capability interactions, product/root/subdirectory/independent-server acceptance"
+  },
+  "runtimeFiles": {
+    "dist/core/geometry.js": "bd51e2d495183cd9aa1d3c3a2e74dc5ecd46c4f0cd9530f6dbffe993343a6760",
+    "dist/game-project.js": "902c908232e64ef63a3b425d594c2d581ce6f1feb57bb924b4b4f08ba5896876",
+    "dist/game-source.js": "37d9395c33445957d89e1e067cd8e59ccb99c8e0b0ec447909aca0196eac47e7",
+    "dist/game-project-panel.js": "d8a01731110be9e419e62f6e5b0b09027f32aedece35d5e7fae8980fcb0099f8",
+    "dist/game-scene-panel.js": "707d0064505b304440f20b4a58bb63dfdd3ff2ec438b1f06a022199f1b6a4b0b"
+  }
 }

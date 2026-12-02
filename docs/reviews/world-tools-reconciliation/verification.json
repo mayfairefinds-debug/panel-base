@@ -60,12 +60,13 @@
   },
   "independentReview": {
     "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
-    "candidate": "236ca6c6200d37749eadd6b0857e510858d0353d",
+    "candidate": "93b79809592a3bcc7f19261643aa0a32b436aec5",
     "checkerExitCode": 1,
     "unlistedEntries": 17,
     "protectedReviewPaths": 7,
     "reuseIssues": [],
-    "semanticResult": "No further confirmed blocking defect found; not owner admission"
+    "semanticResult": "No further confirmed blocking defect found; not owner admission",
+    "testedRuntime": "236ca6c6200d37749eadd6b0857e510858d0353d"
   },
   "sourceTrees": {
     "dist": "cb9957ee68602aaedbb8ec27335acea8bda29f06",
@@ -80,5 +81,19 @@
     "Original N/C text gaps do not block repository-owned development",
     "No physical-device, screen-reader or other-engine certification",
     "No production deployment or consolidated promotion"
-  ]
+  ],
+  "publishedCheckpoint": "93b79809592a3bcc7f19261643aa0a32b436aec5",
+  "runtimeEquality": {
+    "candidate": "93b79809592a3bcc7f19261643aa0a32b436aec5",
+    "testedRuntime": "236ca6c6200d37749eadd6b0857e510858d0353d",
+    "paths": [
+      "dist",
+      "apps",
+      "scripts",
+      "tests",
+      "server",
+      "package.json"
+    ],
+    "result": "git diff --exit-code reports no differences; checkpoint changes documentation/evidence only"
+  }
 }

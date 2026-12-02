@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "date": "2026-12-01",
+  "repository": "mayfairefinds-debug/panel-base",
+  "branch": "integration/world-tools-reconciliation-20261130",
+  "revision": "93b79809592a3bcc7f19261643aa0a32b436aec5",
+  "method": "non-force explicit-SHA refspec",
+  "result": "remote readback confirmed exact93b79809592a3bcc7f19261643aa0a32b436aec5; central spine base and consolidated unchanged at readback",
+  "consolidatedUnchanged": "0c37e547c5cd5d668aa85bf6a306958f59005bfa",
+  "authoritativeSpineBase": "16a9a8adec0fa4be5354208d223c46bde1fedcf2",
+  "scope": "Candidate checkpoint and documentation only; no production deployment or admission approval"
+}

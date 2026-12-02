@@ -1,7 +1,7 @@
 {
   "version": 1,
   "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
-  "candidate": "236ca6c6200d37749eadd6b0857e510858d0353d",
+  "candidate": "93b79809592a3bcc7f19261643aa0a32b436aec5",
   "testedRuntime": "236ca6c6200d37749eadd6b0857e510858d0353d",
   "WD": "a46786a0991ba35a79633b13f10db0f5474f4a9f",
   "CTX": "050afadbe93703daa211b85bb0f7d49bc94128ac",
@@ -515,5 +515,5 @@
     "reviewer": null,
     "baselineChanged": false
   },
-  "runtimeNote": "All 17 game module blobs equal a4d7c5d; shared docking/workspace/panel-style correction is separately reviewed and full suites rerun."
+  "runtimeNote": "Documentation/evidence checkpoint byte-equals tested runtime236ca6c in dist/apps/scripts/tests/server/package.json; exact checkpoint independently reviewed."
 }

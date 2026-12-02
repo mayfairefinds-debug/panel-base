@@ -1,6 +1,6 @@
 {
   "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
-  "candidate": "236ca6c6200d37749eadd6b0857e510858d0353d",
+  "candidate": "93b79809592a3bcc7f19261643aa0a32b436aec5",
   "acceptedParent": "0178d4f47448cc66fce1bd22c4e47816c7f7b240",
   "decisions": [
     {
@@ -374,5 +374,11 @@
       ],
       "reviewBoundary": "Conservative reuseTargets does not report changed existing source; independent semantic review must inspect this extension explicitly."
     }
-  ]
+  ],
+  "reviewedRuntime": "236ca6c6200d37749eadd6b0857e510858d0353d",
+  "checkpointRebinding": {
+    "scope": "Documentation/evidence checkpoint only; actual runtime source equality separately verified",
+    "implementationApproval": false,
+    "baselineAdmission": false
+  }
 }

@@ -2,7 +2,7 @@
   "version": 1,
   "reviewKind": "Independent read-only exact-candidate architecture and semantic follow-up; no runtime execution",
   "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
-  "candidate": "236ca6c6200d37749eadd6b0857e510858d0353d",
+  "candidate": "93b79809592a3bcc7f19261643aa0a32b436aec5",
   "priorFormalCandidate": "173925905fe609329635046e35c773ab85f3e2ff",
   "priorAdditionalCandidate": "6b4fd49",
   "trustedCheckout": "/home/finds/Projects/merchants-square/panel-base-architecture-review",
@@ -164,7 +164,7 @@
     "mobileVerification": "Independent reviewer inspected added native crowded-tabs scenario covering all four edges, bounding every tab to phone viewport, actual clicks on final tabs, Escape, return to desktop and retained panel count. Parent reports focused native phone/crowded tests pass; final full browser/package outcomes remain parent-owned evidence, not independently executed here."
   },
   "structuralReview": {
-    "exactCandidate": "236ca6c6200d37749eadd6b0857e510858d0353d",
+    "exactCandidate": "93b79809592a3bcc7f19261643aa0a32b436aec5",
     "exitCode": 1,
     "unlistedModules": 17,
     "protectedReviewItems": [
@@ -192,16 +192,16 @@
       "dist/presets/conditional-subscription-examples.js"
     ],
     "reuseIssues": [],
-    "note": "Existing trusted checker executed against exact corrected runtime with revision-bound evidence: exit 1, 17 unlisted entries, seven protected paths, reuseIssues []. No approval or baseline change.",
-    "evidencePath": "/tmp/panel-base-world-tools-reconciliation/docs/reviews/world-tools-reconciliation/reuse-evidence.json",
-    "evidenceSha256": "3067e66b11696a396ec2a482e74525ee95239082da9a5be6cd381dc87cdc083d"
+    "note": "Exact trusted checkpoint review executed with external candidate-rebound evidence; reviewed runtime236ca6c retained. Exit1, 17 unlisted modules, seven protected review paths, reuseIssues [].",
+    "evidencePath": "/tmp/panel-independent-review-checkpoint-reuse.json",
+    "evidenceSha256": "fa77897ed001b2d7098f839fc5a1bb0fbcccf4b48af498a43670f7bc34ea4aa4"
   },
   "approval": {
     "ownerApproval": false,
     "baselineAdmission": false,
     "baselineChanged": false,
     "candidateCodeChanged": false,
-    "semanticRecommendation": "No further confirmed architecture/semantic defects found after exact source review including mobile tab correction. Exact 17-path admission and protected host/docs/mount review remain owner-controlled gates; final runtime suites must be recorded without claiming architecture pass. No baseline change approved."
+    "semanticRecommendation": "No new confirmed blocking semantic defect. Documentation-only checkpoint retains the reviewed runtime byte-for-byte; owner-controlled path/gap/protected admission remains outstanding. Do not present as accepted consolidated development."
   },
   "remainingRequirements": "Existing canonical WORLD-DEVELOPMENT-REQUIREMENTS coverage explicitly lists unfinished notebook/assets, terrain stacks, structure geometry, crafting/quality/failure transitions, relationship constraints and richer scenario comparison. These are not external approval blockers and are not deemed complete by this review.",
   "packetCorrections": [
@@ -210,7 +210,7 @@
       "status": "Corrected in current evidence integrationNotes"
     }
   ],
-  "priorRuntimeCandidate": "a4d7c5dd0c83550405205df4d0ac478018f7bdbd",
+  "priorRuntimeCandidate": "236ca6c6200d37749eadd6b0857e510858d0353d",
   "manualExistingSourceExtensions": {
     "paths": [
       "dist/core/docking.js",
@@ -220,5 +220,44 @@
     "status": "Read-only semantic inspection complete; no further confirmed blocking defect",
     "evidencePresent": true,
     "note": "Conservative reusable-source checker misses edits to existing shared source; retain this manual scope."
+  },
+  "reviewedRuntime": "236ca6c6200d37749eadd6b0857e510858d0353d",
+  "checkpointReview": {
+    "runtimeSourceEquality": true,
+    "sourceTreeFingerprintsMatchVerification": true,
+    "changedPaths": [
+      "docs/SPINE.md",
+      "docs/STATUS.md",
+      "docs/reviews/world-tools-reconciliation/README.md",
+      "docs/reviews/world-tools-reconciliation/independent-review.json",
+      "docs/reviews/world-tools-reconciliation/module-admission.json",
+      "docs/reviews/world-tools-reconciliation/proposed-admission.patch",
+      "docs/reviews/world-tools-reconciliation/reuse-evidence.json",
+      "docs/reviews/world-tools-reconciliation/verification.json"
+    ],
+    "assessment": "Only docs/SPINE, docs/STATUS and admission/verification packet added. Distinguishes actual tested runtime from documentation checkpoint, preserves admission failure/skip and unfinished requirements, and leaves proposed baseline patch unapplied. No new runtime semantics to re-execute.",
+    "logHashCrossChecks": {
+      "syntax": {
+        "expectedSha256": "613499701fb626e76b49a826d7b768bd11e2570246cbb00a1e0a648f9faf76a5",
+        "matchingLocalLog": "/tmp/reconciliation-check-final.log"
+      },
+      "node": {
+        "expectedSha256": "4534b671786a5f47be5c6c1aae449b0415e4b3c4ddc46f74970e008a2623fc3d",
+        "matchingLocalLog": "/tmp/reconciliation-node-release.log"
+      },
+      "nativeBrowser": {
+        "expectedSha256": "b50a5ea4bc019790b44a6e6b2510321961d5388ef4351b36514f455cdb439a20",
+        "matchingLocalLog": "/tmp/reconciliation-browser-final.log"
+      },
+      "standalonePackage": {
+        "expectedSha256": "55d91bc69267bfdf55b4d92c65f9cf20db193cb18cd449e2850b206eed9bebc0",
+        "matchingLocalLog": "/tmp/reconciliation-package-final.log"
+      },
+      "extractedWorldAuthoring": {
+        "expectedSha256": "19e64adea2104ddbdd7f074e679ab71f95ad120f64d97cc4b33955d229375462",
+        "matchingLocalLog": "/tmp/reconciliation-standalone-world.log"
+      }
+    },
+    "verificationExecution": "Prior parent-run logs only; independent reviewer did not execute candidate runtime."
   }
 }
