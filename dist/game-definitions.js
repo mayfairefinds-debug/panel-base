@@ -1,3 +1,4 @@
+import {validateAssetReference} from './core/assets.js';
 import {gameRuleConfiguration} from './game-rule.js';
 // Game-owned authoring vocabulary. Empty numeric fields are unknown, never defaults.
 // References are explicit project record IDs; rules remain authored design data.
@@ -9,7 +10,7 @@ export const GAME_FIELDS=Object.freeze({
  region:[f('terrain','Terrain'),f('climate','Climate'),n('elevation','Elevation'),f('sky','Sky'),f('wind','Wind'),refs('rules','Environmental rules')],
  structure:[f('purpose','Purpose'),refs('scenes','Related definitions'),refs('permissions','Permission rules')],
  layer:[f('channel','Field / terrain channel'),f('unit','Unit'),f('unknownPolicy','Unknown / unloaded policy')],
- asset:[f('uri','Asset reference'),f('license','License / provenance'),f('mediaType','Media type')],
+ asset:[f('assetRef','Pinned artwork','asset-reference'),f('uri','Asset reference'),f('license','License / provenance'),f('mediaType','Media type')],
  note:[f('body','Notebook / research','longtext'),f('provenance','Original source'),refs('subjects','Linked subjects')],
  entity:[refs('baseline','Shared baseline capabilities'),refs('skills','XP skills'),refs('actions','Actions'),refs('inventory','Inventory / containers'),refs('conditions','Conditions')],
  creature:[refs('baseline','Shared baseline capabilities'),refs('skills','Independent XP skills'),refs('behavior','Behavior / roles'),refs('recovery','Recovery rules')],
@@ -47,6 +48,7 @@ export function validateDefinitionFields(record,records){
   if(field.type==='rule-inputs'&&(!Array.isArray(v)||v.length>32||v.some(i=>!i||typeof i.id!=='string'||! /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(i.id)||!['decimal','boolean'].includes(i.type)||i.unit!==undefined&&i.unit!==null&&typeof i.unit!=='string')||new Set(v.map(i=>i.id)).size!==v.length))throw Error('Invalid typed rule inputs');
   if(field.type==='expression'&&(!v||typeof v!=='object'||Array.isArray(v)))throw Error('Invalid rule expression');
   if(field.type==='milestones'&&(!Array.isArray(v)||v.length>256||v.some((point,i)=>!point||!Number.isFinite(point.xp)||point.xp<0||!Number.isFinite(point.output)||i>0&&point.xp<=v[i-1].xp)))throw Error('XP samples require at most 256 strictly increasing nonnegative XP inputs and finite outputs');
+  if(field.type==='asset-reference')validateAssetReference(v);
   if(field.type==='number'&&(!Number.isFinite(v)))throw Error(field.label+' must be a finite number');
   if(field.type==='boolean'&&typeof v!=='boolean')throw Error(field.label+' must be boolean');
   if(['text','longtext','choice'].includes(field.type)&&typeof v!=='string')throw Error(field.label+' must be text');

@@ -1,3 +1,5 @@
+import {EXTENSIONS} from './extensions.js';
+import {extensionDemo} from './extension-demos.js';
 import { createPublicShare } from './components/public-share.js';
 import { createConditionalCalculation, createConditionalSubscriptions } from './components/conditional-calculation.js';
 import { CONDITIONAL_SUBSCRIPTION_EXAMPLES, createSyntheticSubscriptionHost } from './presets/conditional-subscription-examples.js';
@@ -436,5 +438,13 @@ await test('Mapped comparison preserves exact displayed text, source projection 
   const search=view.querySelector('input[type=search]');search.value='incompatible';search.dispatchEvent(new Event('input'));assert(view.querySelectorAll('tbody tr').length===1&&view.snapshot().tableState.query==='incompatible','Existing table filtering failed');
   assert(JSON.stringify(source)===before,'Read-only controls changed supplied data');view.dispose();view.dispose();let rejected=false;try{view.snapshot();}catch{rejected=true;}assert(rejected&&!view.childNodes.length,'Disposed comparison retained readable state/DOM');
  }finally{view.dispose();}
+});
+await test('Sprite editor catalog composes two independent draft/history sources without storage',async()=>{
+ const demo=extensionDemo(EXTENSIONS.find(e=>e.id==='sprite-editor'));fixture.append(demo.node);
+ try{const views=[...demo.node.querySelectorAll('[aria-label="Sprite editor"]')];assert(views.length===2,'Two domains missing');const apply=[...views[0].querySelectorAll('button')].find(b=>b.textContent==='Apply pixel tool');apply.click();const alpha=v=>v.querySelector('canvas[aria-label="Pixel artwork"]').getContext('2d').getImageData(0,0,1,1).data[3];assert(alpha(views[0])===255&&alpha(views[1])===0,'Draft source leaked between domains');assert([...views[0].querySelectorAll('button')].find(b=>b.textContent==='Save asset version').disabled,'Catalog fabricated persistent Save');}finally{demo.dispose();}
+});
+await test('Artwork catalog preview remains separate from Library and opens no repository',async()=>{
+ const demo=extensionDemo(EXTENSIONS.find(e=>e.id==='asset-browser'));fixture.append(demo.node);
+ try{assert(demo.node.querySelector('[aria-label="Assets"]'),'Actual asset browser missing');assert([...demo.node.querySelectorAll('button')].filter(b=>b.textContent!=='Refresh assets').every(b=>b.disabled),'Catalog exposed unbound writes');}finally{demo.dispose();}
 });
 const failures = results.filter(result => !result.passed); document.querySelector('#test-summary').value = `${results.length - failures.length} / ${results.length} passed`; document.documentElement.dataset.testsComplete = 'true'; document.documentElement.dataset.testsFailed = String(failures.length); document.title = `${failures.length ? 'FAIL' : 'PASS'} ${results.length - failures.length}/${results.length} / Base library checks`;

@@ -1,0 +1,129 @@
+{
+  "base": "548d9fdeccf2339481a7cc1749c8e57c365920c9",
+  "runtimeCandidate": "Exact implementation commit recorded by following evidence receipt",
+  "branch": "recovery/assets-sprites-animation",
+  "acceptance": "implemented/verified bounded local candidate; independent gap/semantic/path admission pending; no deployment",
+  "checks": {
+    "syntax": {
+      "log": ".local/assets/check-implementation.log",
+      "sha256": "c28f1c95575bdac51565ee50aea05d7d23b9b12ebf61abb8177d8257d2525545",
+      "exitCode": 0,
+      "files": 463
+    },
+    "node": {
+      "log": ".local/assets/tests-implementation.log",
+      "sha256": "260dc1fcfa0f169efdeb1d8ae6663590f5afab9eaee9d3985e611f355347a204",
+      "exitCode": 1,
+      "tests": 538,
+      "passed": 536,
+      "failed": 1,
+      "skipped": 1,
+      "failure": "Existing protected 17-root game admission; no enforcement edits"
+    },
+    "nativeFull": {
+      "log": ".local/assets/browser-full-corrected.log",
+      "sha256": "dc2a682bf9f86b34c48c8d7c889de9908755fd87921d934cd3292e9970a5fa68",
+      "passed": 23,
+      "failed": 0,
+      "scope": "Complete native suite before final atom styling and stricter original metadata; final affected scenarios reran"
+    },
+    "nativeFinal": {
+      "log": ".local/assets/browser-final.log",
+      "sha256": "ec2facfb7ae03d1e164d23fc76c276339aee409857b61fec4b26d859d59db228",
+      "passed": 4,
+      "failed": 0,
+      "storageCompatibility": true,
+      "scope": "Final desktop/phone pointer stroke undo/cancel, pixel/frame/part edits, save, original bytes, version-pinned game Open, two draft scopes, exact reload and fresh-profile art/project import"
+    },
+    "package": {
+      "log": ".local/assets/package-final.log",
+      "sha256": "5ae91da5a8270c891a558e1fa806ce80a2dc62ef63e72d785f92818bf819e046",
+      "exitCode": 0,
+      "verifiedPayloadFiles": 248,
+      "publicFiles": 235,
+      "libraryChecks": "244/244 desktop and phone",
+      "websiteArchive": "panel-base-0.7.0-bd82adb284b9-website.zip",
+      "contentHash": "bd82adb284b9a0eb2ae4b6692fa9b2a1b192224d34d4399324b7635af23a262b",
+      "archiveSha256": "d8d73f51737fd18a4a4904f15a108349439d432506d7495ae417d311812b93ed",
+      "note": "Earlier observed verified artifact; final ownership/playback/export candidate package receipt follows."
+    },
+    "extractedArtwork": {
+      "log": ".local/assets/extracted-browser.log",
+      "sha256": "8f26af2d0d469fbbb0c9690f72d186839eecf5cf653c2d91045b11c4a3a867e1",
+      "passed": 4,
+      "failed": 0,
+      "storageCompatibility": true,
+      "scope": "Same final native workflows on actual extracted ZIP, plus old IndexedDB envelope/bytes, owner separation, transaction rollback, CAS and notebook backup"
+    },
+    "actualArt": {
+      "log": ".local/assets/recovered-art-final.log",
+      "sha256": "cc7c479f97ab2000c9aa83136e4b766f521f40fb9d0e46e716d651fbbd544eb4",
+      "passed": 2,
+      "failed": 0
+    }
+  },
+  "nativeData": [
+    {
+      "width": 1440,
+      "frames": 2,
+      "assetId": "asset-b7b16510-286c-4021-a714-3269818899b3",
+      "backupBytes": 2477
+    },
+    {
+      "width": 390,
+      "frames": 2,
+      "assetId": "asset-b744a412-9d0b-4e6d-8d08-3029c6652f67",
+      "backupBytes": 2477
+    }
+  ],
+  "actualArt": [
+    {
+      "viewport": 1440,
+      "source": "/home/finds/Downloads/world-add/recovered-capability-handoff/sprites/squabberdoodles/client/assets/sprites/doodles/player.png",
+      "originalBytes": 2165,
+      "sha256": "3668b1f1097e7d296ec297f7e966510eb7bd8a8cc4493c0170e758d55598cc71",
+      "derivedDimensions": [
+        47,
+        16
+      ],
+      "backupBytes": 11237,
+      "versionImport": 1,
+      "originalUnchanged": true
+    },
+    {
+      "viewport": 390,
+      "source": "/home/finds/Downloads/world-add/recovered-capability-handoff/sprites/squabberdoodles/client/assets/sprites/doodles/player.png",
+      "originalBytes": 2165,
+      "sha256": "3668b1f1097e7d296ec297f7e966510eb7bd8a8cc4493c0170e758d55598cc71",
+      "derivedDimensions": [
+        47,
+        16
+      ],
+      "backupBytes": 11237,
+      "versionImport": 1,
+      "originalUnchanged": true
+    }
+  ],
+  "privateImportArtifact": {
+    "path": ".local/assets/recovered-player.assets.json",
+    "bytes": 11237,
+    "sha256": "f450deaf473ae75dbfc48c03d583ac3a2f0ba963812810060af1654e2d9eff50",
+    "publicOrTracked": false
+  },
+  "retainedFailures": [
+    "Initial native focus/overlap fixture failure",
+    "Asset selection/readiness race guarded before enabling actions",
+    "Phone Assets launcher wrapped; preferred bar width corrected in application composition",
+    "Full suite new playback mode made a summary text selector ambiguous; fixture now targets summary",
+    "Publishing filename guard rejected new sprite-session.js; renamed to domain-accurate sprite-draft.js without weakening the check"
+  ],
+  "limits": [
+    "Browser-local single-origin ownership, no accounts/cloud sync",
+    "Saved versions durable; unsaved drafts and undo history session-only",
+    "Project JSON and artwork backup are separate owner exports; import art first",
+    "16 MiB originals / 4096 pixels per side, editing 256 pixels per side; documented frame/part/sheet bounds",
+    "No claim of mixed old/new client code compatibility, physical-device/screen-reader/other-engine acceptance or external art redistribution rights",
+    "RR-05/06/10 reference-only, RR-11 deferred"
+  ],
+  "reviewScopeNote": "Valid legacy stored data is tested through the extracted facade. Mixed old/new client-code compatibility is not claimed; review historical store naming/envelope coexistence and require coherent installation before promotion."
+}

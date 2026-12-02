@@ -27,3 +27,21 @@ export async function canvasPDF(canvas) {
 }
 export function encodeView(value) { const bytes = new TextEncoder().encode(JSON.stringify(value)); if (bytes.length > 24000) throw new RangeError('View exceeds share-link limit; export a file instead'); return btoa(Array.from(bytes, byte => String.fromCharCode(byte)).join('')).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', ''); }
 export function decodeView(encoded) { if (encoded.length > 32000) throw new RangeError('Share link exceeds limit'); const base64 = encoded.replaceAll('-', '+').replaceAll('_', '/'); return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(base64), character => character.charCodeAt(0)))); }
+
+/** Encode supplied RGBA pixels directly, preserving even low-alpha RGB bytes.
+ * Native deflate provides compression; no canvas premultiplication round trip.
+ */
+export async function rgbaPNG({width,height,pixels}) {
+  if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>524288||!Array.isArray(pixels)||pixels.length!==width*height||Array.from(pixels).some(v=>!Number.isInteger(v)||v<0||v>0xffffffff))throw new Error('Invalid RGBA export');
+  if(typeof CompressionStream!=='function')throw new Error('Lossless pixel PNG export needs native deflate support');
+  const raw=new Uint8Array((width*4+1)*height);let offset=0;
+  for(let y=0;y<height;y++){raw[offset++]=0;for(let x=0;x<width;x++){const v=pixels[y*width+x];raw[offset++]=v>>>24;raw[offset++]=(v>>>16)&255;raw[offset++]=(v>>>8)&255;raw[offset++]=v&255;}}
+  const compressed=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+  const chunk=(type,data)=>{
+    const bytes=new Uint8Array(data.length+12),view=new DataView(bytes.buffer);view.setUint32(0,data.length);bytes.set(new TextEncoder().encode(type),4);bytes.set(data,8);let crc=0xffffffff;
+    for(let i=4;i<bytes.length-4;i++){crc^=bytes[i];for(let bit=0;bit<8;bit++)crc=(crc&1)?(crc>>>1)^0xedb88320:crc>>>1;}
+    view.setUint32(bytes.length-4,(crc^0xffffffff)>>>0);return bytes;
+  };
+  const header=new Uint8Array(13),view=new DataView(header.buffer);view.setUint32(0,width);view.setUint32(4,height);header[8]=8;header[9]=6;
+  return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),chunk('IHDR',header),chunk('IDAT',compressed),chunk('IEND',new Uint8Array())],{type:'image/png'});
+}

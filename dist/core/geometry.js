@@ -52,8 +52,8 @@ export function geoPath(geometry, width, height) {
  * Integer endpoints inside the grid; both endpoints included; output unique.
  * Grid safety bound is 4096 cells, shared by existing local world frames.
  */
-export function gridCells(width, height, {tool, start, end = start, cells} = {}) {
-  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width * height > 4096) throw new TypeError('Invalid grid bounds');
+export function gridCells(width, height, {tool, start, end = start, cells, maxCells = 4096} = {}) {
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || !Number.isInteger(maxCells) || maxCells < 1 || maxCells > 65536 || width * height > maxCells) throw new TypeError('Invalid grid bounds');
   const point = p => p && Number.isInteger(p.x) && Number.isInteger(p.y) && p.x >= 0 && p.y >= 0 && p.x < width && p.y < height;
   if (!point(start) || !point(end)) throw new TypeError('Grid endpoint outside bounds');
   const indices = new Set(), add = (x,y) => { if (x >= 0 && y >= 0 && x < width && y < height) indices.add(y * width + x); };

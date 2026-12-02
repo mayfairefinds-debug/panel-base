@@ -1,3 +1,7 @@
+import {createAssetBrowser} from './components/asset-browser.js';
+import {createSpriteEditor} from './components/sprite-editor.js';
+import {createSpriteDraft} from './core/sprite-draft.js';
+import {newSprite} from './core/sprites.js';
 import { createPublicShare } from './components/public-share.js';
 import { createConditionalCalculation, createConditionalSubscriptions } from './components/conditional-calculation.js';
 import { CONDITIONAL_SUBSCRIPTION_EXAMPLES, createSyntheticSubscriptionHost } from './presets/conditional-subscription-examples.js';
@@ -58,6 +62,15 @@ export function createConditionalSubscriptionDemo(example=CONDITIONAL_SUBSCRIPTI
  return {node,view,host,dispose(){if(disposed)return;disposed=true;controller.abort();view.dispose();controls.clear();}};
 }
 export function extensionDemo(entry) {
+  if(entry.id==='asset-browser'){
+    const view=createAssetBrowser({repository:{list:async()=>[]},readOnly:true});
+    return {node:stack([text('Catalog preview: no repository is opened and asset writes are disabled. Open Assets in the main workspace for actual browser storage; Library remains the capability catalog.'),view]),dispose:()=>view.dispose()};
+  }
+  if(entry.id==='sprite-editor'){
+    const sessions=['World tile','Interface cursor'].map(name=>createSpriteDraft({document:newSprite(name,8,8)})),views=sessions.map(session=>createSpriteEditor({session}));
+    return {node:stack([text('Two independent memory-only editing examples. No save adapter is attached; JSON/PNG export works. Open Assets in the main workspace for durable versions.'),...views]),dispose(){views.forEach(v=>v.dispose());sessions.forEach(s=>s.dispose());}};
+  }
+
   if(entry.id==='conditional-calculation'){
     const selector=element('select',{'aria-label':'Conditional calculation example'},CONDITIONAL_CALCULATION_EXAMPLES.map(example=>element('option',{value:example.id},example.label)));
     let view=createConditionalCalculation(CONDITIONAL_CALCULATION_EXAMPLES[0].config,{values:CONDITIONAL_CALCULATION_EXAMPLES[0].values});const host=element('div',{},view);

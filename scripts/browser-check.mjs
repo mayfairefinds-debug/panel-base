@@ -1,3 +1,4 @@
+import {exerciseAssetStorage,exerciseArtwork,exerciseArtworkImport} from './asset-scenarios.mjs';
 import {exerciseResearchTools,exerciseGameResearchPersistence,exerciseCrowdedTabs} from './research-scenarios.mjs';
 import {exerciseGameDesigner,exerciseScopedGameIntegration,exerciseRecoveredCapabilities} from './game-scenarios.mjs';
 import { exerciseMonetizationPreview } from './monetization-scenarios.mjs';
@@ -118,6 +119,11 @@ try {
   await scenario('startup-recovery',page=>exerciseStartupRecovery(page,baseURL));
   await scenario('recovered-capabilities',page=>exerciseRecoveredCapabilities(page,baseURL,assert));
   await scenario('recovered-capabilities-phone',page=>exerciseRecoveredCapabilities(page,baseURL,assert),{mobile:true});
+  await scenario('asset-storage-compatibility',page=>exerciseAssetStorage(page,baseURL,assert));
+  let artworkTransfer;
+  await scenario('artwork-desktop',async page=>{artworkTransfer=await exerciseArtwork(page,baseURL,assert);});
+  await scenario('artwork-fresh-import',async page=>{assert(artworkTransfer,'Artwork export scenario did not complete');await exerciseArtworkImport(page,baseURL,assert,artworkTransfer.backup,artworkTransfer.project);});
+  await scenario('artwork-phone',async page=>{await exerciseArtwork(page,baseURL,assert,{mobile:true});},{mobile:true});
   await scenario('game-designer',async(page)=>{await exerciseGameDesigner(page,baseURL,assert);});
   await scenario('game-designer-mobile',async(page)=>{await exerciseGameDesigner(page,baseURL,assert);},{mobile:true});
   await scenario('scoped-context-integration',async(page)=>{await exerciseScopedGameIntegration(page,baseURL,assert);});

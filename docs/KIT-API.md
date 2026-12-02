@@ -150,3 +150,28 @@ UC-13: optional `components/conditional-calculation.js:createConditionalSubscrip
 ### Bounded grid geometry — recovered-workstream candidate
 
 `core/geometry.js:gridCells(width,height,{tool,start,end,cells})` extends the existing pure owner: up to 4,096 row-major cells; `start`/`end` are in-bounds integer `{x,y}`; tool `line` includes both endpoints with reverse-stable ties, `rectangle` fills inclusive bounds, `fill` returns the four-connected equal-value region from a supplied complete array. Returns unique flat indices without mutating inputs; invalid dimensions/endpoints/tool/array reject. Chart/panel/ink geometry contracts unchanged. Current world frames consume it; unrelated seating-grid tests prove domain independence. No new catalog identity, automatic admission or raster/frame editor claim; [candidate and gates](RECOVERED-CAPABILITY-REUSE.md).
+
+
+### Independent artwork and sprite tools — recovery candidate
+
+See [ASSET-EDITING.md](ASSET-EDITING.md) for ownership, bounds and admission. `AssetRepository` in `platform/assets.js` supplies independent list/load/importOriginal/createDocument/document/saveDocument/rename/backup/importBackup/dispose. References are `{assetId,versionId:null|string}`; null pins original bytes, not “latest.” Saved versions are immutable; Save appends a new version. BlobRecordRepository is the extracted existing transaction primitive, not another storage backend or notebook requirement.
+
+`newSprite/validateSprite/editSprite/renderSprite/spriteSheet` in `core/sprites.js` operate on portable RGBA frame/part documents. `createSpriteDraft({document,reference,save,scopeId})` composes existing History/context and exposes snapshot/subscribe/edit/replace/undo/redo/save/dispose; host Save confirms `{reference}`. No save adapter means no fabricated persistent Save. `createSpriteEditor({session})` and `createAssetBrowser({repository,onEdit,onReference})` return portable content with dispose; ordinary panels remain the host. Existing export gains `rgbaPNG({width,height,pixels})` with exact byte-preserving RGBA encoding through native deflate. Library catalog examples mount independent World-tile/interface-cursor drafts and a non-writing asset preview.
+
+```js
+const opened = await repository.document(reference);
+let expectedRevision = opened.loaded.revision;
+const draft = createSpriteDraft({
+  document: opened.document, reference,
+  save: async (document, {reference, signal}) => {
+    const receipt = await repository.saveDocument(document, {reference, expectedRevision, signal});
+    expectedRevision = receipt.storageRevision;
+    return receipt;
+  }
+});
+const view = createSpriteEditor({session: draft});
+// Host mounts view in an existing panel; closeSurfaces stops playback.
+// On unmount: view.dispose(); draft.dispose();
+```
+
+Both new catalog identities (`extension-asset-browser`, `extension-sprite-editor`) are candidates, not independent admission or remote authorization. No baseline identity changed. Unsaved drafts/History remain session-only; explicit Save persists derived data. JSON document export retains an unsaved draft; PNG/sheets are rendered outputs, not a complete asset backup. Transfer artwork backup and project JSON through their existing independent owners, with art imported first.

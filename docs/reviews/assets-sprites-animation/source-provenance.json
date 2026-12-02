@@ -1,0 +1,94 @@
+{
+  "priorVerifiedManifest": "../recovered-capability-reuse/provenance.json",
+  "primaryReference": "SlipSprite browser source; original implementation only",
+  "secondaryReference": "SwatchBox commands/registration/persistence patterns; no Flutter/storage-copy import",
+  "sources": [
+    {
+      "path": "reference/slippsprite/slippsprite/src/components/AnimPreview.jsx",
+      "sha256": "efc251e4d2c2ee27fea5ecc4353fbb56f07932c0f062997a4a97244e891ebab9",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/components/FrameStrip.jsx",
+      "sha256": "0ad0c1e97fb391803129f5c8811fdcaf3cf1fc36dab496d3405983198c0ec9d6",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/components/PartsPanel.jsx",
+      "sha256": "4a0aaafb1a0e75053650a4414819ee020a3ba3e1db4301fc592a6ac4856235ca",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/components/SpriteCanvas.jsx",
+      "sha256": "8d9477ba91efb27e76a954ba2fd2a43b8286ef6060bbffe64daf3acb5c056220",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/colorTools.js",
+      "sha256": "dd3d8ff088868d894ec2abb13d1cbe6833feb700f508fdb7d4c21decc1426f88",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/exporters.js",
+      "sha256": "2b029b0a964ea3d0654e79a3eb1df79164fba0f38e565920b0b2e837b02fc99d",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/fileOps.js",
+      "sha256": "a6038f38c595c4906d3716d2c54ed5b6a3804814fa0cd51d4c8cb8e14ca9d2f1",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/geometry.js",
+      "sha256": "879ecb5dd9304424298ddc94504c43a5856d2dd76f4bacd30f41e1a0a732d887",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/imageUtils.js",
+      "sha256": "0f64299e650d9b09cc0ba3fc3efc7c055ce599cb489459e0942727fe3ba13929",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/transforms.js",
+      "sha256": "94b13181fe0809f1ca8e4a7ed13b26f5662d8dc5172f5d9767570e7395c914e4",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/slippsprite/slippsprite/src/lib/tween.js",
+      "sha256": "93e14187b37120f6ac43fe3e4ba7aff5a1ce9b24cd992ae9ba95b7af50f29f8a",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/swatchbox/lib/canvas/models/edit_command.dart",
+      "sha256": "a98f85cd05dbd8e17b33c3613c04c2c77e70b8067c0557c6ed0a77a113ff1caa",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/swatchbox/lib/persistence/drawing_manifest.dart",
+      "sha256": "5e419b608fc273bb3d636e187f046da59342d648975f013789077fc8f1a25fdf",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/swatchbox/lib/persistence/save_notifier.dart",
+      "sha256": "566c766b412a48eb9f600e39028ec46a36d3809165d6ff4ea263e6fbfafe63cc",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/all_tools.dart",
+      "sha256": "37b33f0632b26a8c09607ae5c9c592c0074745f221a9083ae9c7a77d27a36e91",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    },
+    {
+      "path": "reference/swatchbox/lib/tools/tool_registration.dart",
+      "sha256": "38f282d38a92c22bb5b79b3f66da5973c29f8df25cf38ca79d0b440996a44181",
+      "use": "algorithm/workflow comparison only; no copied application code"
+    }
+  ],
+  "actualArt": {
+    "originalArchive": "/home/finds/Downloads/sprites/squabberdoodles.zip",
+    "archiveMember": "squabberdoodles/client/assets/sprites/doodles/player.png",
+    "sha256": "3668b1f1097e7d296ec297f7e966510eb7bd8a8cc4493c0170e758d55598cc71",
+    "bytes": 2165,
+    "disposition": "Explicit private native import/derived version/backup test; no art bytes committed or published; no rights inference"
+  }
+}

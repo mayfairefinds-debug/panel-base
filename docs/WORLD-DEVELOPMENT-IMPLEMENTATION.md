@@ -38,3 +38,8 @@ Run `npm run check`, `npm test`, and `BASE_PLAYWRIGHT_MODULE=/path/to/playwright
 ## Recovered authoring extension candidate — 2026-12-02
 
 [RR recovery contract](RECOVERED-CAPABILITY-REUSE.md#reconciled-implementation-candidate--2026-12-02) owns staging/provenance and comparison. Existing World viewer adds atomic line/filled rectangle/connected fill; existing source composes bounded session History for explicit undo/redo. Existing Project manager stages legacy maps or safely extracted Python seed reference JSON, exposes diagnostics/export before an explicit separate-project promotion and rejects stale/foreign captures. Zones/collisions/actions/mechanical seed fields stay reference notes; ground tiles initially blocked are visibly disclosed. Actual map/seed verification and remaining asset/frame/terrain-stack gates are recorded in STATUS. No existing advanced-WD limitation is silently closed.
+
+
+## Independent artwork continuation
+
+The subsequent RR-04/07/08/09 candidate uses ordinary Assets and Sprite & animation panels available across configurations, separate from Library. Asset records and derived versions do not belong to games or notebooks. Game asset definitions carry stable `{assetId,versionId}` pins and explicit Open intent; application composition resolves them without retargeting unrelated drafts. Project JSON retains pins while a separate complete artwork backup preserves original/derived bytes. Import art before importing a project on a fresh browser. See [asset contract](ASSET-EDITING.md) and STATUS for actual evidence; the remaining advanced WD/mechanics requirements are not closed by this work.

@@ -10,11 +10,11 @@ import {mountGameDefinitionsPanel} from './game-definitions-panel.js';
 import {mountGamePreviewPanel} from './game-preview-panel.js';
 
 // Composition only: each tool accepts its source independently.
-export function mountGameWorkspace({projectPanel,bankPanel,scenePanel,hierarchyPanel,inspectorPanel,definitionsPanel,notebookPanel,previewPanel,repository,source}){
+export function mountGameWorkspace({projectPanel,bankPanel,scenePanel,hierarchyPanel,inspectorPanel,definitionsPanel,notebookPanel,previewPanel,repository,source,assetRepository}){
  const ownsSource=!source;source??=createGameSource(repository??gameProjectRepository());
  const stops=[];
  try{
-  stops.push(mountGameProjectPanel(projectPanel,source));
+  stops.push(mountGameProjectPanel(projectPanel,source,{assetRepository}));
   stops.push(mountGameBankPanel(bankPanel,source));
   stops.push(mountGameScenePanel(scenePanel,source));
   if(hierarchyPanel)stops.push(mountGameHierarchyPanel(hierarchyPanel,source));

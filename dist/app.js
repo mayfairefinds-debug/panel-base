@@ -1,4 +1,6 @@
-﻿import { PanelWorkspace } from './components/workspace.js';
+﻿import {AssetRepository} from './platform/assets.js';
+import {mountAssetTools} from './components/asset-browser.js';
+import { PanelWorkspace } from './components/workspace.js';
 import './components/panels.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {workspaceSettings} from './components/workspace-settings.js';
@@ -95,10 +97,20 @@ import('./feature-workspace.js?v=feature-bridge-2').then(({mountFeatureWorkspace
   });
 }).catch(featureLoadError);
 let gameWorkspace=null,stopResearch=null,gameDisposed=false;
+const artworkRepository=new AssetRepository();
+const assetTools=mountAssetTools({browserPanel:$('#asset-browser-panel'),editorPanel:$('#sprite-editor-panel'),repository:artworkRepository,onReference:(reference,asset)=>{
+ const source=gameWorkspace?.source,target=source?.snapshot;
+ if(!target?.project)throw Error('Open a game project to link this asset. Copyable stable reference: '+JSON.stringify(reference));
+ const record={id:source.newId(),kind:'asset',name:asset.name.slice(0,120),description:asset.original.provenance,references:[],properties:{assetRef:reference,mediaType:asset.original.mime}};
+ if(!source.edit(target,{type:'record',record}))throw Error(source.snapshot.message);
+ return 'Pinned asset reference saved in project '+target.project.name+'. Later asset edits will not retarget it.';
+}});
+
+workspace.addEventListener('asset-reference-open',event=>{assetTools.openReference(event.detail.reference).catch(error=>{$('#announcement').textContent='Artwork could not open: '+error.message;});});
 // Optional game tools use the existing workspace and do not block shell startup.
 import('./game-workspace.js').then(({mountGameWorkspace})=>{
   if(gameDisposed)return;
-  const game=gameWorkspace=mountGameWorkspace({projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel'),inspectorPanel:$('#game-inspector-panel'),definitionsPanel:$('#game-definitions-panel'),notebookPanel:$('#game-notebook-panel'),previewPanel:$('#game-preview-panel')});
+  const game=gameWorkspace=mountGameWorkspace({assetRepository:artworkRepository,projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel'),inspectorPanel:$('#game-inspector-panel'),definitionsPanel:$('#game-definitions-panel'),notebookPanel:$('#game-notebook-panel'),previewPanel:$('#game-preview-panel')});
   // Optional research tools must not disable an already mounted game workspace.
   return import('./game-research-panels.js').then(({mountGameResearchPanels})=>{
     if(gameDisposed)return;
@@ -542,6 +554,6 @@ try {
   if (stored.error) $('#save-status').textContent = 'Saved workspace unavailable';
 }
 window.addEventListener('pagehide', stopTimers);
-window.addEventListener('pagehide', event => { if (!event.persisted) { gameDisposed=true;stopResearch?.();gameWorkspace?.dispose();featureWorkspace?.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
+window.addEventListener('pagehide', event => { if (!event.persisted) { assetTools.dispose();artworkRepository.dispose().catch(()=>{});gameDisposed=true;stopResearch?.();gameWorkspace?.dispose();featureWorkspace?.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
 window.addEventListener('pageshow', startTimers);
 document.addEventListener('visibilitychange', startTimers);
