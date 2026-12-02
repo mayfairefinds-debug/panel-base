@@ -73,3 +73,26 @@ test('creation identity collisions and property-patch retargeting never replace 
  const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)},s=createGameSource(gameProjectRepository(storage),{makeId:()=> 'collision'});assert(s.create('Original'));const before=[...data];assert.equal(s.create('Replacement'),false);assert.equal(s.snapshot.project.name,'Original');assert.deepEqual([...data],before);
  const p=fixture();assert.throws(()=>edit(p,{type:'tile-properties',id:'grass',properties:{id:'other'}}),/immutable/);
 });
+test('graph content shares project backup, stale write rejection and storage failure preservation',()=>{
+ const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+ const s=createGameSource(gameProjectRepository(storage));s.create('Graphs');
+ const graph={id:'design',nodes:[{id:'a',label:'Input',x:0,y:0}],edges:[]},target=s.snapshot;
+ assert.equal(s.edit(target,{type:'graph',graph}),true);
+ assert.equal(s.edit(target,{type:'graph',graph:{...graph,nodes:[]}}),false);
+ const reopened=readGameProjectBackup(s.exportBackup());assert.deepEqual(reopened.graphs,[graph]);
+ const other=createGameSource(gameProjectRepository(storage));assert.deepEqual(other.snapshot.project.graphs,[graph]);
+ storage.setItem=()=>{throw Error('quota');};assert.equal(s.edit(s.snapshot,{type:'graph',graph:{...graph,nodes:[]}}),false);
+ assert.deepEqual(s.snapshot.project.graphs,[graph]);s.dispose();other.dispose();
+});
+test('scenario comparison bounds long display names and preserves unknown observations',async()=>{
+ const {gameScenarioComparison}=await import('../dist/game-preview.js');
+ const result=previewGameDesign(fixture());const config=gameScenarioComparison([1,2].map(i=>({id:String(i),label:'n'.repeat(243),revision:i,result})));
+ assert.equal(config.records[0].label.length,200);assert.equal(config.records[0].values.covered.value,null);
+ assert.equal(config.records[0].values.revision.value,1);
+});
+test('authored XP samples persist without selecting a growth curve or unlock policy',()=>{
+ const milestones=[{xp:0,output:1},{xp:100,output:2.5},{xp:900,output:3}];
+ const p=edit(newGameProject('XP','xp'),{type:'record',record:record('growth','growth',{milestones})});
+ assert.deepEqual(readGameProjectBackup(gameProjectBackup(p)).records[0].properties,{milestones});
+ for(const bad of [[{xp:-1,output:2}],[{xp:0,output:null}],[{xp:0,output:1},{xp:0,output:2}]])assert.throws(()=>edit(p,{type:'record',record:record('growth','growth',{milestones:bad})}),/XP samples/);
+});

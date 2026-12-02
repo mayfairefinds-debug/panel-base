@@ -1,3 +1,4 @@
+import {recordComparison} from './core/record-comparison.js';
 import {gameRuleConfiguration} from './game-rule.js';
 import {validateGameProject,gameProjectBackup} from './game-project.js';
 import {definitionReferences} from './game-definitions.js';
@@ -67,3 +68,10 @@ export function previewGameDesign(project,{recipeId=null,inventory=[],loss=[],re
  return structuredClone({issues,coverage,inventory:[...counts].map(([id,quantity])=>({id,quantity})),calculations,activities:activityResults,creation,solo,parallel,capacity});
 }
 export function gameRuntimeHandoff(project){const {issues}=validateGameDesign(project);return JSON.stringify({format:'panelbase-game-design-handoff',version:1,boundary:'Authoring definitions only; no runtime state or execution grant',issues,backup:JSON.parse(gameProjectBackup(project))});}
+
+// Explicit typed projections into the existing comparison contract. Outputs are
+// observations at captured revisions, never a balance score or inferred outcome.
+export function gameScenarioComparison(samples){
+ const specs=[['revision','Design revision','number'],['capacity','Inventory capacity','text'],['covered','Covered component units','number'],['required','Required component units','number'],['creation','Creation scope','text'],['solo','Solo capability coverage','text'],['issues','Design warnings','number']];
+ return recordComparison({label:'Captured scenario comparison',fields:specs.map(([id,label])=>({id,label})),records:samples.map(({id,label,revision,result})=>({id,label:label.slice(0,200),mapping:Object.fromEntries(specs.map(([id])=>[id,id])),values:{revision:{type:'number',value:revision},capacity:{type:'text',value:result.capacity.status},covered:{type:'number',value:result.coverage?.completed??null},required:{type:'number',value:result.coverage?.total??null},creation:{type:'text',value:result.creation.status},solo:{type:'text',value:result.solo.status},issues:{type:'number',value:result.issues.length}}}))});
+}

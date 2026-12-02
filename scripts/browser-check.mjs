@@ -1,3 +1,4 @@
+import {exerciseResearchTools,exerciseGameResearchPersistence,exerciseCrowdedTabs} from './research-scenarios.mjs';
 import {exerciseGameDesigner,exerciseScopedGameIntegration} from './game-scenarios.mjs';
 import { exerciseMonetizationPreview } from './monetization-scenarios.mjs';
 import { spawn } from 'node:child_process';
@@ -116,7 +117,12 @@ try {
   },{mobile:true});
   await scenario('startup-recovery',page=>exerciseStartupRecovery(page,baseURL));
   await scenario('game-designer',async(page)=>{await exerciseGameDesigner(page,baseURL,assert);});
+  await scenario('game-designer-mobile',async(page)=>{await exerciseGameDesigner(page,baseURL,assert);},{mobile:true});
   await scenario('scoped-context-integration',async(page)=>{await exerciseScopedGameIntegration(page,baseURL,assert);});
+  await scenario('research-tools-desktop',page=>exerciseResearchTools(page,baseURL,assert));
+  await scenario('research-tools-mobile',page=>exerciseResearchTools(page,baseURL,assert),{mobile:true});
+  await scenario('crowded-mobile-tabs',page=>exerciseCrowdedTabs(page,baseURL,assert),{mobile:true});
+  await scenario('game-research-persistence',page=>exerciseGameResearchPersistence(page,baseURL,assert));
   await scenario('panel-bars',page=>exercisePanelBars(page,baseURL));
   await scenario('personal-panels',page=>exercisePersonalPanels(page,baseURL,artifact));
   await scenario('monetization-preview',page=>exerciseMonetizationPreview(page,baseURL,artifact));

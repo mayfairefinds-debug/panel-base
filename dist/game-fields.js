@@ -1,3 +1,5 @@
+import {dataDescriptor} from './core/descriptor.js';
+import {renderChart} from './charts/render.js';
 import {gameRuleExpression,gameRuleInputs} from './game-rule-form.js';
 import {element} from './atoms/ui.js';
 import {input,field,select,button} from './atoms/inputs.js';
@@ -8,6 +10,14 @@ export function gameFields(schema,values,records,onChange=()=>{}){
  for(const f of schema){
   const value=values[f.key];let control,read;
   if(f.type==='expression'||f.type==='rule-inputs'){const editor=f.type==='expression'?gameRuleExpression(value,onChange):gameRuleInputs(value,onChange);control=editor.root;read=editor.read;
+  }else if(f.type==='milestones'){
+   control=element('div',{'aria-label':f.label});const rows=[],items=element('div'),chart=element('div');
+   read=()=>rows.map(({xp,output})=>({xp:xp.value===''?null:Number(xp.value),output:output.value===''?null:Number(output.value)}));
+   const preview=()=>{chart.replaceChildren();const points=read();if(points.length&&points.every(p=>p.xp!==null&&p.output!==null&&Number.isFinite(p.xp)&&Number.isFinite(p.output)))chart.append(renderChart(dataDescriptor({title:'Authored XP samples · no inferred interpolation or gates',rows:points,fields:[{key:'xp',label:'XP input',type:'number'},{key:'output',label:'Growth output',type:'number'}],x:'xp',y:['output']}),{type:'line'}));};
+   const add=point=>{const xp=input({type:'number',min:0,step:'any',value:point?.xp??'','aria-label':'XP sample input'}),output=input({type:'number',step:'any',value:point?.output??'','aria-label':'XP sample output'});
+    const entry={xp,output},row=element('div',{className:'toolbar'},[field('XP',xp),field('Output',output),button('Remove XP sample',{onClick:()=>{rows.splice(rows.indexOf(entry),1);row.remove();preview();onChange();}})]);rows.push(entry);items.append(row);xp.addEventListener('input',preview);output.addEventListener('input',preview);};
+   for(const point of value||[])add(point);
+   control.append(element('p',{},'Enter your own increasing XP samples. These are design observations; no curve, unlock threshold or interpolation is inferred.'),items,button('Add XP sample',{onClick:()=>{if(rows.length>=256)return;add();preview();onChange();}}),chart);preview();
   }else if(f.type==='refs'){
    control=select(options,{multiple:true,value:value||[],label:f.label,size:Math.min(5,Math.max(2,options.length))});
    read=()=>[...control.selectedOptions].map(o=>o.value);

@@ -37,4 +37,4 @@ A family is a configuration target, not a mandatory new application. The existin
 
 Subordinate documents inherit this contract and add only their own responsibilities. A use-case plan or historical receipt cannot override a current contract. Resolve material conflicts explicitly before implementation. The owner approves changes to this hierarchy and independent guardrails; a passing check is not approval. README and START-HERE are navigation, not competing architecture.
 
-Start here, then read only the relevant owning contract, sources and tests. Preserve complete local SPINE/STATUS and private evidence during reconciliation.
+For development start at [SPINE](docs/SPINE.md), then apply this universal contract and read only the relevant owning contract, sources and tests. Preserve complete local SPINE/STATUS and private evidence during reconciliation.

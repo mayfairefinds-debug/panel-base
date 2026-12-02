@@ -1,0 +1,5 @@
+
+> base-panel-workspace@0.7.0 check
+> node scripts/check.mjs
+
+Syntax checked 444 JavaScript files.
