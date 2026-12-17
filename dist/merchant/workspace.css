@@ -158,3 +158,165 @@
 .merchant-publication-progress{max-height:120px;overflow:auto}
 
 .merchant-queue-approval{flex-wrap:wrap}.merchant-queue [data-approval-message]{display:flex;flex-wrap:wrap;gap:4px;max-width:30ch;white-space:normal;font-size:11px;line-height:1.4}.merchant-queue [data-approval-message] progress{width:72px;height:6px;accent-color:var(--accent)}
+
+
+/* Investigation Studio: preparation wizard + readable, low-distraction recording desk. */
+.merchant-investigation-studio{display:grid;gap:14px;min-width:0;max-width:100%;padding-bottom:20px}
+.merchant-investigation-studio .studio-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.merchant-investigation-studio .studio-header strong{font-size:1.1rem;letter-spacing:.035em}
+.merchant-investigation-studio .studio-header p{margin:4px 0;color:var(--muted)}
+.merchant-investigation-studio .studio-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.merchant-investigation-studio .studio-actions button{min-height:42px;flex:1 1 130px}
+.merchant-investigation-studio .studio-card{border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:grid;gap:12px;min-width:0}
+.merchant-investigation-studio .studio-card h3{margin:0;font-size:1.05rem}
+.merchant-investigation-studio .studio-card p{margin:0;overflow-wrap:anywhere}
+.merchant-investigation-studio .studio-card [data-ui=field]{display:grid;gap:5px;min-width:0}
+.merchant-investigation-studio input:not([type=checkbox]),.merchant-investigation-studio select,.merchant-investigation-studio textarea{max-width:100%;width:100%;box-sizing:border-box;min-height:38px}
+.merchant-investigation-studio .studio-test-list{display:grid;gap:8px}
+.merchant-investigation-studio .studio-test-option{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:8px 0}
+.merchant-investigation-studio .studio-test-option small{display:block;color:var(--muted);margin-top:4px}
+.merchant-investigation-studio .studio-cue{font-size:clamp(1.15rem,2vw,1.5rem);line-height:1.45;font-weight:600;max-width:65ch}
+.merchant-investigation-studio .studio-summary{margin:0;padding-left:24px;display:grid;gap:7px}
+.merchant-investigation-studio .studio-status{font-size:.85rem;color:var(--muted);min-height:1.2em}
+@media(max-width:700px){.merchant-investigation-studio .studio-card{padding:12px}.merchant-investigation-studio .studio-actions button{flex:1 1 100%}}
+
+/* Studio is navigable before any episode exists. */
+.merchant-investigation-studio .studio-tabs{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0 0 12px;border-bottom:1px solid var(--line)}
+.merchant-investigation-studio .studio-tabs button{min-height:36px}
+.merchant-investigation-studio .studio-library{display:grid;gap:10px;min-width:0}
+.merchant-investigation-studio .studio-library-item{display:grid;gap:8px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:var(--radius)}
+.merchant-investigation-studio .studio-library-item strong,.merchant-investigation-studio .studio-library-item small{overflow-wrap:anywhere}
+.merchant-investigation-studio .studio-library-item small{color:var(--muted);line-height:1.5}
+.merchant-investigation-studio .studio-setting{display:flex;align-items:center;gap:12px;min-height:40px}
+.merchant-investigation-studio .studio-obs-frame{width:100%;height:auto;aspect-ratio:16/9;min-height:180px;border:1px solid var(--line);background:linear-gradient(135deg,#071619,#13292c);border-radius:var(--radius)}
+
+/* Studio is a production surface; investigations and host information are independent pinnable panels. */
+.merchant-investigations,.merchant-studio-control,.merchant-host-information{display:grid;align-content:start;gap:12px;min-width:0;max-width:100%}
+.merchant-investigations .studio-library-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.merchant-investigations .studio-library-list{display:grid;gap:7px;overflow:auto;max-height:min(60dvh,650px);padding-bottom:4px}
+.merchant-investigations .studio-library-row{border:1px solid var(--line);padding:10px;border-radius:var(--radius);display:grid;gap:6px}
+.merchant-investigations .studio-library-row[data-selected=true]{border-color:var(--accent)}
+.merchant-investigations .studio-library-row>button{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.merchant-investigations .studio-library-row small{color:var(--muted)}
+.merchant-investigations .studio-library-footer{display:flex;gap:6px;position:sticky;bottom:0;padding:10px 0;background:var(--surface);flex-wrap:wrap}
+.merchant-investigations .studio-library-footer button{flex:1 1 110px}
+.merchant-investigations .studio-library-editor{display:grid;gap:9px;border-top:1px solid var(--line);padding-top:12px}
+.merchant-investigations .studio-library-editor [data-ui=field]{min-width:0;display:grid;gap:4px}
+.merchant-investigations input:not([type=checkbox]),.merchant-investigations select,.merchant-investigations textarea,.merchant-host-information input,.merchant-host-information textarea,.merchant-host-information select{max-width:100%;width:100%;box-sizing:border-box}
+.merchant-studio-control .studio-card{border:1px solid var(--line);padding:14px;border-radius:var(--radius);display:grid;gap:12px}
+.merchant-studio-control .studio-obs-frame{width:100%;aspect-ratio:16/9;min-height:200px;border:1px solid var(--line);background:linear-gradient(145deg,#081519,#1e3336)}
+.merchant-studio-control .studio-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.merchant-studio-control .studio-setting{display:flex;align-items:center;gap:8px}
+.merchant-studio-control .studio-actions,.merchant-investigations .studio-actions{display:flex;gap:6px;flex-wrap:wrap}
+.merchant-studio-control .studio-actions button{min-height:42px}
+.merchant-host-information .studio-cue{font-size:1.1rem;line-height:1.5}
+
+/* Overlay editor: a visual workspace, not a vertically stacked form. */
+.merchant-studio-editor{display:grid;grid-template-rows:auto auto minmax(370px,1fr) auto;gap:8px;height:100%;min-height:580px;min-width:0}
+.merchant-studio-editor .studio-editor-toolbar,.merchant-studio-editor .studio-editor-actions,.merchant-studio-editor .studio-scene-tabs,.merchant-studio-editor .studio-editor-footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.merchant-studio-editor .studio-editor-toolbar{justify-content:space-between}
+.merchant-studio-editor .studio-editor-toolbar strong{font-size:15px}
+.merchant-studio-editor .studio-editor-actions button,.merchant-studio-editor .studio-scene-tabs button,.merchant-studio-editor .studio-editor-footer button{min-height:30px;font-size:12px}
+.merchant-studio-editor .studio-editor-shell{display:grid;grid-template-columns:minmax(125px,175px) minmax(0,1fr) minmax(150px,205px);gap:8px;min-height:0}
+.merchant-studio-editor .studio-palette,.merchant-studio-editor .studio-inspector{display:flex;flex-direction:column;gap:8px;min-width:0;overflow:auto;max-height:70dvh;background:var(--surface);border:1px solid var(--line);padding:10px}
+.merchant-studio-editor .studio-palette button{text-align:left;font-size:12px;padding:8px;min-height:30px}
+.merchant-studio-editor .studio-palette small{font-size:11px;color:var(--muted)}
+.merchant-studio-editor .studio-canvas-stage{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.merchant-studio-editor .studio-canvas-stage>small{text-align:center;color:var(--muted);font-size:10px}
+.merchant-studio-editor .studio-edit-canvas{width:100%;user-select:none;touch-action:none}
+.merchant-studio-editor .studio-edit-widget{position:absolute;display:flex;align-items:center;justify-content:flex-start;padding:1%;overflow:visible;background:rgba(8,29,29,.83);color:#eee2c8;border:1px solid #a57e4c;border-left:3px solid #a57e4c;cursor:grab;touch-action:none;box-sizing:border-box}
+.merchant-studio-editor .studio-edit-widget[data-selected=true]{outline:2px solid #e5b261;outline-offset:1px}
+.merchant-studio-editor .studio-widget-content{font-size:clamp(8px,1.4vw,25px);line-height:1.15;overflow:hidden;word-break:break-word}
+.merchant-studio-editor .studio-widget-resize{position:absolute;bottom:-2px;right:-2px;background:#b58c58;color:#081a1b;width:18px;height:18px;display:grid;place-items:center;cursor:nwse-resize;font-size:12px;touch-action:none}
+.merchant-studio-editor .studio-inspector h3{font-size:14px;margin:2px 0}
+.merchant-studio-editor .studio-inspector [data-ui=field]{display:grid;gap:3px;font-size:11px}
+.merchant-studio-editor .studio-inspector input,.merchant-studio-editor .studio-inspector select{max-width:100%;min-width:0}
+.merchant-studio-editor .studio-property-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.merchant-studio-editor .studio-setting{display:flex;align-items:center;gap:7px;font-size:12px}
+.merchant-studio-editor .studio-editor-footer{justify-content:flex-end}
+@container panel (max-width:740px){.merchant-studio-editor .studio-editor-shell{grid-template-columns:110px minmax(0,1fr)}.merchant-studio-editor .studio-inspector{grid-column:1/-1;max-height:220px}.merchant-studio-editor .studio-palette{max-height:460px}}
+@media(max-width:650px){.merchant-studio-editor .studio-editor-shell{grid-template-columns:1fr}.merchant-studio-editor .studio-palette{flex-direction:row;flex-wrap:wrap;max-height:130px}.merchant-studio-editor .studio-palette button{flex:0 0 auto}.merchant-studio-editor .studio-inspector{max-height:240px}}
+
+/* Context-first overlay editor: compact layers + flexible canvas, no inspector toolbar. */
+.merchant-studio-editor{position:relative;grid-template-rows:auto minmax(360px,1fr) auto;min-height:480px}
+.merchant-studio-editor .studio-editor-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.merchant-studio-editor .studio-editor-toolbar select{min-width:150px;max-width:220px}
+.merchant-studio-editor .studio-editor-shell{display:grid;grid-template-columns:minmax(175px,235px) minmax(0,1fr);gap:8px;min-height:0}
+.merchant-studio-editor .studio-layers{display:flex;flex-direction:column;gap:8px;min-width:0;overflow:auto;max-height:72dvh;padding:10px;border:1px solid var(--line);background:var(--surface)}
+.merchant-studio-editor .studio-layers>select{width:100%;min-height:34px}
+.merchant-studio-editor .studio-layers-list{display:grid;align-content:start;gap:5px}
+.merchant-studio-editor .studio-layer-row{border:1px solid var(--line);border-radius:var(--radius);min-width:0}
+.merchant-studio-editor .studio-layer-row[data-selected=true]{border-color:var(--accent)}
+.merchant-studio-editor .studio-layer-row summary{cursor:pointer;padding:9px 8px;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.merchant-studio-editor .studio-layer-fields{display:grid;gap:8px;padding:4px 9px 10px}
+.merchant-studio-editor .studio-layer-fields [data-ui=field]{display:grid;gap:3px;min-width:0;font-size:11px}
+.merchant-studio-editor .studio-layer-fields input:not([type=checkbox]),.merchant-studio-editor .studio-layer-fields select{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+.merchant-studio-editor .studio-inline-geometry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.merchant-studio-editor .studio-canvas-stage{min-width:0;min-height:0;align-self:center}
+.merchant-studio-editor .studio-edit-canvas{position:relative;width:100%;overflow:hidden;user-select:none;touch-action:none;background:linear-gradient(145deg,#09191b,#1a3234);border:1px solid #627371}
+.merchant-studio-editor .studio-edit-widget[hidden]{display:none}
+.merchant-studio-editor .studio-context-menu{position:absolute;z-index:9999;min-width:190px;max-width:270px;max-height:min(72dvh,560px);overflow-y:auto;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:6px;box-shadow:0 9px 24px #0007;display:grid;gap:2px}
+.merchant-studio-editor .studio-context-menu button{border:0;border-radius:4px;min-height:29px;text-align:left;padding:5px 9px;background:transparent;color:inherit;font-size:12px}
+.merchant-studio-editor .studio-context-menu button:hover,.merchant-studio-editor .studio-context-menu button:focus{background:var(--subtle);outline:1px solid var(--line)}
+.merchant-studio-editor .studio-context-menu small{color:var(--muted);font-size:10px;padding:7px 9px 2px}
+.merchant-studio-editor .studio-context-menu hr{width:100%;border:0;border-top:1px solid var(--line);margin:4px 0}
+@container panel (max-width:740px){.merchant-studio-editor .studio-editor-shell{grid-template-columns:minmax(145px,185px) minmax(0,1fr)}}
+@media(max-width:650px){.merchant-studio-editor .studio-editor-shell{grid-template-columns:minmax(110px,35%) minmax(0,1fr)}.merchant-studio-editor .studio-layers{max-height:65dvh}}
+
+/* Matching visual fidelity inside the Studio canvas. */
+.merchant-studio-editor .studio-edit-widget{background:linear-gradient(120deg,#09252ae8,#122f34d8);color:#f2e1c4;border:1px solid #caa46c;box-shadow:0 4px 12px #0007;font-family:Georgia,serif}
+.merchant-studio-editor .studio-edit-widget[data-type=frame]{border:0;box-shadow:none;background:url('/merchant/brand/antique-frame.svg') center/100% 100% no-repeat;pointer-events:none}
+.merchant-studio-editor .studio-edit-widget[data-type=frame] .studio-widget-content,.merchant-studio-editor .studio-edit-widget[data-type=emblem] .studio-widget-content{display:none}
+.merchant-studio-editor .studio-edit-widget[data-type=emblem]{border:0;background:url('/merchant/brand/treasure-mark.svg') center/contain no-repeat;box-shadow:none}
+.merchant-studio-editor .studio-edit-widget[data-type=brand]{padding-left:min(17%,60px);background:linear-gradient(90deg,#0d3235,#0b2227e8)}
+.merchant-studio-editor .studio-edit-widget[data-type=brand]::before{content:'';position:absolute;left:3%;top:9%;height:82%;aspect-ratio:1;background:url('/merchant/brand/treasure-mark.svg') center/contain no-repeat}
+.merchant-studio-editor .studio-edit-widget[data-type=tagline]{background:transparent;border:0;box-shadow:none;color:#e8c590;justify-content:center;text-align:center;font-style:italic}
+.merchant-studio-editor .studio-edit-widget[data-type=box]{background:#15333878;border:1px solid #bb9259}
+
+/* Compact readable investigation library: one summary per record, details on demand. */
+.merchant-investigations{gap:9px}
+.merchant-investigations .studio-library-head{padding:2px 0 8px;border-bottom:1px solid var(--line)}
+.merchant-investigations .studio-library-head strong{font:600 14px Georgia,serif;letter-spacing:.04em}
+.merchant-investigations .studio-library-head button{min-height:24px;padding:2px 8px;border:0;background:transparent}
+.merchant-investigations [type=search]{width:100%;min-width:0;padding:9px 11px}
+.merchant-investigations>[data-ui=stack]{display:flex;gap:6px;min-width:0}
+.merchant-investigations>[data-ui=stack]>select{flex:1 1 0;min-width:0;max-width:100%;font-size:11px}
+.merchant-investigations .studio-library-list{max-height:min(66dvh,750px);gap:5px;scrollbar-gutter:stable}
+.merchant-investigations details.studio-library-row{display:block;min-width:0;padding:0;border-radius:8px;background:var(--surface);overflow:visible}
+.merchant-investigations .studio-library-row[data-selected=true]{border-left:3px solid #b18b54}
+.merchant-investigations .studio-library-row summary{display:flex;align-items:center;gap:7px;padding:10px 8px;cursor:pointer;list-style-position:inside}
+.merchant-investigations .studio-library-row summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.merchant-investigations .studio-library-row summary::marker{color:#b38c54}
+.merchant-investigations .studio-library-number{font:600 11px Georgia,serif;color:#b58e57;white-space:nowrap}
+.merchant-investigations .studio-library-name{font-size:12px;font-weight:600;overflow-wrap:anywhere;flex:1;min-width:0}
+.merchant-investigations .studio-library-row summary small{font-size:10px;color:var(--muted);white-space:nowrap}
+.merchant-investigations .studio-library-detail{border-top:1px solid var(--line);display:grid;gap:8px;padding:8px 10px 12px}
+.merchant-investigations .studio-library-detail p{font-size:11px;line-height:1.45;margin:0;color:var(--muted)}
+.merchant-investigations .studio-library-detail select{min-height:30px;width:100%;font-size:11px}
+.merchant-investigations .studio-library-footer{background:var(--surface);border-top:1px solid var(--line);padding:9px 0 0;bottom:0}
+.merchant-investigations .studio-library-footer>select{width:100%;min-height:36px;border-color:#b48c58}
+.merchant-investigations .studio-library-editor{padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--surface);gap:10px}
+.merchant-investigations .studio-library-editor h3{font:600 16px Georgia,serif;margin:0}
+.merchant-investigations .studio-library-editor>details{border:1px solid var(--line);padding:9px;border-radius:7px;display:grid;gap:8px}
+.merchant-investigations .studio-library-editor>details>summary{cursor:pointer}
+.merchant-investigations .studio-library-editor .studio-test-list{display:grid;gap:6px}
+.merchant-investigations .studio-library-editor .studio-test-option{display:flex;align-items:start;gap:7px;font-size:11px}
+.merchant-investigations .studio-library-editor .studio-test-option small{display:block;color:var(--muted);margin-top:2px}
+.merchant-investigations .studio-library-editor [data-ui=field] label{font-size:11px;color:var(--muted)}
+
+/* Host desk: readable cue first; optional details don't dominate the flyout. */
+.merchant-host-information{gap:10px;font-size:12px}
+.merchant-host-information .studio-host-heading{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.merchant-host-information .studio-host-heading strong{font:600 16px Georgia,serif}
+.merchant-host-information .studio-host-heading small{color:var(--muted)}
+.merchant-host-information .studio-host-cue{display:grid;gap:6px;background:linear-gradient(135deg,#0e3335,#0b2428);border-left:3px solid #bc9256;border-radius:5px;padding:13px;color:#f5e7d0}
+.merchant-host-information .studio-host-cue small{color:#d5b782;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.merchant-host-information .studio-host-cue p{margin:0;line-height:1.5;font:500 15px/1.5 Georgia,serif}
+.merchant-host-information>details{border:1px solid var(--line);border-radius:6px;padding:9px;min-width:0;display:block}
+.merchant-host-information>details summary{cursor:pointer;font-weight:600;padding:3px 0}
+.merchant-host-information>details[open]{display:grid;gap:9px}
+.merchant-host-information>details [data-ui=field]{display:grid;gap:3px}
+.merchant-host-information input,.merchant-host-information textarea,.merchant-host-information select{min-height:32px;max-width:100%;box-sizing:border-box}
+.merchant-host-information .studio-host-test-form,.merchant-host-information .studio-host-clip-form{display:grid;gap:8px;margin-top:9px}
+.merchant-host-information .studio-host-evidence-total{color:var(--muted);margin:0;font-size:11px}
+.merchant-host-information button{min-height:30px}

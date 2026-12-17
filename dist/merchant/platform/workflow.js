@@ -2,7 +2,7 @@
 export function createWorkflowClient({ fetch: request = globalThis.fetch } = {}) {
   return Object.freeze({
     async call(path, { accessToken, workspaceId, method = 'GET', body, signal } = {}) {
-      if (!/^\/(preferences|shows|intake|items|organizer|connectors|connections|workspaces|tokens|marketplaces)(?:\/[a-zA-Z0-9-]+)*(?:\?[a-zA-Z0-9_=&-]+)?$/.test(path)) throw new TypeError('Unknown inventory operation');
+      if (!/^\/(preferences|shows|studio|intake|items|organizer|connectors|connections|workspaces|tokens|marketplaces)(?:\/[a-zA-Z0-9-]+)*(?:\?[a-zA-Z0-9_=&-]+)?$/.test(path)) throw new TypeError('Unknown inventory operation');
       if (!accessToken || typeof accessToken !== 'string' || /\s/.test(accessToken) || (path!=='/workspaces'&&!(path==='/tokens'&&method==='GET')&&!/^[0-9a-f-]{36}$/i.test(workspaceId))) throw new Error('Sign in and choose your workspace.');
       signal?.throwIfAborted();
       let response;
