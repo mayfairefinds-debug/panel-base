@@ -1,3 +1,4 @@
+import { createStudio } from './components/studio.js';
 import { createPublicShare } from './components/public-share.js';
 import { createConditionalCalculation, createConditionalSubscriptions } from './components/conditional-calculation.js';
 import { CONDITIONAL_SUBSCRIPTION_EXAMPLES, createSyntheticSubscriptionHost } from './presets/conditional-subscription-examples.js';
@@ -184,5 +185,9 @@ export function extensionDemo(entry) {
   if (entry.id === 'ink-pad') { const pad = element('base-ink-pad'); const output = element('output', {}, '0 strokes'); pad.addEventListener('ink-change', event => output.value = `${event.detail.strokes.length} strokes retained in this draft`); return { node: stack([pad, button('Undo', { onClick: () => pad.undo() }), output]), dispose() {} }; }
   if (entry.id === 'device-picker') return { node: devicePicker({ kind: 'audioinput', devices: [{ kind: 'audioinput', deviceId: 'example', label: 'Example device (fixture)' }] }), dispose() {} };
   if (entry.id === 'capture-status') { const status = captureStatus(), states = ['idle', 'requesting', 'recording', 'preview', 'processing']; let i = 0; return { node: stack([status, button('Next example state', { onClick: () => status.update({ state: states[++i % states.length], detail: 'UI fixture; no hardware active' }) })]), dispose() {} }; }
+  if (entry.id === 'music-studio') {
+    const studio = createStudio();
+    return { node: studio, dispose: () => studio.dispose() };
+  }
   return { node: stack([text(entry.description), link(entry.id === 'note-widget' ? 'Open the note program →' : entry.demoPage ? 'Try information & input →' : 'Try in the input lab →', entry.demoPage || (entry.id === 'note-widget' ? 'notes.html' : 'peripherals.html'))]), dispose() {} };
 }
