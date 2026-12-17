@@ -11,7 +11,7 @@ Target: `panel-base.site`, Worker `panel-base-site`. Non-secret account/zone/hos
 ## Local to live
 
 1. Edit this checkout's Base/kit source. Preview locally and run relevant checks.
-2. `npm run prepare:deploy` rebuilds/verifies the original standalone release and prepares `.local/cloudflare/prepared.json`. This file contains public asset bytes/manifest only, no credential.
+2. `npm run prepare:deploy` first runs `package:update` to refresh both the standalone starter/website ZIPs and the separate Shopify theme ZIP, then rebuilds/verifies the original standalone release and prepares `.local/cloudflare/prepared.json`. `npm run deploy:base` also runs that local refresh first. Packaging failures stop these npm workflows. The prepared file contains public asset bytes/manifest only, no credential. Running the underlying scripts directly does not invoke npm lifecycle hooks.
 3. Publish through the connected Cloudflare tool, or `npm run deploy:base` with a caller-supplied `CLOUDFLARE_API_TOKEN` environment variable scoped for the target account's Worker. Do not paste a token into source, browser files, shell history, documentation or prepared JSON. This task does not create or store a local token.
 4. Compare the live release marker and live asset hashes with the prepared release, then run browser scenarios on the live origin.
 

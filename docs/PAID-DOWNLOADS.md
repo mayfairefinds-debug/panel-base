@@ -56,3 +56,18 @@ Valid buyer links resolve the **current verified release** through R2 latest.jso
 Live: D1 schema created, empty access table, Worker deployed disabled, encrypted keys generated, routes configured, status confirms missing Shopify secret, unsigned ZIP403 and unconfigured webhook503. Latest disabled deployment `679718a926ef4f65bba7a29b1189b12d`. No paid entitlement or mail was generated. Earlier ZIP hash/CRC checks prove archive storage, not paid delivery acceptance. Receipts: `.local/download/`.
 
 References: [Shopify HMAC and retries](https://shopify.dev/docs/apps/build/webhooks/verify-deliveries), [merchant webhooks](https://help.shopify.com/en/manual/fulfillment/setup/notifications/webhooks), [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/), [R2 bindings](https://developers.cloudflare.com/r2/api/workers/workers-api-reference/), [D1 prepared statements](https://developers.cloudflare.com/d1/worker-api/prepared-statements/).
+
+
+## Purchase repair — December 14, 2026
+
+Owner request: fix the existing purchase flow. Keep the active $19 Shopify product and buyer-only Cloudflare R2 delivery; the December 10 Digital Products attachment attempt is not a prerequisite for this route. No public ZIP, new commerce provider, price change or customer-data migration.
+
+Live merchant webhook readback found orders/paid already registered at https://panel-base.site/api/panel-base/delivery/shopify. Added and read back orders/updated, orders/cancelled and refunds/create in Shopify Notifications, JSON, API 2026-10. The connected app webhook list is app-scoped and does not show these merchant registrations.
+
+Onboarded panel-base.site into Cloudflare Email Sending (sending-domain ID 8e75fcf254724eaaa0646171241b5399); DNS fix/status returned ready with no errors. The live recipient mode is still verified_only. Cloudflare checkout quotes Workers Paid at $5/month plus usage overages; no billing agreement, charge or upgrade was authorized or performed.
+
+Fixed storefront-config.js to allow mayfairefinds.store alongside mayfairefinds.myshopify.com. Added a regression that accepts that exact checkout host and rejects a lookalike host. Published this change using the exact prior live starter release as the baseline, preserving all other public asset bytes. New live marker: fc878304884358c18da26b930eb8393206d05ed3ae68a4d45986801f033aa32a, deployment 17853c20e6b743489389d80f2962d402. Only storefront-config.js and _base-release.json were uploaded. Browser readback verified the new marker. This narrow website-only deployment does not advance the private paid-download release pointer.
+
+Verification: 13 storefront/static-release tests and 17 paid-delivery/archive tests passed (30 total), including the exact custom checkout host, forged signatures, paid buyer, duplicate events, refund/cancellation ordering, expiry, replacement, private archive reads and email retry behavior. These use fixtures; no live buyer purchase or email was generated. Direct JS navigation was blocked by Chrome, so no separate live JS text/hash readback is claimed.
+
+Remaining exact account steps: copy the existing Shopify Notifications signing secret into the prepared encrypted SHOPIFY_WEBHOOK_SECRET field on panel-base-download, approve the new Workers Paid recurring charge if desired, verify signature/email delivery, then enable DELIVERY_ENABLED and deliveryReady and run a controlled paid/refund acceptance test. Existing DOWNLOAD_SIGNING_KEY and DELIVERY_ADMIN_SECRET remain in place. Both readiness switches remain off until delivery is verified. Do not regenerate Shopify's signing secret or ask for it in chat.

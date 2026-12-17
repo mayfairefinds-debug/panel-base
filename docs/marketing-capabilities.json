@@ -20,9 +20,7 @@
       "required_permissions": [
         "Existing Metricool connection"
       ],
-      "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
-      },
+      "inputs": {},
       "outputs": [
         "Brand ID",
         "timezone",
@@ -49,14 +47,14 @@
       "source_documentation": [
         "tool:metricool.getBrandSettings"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "Mayfairefinds brand 8259521 lists Pinterest, Instagram, Facebook and YouTube.",
       "potential_business_use": "Reuse current analytics connection.",
       "potential_panelbase_integration": "Optional authorized account selector using existing connector boundary.",
       "latest_verification": {
         "status": "tested_successfully",
         "checked_on": "2026-11-28",
         "account_availability": "verified for observed read only",
-        "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence."
+        "observed_behavior": "Existing brand read succeeded; Pinterest and earlier social connections remain listed. No inference of Ads scopes."
       }
     },
     {
@@ -68,7 +66,17 @@
         "Existing Metricool brand authorization"
       ],
       "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+        "brandId": "8259521",
+        "from": "ISO 8601 with offset",
+        "to": "ISO 8601 with offset",
+        "metrics": [
+          "PIEV01",
+          "PIEV02",
+          "PIEV05",
+          "PIEV06",
+          "PIEV07",
+          "PIEV09"
+        ]
       },
       "outputs": [
         "Rows: impressions, pins, pin clicks, outbound clicks, saves, followers, YYYYMMDD"
@@ -100,14 +108,14 @@
         "tool:metricool.getAnalyticsAvailableMetrics",
         "tool:metricool.getAnalyticsDataByMetrics"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "Requested 30 days; received 14 dated rows Nov 10–23. Non-null impression sum 76; non-null outbound-click sum 0. Coverage incomplete.",
       "potential_business_use": "Track existing content attention.",
       "potential_panelbase_integration": "Optional report capability; preserve date coverage, nulls and source.",
       "latest_verification": {
         "status": "tested_successfully",
         "checked_on": "2026-11-28",
         "account_availability": "verified for observed read only",
-        "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence."
+        "observed_behavior": "34 requested dates; 18 rows Nov 10–27. Impression/outbound known sums 3971/25 across 15 known rows; Nov 10/26/27 null, Oct 25–Nov 9 absent. Exact old 30-date repeat restates known sums 2135/14, preserving initial receipt."
       }
     },
     {
@@ -119,7 +127,19 @@
         "Existing Metricool brand authorization"
       ],
       "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+        "brandId": "8259521",
+        "from": "ISO 8601 with offset",
+        "to": "ISO 8601 with offset",
+        "metrics": [
+          "PIPO01",
+          "PIPO03",
+          "PIPO05",
+          "PIPO07",
+          "PIPO08",
+          "PIPO09",
+          "PIPO10",
+          "PIPO11"
+        ]
       },
       "outputs": [
         "Date",
@@ -158,14 +178,14 @@
         "tool:metricool.getAnalyticsAvailableMetrics",
         "tool:metricool.getAnalyticsDataByMetrics"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "Six Pin rows returned; titles empty for five. One Nov 16 pin has 3 impressions and 1 save; Nov 10 pin has 13 impressions; returned outbound clicks all zero.",
       "potential_business_use": "Identify existing reusable content and inspect destination links.",
       "potential_panelbase_integration": "Optional Pin inspection alongside an explicitly linked product.",
       "latest_verification": {
         "status": "tested_successfully",
         "checked_on": "2026-11-28",
         "account_availability": "verified for observed read only",
-        "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence."
+        "observed_behavior": "Six Pin rows returned; known impressions 60, outbound clicks zero, saves one. Not an account/ad report; do not combine cohorts."
       }
     },
     {
@@ -177,7 +197,7 @@
         "Connected Shopify analytics access; direct query requires read_reports"
       ],
       "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+        "query": "ShopifyQL FROM sessions SHOW sessions, sessions_with_cart_additions, sessions_that_reached_checkout, sessions_that_completed_checkout GROUP BY utm_source, utm_medium, utm_campaign SINCE 2026-10-25 UNTIL 2026-11-23 WITH TOTALS"
       },
       "outputs": [
         "UTM dimensions",
@@ -210,14 +230,14 @@
         "https://shopify.dev/docs/api/shopifyql/2026-10/schemas/sessions_and_behavior/sessions",
         "tool:shopify.run_analytics_query"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "Pinterest/PaidSocial/626760374310: 14 sessions, 1 cart, 1 checkout reached, 0 completions. Referrer pinterest: 13 sessions. Store total 181 sessions, zero sales/orders; 1 completed-checkout session needs reconciliation.",
       "potential_business_use": "Measure traffic arriving at the store separately from platform-reported clicks.",
       "potential_panelbase_integration": "Optional inventory-linked report with explicit product/campaign mappings.",
       "latest_verification": {
         "status": "tested_successfully",
         "checked_on": "2026-11-28",
         "account_availability": "verified for observed read only",
-        "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence."
+        "observed_behavior": "Connected shop read succeeded: candidate Pinterest/PaidSocial/626760374310 has 17 sessions, 1 cart, 1 checkout-reached, 0 completed; overall sales report 0 orders/USD 0. UTM candidate is not verified campaign identity."
       }
     },
     {
@@ -229,7 +249,9 @@
         "Existing Shopify product/collection read connection"
       ],
       "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+        "product": "8444320579653",
+        "collection": "321234468933",
+        "search_query": "id:8444320579653 collection_id:321234468933"
       },
       "outputs": [
         "Product status",
@@ -266,14 +288,14 @@
         "tool:shopify.search_products",
         "tool:shopify.search_collections"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "Llanite bracelet found; DRAFT, USD 0.00, inventory 0. Confirmed Shopify Handmade membership; made-by-mayfaire-fire rule.",
       "potential_business_use": "Resolve concrete listing readiness before spending.",
       "potential_panelbase_integration": "Expose existing product facts without adding a second inventory source.",
       "latest_verification": {
         "status": "tested_successfully",
         "checked_on": "2026-11-28",
         "account_availability": "verified for observed read only",
-        "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence."
+        "observed_behavior": "Current ACTIVE/positive-price/public onlineStoreUrl and public Available label replace older draft readiness snapshot. Inventory tracked=false; raw inventory 0 does not prove sold out. No checkout/stock commitment verified."
       }
     },
     {
@@ -286,7 +308,8 @@
         "Appropriate business/ad-account role"
       ],
       "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+        "ad_account_id": "unknown",
+        "campaign_id_candidate": "626760374310 from Shopify UTM; not yet matched"
       },
       "outputs": [
         "Ad account identity",
@@ -323,7 +346,7 @@
         "https://developers.pinterest.com/docs/getting-started/set-up-authentication-and-authorization/",
         "https://developers.pinterest.com/docs/work-with-ads/ads-overview/"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "No Ads Manager account/campaign read yet. Existing UTM candidate recorded.",
       "potential_business_use": "Inspect current delivery, spend and objective before replacement.",
       "potential_panelbase_integration": "Future server adapter operation only after actual read shapes are observed.",
       "latest_verification": {
@@ -342,7 +365,13 @@
         "Authorized ad account"
       ],
       "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+        "ad_account_id": "required",
+        "entity_ids": "campaign/ad-group/ad/product-group as supported",
+        "start_date": "date",
+        "end_date": "date",
+        "columns": "endpoint-specific metric list; not enumerated/tested",
+        "granularity": "Endpoint-dependent; docs describe month/week/day/hour/total",
+        "attribution": "click/engagement/view windows and conversion report time"
       },
       "outputs": [
         "Spend",
@@ -379,7 +408,7 @@
       "source_documentation": [
         "https://developers.pinterest.com/docs/analytics-and-reports/ads-reporting/"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "Only documentation reviewed; no account spend or conversion report retrieved.",
       "potential_business_use": "Separate delivery failure, click quality and conversion measurement.",
       "potential_panelbase_integration": "Optional report/table operation with explicit attribution metadata.",
       "latest_verification": {
@@ -398,7 +427,17 @@
         "ads:write for changes; not authorized"
       ],
       "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+        "targeting_spec": "Ad-group filters including INTEREST, LOCATION, GENDER, APPTYPE and audience IDs; supported account values unknown",
+        "keywords": {
+          "value": "keyword text",
+          "match_type": [
+            "BROAD",
+            "PHRASE",
+            "EXACT",
+            "PHRASE_NEGATIVE",
+            "EXACT_NEGATIVE"
+          ]
+        }
       },
       "outputs": [
         "Existing targeting",
@@ -437,7 +476,7 @@
       "source_documentation": [
         "https://dev.pinterest.com/docs/work-with-targets-and-audiences/set-up-targets-for-your-ads/"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "Candidate angles only: minerals/geology, Texas materials, craftsmanship, silk knotting, handmade jewelry, meditation/mala.",
       "potential_business_use": "Discover selectable interests and relevant search phrases; keep separate hypotheses.",
       "potential_panelbase_integration": "User-invoked discovery/action capability; no automatic grouping.",
       "latest_verification": {
@@ -457,7 +496,10 @@
         "Read endpoint scopes must be checked individually"
       ],
       "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+        "catalog_id": "unknown",
+        "feed_id": "unknown",
+        "product_group_id": "unknown",
+        "item_id": "map from Shopify product/variant after actual feed read"
       },
       "outputs": [
         "Feed processing results",
@@ -485,7 +527,7 @@
         "Domain claim status unknown",
         "Shopify Handmade collection is not proof of Pinterest Handmade group",
         "Some catalog read operations use POST; assess operation semantics, not HTTP verb",
-        "Actual account-specific sync/price/link findings remain excluded local evidence"
+        "No current sync/price/link verdict"
       ],
       "verification": {
         "status": "not_tested",
@@ -495,7 +537,7 @@
       "source_documentation": [
         "https://developers.pinterest.com/docs/work-with-catalogs/shopping-overview/"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "Shopify side verified only. Pinterest feed, groups, catalog item and claimed domain await account access.",
       "potential_business_use": "Avoid paying to promote wrong products, stale stock or broken links.",
       "potential_panelbase_integration": "Optional item diagnostics reachable from the user's inventory panel.",
       "latest_verification": {
@@ -513,7 +555,14 @@
         "Endpoint-specific authorization; account access unverified"
       ],
       "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+        "region": "Supported region enum must be read from chosen endpoint",
+        "trend_type": "Supported trend type enum must be read from chosen endpoint",
+        "filters": [
+          "interests",
+          "genders",
+          "ages"
+        ],
+        "normalize_against_group": "Supported in documented keyword trends"
       },
       "outputs": [
         "Ranked keywords",
@@ -546,7 +595,7 @@
       "source_documentation": [
         "https://dev.pinterest.com/docs/analytics-and-reports/trends/"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "Documentation reviewed only; no market-demand claims.",
       "potential_business_use": "Research what people search for before choosing content/making products.",
       "potential_panelbase_integration": "Separate optional research capability with source/normalization labels.",
       "latest_verification": {
@@ -566,7 +615,10 @@
         "Explicit approval of exact action, daily/total spend and schedule"
       ],
       "inputs": {
-        "note": "Account/entity-specific request values are excluded from this development checkpoint; supply authorized explicit IDs and periods at execution."
+        "campaign": "Exact existing or new ID after review",
+        "budget": "Currency/unit and minimums must be verified",
+        "schedule": "Explicit dates",
+        "targeting": "Provider-validated IDs/match types"
       },
       "outputs": [
         "Updated campaign/ad-group/ad settings",
@@ -599,7 +651,7 @@
         "https://dev.pinterest.com/docs/work-with-targets-and-audiences/set-up-targets-for-your-ads/",
         "https://help.pinterest.com/en/business/article/set-up-campaign-budgets"
       ],
-      "observed_behavior": "Source/read-shape verification is preserved; account-specific results are retained only in excluded local evidence.",
+      "observed_behavior": "No campaigns created, modified, paused or launched; spend untouched.",
       "potential_business_use": "Run a limited learning test only after destination and measurement checks.",
       "potential_panelbase_integration": "Reuse existing trusted connector authorization and explicit approval; no new architecture.",
       "latest_verification": {
@@ -611,11 +663,29 @@
   ],
   "latest_observed_on_local": "2026-11-28",
   "latest_read_audit": {
-    "scope": "UC-20 source/access audit only; no runtime integration or writes",
-    "status": "available-source audit complete; direct paid-account inspection unverified",
-    "implementation_changed": false,
-    "private_evidence": "retained locally and excluded from Git",
-    "no_budget_selected": true
-  },
-  "checkpoint_privacy": "Reviewed copy: raw account/campaign/product identifiers and private analytics excluded; complete original discovery inventory remains local. Not a runtime registry or authorization grant."
+    "scope": "UC-20 available-source refresh and source/reuse audit; no runtime integration or writes",
+    "period": {
+      "from": "2026-10-25",
+      "through": "2026-11-27",
+      "requested_dates": 34
+    },
+    "evidence": ".local/uc20-2026-11-28/read-receipt.json",
+    "pinterest_paid_access": "not_tested; saved browser has no recorded Pinterest sign-in; user input pending",
+    "budget_proposals": [
+      {
+        "total": "21",
+        "currency": "USD",
+        "days": 7,
+        "status": "illustrative, unapproved PR #4 proposal"
+      },
+      {
+        "total": "30",
+        "currency": "USD",
+        "days": 7,
+        "status": "earlier unapproved two-cell proposal"
+      }
+    ],
+    "no_budget_selected": true,
+    "implementation_changed": false
+  }
 }
