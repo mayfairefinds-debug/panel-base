@@ -2,7 +2,7 @@ import { element, text } from '../atoms/ui.js';
 import { button, slider, select, field, toggle, stepper, input } from '../atoms/inputs.js';
 import { stack, divider, scrollArea } from '../atoms/layout.js';
 import { STUDIO_LIMITS, trackId } from '../core/audio-studio.js';
-import { createClip, formatDuration } from '../core/song-builder.js';
+import { createClip, formatDuration, addClipTag, removeClipTag, addClipRef, removeClipRef, allClipTags, clipsByTag } from '../core/song-builder.js';
 import { LoopEngine, extractWaveform, drawWaveform, drawLevelMeter, drawTimeline } from '../platform/audio-engine.js';
 import { MidiAccess, MPK_MINI_PADS, noteLabel } from '../platform/midi.js';
 import { MediaCapture, mediaError } from '../platform/peripherals.js';
@@ -328,7 +328,7 @@ export function createStudio() {
   // --- Track list ---
   const trackList = element('div', { 'aria-label': 'Tracks', style: { display: 'flex', flexDirection: 'column', gap: '4px' } });
 
-  function renderAll() { renderTracks(); renderPads(); renderClips(); renderRegionTools(); renderSamples(); }
+  function renderAll() { renderTracks(); renderPads(); renderClips(); renderClipTagBar(); renderRegionTools(); renderSamples(); }
 
   function trackColor(index) {
     const hues = [140, 200, 50, 280, 20, 170, 320, 90];
@@ -525,14 +525,34 @@ export function createStudio() {
   // --- Clips sidebar ---
   const clipList = element('div', { style: { display: 'flex', flexDirection: 'column', gap: '3px' } });
 
+  let clipTagFilter = '';
+
+  function renderClipTagBar() {
+    const tags = allClipTags(clips);
+    clipTagBar.replaceChildren(
+      ...tags.length ? [
+        element('small', { style: { opacity: '0.4', marginRight: '4px' } }, 'Filter:'),
+        ...tags.map(tag => {
+          const active = clipTagFilter === tag;
+          const chip = button(tag, {
+            style: { fontSize: '10px', padding: '1px 6px', borderRadius: '10px', border: '1px solid var(--border, #444)', background: active ? 'var(--color-accent, #8bd9b2)' : 'transparent', color: active ? '#000' : 'inherit' },
+          });
+          chip.addEventListener('click', () => { clipTagFilter = active ? '' : tag; renderClips(); renderClipTagBar(); }, { signal });
+          return chip;
+        }),
+      ] : []
+    );
+  }
+
   function renderClips() {
+    const visible = clipTagFilter ? clipsByTag(clips, clipTagFilter) : clips;
     clipList.replaceChildren(
-      ...clips.length ? clips.map((clip, i) => {
+      ...visible.length ? visible.map((clip) => {
+        const i = clips.indexOf(clip);
         const playClip = button('▶', { 'aria-label': `Play ${clip.name}`, style: { minWidth: '24px', padding: '2px 5px', fontSize: '11px' } });
         playClip.addEventListener('click', async () => {
           await engine.init();
           engine.stopTransport();
-          // Clear existing tracks and load clip
           for (const id of engine.getTrackIds()) engine.removeTrack(id);
           tracks = [];
           for (const snap of clip.trackSnapshots) {
@@ -561,16 +581,54 @@ export function createStudio() {
         }, { signal });
 
         const removeClip = button('×', { 'aria-label': `Remove ${clip.name}`, style: { minWidth: '22px', padding: '2px 4px', opacity: '0.6', fontSize: '11px' } });
-        removeClip.addEventListener('click', () => { clips.splice(i, 1); renderClips(); setStatus(`Removed "${clip.name}".`); }, { signal });
+        removeClip.addEventListener('click', () => { clips.splice(i, 1); renderClips(); renderClipTagBar(); setStatus(`Removed "${clip.name}".`); }, { signal });
 
         const renameInput = input({ type: 'text', value: clip.name, 'aria-label': 'Clip name', style: { width: '80px', fontSize: '11px', background: 'transparent', border: '1px solid var(--border, #333)', borderRadius: '3px', padding: '1px 4px', color: 'inherit' } });
         renameInput.addEventListener('change', () => { clips[i] = { ...clip, name: renameInput.value.slice(0, 64) }; }, { signal });
 
-        return stack([
+        // Tag chips
+        const tagChips = (clip.tags || []).map(tag => {
+          const chip = element('span', { style: { fontSize: '10px', padding: '0 5px', borderRadius: '8px', background: 'var(--surface-2, #252545)', display: 'inline-flex', alignItems: 'center', gap: '2px' } });
+          chip.append(tag);
+          const rm = button('×', { 'aria-label': `Remove tag ${tag}`, style: { fontSize: '9px', padding: '0', minWidth: '12px', background: 'none', border: 'none', opacity: '0.5', cursor: 'pointer', color: 'inherit' } });
+          rm.addEventListener('click', () => { clips[i] = removeClipTag(clip, tag); renderClips(); renderClipTagBar(); }, { signal });
+          chip.append(rm);
+          return chip;
+        });
+
+        const tagInput = input({ type: 'text', placeholder: '+ tag', 'aria-label': 'Add tag', style: { width: '50px', fontSize: '10px', background: 'transparent', border: '1px solid var(--border, #333)', borderRadius: '3px', padding: '1px 3px', color: 'inherit' } });
+        tagInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && tagInput.value.trim()) {
+            clips[i] = addClipTag(clip, tagInput.value);
+            tagInput.value = '';
+            renderClips();
+            renderClipTagBar();
+          }
+        }, { signal });
+
+        // Ref labels
+        const refLabels = (clip.refs || []).map(ref => {
+          const label = element('span', { style: { fontSize: '10px', padding: '0 4px', borderRadius: '6px', background: ref.kind === 'note' ? '#3a3a5a' : '#3a4a3a', display: 'inline-flex', alignItems: 'center', gap: '2px' } });
+          label.append(element('span', { style: { opacity: '0.5' } }, ref.kind === 'note' ? '\u{1F4DD}' : '\u{1F3B5}'), ref.label || ref.id);
+          const rm = button('×', { 'aria-label': `Unlink ${ref.label || ref.id}`, style: { fontSize: '9px', padding: '0', minWidth: '12px', background: 'none', border: 'none', opacity: '0.5', cursor: 'pointer', color: 'inherit' } });
+          rm.addEventListener('click', () => { clips[i] = removeClipRef(clip, ref.id); renderClips(); }, { signal });
+          label.append(rm);
+          return label;
+        });
+
+        const rows = [
           renameInput,
           stack([element('small', { style: { opacity: '0.4' } }, formatDuration(clip.duration)), playClip, loadClip, removeClip], { direction: 'row', gap: '3px' }),
-        ], { gap: '1px', style: { padding: '4px 6px', background: 'var(--surface-1, #1a1a2e)', borderRadius: '3px' } });
-      }) : [element('small', { style: { opacity: '0.4' } }, 'Select a region in the timeline and save it as a clip.')]
+        ];
+        if (tagChips.length || true) {
+          rows.push(stack([...tagChips, tagInput], { direction: 'row', gap: '3px', style: { flexWrap: 'wrap', alignItems: 'center' } }));
+        }
+        if (refLabels.length) {
+          rows.push(stack(refLabels, { direction: 'row', gap: '3px', style: { flexWrap: 'wrap' } }));
+        }
+
+        return stack(rows, { gap: '2px', style: { padding: '4px 6px', background: 'var(--surface-1, #1a1a2e)', borderRadius: '3px' } });
+      }) : [element('small', { style: { opacity: '0.4' } }, clipTagFilter ? `No clips tagged "${clipTagFilter}".` : 'Select a region in the timeline and save it as a clip.')]
     );
   }
 
@@ -590,11 +648,14 @@ export function createStudio() {
     setStatus(`Saved "${clip.name}" (${formatDuration(clip.duration)}).`);
   }, { signal });
 
+  const clipTagBar = element('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '3px', alignItems: 'center' } });
+
   const clipSection = stack([
     text('Clips', { kind: 'heading', level: 3 }),
-    element('small', { style: { opacity: '0.5' } }, 'Build song pieces. Save what sounds good, then load and combine.'),
+    element('small', { style: { opacity: '0.5' } }, 'Build song pieces. Tag them to organize. Save what sounds good, then load and combine.'),
     saveAllClipBtn,
-    scrollArea([clipList], { height: '140px', label: 'Saved clips' }),
+    clipTagBar,
+    scrollArea([clipList], { height: '180px', label: 'Saved clips' }),
   ], { gap: '4px' });
 
   // --- Bindings ---
