@@ -156,8 +156,8 @@ The game design ([GAME-DESIGN.md](GAME-DESIGN.md)) already describes a world tha
 
 | Area | Status |
 |---|---|
-| Module data format and schema | Undecided; must be portable (file-based import/export at minimum) |
-| Port type catalog | Initial types proposed above; exact types and validation rules undecided |
+| Module data format and schema | **Decided.** JSON validated by `gameModule()` in `dist/core/game-module.js`. Portable via `game-publish.js` package format v1.0.0. |
+| Port type catalog | **Decided.** Six types: entrance (out), npc-slot (in/character), dialogue-hook (in/dialogue), trigger (out/action), spawn-point (in/creature), resource-node (in/resource). Validated by `PORT_TYPES`. |
 | Version pinning vs live references | When John updates his interior, do existing references see the update immediately or pin to a version? |
 | Conflict resolution | What happens when two modules define contradictory rules at the same position? |
 | Module permissions | Can you restrict who references your module? Can ports restrict which authors? |
@@ -167,7 +167,7 @@ The game design ([GAME-DESIGN.md](GAME-DESIGN.md)) already describes a world tha
 | Game runtime consumption | How the playable game loads and renders a world assembled from modules |
 | Player creation scope | Which editor capabilities are exposed to players vs reserved for developers |
 | Scale flexibility | Can a module span multiple scales, or strictly one? |
-| Maximum module size | Grid dimensions, entity count, port count bounds |
+| Maximum module size | **Decided.** `MODULE_LIMITS`: 64 ports, 512 entities, 128 rules, 4096 tiles, 256×256 grid, 16 tags. `ASSEMBLY_LIMITS`: 256 modules, 512 definitions. |
 | Module dependencies | Can a module require specific definition banks or rule sets? |
 
 ## Implementation sequence
@@ -183,6 +183,107 @@ Proposed order, not committed. Each step requires its own approved contract befo
 7. **Hosted editor** — the full editor running as a website with user identity and persistence.
 
 Steps 1–4 are the core modular editing experience, achievable locally. Steps 5–7 add the "just go to this website" sharing model.
+
+## Implementation — module format (step 1)
+
+Source: `dist/core/game-module.js`. Tests: `tests/game-module.test.mjs`.
+
+Public exports:
+
+- `gameModule(input)` — validates and returns a frozen module object with id, name, author, description, scale, tags, version, grid, tiles, entities, ports and rules. All content is copied and deeply frozen; the input is not mutated.
+- `connectPort(module, portId, targetModuleId)` — returns a new frozen module with the specified output port wired to a target module ID. Input ports reject. Self-connections reject.
+- `disconnectPort(module, portId)` — returns a new frozen module with the port's connection cleared.
+- `validateConnection(sourceModule, portId, targetModule)` — returns `{valid, reason}`. Checks port existence, direction, self-link and scale compatibility (entrances require the target to be one scale deeper).
+- `serializeModule(module)` / `deserializeModule(json)` — JSON round-trip. Deserialization re-validates through `gameModule`.
+
+Constants: `SCALES` (world, region, area, interior), `PORT_TYPES` (entrance, npc-slot, dialogue-hook, trigger, spawn-point, resource-node with direction and accepted content type), `MODULE_LIMITS` (bounds for ports, entities, rules, tiles, grid dimensions, tags, text lengths).
+
+Verification: **30 targeted tests passed**; full Node **502 passed / 1 skip / 0 failed**; syntax **432 files**. No existing test, registry entry, public API or capability changed.
+
+## Implementation — port system / assembly graph (step 2)
+
+Source: `dist/core/game-assembly.js`. Tests: `tests/game-assembly.test.mjs`.
+
+Multi-module assembly graph with typed connections. An assembly holds modules, definitions and bindings.
+
+Public exports:
+
+- `createAssembly(input)` — creates a frozen empty assembly with id, name, author, description.
+- `addModule(assembly, module)` / `removeModule(assembly, moduleId)` — add or remove modules. Removal clears all connections pointing to the removed module and all its port bindings.
+- `replaceModule(assembly, module)` — swap a module in-place (same id, new content).
+- `addDefinition(assembly, def)` / `removeDefinition(assembly, defId)` — manage definitions (character, dialogue, creature, resource, action). Removal clears bindings.
+- `wirePort(assembly, moduleId, portId, targetModuleId)` — connect an output port to another module with full scale validation via `validateConnection`.
+- `unwirePort(assembly, moduleId, portId)` — disconnect an output port.
+- `bindPort(assembly, moduleId, portId, definitionId)` — bind an input port to a definition with type compatibility check (npc-slot accepts character, dialogue-hook accepts dialogue, etc.).
+- `unbindPort(assembly, moduleId, portId)` — remove a binding.
+- `getConnections(assembly, moduleId)` — returns `{outgoing, incoming, inbound}` for a module.
+- `resolvePort(assembly, moduleId, portId)` — returns the target module or definition.
+- `validateAssembly(assembly)` — checks for dangling connections, incompatible scales, and entrance cycles.
+- `getModulesByScale(assembly, scale)` / `findUnconnectedPorts(assembly)` — query helpers.
+
+Constants: `ASSEMBLY_LIMITS` (256 modules, 512 definitions), `DEFINITION_TYPES` (character, dialogue, creature, resource, action).
+
+Verification: **28 targeted tests passed**. No existing code changed.
+
+## Implementation — layer navigation (step 3)
+
+Source: `dist/core/game-navigation.js`. Tests: `tests/game-navigation.test.mjs`.
+
+Scale-based zoom navigation through assembly entrance ports. Pure data context tracking.
+
+Public exports:
+
+- `createContext(assembly, moduleId)` — start navigation at a module. Returns `{assemblyId, path, current}`.
+- `navigateIn(context, assembly, portId)` — zoom into an entrance port's target. Appends to path.
+- `navigateOut(context)` — zoom out one level. Pops from path.
+- `canNavigateOut(context)` / `canNavigateDeeper(context, assembly)` — navigation availability.
+- `getBreadcrumbs(context, assembly)` — full path with module names and scales.
+- `getAvailableEntrances(context, assembly)` — connected entrances from current module with target info.
+- `getCurrentModule(context, assembly)` / `getCurrentScale(context, assembly)` — current state.
+- `findParentModules(assembly, moduleId)` — reverse lookup: which modules have entrances pointing here.
+- `getScaleDepth(context, assembly)` — SCALES index (0=world, 3=interior).
+
+Navigation enforces: entrance ports only, connected ports only, target exists in assembly. The X-key zoom concept maps to `navigateIn`/`navigateOut`.
+
+Verification: **16 targeted tests passed**. No existing code changed.
+
+## Implementation — module browser (step 4)
+
+Source: `dist/core/game-browser.js`. Tests: `tests/game-browser.test.mjs`.
+
+Module filtering, search and compatibility matching. Pure data operations for a future panel UI.
+
+Public exports:
+
+- `filterModules(modules, filters)` — filter by scale, author, tags, hasPortType. Filters combine (AND). Case-insensitive author and tag matching.
+- `searchModules(modules, query)` — text search across id, name, author, description, tags. Multi-term scoring with relevance ranking.
+- `findCompatibleModules(modules, sourceModule, portId)` — find modules that can connect to a specific output port. For entrances, filters by target scale (area→interior, region→area, etc.).
+- `findCompatibleDefinitions(definitions, portType)` — find definitions matching an input port's accepted type.
+- `searchDefinitions(definitions, query)` — text search across definitions.
+- `summarizeAssembly(assembly)` — counts: modules by scale, connected/unconnected ports, bound/unbound ports.
+
+Constants: `BROWSER_LIMITS` (100 max results, 200 max query length).
+
+Verification: **21 targeted tests passed**. No existing code changed.
+
+## Implementation — local publishing (step 5)
+
+Source: `dist/core/game-publish.js`. Tests: `tests/game-publish.test.mjs`.
+
+Portable package format for sharing modules, definitions and assemblies as JSON files.
+
+Public exports:
+
+- `exportModule(module)` / `exportDefinition(definition)` / `exportAssembly(assembly)` — create portable packages with format version, kind, timestamp and content.
+- `serializePackage(pkg)` — JSON string.
+- `importPackage(json)` — validates and imports from JSON string or object. Re-validates all modules through `gameModule`. Assembly import rebuilds the graph, skipping invalid bindings gracefully.
+- `validatePackageJSON(json)` — returns `{valid, error}` without throwing.
+
+Package format `1.0.0` supports three kinds: `module`, `definition`, `assembly`. Forward-compatible: imports accept any `1.x` format version.
+
+Verification: **17 targeted tests passed**. No existing code changed.
+
+**Combined verification: 112 new tests total (30+28+16+21+17), all passed. Full suite: 584 passed / 1 skip / 0 fail. Syntax: 440 files.**
 
 ## Boundaries
 

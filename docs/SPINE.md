@@ -9,7 +9,14 @@ Compact current-work routing and handoff. Follow root AGENTS.md and its required
 - SYSTEMS.md updated to reference the new contract alongside GAME-DEVELOPER.md and GAME-DESIGN.md.
 - Implementation sequence proposed (module format → port system → layer nav → browser → local publish → hosted registry → hosted editor) but not committed. Each step requires its own approved contract.
 - Open decisions recorded: data format, version pinning vs live references, conflict resolution, permissions, hosting provider/architecture, real-time vs async, asset pipeline, runtime consumption, player creation scope, scale flexibility and module bounds.
-- No implementation, reconciliation, registry, provider or hosting changes. The existing feature-branch game editor code still requires reconciliation with `development/consolidated` before implementation begins. This contract is additive to GAME-DEVELOPER.md and GAME-DESIGN.md.
+- **Steps 1–5 implemented.** All core modular assembly systems built as pure-data modules. No DOM, I/O, registry entries or existing API changes. 112 targeted tests; full suite **584 passed / 1 skip / 0 fail**; syntax **440 files**.
+  - Step 1 — `dist/core/game-module.js`: module format with `gameModule`, `connectPort`, `disconnectPort`, `validateConnection`, serialize/deserialize, `SCALES`, `PORT_TYPES`, `MODULE_LIMITS`. (30 tests)
+  - Step 2 — `dist/core/game-assembly.js`: multi-module graph with `createAssembly`, add/remove/replace modules and definitions, `wirePort`/`unwirePort`, `bindPort`/`unbindPort`, `getConnections`, `resolvePort`, `validateAssembly`. Definition types: character, dialogue, creature, resource, action. (28 tests)
+  - Step 3 — `dist/core/game-navigation.js`: scale zoom with `createContext`, `navigateIn`/`navigateOut`, `getBreadcrumbs`, `getAvailableEntrances`, `findParentModules`, `getScaleDepth`, `canNavigateDeeper`. (16 tests)
+  - Step 4 — `dist/core/game-browser.js`: filtering/search with `filterModules`, `searchModules`, `findCompatibleModules`, `findCompatibleDefinitions`, `searchDefinitions`, `summarizeAssembly`. (21 tests)
+  - Step 5 — `dist/core/game-publish.js`: portable packages with export/import for modules, definitions and assemblies. Format v1.0.0, forward-compatible. (17 tests)
+- Steps 6–7 (hosted registry, hosted editor) require hosting/provider/auth decisions that remain open.
+- The existing feature-branch game editor code still requires reconciliation with `development/consolidated` before editor UI panel work. This contract is additive to GAME-DEVELOPER.md and GAME-DESIGN.md.
 
 ## Purchase repair — storefront checkout fix and delivery onboarding, 2026-12-14
 
