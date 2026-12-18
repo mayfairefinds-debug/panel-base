@@ -2,6 +2,15 @@
 
 Compact current-work routing and handoff. Follow root AGENTS.md and its required reads; architecture, registries and detailed history remain in their canonical files.
 
+## Modular world assembly — contract and scope definition, 2026-12-18
+
+- Owner direction: scope the game editor as a modular world-building system. Everyone gets the same editor tools; each person builds self-contained modules (interiors, town layouts, characters, dialogue); the world owner wires them together through typed connection ports. Reference experience: Advance Map. X key navigates zoom layers (world → region → area → interior). "Just go to this website and you can help me make the game."
+- Contract written: [MODULAR-WORLD-ASSEMBLY.md](MODULAR-WORLD-ASSEMBLY.md). Defines module format (content + typed ports + metadata + scale), six initial port types (entrance, NPC slot, dialogue hook, trigger, spawn point, resource node), layer navigation, module browser/selector, publishing model and hosting objective. Explicit reuse mapping to 15 existing foundation capabilities and the feature-branch game editor panels.
+- SYSTEMS.md updated to reference the new contract alongside GAME-DEVELOPER.md and GAME-DESIGN.md.
+- Implementation sequence proposed (module format → port system → layer nav → browser → local publish → hosted registry → hosted editor) but not committed. Each step requires its own approved contract.
+- Open decisions recorded: data format, version pinning vs live references, conflict resolution, permissions, hosting provider/architecture, real-time vs async, asset pipeline, runtime consumption, player creation scope, scale flexibility and module bounds.
+- No implementation, reconciliation, registry, provider or hosting changes. The existing feature-branch game editor code still requires reconciliation with `development/consolidated` before implementation begins. This contract is additive to GAME-DEVELOPER.md and GAME-DESIGN.md.
+
 ## Purchase repair — storefront checkout fix and delivery onboarding, 2026-12-14
 
 - Owner request: fix the existing purchase flow. Keep the active $19 Shopify product and buyer-only Cloudflare R2 delivery; the December 10 Digital Products attachment attempt is not a prerequisite for this route. No public ZIP, new commerce provider, price change or customer-data migration.
