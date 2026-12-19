@@ -1,0 +1,471 @@
+{
+  "version": 1,
+  "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+  "candidate": "173925905fe609329635046e35c773ab85f3e2ff",
+  "testedRuntime": "038081b31f076c0778127ba93bfc6169c5befec6",
+  "WD": "a46786a0991ba35a79633b13f10db0f5474f4a9f",
+  "CTX": "050afadbe93703daa211b85bb0f7d49bc94128ac",
+  "scope": "Prepare independent entry admission for exactly 16 root game modules; no approval or baseline change",
+  "modules": [
+    {
+      "path": "dist/game-bank-panel.js",
+      "gitBlob": "88fdae96cd29890ded75eeefb94d4bac2ca14b87",
+      "sha256": "1d977da70c4d31da5a06e55f1ab29fa3d0436d2367e91b40e60267a4f212bf8a",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Tile definition and brush-selection view",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./atoms/ui.js",
+        "./atoms/inputs.js"
+      ],
+      "exports": [
+        "mountGameBankPanel"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Tile-wide edits must remain distinct from cell overrides.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-source.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-definitions-panel.js",
+      "gitBlob": "0e1bfad08dd6aad90abd14cbe533ae26c663468e",
+      "sha256": "25d6ca8e578069ca73d2bcb22563d504809aec6863171bab2d29e8c4e23ec54d",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Typed definition creation, collection search and composed local inspector",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./atoms/ui.js",
+        "./atoms/inputs.js",
+        "./components/item-collection.js",
+        "./game-definitions.js",
+        "./game-fields.js",
+        "./game-inspector-panel.js"
+      ],
+      "exports": [
+        "mountGameDefinitionsPanel"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Confirm draft Review stays in the same project/source and does not silently rebind.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-authoring.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-definitions.js",
+      "gitBlob": "e552a400ff08129e9483a9ed98c40eceb709c853",
+      "sha256": "5d929452a7efec4be6a745a050c84a4332e827e19e194c4b779a6c66de613b14",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Game-specific field vocabulary, typed reference validation and reference projection",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./game-rule.js"
+      ],
+      "exports": [
+        "GAME_FIELDS",
+        "GAME_KINDS",
+        "validateDefinitionFields",
+        "definitionReferences"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Confirm this is domain schema data, not an alternate capability/configuration registry.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-authoring.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-fields.js",
+      "gitBlob": "a11fa604054c094fdc6cf73caccf798a2907fd7e",
+      "sha256": "40e97e071718037fa8935e6c7352806226e4978eb8bf9cb4d66a7d505f7082e5",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Domain field projection using native kit controls",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./game-rule-form.js",
+        "./atoms/ui.js",
+        "./atoms/inputs.js"
+      ],
+      "exports": [
+        "gameFields"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Review typed unknown values, component rows and emitted values against provider validation.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-authoring.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-hierarchy-panel.js",
+      "gitBlob": "a80482cd9f7ba00f2ca087db00ce178184a1c89b",
+      "sha256": "f58bebcae45432cc27a490700348cb0c780cc7eb811f35376eae41f5f15fecdf",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Project hierarchy projection and existing disclosure-tree composition",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./atoms/ui.js",
+        "./atoms/inputs.js",
+        "./display/collections.js"
+      ],
+      "exports": [
+        "gameHierarchy",
+        "mountGameHierarchyPanel"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Confirm stable IDs and selected-frame-only cell materialization; selecting must never save.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-source.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-inspector-panel.js",
+      "gitBlob": "bbdf0283d5767baf474fe0bf55c64745d5fee968",
+      "sha256": "f66f83d392d2a5c6f5933bd0db15a499950da44a6067626e793fdc730b844b0e",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Context-sensitive property forms with target-bound retained drafts",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./atoms/ui.js",
+        "./atoms/inputs.js",
+        "./game-project.js",
+        "./game-definitions.js",
+        "./game-fields.js",
+        "./components/record-details.js"
+      ],
+      "exports": [
+        "gameInspection",
+        "mountGameInspectorPanel"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Review same-target/base-value revalidation and explicit Apply; no authority inferred from DOM.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-source.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-preview-panel.js",
+      "gitBlob": "2e715f904859df6e4f86600ef01d43f29160c295",
+      "sha256": "79ada04445beb7e0d8d10cc6270d1e07e21bd273c39ff145220cd19c48497d07",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Session/scenario inputs, read-only preview results and explicit scenario persistence",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./atoms/ui.js",
+        "./atoms/inputs.js",
+        "./game-preview.js",
+        "./game-fields.js",
+        "./display/values.js"
+      ],
+      "exports": [
+        "mountGamePreviewPanel"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Separate intentional Save scenario from preview evaluation; verify snapshot-copy isolation.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-authoring.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-preview.js",
+      "gitBlob": "694321ed3b79edc5ff7f13286049f3c2cf09884b",
+      "sha256": "6a25931907199bde6c2ef87b53c691b6d1337693c62e34dfddce2513ac2cd40e",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Game design validation, quantity/capacity/conditional-calculation projections and handoff",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./game-rule.js",
+        "./game-project.js",
+        "./game-definitions.js",
+        "./core/collection-builder.js",
+        "./core/collection-completion.js",
+        "./core/conditional-calculation.js"
+      ],
+      "exports": [
+        "validateGameDesign",
+        "previewGameDesign",
+        "gameRuntimeHandoff"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Review declared limits: capability coverage is not combat viability; XP inputs are not progression execution.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-authoring.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-project-panel.js",
+      "gitBlob": "1cdaa47557ac6b167bbd48e4d81d0d681d9a590f",
+      "sha256": "4881f34301586bbec63f5630deb7e0b69550217e2e94f6b0bbd08007953c972d",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Named project/open/backup/import/recovery controls",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./atoms/ui.js",
+        "./atoms/inputs.js"
+      ],
+      "exports": [
+        "mountGameProjectPanel"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "No corrupt-library overwrite, duplicate import replacement or passive migration.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-project.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-project.js",
+      "gitBlob": "4869143689baa299344d19d4ad4cf4c76075691b",
+      "sha256": "f295f65a553560b1893b6d0b5081023d2cfdf77be4f18713917bc326eb1b994a",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Authoritative game record validation, operations and bounded browser-local repository",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./game-definitions.js"
+      ],
+      "exports": [
+        "newGameProject",
+        "validateGameProject",
+        "editGameProject",
+        "gameProjectBackup",
+        "readGameProjectBackup",
+        "gameProjectRepository",
+        "gameFrame"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Audit stable identities/references, save failure atomicity, backup bounds and cross-tab limitations.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-project.test.mjs",
+        "tests/game-authoring.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-rule-form.js",
+      "gitBlob": "9bdb346abb090992b42e9729b799923bdc14c21f",
+      "sha256": "f45ab12d58bff15ae2bf4f03e180850798e77344fbc3c700794b8a779d545504",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Native recursive expression and typed-input authoring form",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./atoms/ui.js",
+        "./atoms/inputs.js"
+      ],
+      "exports": [
+        "gameRuleInputs",
+        "gameRuleExpression"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Confirm no executable text/eval; semantic validation remains with existing bounded evaluator.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-authoring.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-rule.js",
+      "gitBlob": "f6a068e7cfebb3ed5dbd2f6ab1fa662c93ea0787",
+      "sha256": "55526efd74e6006b4d4efb9a660c94a82f79fe3b6d2fbc25c6da129d4014ab48",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Game rule data-to-existing-conditional-calculation projection",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./core/conditional-calculation.js"
+      ],
+      "exports": [
+        "gameRuleConfiguration"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Check dimensions, output type and explicit rounding choice; no new evaluation engine.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-authoring.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-scene-panel.js",
+      "gitBlob": "d65c2a54d3ccef387c7970cfd55e8c084b2c4ca4",
+      "sha256": "dbe77125e80bfee4569016d328017dd3a69fc9266865bc2c3420ed85e0c6678c",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Independent bounded cell authoring surface, resolution controls and explicit fill preview",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./atoms/ui.js",
+        "./game-world-map.js",
+        "./game-project.js",
+        "./atoms/inputs.js"
+      ],
+      "exports": [
+        "mountGameScenePanel"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Audit separation of camera size, resolution, local extent and storage; no mandatory topology or invented procedural algorithm.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-authoring.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-source.js",
+      "gitBlob": "50bc50cd89b323bc525c9038d0bcae756eefb7b6",
+      "sha256": "419aa3a977f4e85d3b706ffbd3b524da979198694578dad57a98a344d898468d",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Game-owned source/provider adapter consuming CTX captures and lifetimes",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./core/data.js",
+        "./game-project.js"
+      ],
+      "exports": [
+        "createGameSource"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Audit source/project/content revision plus CTX token checks, A/B/A rejection, failure publication and scope disposal.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-source.test.mjs",
+        "tests/scoped-context.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-workspace.js",
+      "gitBlob": "da30f41163d84ac087e6b21a0b379778a8e5eb17",
+      "sha256": "24a7207ef792b90b948005364eb50cc1bb336a7a7173a632b8679bce0d4836ad",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Composition of independent tool mounts against an injected source",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./game-project.js",
+        "./game-source.js",
+        "./game-project-panel.js",
+        "./game-bank-panel.js",
+        "./game-hierarchy-panel.js",
+        "./game-scene-panel.js",
+        "./game-inspector-panel.js",
+        "./game-definitions-panel.js",
+        "./game-preview-panel.js"
+      ],
+      "exports": [
+        "mountGameWorkspace"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Confirm composition only: existing PanelWorkspace owns arrangement; injected-source lifetime remains with caller.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-source.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    },
+    {
+      "path": "dist/game-world-map.js",
+      "gitBlob": "0f0029256107283140817bfec380642159fd8ae3",
+      "sha256": "a92f9c8f5e63b0736f6bb5fbb30126f7db9949366161326831b1e2687ea2edfd",
+      "physicalOwner": "Application composition / game-owned provider, outside shared kit layers",
+      "role": "Game coordinate extent overview using supplied project units",
+      "classification": "compose existing kit and CTX; game-specific source extension where applicable",
+      "imports": [
+        "./atoms/ui.js",
+        "./atoms/inputs.js"
+      ],
+      "exports": [
+        "gameWorldMap"
+      ],
+      "nativeScenarios": [
+        "scripts/game-scenarios.mjs",
+        "scripts/bar-scenarios.mjs"
+      ],
+      "reviewQuestion": "Confirm missing origins are excluded and map geometry is an editor projection, not a topology/runtime decision.",
+      "admission": "pending independent decision",
+      "relatedDomainTests": [
+        "tests/game-authoring.test.mjs"
+      ],
+      "nativeScenarioScope": "The shared native suite exercises the configuration; module-specific untested semantics still require independent inspection."
+    }
+  ],
+  "requiredDecisions": [
+    "Inspect each root helper/mount and choose whether its ownership and path are appropriate; path heuristics do not establish a new application.",
+    "Review protected Base asset admission and SYSTEMS routing, synthetic FeatureHost mounts and unchanged inherited extension registry.",
+    "Review CTX extension semantics and game adapter consumption manually; structural receipt cannot prove semantic reuse.",
+    "Record exact-candidate independent approval or required changes before any separately authorized admission/baseline change.",
+    "After an independently authorized change, rerun architecture guard and relevant regression; do not waive the current failure."
+  ],
+  "requirementsStillOpen": [
+    "Independent architecture admission for the 16 modules and protected host/SYSTEMS/mount review.",
+    "Original N01\u2013N27/C01\u2013C31 Library coverage, which was unavailable to this execution.",
+    "Blob-backed asset/capture notebook integration.",
+    "Terrain layer stacks/provider streaming and transformed reusable structure geometry.",
+    "Charted XP curves/milestones and automatic assembly/quality/failure transitions.",
+    "Semantic enforcement of specialization/team/recovery relationships.",
+    "Side-by-side scenario comparison and gameplay/solo-balance acceptance; no final engine or undecided mechanics inferred."
+  ],
+  "approval": {
+    "status": "not granted",
+    "reviewer": null,
+    "baselineChanged": false
+  }
+}

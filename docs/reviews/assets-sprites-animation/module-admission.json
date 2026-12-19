@@ -1,0 +1,416 @@
+{
+  "candidate": "53f63065c5463838a56328ff43f8dc0e47e80445",
+  "base": "548d9fdeccf2339481a7cc1749c8e57c365920c9",
+  "modules": [
+    {
+      "path": "dist/app.js",
+      "gitBlob": "83698a2daf26d12fa3dc02edf9051263fc58fdc7",
+      "sha256": "880442fbb73ccb0c7dd7b44342c90b1e63ba8cbac63c85fdfbbccb344f64f838",
+      "role": "application composition",
+      "imports": [
+        "./platform/assets.js",
+        "./components/asset-browser.js",
+        "./components/workspace.js",
+        "./components/user-functions.js",
+        "./components/workspace-settings.js",
+        "./core/panel-settings.js",
+        "./atoms/icon.js",
+        "./components/profile-editor.js",
+        "./components/communication-methods.js",
+        "./components/token-packs.js",
+        "./presets/monetization.js",
+        "./core/data.js",
+        "./core/layout.js",
+        "./platform/storage.js",
+        "./atoms/ui.js",
+        "./display/values.js",
+        "./display/measures.js",
+        "./display/series.js",
+        "./platform/shopify-storefront.js",
+        "./storefront-config.js",
+        "./purchase.js"
+      ]
+    },
+    {
+      "path": "dist/components/asset-browser.js",
+      "gitBlob": "a3d8766c68d8e78ec6ae1a0619039df7b5f9a402",
+      "sha256": "1ca70eed222acb87c2f13f2d51eea87d90c99cecd57dbec41ab19b42eefc0c7f",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": [
+        "../atoms/layout.js",
+        "../core/sprite-draft.js",
+        "./sprite-editor.js",
+        "../atoms/ui.js",
+        "../atoms/inputs.js",
+        "../core/sprites.js",
+        "../platform/export.js"
+      ]
+    },
+    {
+      "path": "dist/components/sprite-editor.js",
+      "gitBlob": "92a0b0ec145acd2e79c4aebb5092cb32dc3515fe",
+      "sha256": "44cb0870459b41aed8dbda318eaa4a0bedf5066fab97542c771f69cfb74b6515",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": [
+        "../atoms/layout.js",
+        "../atoms/ui.js",
+        "../atoms/inputs.js",
+        "../core/sprites.js",
+        "../platform/sprite-images.js",
+        "../platform/export.js"
+      ]
+    },
+    {
+      "path": "dist/core/assets.js",
+      "gitBlob": "fbccdd371412368bccb4a6b95652f01973c7eb83",
+      "sha256": "00c8c7d6b6905cee77717f0e8450b3caeb71040bd62e76a655c2578ebce69e8f",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": []
+    },
+    {
+      "path": "dist/core/geometry.js",
+      "gitBlob": "48701529050e1570c7f6fde15b889ee9e1c78b81",
+      "sha256": "d7d9d33f06be4112b251ddf827bd14967eb99942e85eaab03bd25bd9761eae91",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": [
+        "./scales.js"
+      ]
+    },
+    {
+      "path": "dist/core/sprite-draft.js",
+      "gitBlob": "a707d89b8dd8d5252fce2c9aded9d53a01120419",
+      "sha256": "5ce5cf3afbc8d31941d2de0900cde292076e9ff5072816eac0501f3243806e74",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": [
+        "./assets.js",
+        "./data.js",
+        "./collections.js",
+        "./sprites.js"
+      ]
+    },
+    {
+      "path": "dist/core/sprites.js",
+      "gitBlob": "8e243b5ab06b432e71f91f732d16487f0c325a43",
+      "sha256": "5e2c58827a1f24418120360212ab4631a9b93627cf2bc64643c7f3c50f2625ab",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": [
+        "./geometry.js"
+      ]
+    },
+    {
+      "path": "dist/extension-demos.js",
+      "gitBlob": "ed4d4f08ec5a8df0a59b2b194a8d604c50947e85",
+      "sha256": "c449242591d899b3934af7996023f8a1cb5a5e5d34917e53783bd0971f1c84a3",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": [
+        "./components/asset-browser.js",
+        "./components/sprite-editor.js",
+        "./core/sprite-draft.js",
+        "./core/sprites.js",
+        "./components/public-share.js",
+        "./components/conditional-calculation.js",
+        "./presets/conditional-subscription-examples.js",
+        "./presets/conditional-calculation-examples.js",
+        "./components/collection-manager.js",
+        "./components/collection-builder.js",
+        "./presets/collection-action-examples.js",
+        "./presets/collection-builder-examples.js",
+        "./presets/public-share-examples.js",
+        "./components/image-inspector.js",
+        "./components/record-details.js",
+        "./presets/record-examples.js",
+        "./components/user-functions.js",
+        "./components/panel-header-tabs.js",
+        "./atoms/layout.js",
+        "./components/panel-groups.js",
+        "./atoms/collection-search.js",
+        "./components/item-collection.js",
+        "./components/token-packs.js",
+        "./presets/monetization.js",
+        "./components/profile-editor.js",
+        "./components/communication-methods.js",
+        "./core/connectors.js",
+        "./components/workspace.js",
+        "./components/workspace-settings.js",
+        "./atoms/ui.js",
+        "./atoms/inputs.js",
+        "./atoms/layout.js",
+        "./atoms/peripherals.js",
+        "./atoms/information-row.js",
+        "./core/input-information.js",
+        "./core/notes.js",
+        "./components/note-view.js",
+        "./components/note-board.js",
+        "./components/input-information.js",
+        "./components/input-settings.js"
+      ]
+    },
+    {
+      "path": "dist/extensions.js",
+      "gitBlob": "10e8bfbe54f75ce4561fea19ab3c035f5f9c61bd",
+      "sha256": "50f7085e472d6512e053940fc46e2dc8c20282ea9972b2a128768464229a9db5",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": []
+    },
+    {
+      "path": "dist/game-definitions.js",
+      "gitBlob": "a7fa7bcc59a4718ea622556946bfef2c2eff1783",
+      "sha256": "72daebd0bd6f55243ed4eab1670909d3c0e5defc95e209b2f964227c4fc71d8c",
+      "role": "application composition",
+      "imports": [
+        "./core/assets.js",
+        "./game-rule.js"
+      ]
+    },
+    {
+      "path": "dist/game-fields.js",
+      "gitBlob": "2ec429ffdbaef42a55a6d82063556cd15be5c4b5",
+      "sha256": "099d532c0e52cdd6412f97f0a82bd1fca71251976568f21c17298b009c45def2",
+      "role": "application composition",
+      "imports": [
+        "./core/descriptor.js",
+        "./charts/render.js",
+        "./game-rule-form.js",
+        "./atoms/ui.js",
+        "./atoms/inputs.js"
+      ]
+    },
+    {
+      "path": "dist/game-project-panel.js",
+      "gitBlob": "b3a499106ab6bde4dbd39d0ac8ba789530e9cca4",
+      "sha256": "b833f05d85b8c8e3d4b4a63eca2d99724ddd9809e69d40de4a7ca1ef881b6d51",
+      "role": "application composition",
+      "imports": [
+        "./platform/export.js",
+        "./game-project.js",
+        "./atoms/ui.js",
+        "./atoms/inputs.js"
+      ]
+    },
+    {
+      "path": "dist/game-workspace.js",
+      "gitBlob": "8ec1c50436412c50499b843b7f14b53dae87978a",
+      "sha256": "085b7a0d88f98a8b50abc27e5ab1f6e047e3c52745f6364b6d2d0ebac7b10cd5",
+      "role": "application composition",
+      "imports": [
+        "./game-project.js",
+        "./game-source.js",
+        "./game-project-panel.js",
+        "./game-bank-panel.js",
+        "./game-hierarchy-panel.js",
+        "./game-scene-panel.js",
+        "./game-inspector-panel.js",
+        "./game-definitions-panel.js",
+        "./game-preview-panel.js"
+      ]
+    },
+    {
+      "path": "dist/index.html",
+      "gitBlob": "c2dff985c897e4fe5e9b4332b33c9f92cea06f61",
+      "sha256": "6b703b46c6b5d5dc9fec8e961921943b92c4d7400b90fdd9b880bb0a2dca3c2c",
+      "role": "application composition",
+      "imports": []
+    },
+    {
+      "path": "dist/library-checks.js",
+      "gitBlob": "b9b3c3fa4c166f7834e3dcc21d6b396c2f1d5e88",
+      "sha256": "61081b41e9b60a2bc8be19c7a69f864f919cd9f760e7c52d8e7551f105ffced4",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": [
+        "./extensions.js",
+        "./extension-demos.js",
+        "./components/public-share.js",
+        "./components/conditional-calculation.js",
+        "./presets/conditional-subscription-examples.js",
+        "./presets/conditional-calculation-examples.js",
+        "./presets/public-share-examples.js",
+        "./components/related-records.js",
+        "./presets/related-record-examples.js",
+        "./components/record-comparison.js",
+        "./presets/record-comparison-examples.js",
+        "./components/collection-builder.js",
+        "./presets/collection-action-examples.js",
+        "./components/collection-manager.js",
+        "./presets/collection-builder-examples.js",
+        "./components/list-matcher.js",
+        "./components/image-inspector.js",
+        "./components/record-details.js",
+        "./presets/record-examples.js",
+        "./checklist.js",
+        "./library-demos.js",
+        "./atoms/ui.js",
+        "./atoms/layout.js",
+        "./atoms/inputs.js",
+        "./atoms/overlays.js",
+        "./platform/foundation.js",
+        "./core/descriptor.js",
+        "./charts/render.js",
+        "./charts/shell.js",
+        "./platform/export.js",
+        "./components/canvas.js",
+        "./library-data.js"
+      ]
+    },
+    {
+      "path": "dist/platform/assets.js",
+      "gitBlob": "9a5fd4308a43b145b8fa0b1c3a26001d43c0e680",
+      "sha256": "fefa4ad395f6b4b08fb0bc964dbcc14b197b9c40c68cc5575581de072608944d",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": [
+        "./blob-records.js",
+        "../core/assets.js",
+        "../core/sprites.js",
+        "./sprite-images.js"
+      ]
+    },
+    {
+      "path": "dist/platform/blob-records.js",
+      "gitBlob": "12940af63065dfb0a86cbf4b44956bf0275224a7",
+      "sha256": "8999faec820c72e7a61cc4f5e025afae7d61cdaac4e3f65189e26a1a2fb1532d",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": []
+    },
+    {
+      "path": "dist/platform/export.js",
+      "gitBlob": "c3f24b995b592a1077a99597316e4624f935348d",
+      "sha256": "7652e96e66fbb86d8590966ae16ab879b14bb44156070c40ffaa8f77c9c4e241",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": []
+    },
+    {
+      "path": "dist/platform/notebooks.js",
+      "gitBlob": "b02683efb1d18ed1f3d32a5414ce9fd45482cb0d",
+      "sha256": "97b550115f7bdabd4daf20e545ab22947aa2d293d659317e01bb82424b69603f",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": [
+        "../core/notes.js",
+        "./blob-records.js"
+      ]
+    },
+    {
+      "path": "dist/platform/sprite-images.js",
+      "gitBlob": "bbf65ff06e8f36ce464fa13ab55c6b5c4a03cdd3",
+      "sha256": "80aa6552d3a1af550213dcf73783722417b2a41ad70a0a58c55f7ce099ac512d",
+      "role": "shared model/platform/component or catalog/example",
+      "imports": [
+        "./export.js",
+        "../core/sprites.js"
+      ]
+    }
+  ],
+  "existingUnlistedRoots": [
+    {
+      "path": "dist/game-bank-panel.js",
+      "gitBlob": "88fdae96cd29890ded75eeefb94d4bac2ca14b87",
+      "sha256": "1d977da70c4d31da5a06e55f1ab29fa3d0436d2367e91b40e60267a4f212bf8a",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-definitions-panel.js",
+      "gitBlob": "0e1bfad08dd6aad90abd14cbe533ae26c663468e",
+      "sha256": "25d6ca8e578069ca73d2bcb22563d504809aec6863171bab2d29e8c4e23ec54d",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-definitions.js",
+      "gitBlob": "a7fa7bcc59a4718ea622556946bfef2c2eff1783",
+      "sha256": "72daebd0bd6f55243ed4eab1670909d3c0e5defc95e209b2f964227c4fc71d8c",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-fields.js",
+      "gitBlob": "2ec429ffdbaef42a55a6d82063556cd15be5c4b5",
+      "sha256": "099d532c0e52cdd6412f97f0a82bd1fca71251976568f21c17298b009c45def2",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-hierarchy-panel.js",
+      "gitBlob": "a80482cd9f7ba00f2ca087db00ce178184a1c89b",
+      "sha256": "f58bebcae45432cc27a490700348cb0c780cc7eb811f35376eae41f5f15fecdf",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-inspector-panel.js",
+      "gitBlob": "bbdf0283d5767baf474fe0bf55c64745d5fee968",
+      "sha256": "f66f83d392d2a5c6f5933bd0db15a499950da44a6067626e793fdc730b844b0e",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-preview-panel.js",
+      "gitBlob": "e3dc0904a825b4c66c6cf2c02739b5fdd825ca77",
+      "sha256": "f69d87301ba763c35c1eed84b483856011120d04a453fe412f1400a129b54c2b",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-preview.js",
+      "gitBlob": "949f3f94fc44bd6ed46097b3acf1a02960475b04",
+      "sha256": "bfbe84d9cc587c5aa74d163604777afdfff2908ab25941a9de020f94dcef11fb",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-project-panel.js",
+      "gitBlob": "b3a499106ab6bde4dbd39d0ac8ba789530e9cca4",
+      "sha256": "b833f05d85b8c8e3d4b4a63eca2d99724ddd9809e69d40de4a7ca1ef881b6d51",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-project.js",
+      "gitBlob": "de19c56fb2c7243eeeb35e223e1113bdc274ba45",
+      "sha256": "902c908232e64ef63a3b425d594c2d581ce6f1feb57bb924b4b4f08ba5896876",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-research-panels.js",
+      "gitBlob": "416a1a63154a74b202720a6fd7b2878466b8688c",
+      "sha256": "06c3461d5530a352ff0f8c4589bb521ee40ba802e0a5cfd31d370155fddcf5a6",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-rule-form.js",
+      "gitBlob": "9bdb346abb090992b42e9729b799923bdc14c21f",
+      "sha256": "f45ab12d58bff15ae2bf4f03e180850798e77344fbc3c700794b8a779d545504",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-rule.js",
+      "gitBlob": "f6a068e7cfebb3ed5dbd2f6ab1fa662c93ea0787",
+      "sha256": "55526efd74e6006b4d4efb9a660c94a82f79fe3b6d2fbc25c6da129d4014ab48",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-scene-panel.js",
+      "gitBlob": "8fe8eaa6c7e61eb74e4a2088cf94dde260c91d09",
+      "sha256": "707d0064505b304440f20b4a58bb63dfdd3ff2ec438b1f06a022199f1b6a4b0b",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-source.js",
+      "gitBlob": "c7f866e6a665f346cfcd2d2b9d146c177fb4f159",
+      "sha256": "37d9395c33445957d89e1e067cd8e59ccb99c8e0b0ec447909aca0196eac47e7",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-workspace.js",
+      "gitBlob": "8ec1c50436412c50499b843b7f14b53dae87978a",
+      "sha256": "085b7a0d88f98a8b50abc27e5ab1f6e047e3c52745f6364b6d2d0ebac7b10cd5",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    },
+    {
+      "path": "dist/game-world-map.js",
+      "gitBlob": "0f0029256107283140817bfec380642159fd8ae3",
+      "sha256": "a92f9c8f5e63b0736f6bb5fbb30126f7db9949366161326831b1e2687ea2edfd",
+      "owner": "Application/provider composition; existing unlisted root, not a shared kit primitive"
+    }
+  ],
+  "catalogAdditions": [
+    "extension-asset-browser",
+    "extension-sprite-editor"
+  ],
+  "panelMounts": [
+    "asset-browser-panel",
+    "sprite-editor-panel"
+  ],
+  "existingUnappliedPathProposal": "../world-tools-reconciliation/proposed-admission.patch",
+  "approval": false,
+  "baselineChanged": false
+}

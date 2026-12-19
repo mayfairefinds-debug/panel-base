@@ -3,7 +3,7 @@ import {PanelGroupTabs} from './panel-group-tabs.js';
 import {panelGroups,linkedPanels,groupDelta,attachedPositions} from '../core/panel-groups.js';
 import {panelLayout,MINIMIZE_TARGETS} from '../core/panel-settings.js';
 import { barPositions } from '../core/layout.js';
-import { DOCK_EDGES, tabOffsets } from '../core/docking.js';
+import { DOCK_EDGES, tabOffsets, tabPositions } from '../core/docking.js';
 
 /** Owner-scoped workspace policy. No demo IDs, storage or business data. */
 export class PanelWorkspace {
@@ -210,7 +210,14 @@ export class PanelWorkspace {
         return tab ? (edge.axis === 'x' ? tab.offsetHeight : tab.offsetWidth) : 0;
       });
       const offsets = tabOffsets(lengths, { start: this.#options.tabStart, gap: this.#options.tabGap });
-      docked.forEach((panel, index) => panel.style.setProperty('--tab-offset', `${offsets[index]}px`));
+      const side=edge.axis==='x',styles=getComputedStyle(this.#root);
+      const reserved=Number.parseFloat(this.#root.style.getPropertyValue('--workspace-top'))||0;
+      const inset=Number.parseFloat(styles.getPropertyValue(side?'--dock-inset':'--dock-gutter'))||(side?28:36);
+      const available=side?innerHeight-reserved-2*inset:Math.min(innerWidth,this.#root.clientWidth)-2*inset;
+      const laneSize=Math.max(0,...docked.map(panel=>side?panel.tabElement?.offsetWidth||0:panel.tabElement?.offsetHeight||0));
+      const positions=stacked?tabPositions(lengths,{available:Math.max(0,available),start:this.#options.tabStart,gap:this.#options.tabGap,laneSize}):offsets.map(offset=>({offset,laneOffset:0}));
+      docked.forEach((panel,index)=>{panel.style.setProperty('--tab-offset',`${positions[index].offset}px`);panel.style.setProperty('--tab-lane-offset',`${positions[index].laneOffset}px`);});
+      if(side)this.#root.style.setProperty(`--stack-${name}-gutter`,`${stacked?Math.max(Number.parseFloat(styles.getPropertyValue('--dock-gutter'))||36,...positions.map(position=>position.laneOffset+laneSize+this.#options.tabGap)):(Number.parseFloat(styles.getPropertyValue('--dock-gutter'))||36)}px`);
     }
     this.#groupTabs.sync(this.#groups);
     this.#layoutOwnership();

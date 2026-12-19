@@ -97,3 +97,15 @@
 .feature-workspace-feedback{display:block;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;border:1px solid var(--line);padding:8px;background:var(--subtle);border-radius:var(--radius)}
 .feature-capability-inspector{align-content:start}
 @media(max-width:680px){.feature-workspace-browser{grid-template-columns:1fr}.feature-workspace-list{max-height:170px}.feature-workspace-detail{max-height:360px}}
+/* Game configuration contents use the shared theme; workspace geometry stays user-owned. */
+base-panel[id^="game-"] .section-content{display:grid;align-content:start;gap:8px;min-width:0}
+base-panel[id^="game-"] [data-ui=field]{display:grid;gap:4px;min-width:0;margin-block:5px}
+base-panel[id^="game-"] :is(input:not([type=checkbox],[type=range]),select,textarea){width:100%;max-width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:5px 8px;min-height:28px}
+base-panel[id^="game-"] button{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:4px 8px;min-height:28px;cursor:pointer}
+base-panel[id^="game-"] button:hover{background:var(--hover)}base-panel[id^="game-"] button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+base-panel[id^="game-"] button:disabled{opacity:.5;cursor:default}
+base-panel[id^="game-"] .toolbar>[data-ui=field]{flex:1 1 80px}
+base-panel[id^="game-"] [data-ui=key-value]{display:flex;justify-content:space-between;gap:12px;overflow-wrap:anywhere}
+base-panel[id^="game-"] [data-ui=tree] ul{list-style:none;padding-left:14px}
+base-panel[id^="game-"] [data-collection-scroll]{overflow:auto;max-height:45dvh}
+base-panel[id^="game-"] :is(output,details){min-width:0;overflow-wrap:anywhere}

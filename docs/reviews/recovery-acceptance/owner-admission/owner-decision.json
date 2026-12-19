@@ -1,0 +1,170 @@
+{
+  "status": "One owner admission decision pending; proposal is not applied",
+  "reviewedRuntime": "11f7338047c2918eb4d48cb289c2c3ac8b8724bb",
+  "inputCheckpoint": "57e9bb6eb0d8790180c3bee4ccef2c106abed0a8",
+  "trustedBaselineSha256": "eccd26fb3ccf56cda1f4f14fefa3bb0222c1d9b683fafef143b0574b25077957",
+  "addedPaths": [
+    "dist/game-bank-panel.js",
+    "dist/game-definitions-panel.js",
+    "dist/game-definitions.js",
+    "dist/game-fields.js",
+    "dist/game-hierarchy-panel.js",
+    "dist/game-inspector-panel.js",
+    "dist/game-preview-panel.js",
+    "dist/game-preview.js",
+    "dist/game-project-panel.js",
+    "dist/game-project.js",
+    "dist/game-research-panels.js",
+    "dist/game-rule.js",
+    "dist/game-scene-panel.js",
+    "dist/game-source.js",
+    "dist/game-workspace.js",
+    "dist/game-world-map.js"
+  ],
+  "removedRoot": "dist/game-rule-form.js relocated into existing components/conditional-calculation.js",
+  "scope": [
+    "Admit exactly these 16 individually reviewed application entries",
+    "Accept independent corrected asset/sprite/blob capability and existing-module ownership assessments",
+    "Preserve baseline version/sourceCommit and every frozen ID/name; no wildcard, checker or permission change"
+  ],
+  "application": "Apply proposed-admission.patch only after owner approval; verify full architecture and runtime before marking accepted",
+  "entries": [
+    {
+      "path": "dist/game-bank-panel.js",
+      "lines": "1-20",
+      "gitBlob": "88fdae96cd29890ded75eeefb94d4bac2ca14b87",
+      "sha256": "1d977da70c4d31da5a06e55f1ab29fa3d0436d2367e91b40e60267a4f212bf8a",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Projects tile definitions into native kit inputs/buttons; source-issued writes and existing panel lifecycle; no new bank engine."
+    },
+    {
+      "path": "dist/game-definitions-panel.js",
+      "lines": "1-38",
+      "gitBlob": "0e1bfad08dd6aad90abd14cbe533ae26c663468e",
+      "sha256": "25d6ca8e578069ca73d2bcb22563d504809aec6863171bab2d29e8c4e23ec54d",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Projects GAME_FIELDS and kinds into existing itemCollection/inspector; scoped per-project/kind drafts, source edit API, no reusable registry."
+    },
+    {
+      "path": "dist/game-definitions.js",
+      "lines": "3-64",
+      "gitBlob": "a7fa7bcc59a4718ea622556946bfef2c2eff1783",
+      "sha256": "72daebd0bd6f55243ed4eab1670909d3c0e5defc95e209b2f964227c4fc71d8c",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Game-owned vocabulary, schemas and domain-reference validation; asset refs delegate to core/assets and expressions to the existing conditional evaluator adapter. Pure domain code is not automatically universal kit code."
+    },
+    {
+      "path": "dist/game-fields.js",
+      "lines": "6-43",
+      "gitBlob": "3b5001ef20678ea67e97ff02b265d4406bbb7aa9",
+      "sha256": "a647fb62fdbc8f69fdce367bb8ee27d6a967fc14481031105879e3b1daed303f",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Domain schema renderer mixes component quantities, authored XP samples, game refs and asset-open intent using existing fields/charts. The generic AST helper dependency now uses the existing calculation UI owner."
+    },
+    {
+      "path": "dist/game-hierarchy-panel.js",
+      "lines": "5-43",
+      "gitBlob": "a80482cd9f7ba00f2ca087db00ce178184a1c89b",
+      "sha256": "f58bebcae45432cc27a490700348cb0c780cc7eb811f35376eae41f5f15fecdf",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Domain project/scene/frame/cell/placement projection to existing tree/native controls; keeps focus/expansion scoped by project."
+    },
+    {
+      "path": "dist/game-inspector-panel.js",
+      "lines": "8-54",
+      "gitBlob": "bbdf0283d5767baf474fe0bf55c64745d5fee968",
+      "sha256": "f66f83d392d2a5c6f5933bd0db15a499950da44a6067626e793fdc730b844b0e",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Domain selection-to-operation projection; composes existing recordDetails, explicit Apply/review, base-value comparison and source captures. Does not authorize writes independently."
+    },
+    {
+      "path": "dist/game-preview-panel.js",
+      "lines": "1-63",
+      "gitBlob": "e3dc0904a825b4c66c6cf2c02739b5fdd825ca77",
+      "sha256": "f69d87301ba763c35c1eed84b483856011120d04a453fe412f1400a129b54c2b",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Application scenario inputs/results and captured comparisons through existing controls, collection forms and recordComparison; copied design previews have no repository write path."
+    },
+    {
+      "path": "dist/game-preview.js",
+      "lines": "8-77",
+      "gitBlob": "949f3f94fc44bd6ed46097b3acf1a02960475b04",
+      "sha256": "bfbe84d9cc587c5aa74d163604777afdfff2908ab25941a9de020f94dcef11fb",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Game scenario mapping uses collection completion/builder, existing conditional evaluator and recordComparison. Domain assumptions explicitly preview-only; no second arithmetic/collection engine or runtime authorization."
+    },
+    {
+      "path": "dist/game-project-panel.js",
+      "lines": "5-60",
+      "gitBlob": "b3a499106ab6bde4dbd39d0ac8ba789530e9cca4",
+      "sha256": "b833f05d85b8c8e3d4b4a63eca2d99724ddd9809e69d40de4a7ca1ef881b6d51",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Project source/repository UI, read-only recovery staging and separate-project promotion; borrowed asset repository supplies companion backup; no replacement workspace/storage backend."
+    },
+    {
+      "path": "dist/game-project.js",
+      "lines": "4-256",
+      "gitBlob": "de19c56fb2c7243eeeb35e223e1113bdc274ba45",
+      "sha256": "902c908232e64ef63a3b425d594c2d581ce6f1feb57bb924b4b4f08ba5896876",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Domain schema, immutable edits/recovery mapping and versioned game-project repository in application ownership; delegates grid/graph reusable logic. Existing app-local persistence and reference notes are not another shared kit engine."
+    },
+    {
+      "path": "dist/game-research-panels.js",
+      "lines": "8-51",
+      "gitBlob": "416a1a63154a74b202720a6fd7b2878466b8688c",
+      "sha256": "06c3461d5530a352ff0f8c4589bb521ee40ba802e0a5cfd31d370155fddcf5a6",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Game records projected into generic Dataset Explorer/Flowchart with project-owned graph saves, revision/source captures and existing DataChannel; no duplicate research engine."
+    },
+    {
+      "path": "dist/game-rule-form.js",
+      "lines": "3-25",
+      "gitBlob": "9bdb346abb090992b42e9729b799923bdc14c21f",
+      "sha256": "f45ab12d58bff15ae2bf4f03e180850798e77344fbc3c700794b8a779d545504",
+      "classification": "Misplaced reusable capability requiring relocation",
+      "evidence": "Domain-neutral typed input-definition/AST editing for the exact existing conditional calculation language. No game schema/source dependency; relocate into existing components/conditional-calculation.js rather than admit a generic game-prefixed root.",
+      "correction": "Root removed; same original controls now owned by existing components/conditional-calculation.js"
+    },
+    {
+      "path": "dist/game-rule.js",
+      "lines": "1-7",
+      "gitBlob": "f6a068e7cfebb3ed5dbd2f6ab1fa662c93ea0787",
+      "sha256": "55526efd74e6006b4d4efb9a660c94a82f79fe3b6d2fbc25c6da129d4014ab48",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Short domain record-to-conditionalCalculation configuration adapter; supplies game authoring defaults/field names but delegates validation/evaluation."
+    },
+    {
+      "path": "dist/game-scene-panel.js",
+      "lines": "5-81",
+      "gitBlob": "8fe8eaa6c7e61eb74e4a2088cf94dde260c91d09",
+      "sha256": "707d0064505b304440f20b4a58bb63dfdd3ff2ec438b1f06a022199f1b6a4b0b",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Game authoring UI and frame/brush/selection operation mapping using existing source/grid geometry; no panel class/workspace/persistence owner duplication."
+    },
+    {
+      "path": "dist/game-source.js",
+      "lines": "5-89",
+      "gitBlob": "c7f866e6a665f346cfcd2d2b9d146c177fb4f159",
+      "sha256": "37d9395c33445957d89e1e067cd8e59ccb99c8e0b0ec447909aca0196eac47e7",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Game-domain injected repository adapter; composes existing DataChannel/createScopedContext/History, target and revision fencing; save-before-adopt and failed undo cursor restoration."
+    },
+    {
+      "path": "dist/game-workspace.js",
+      "lines": "12-27",
+      "gitBlob": "8ec1c50436412c50499b843b7f14b53dae87978a",
+      "sha256": "085b7a0d88f98a8b50abc27e5ab1f6e047e3c52745f6364b6d2d0ebac7b10cd5",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Application-only mount/disposal composition of existing normal panels and independent tool adapters; owns only self-created source and borrows injected source/repository."
+    },
+    {
+      "path": "dist/game-world-map.js",
+      "lines": "3-13",
+      "gitBlob": "0f0029256107283140817bfec380642159fd8ae3",
+      "sha256": "a92f9c8f5e63b0736f6bb5fbb30126f7db9949366161326831b1e2687ea2edfd",
+      "classification": "Valid application composition requiring admission",
+      "evidence": "Game scene extents projection in explicitly supplied project units; native buttons dispatch source selection. Not a generic layout/workspace engine or runtime topology."
+    }
+  ]
+}

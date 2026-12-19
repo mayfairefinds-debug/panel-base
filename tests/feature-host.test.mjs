@@ -113,3 +113,68 @@ test('demo route is served by PanelBase and does not import Merchant code',async
  assert.match(page,/feature-host-demo\.js/);
  assert.doesNotMatch(demo,/merchant\//);
 });
+
+test('explicit context bindings coexist and closing preserves mounted drafts',async()=>{
+ const {createScopedContext}=await import('../dist/core/data.js');
+ const a=createScopedContext({sourceId:'game',scopeId:'a'});
+ const b=createScopedContext({sourceId:'game',scopeId:'b'});
+ const inventory=createScopedContext({sourceId:'inventory',scopeId:'demo'});
+ const finance=createScopedContext({sourceId:'finance',scopeId:'demo'});
+ for(const owner of [a,b,inventory,finance])owner.publish({recordId:'same',revision:1});
+ const consumers=[];
+ const {host,registry}=setup({factory:({context})=>{
+  const node={draft:'original',selection:null};
+  context.subscribe(value=>{node.selection=value.recordId;});
+  consumers.push(context);
+  const action={validateInput:()=>true,execute:()=>({count:1}),validateOutput:()=>true};
+  return {node,actions:{read_state:action,increment:action},dispose(){}};
+ }});
+ const owners=[a,a,b,inventory,finance];
+ const ids=['viewer','tree','inspector','inventory','finance'];
+ const mounts=[];
+ for(let i=0;i<ids.length;i++)mounts.push(await host.mount('example.counter',{id:ids[i],context:owners[i]}));
+ const nodes=mounts.map(instance=>instance.panel.children[0]);
+ nodes[0].draft='unsaved';
+ const targets=consumers.map(c=>c.capture());
+ a.publish({recordId:'next',revision:2});
+ assert.deepEqual(nodes.map(n=>n.selection),['next','next','same','same','same']);
+ assert.deepEqual(consumers.map((c,i)=>c.isCurrent(targets[i])),[false,false,true,true,true]);
+ await registry.invoke({instanceId:'features/viewer/panel',operation:'close'},'owner');
+ await registry.invoke({instanceId:'features/viewer/panel',operation:'open'},'owner');
+ assert.equal(mounts[0].panel.children[0],nodes[0]);
+ assert.equal(nodes[0].draft,'unsaved');
+ host.unmount('viewer');
+ assert.equal(consumers[0].signal.aborted,true);
+ assert.equal(consumers[1].signal.aborted,false);
+ const again=await host.mount('example.counter',{id:'viewer',context:a});
+ assert.equal(again.panel.children[0].selection,'next');
+ host.dispose();
+ assert.equal(consumers.every(c=>c.signal.aborted),true);
+ const external=a.bind();assert.equal(external.snapshot.recordId,'next');external.dispose();
+ for(const owner of [a,b,inventory,finance])owner.dispose();
+});
+
+test('context mount failures, permission denial and pending host disposal clean up consumers',async()=>{
+ const {createScopedContext}=await import('../dist/core/data.js');
+ const owner=createScopedContext({sourceId:'game',scopeId:'a'});
+ owner.publish({recordId:'same',revision:1});
+ let binding,entered,release;
+ const denied=setup({permission:false});
+ let binds=0;
+ await assert.rejects(denied.host.mount('example.counter',{id:'denied',context:{bind(){binds++;return owner.bind();}}}),/denied/);
+ assert.equal(binds,0);
+ const broken=setup({factory:({context})=>{binding=context;throw Error('factory failed');}});
+ await assert.rejects(broken.host.mount('example.counter',{id:'broken',context:owner}),/factory failed/);
+ assert.equal(binding.signal.aborted,true);
+ const started=new Promise(resolve=>entered=resolve);
+ const gate=new Promise(resolve=>release=resolve);
+ const pending=setup({factory:async({context})=>{binding=context;entered();await gate;return {node:{},actions:{},dispose(){}};}});
+ const result=pending.host.mount('example.counter',{id:'pending',context:owner});
+ await started;
+ pending.host.dispose();
+ assert.equal(binding.signal.aborted,true);
+ release();
+ await assert.rejects(result,/disposed/);
+ assert.equal(pending.host.instances.length,0);
+ const stillAlive=owner.bind();assert.equal(stillAlive.snapshot.recordId,'same');stillAlive.dispose();owner.dispose();
+});

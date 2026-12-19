@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "reviewKind": "Independent read-only exact-candidate architecture and semantic follow-up; no runtime execution",
+  "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+  "candidate": "93b79809592a3bcc7f19261643aa0a32b436aec5",
+  "priorFormalCandidate": "173925905fe609329635046e35c773ab85f3e2ff",
+  "priorAdditionalCandidate": "6b4fd49",
+  "trustedCheckout": "/home/finds/Projects/merchants-square/panel-base-architecture-review",
+  "trustedClean": true,
+  "protectedGuardrailsUnchanged": {
+    "tests/architecture-baseline.json": true,
+    "scripts/check-architecture.mjs": true,
+    "scripts/review-architecture.mjs": true,
+    "docs/ARCHITECTURE.md": true,
+    "docs/LAYERED-KIT.md": true,
+    "docs/USE-CASE-DEVELOPMENT.md": true
+  },
+  "modules": [
+    {
+      "path": "dist/game-bank-panel.js",
+      "gitBlob": "88fdae96cd29890ded75eeefb94d4bac2ca14b87",
+      "sha256": "1d977da70c4d31da5a06e55f1ab29fa3d0436d2367e91b40e60267a4f212bf8a",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-definitions-panel.js",
+      "gitBlob": "0e1bfad08dd6aad90abd14cbe533ae26c663468e",
+      "sha256": "25d6ca8e578069ca73d2bcb22563d504809aec6863171bab2d29e8c4e23ec54d",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-definitions.js",
+      "gitBlob": "7def19cda0737106a3b4a942888b44d6201c4617",
+      "sha256": "32ecaa6a65e078f58928a4b471927ca9190f29901a0e6e12c1f7e498621b8800",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-fields.js",
+      "gitBlob": "93ad5d581e9bc2b1df8262e0263f8f08eace1073",
+      "sha256": "fde6b3f94083a8ffdf0a4010e50a7d7a2440ae7df370865956f1f5f7c8194a05",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-hierarchy-panel.js",
+      "gitBlob": "a80482cd9f7ba00f2ca087db00ce178184a1c89b",
+      "sha256": "f58bebcae45432cc27a490700348cb0c780cc7eb811f35376eae41f5f15fecdf",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-inspector-panel.js",
+      "gitBlob": "bbdf0283d5767baf474fe0bf55c64745d5fee968",
+      "sha256": "f66f83d392d2a5c6f5933bd0db15a499950da44a6067626e793fdc730b844b0e",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-preview-panel.js",
+      "gitBlob": "e3dc0904a825b4c66c6cf2c02739b5fdd825ca77",
+      "sha256": "f69d87301ba763c35c1eed84b483856011120d04a453fe412f1400a129b54c2b",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-preview.js",
+      "gitBlob": "949f3f94fc44bd6ed46097b3acf1a02960475b04",
+      "sha256": "bfbe84d9cc587c5aa74d163604777afdfff2908ab25941a9de020f94dcef11fb",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-project-panel.js",
+      "gitBlob": "1cdaa47557ac6b167bbd48e4d81d0d681d9a590f",
+      "sha256": "4881f34301586bbec63f5630deb7e0b69550217e2e94f6b0bbd08007953c972d",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-project.js",
+      "gitBlob": "b0a721969ec52312cc3004a59f27e530309ace4d",
+      "sha256": "e71b96de739c40f41eb9c09ae066ea708ee4c834e1e239401469e08e9d2e9838",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-rule-form.js",
+      "gitBlob": "9bdb346abb090992b42e9729b799923bdc14c21f",
+      "sha256": "f45ab12d58bff15ae2bf4f03e180850798e77344fbc3c700794b8a779d545504",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-rule.js",
+      "gitBlob": "f6a068e7cfebb3ed5dbd2f6ab1fa662c93ea0787",
+      "sha256": "55526efd74e6006b4d4efb9a660c94a82f79fe3b6d2fbc25c6da129d4014ab48",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-scene-panel.js",
+      "gitBlob": "d65c2a54d3ccef387c7970cfd55e8c084b2c4ca4",
+      "sha256": "dbe77125e80bfee4569016d328017dd3a69fc9266865bc2c3420ed85e0c6678c",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-source.js",
+      "gitBlob": "6c804ee094c41f6db1e6c38fdd428162267af614",
+      "sha256": "52052b2efef95a6490d9373b58ef3b747379530e12a8f5ec249e92b10300298c",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-workspace.js",
+      "gitBlob": "da30f41163d84ac087e6b21a0b379778a8e5eb17",
+      "sha256": "24a7207ef792b90b948005364eb50cc1bb336a7a7173a632b8679bce0d4836ad",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-world-map.js",
+      "gitBlob": "0f0029256107283140817bfec380642159fd8ae3",
+      "sha256": "a92f9c8f5e63b0736f6bb5fbb30126f7db9949366161326831b1e2687ea2edfd",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    },
+    {
+      "path": "dist/game-research-panels.js",
+      "gitBlob": "416a1a63154a74b202720a6fd7b2878466b8688c",
+      "sha256": "06c3461d5530a352ff0f8c4589bb521ee40ba802e0a5cfd31d370155fddcf5a6",
+      "ownership": "Application composition / game-specific provider, outside shared kit",
+      "assessment": "Consistent with domain-owned composition and existing architecture; exact entry admission remains separate"
+    }
+  ],
+  "resolvedFindings": [
+    {
+      "id": "R1",
+      "status": "Corrected in exact source; regression source inspected, execution left to parent",
+      "evidence": "game-source signature covers contextState, full typed selection, sceneId, frameId, brushId and revision. tests/game-source.test.mjs covers same-ID tile/scene, frame and Erase capture rejection."
+    },
+    {
+      "id": "R2",
+      "status": "Corrected in exact source; boundary tests authored",
+      "evidence": "Graph validation limits 1000 nodes/4000 edges, 200-character IDs/labels/ref fields and coordinates <=100000; invalid edit uses copied document so authoritative draft is preserved."
+    },
+    {
+      "id": "R3",
+      "status": "Corrected in exact source; regression source inspected",
+      "evidence": "gameScenarioComparison bounds projected labels to existing 200-character comparison contract; test covers 243-character source labels, preserving original domain names."
+    }
+  ],
+  "newConfirmedDefects": [],
+  "newScopeAssessment": {
+    "XP": "Game-owned milestones field composes existing native inputs, descriptor and line chart. Provider validates <=256 finite samples with nonnegative strictly increasing XP, finite outputs, preserving authored choices and no engine/interpolation/unlock rule. Backup remains existing project repository.",
+    "requirements": "Owner correction is explicit in task handoff: canonical repository requirements replace external-source prerequisite. Contract correctly distinguishes recoverable requirements from unobserved exact note bodies/C wording; no invented 31/31 claim. Known remaining editor requirements remain authorized implementation work, not external blockers.",
+    "hostLifecycle": "App now owns/disposes research and game workspace on nonpersisted pagehide; async imports fenced against late mount. Existing configurations include research tools as ordinary edge panels. No new entry page or panel owner.",
+    "protectedDocs": "AGENTS/PANELBASE navigation routes through spine while root remains universal architecture authority. package adds spine check/find scripts without dependencies. SYSTEMS routes canonical owners and explicit invariants; these protected items require final exact admission.",
+    "reuse": "No imports from reusable kit into game composition found in original review; new XP/preview/research imports descend into existing reusable layers. New core graph model and two component compositions are subject to gap/reuse review. Actual CanvasWorkspace is bound to BASE-PANEL and layout repositories; using it for graph content would conflate ownership. Notes links own note identities/revisions. Separate pure descriptive data model is justified; no executable graph runtime is introduced.",
+    "mobileTabs": "Observed defect repair stays with existing owners: core/docking tabPositions computes measured ordered lane positions; workspace assigns transient offsets and reserves measured left/right gutters; panel chrome consumes inward offsets. Closed stacked nonowned flyout host gets elevated stacking while shell visibility/pointer inertness remains unchanged. Open panel/owned-panel selectors excluded; desktop recomputes zero lane offsets. Snapshot omits offsets/gutters and preserves source geometry and mounted identity.",
+    "mobileVerification": "Independent reviewer inspected added native crowded-tabs scenario covering all four edges, bounding every tab to phone viewport, actual clicks on final tabs, Escape, return to desktop and retained panel count. Parent reports focused native phone/crowded tests pass; final full browser/package outcomes remain parent-owned evidence, not independently executed here."
+  },
+  "structuralReview": {
+    "exactCandidate": "93b79809592a3bcc7f19261643aa0a32b436aec5",
+    "exitCode": 1,
+    "unlistedModules": 17,
+    "protectedReviewItems": [
+      "AGENTS.md",
+      "PANELBASE.md",
+      "apps/panel-base/serve.mjs",
+      "dist/extensions.js",
+      "dist/feature-workspace.js",
+      "docs/SYSTEMS.md",
+      "package.json"
+    ],
+    "mountCandidates": [
+      "dist/feature-workspace.js"
+    ],
+    "reuseTargets": [
+      "dist/components/collection-manager.js",
+      "dist/components/conditional-calculation.js",
+      "dist/components/dataset-explorer.js",
+      "dist/components/flowchart.js",
+      "dist/core/conditional-calculation.js",
+      "dist/core/descriptive-graph.js",
+      "dist/extensions.js",
+      "dist/presets/collection-action-examples.js",
+      "dist/presets/conditional-calculation-examples.js",
+      "dist/presets/conditional-subscription-examples.js"
+    ],
+    "reuseIssues": [],
+    "note": "Exact trusted checkpoint review executed with external candidate-rebound evidence; reviewed runtime236ca6c retained. Exit1, 17 unlisted modules, seven protected review paths, reuseIssues [].",
+    "evidencePath": "/tmp/panel-independent-review-checkpoint-reuse.json",
+    "evidenceSha256": "fa77897ed001b2d7098f839fc5a1bb0fbcccf4b48af498a43670f7bc34ea4aa4"
+  },
+  "approval": {
+    "ownerApproval": false,
+    "baselineAdmission": false,
+    "baselineChanged": false,
+    "candidateCodeChanged": false,
+    "semanticRecommendation": "No new confirmed blocking semantic defect. Documentation-only checkpoint retains the reviewed runtime byte-for-byte; owner-controlled path/gap/protected admission remains outstanding. Do not present as accepted consolidated development."
+  },
+  "remainingRequirements": "Existing canonical WORLD-DEVELOPMENT-REQUIREMENTS coverage explicitly lists unfinished notebook/assets, terrain stacks, structure geometry, crafting/quality/failure transitions, relationship constraints and richer scenario comparison. These are not external approval blockers and are not deemed complete by this review.",
+  "packetCorrections": [
+    {
+      "issue": "Prior reuse packet current notes mislabeled candidate as docs-only and 16 modules",
+      "status": "Corrected in current evidence integrationNotes"
+    }
+  ],
+  "priorRuntimeCandidate": "236ca6c6200d37749eadd6b0857e510858d0353d",
+  "manualExistingSourceExtensions": {
+    "paths": [
+      "dist/core/docking.js",
+      "dist/components/workspace.js",
+      "dist/components/panel-styles.js"
+    ],
+    "status": "Read-only semantic inspection complete; no further confirmed blocking defect",
+    "evidencePresent": true,
+    "note": "Conservative reusable-source checker misses edits to existing shared source; retain this manual scope."
+  },
+  "reviewedRuntime": "236ca6c6200d37749eadd6b0857e510858d0353d",
+  "checkpointReview": {
+    "runtimeSourceEquality": true,
+    "sourceTreeFingerprintsMatchVerification": true,
+    "changedPaths": [
+      "docs/SPINE.md",
+      "docs/STATUS.md",
+      "docs/reviews/world-tools-reconciliation/README.md",
+      "docs/reviews/world-tools-reconciliation/independent-review.json",
+      "docs/reviews/world-tools-reconciliation/module-admission.json",
+      "docs/reviews/world-tools-reconciliation/proposed-admission.patch",
+      "docs/reviews/world-tools-reconciliation/reuse-evidence.json",
+      "docs/reviews/world-tools-reconciliation/verification.json"
+    ],
+    "assessment": "Only docs/SPINE, docs/STATUS and admission/verification packet added. Distinguishes actual tested runtime from documentation checkpoint, preserves admission failure/skip and unfinished requirements, and leaves proposed baseline patch unapplied. No new runtime semantics to re-execute.",
+    "logHashCrossChecks": {
+      "syntax": {
+        "expectedSha256": "613499701fb626e76b49a826d7b768bd11e2570246cbb00a1e0a648f9faf76a5",
+        "matchingLocalLog": "/tmp/reconciliation-check-final.log"
+      },
+      "node": {
+        "expectedSha256": "4534b671786a5f47be5c6c1aae449b0415e4b3c4ddc46f74970e008a2623fc3d",
+        "matchingLocalLog": "/tmp/reconciliation-node-release.log"
+      },
+      "nativeBrowser": {
+        "expectedSha256": "b50a5ea4bc019790b44a6e6b2510321961d5388ef4351b36514f455cdb439a20",
+        "matchingLocalLog": "/tmp/reconciliation-browser-final.log"
+      },
+      "standalonePackage": {
+        "expectedSha256": "55d91bc69267bfdf55b4d92c65f9cf20db193cb18cd449e2850b206eed9bebc0",
+        "matchingLocalLog": "/tmp/reconciliation-package-final.log"
+      },
+      "extractedWorldAuthoring": {
+        "expectedSha256": "19e64adea2104ddbdd7f074e679ab71f95ad120f64d97cc4b33955d229375462",
+        "matchingLocalLog": "/tmp/reconciliation-standalone-world.log"
+      }
+    },
+    "verificationExecution": "Prior parent-run logs only; independent reviewer did not execute candidate runtime."
+  }
+}

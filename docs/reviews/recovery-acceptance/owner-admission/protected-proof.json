@@ -1,0 +1,38 @@
+{
+  "AGENTS.md": {
+    "sha256": "8ab0e6e982735f5c4e6b89e605cba41043f03fc27c3451a8b6630e3328fbaac4",
+    "equalsInput57": true
+  },
+  "PANELBASE.md": {
+    "sha256": "132661727a8cc858c1dd9a24eff1e9113bd42cc2ea2f1808359d4003e6a68779",
+    "equalsInput57": true
+  },
+  "docs/ARCHITECTURE.md": {
+    "sha256": "39508d9f4ea8e8bf295528a598b456e306966352b58ab8e758ebe3b9e8099db1",
+    "equalsInput57": true
+  },
+  "docs/LAYERED-KIT.md": {
+    "sha256": "e275ec707610977c9a3ccd8055228dae966c39036e7bff1542f20ae6fd67662f",
+    "equalsInput57": true
+  },
+  "docs/USE-CASE-DEVELOPMENT.md": {
+    "sha256": "92626edd712b32fdc4310e12c77540b93c49c5e33a6ce98f9e8c3f0bf4a272ac",
+    "equalsInput57": true
+  },
+  "tests/architecture-baseline.json": {
+    "sha256": "eccd26fb3ccf56cda1f4f14fefa3bb0222c1d9b683fafef143b0574b25077957",
+    "equalsInput57": true
+  },
+  "scripts/check-architecture.mjs": {
+    "sha256": "5f885cf176ccaad7de08db1f5a899bad64a545125de5fdb2ccd06b91733fff9d",
+    "equalsInput57": true
+  },
+  "scripts/review-architecture.mjs": {
+    "sha256": "5b2cbe301a65deeecc6928766601cc3d0475e856db6e482751b81abd849a61a1",
+    "equalsInput57": true
+  },
+  "package.json": {
+    "sha256": "6ac7d59efef4ef56bcf3b150598fc93ddeded98bab9a5a78506378b6c88467b8",
+    "equalsInput57": true
+  }
+}

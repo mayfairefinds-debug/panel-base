@@ -1,8 +1,10 @@
-﻿import { PanelWorkspace } from './components/workspace.js';
+﻿import {AssetRepository} from './platform/assets.js';
+import {mountAssetTools} from './components/asset-browser.js';
+import { PanelWorkspace } from './components/workspace.js';
 import './components/panels.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {workspaceSettings} from './components/workspace-settings.js';
-import {workspacePreferences} from './core/panel-settings.js';
+import {panelLayout,workspacePreferences} from './core/panel-settings.js';
 import './components/metric.js';
 import './components/display.js';
 import './components/content.js';
@@ -89,11 +91,40 @@ function featureLoadError(error){
 // Load as a bounded extension after the core workspace has initialized.
 import('./feature-workspace.js?v=feature-bridge-2').then(({mountFeatureWorkspace})=>{
   featureWorkspace=mountFeatureWorkspace({
-    workspace,libraryPanel:$('#feature-library'),capabilityPanel:$('#feature-capabilities'),
+    workspace,configurationSource,libraryPanel:$('#feature-library'),capabilityPanel:$('#feature-capabilities'),
     featuresPanel:$('#feature-host'),
     onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}
   });
 }).catch(featureLoadError);
+let gameWorkspace=null,stopResearch=null,gameDisposed=false;
+const artworkRepository=new AssetRepository();
+const assetTools=mountAssetTools({browserPanel:$('#asset-browser-panel'),editorPanel:$('#sprite-editor-panel'),repository:artworkRepository,onReference:(reference,asset)=>{
+ const source=gameWorkspace?.source,target=source?.snapshot;
+ if(!target?.project)throw Error('Open a game project to link this asset. Copyable stable reference: '+JSON.stringify(reference));
+ const record={id:source.newId(),kind:'asset',name:asset.name.slice(0,120),description:asset.original.provenance,references:[],properties:{assetRef:reference,mediaType:asset.original.mime}};
+ if(!source.edit(target,{type:'record',record}))throw Error(source.snapshot.message);
+ return 'Pinned asset reference saved in project '+target.project.name+'. Later asset edits will not retarget it.';
+}});
+
+workspace.addEventListener('asset-reference-open',event=>{assetTools.openReference(event.detail.reference).catch(error=>{$('#announcement').textContent='Artwork could not open: '+error.message;});});
+// Optional game tools use the existing workspace and do not block shell startup.
+import('./game-workspace.js').then(({mountGameWorkspace})=>{
+  if(gameDisposed)return;
+  const game=gameWorkspace=mountGameWorkspace({assetRepository:artworkRepository,projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel'),inspectorPanel:$('#game-inspector-panel'),definitionsPanel:$('#game-definitions-panel'),notebookPanel:$('#game-notebook-panel'),previewPanel:$('#game-preview-panel')});
+  // Optional research tools must not disable an already mounted game workspace.
+  return import('./game-research-panels.js').then(({mountGameResearchPanels})=>{
+    if(gameDisposed)return;
+    stopResearch=mountGameResearchPanels({datasetPanel:$('#game-dataset-panel'),flowchartPanel:$('#game-flowchart-panel'),source:game.source});
+  }).catch(error=>{
+    console.error('Research tools failed:',error);
+    for(const id of ['game-dataset-panel','game-flowchart-panel'])
+      $('#'+id).replaceChildren(element('p',{role:'alert'},'Research tools unavailable: '+error.message));
+  });
+}).catch(error=>{
+  console.error('Game workspace failed:',error);
+  for(const id of ['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel'])
+    $('#'+id).replaceChildren(element('p',{role:'alert'},'Game tools unavailable: '+error.message));
+});
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
 $('#inspector .section-content').prepend(panelSettingsView);
 workspace.addEventListener('workspace-settings-change',()=>save());
@@ -134,6 +165,33 @@ const data = new DataChannel({ sales: 2840, orders: 24, visitors: 128 });
 const revenueHistory = [];
 let counter = 0;
 let restoring = true;
+// Base-host arrangement preferences; not a second workspace or feature registry.
+const configurationSelect = $('#workspace-configuration');
+// Host-owned references to existing tools; presentation is not authorization.
+const configurations = new Map([
+  ['default', {tools:[], sourceId:'base-demo'}],
+  ['library', {tools:['feature-library','feature-capabilities'], sourceId:'kit-catalog'}],
+  ['features', {tools:['feature-host'], sourceId:'local-features'}],
+  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel','game-dataset-panel','game-flowchart-panel'], sourceId:'game-project'}],
+]);
+const configurationIds = new Set(configurations.keys());
+const customConfigurations = new Map();
+const configurationName = $('#configuration-name');
+const configurationFeedback = $('#configuration-feedback');
+const configurationToolIds = new Set([...configurations.values()].flatMap(config => config.tools));
+const configurationLayouts = new Map();
+let activeConfiguration = 'default';
+const configurationSource = new DataChannel({id:'default',sourceId:'base-demo'});
+function publishConfigurationContext(){
+  configurationSource.update({id:activeConfiguration,sourceId:configurations.get(activeConfiguration).sourceId});
+}
+function addConfiguration(id,label,sourceId){
+  if(!/^custom-[a-f0-9-]{36}$/.test(id)||configurationIds.has(id)||typeof label!=='string'||!label.trim()||label.length>60||customConfigurations.size>=20||!['base-demo','kit-catalog','local-features','game-project'].includes(sourceId))throw new TypeError('Invalid configuration reference');
+  const record={label:label.trim(),sourceId};
+  customConfigurations.set(id,record); configurations.set(id,{tools:[],sourceId});configurationIds.add(id);
+  const option=document.createElement('option');option.value=id;option.textContent=record.label;configurationSelect.append(option);
+}
+configurationSource.subscribe(context=>{$('#configuration-source').textContent=context.sourceId;});
 let customAccent = null;
 let demoPaused = false;
 let demoTimer;
@@ -143,6 +201,9 @@ function snapshot() {
   return {
     version: 2,
     workspaceRevision: 1,
+    configuration: activeConfiguration,
+    configurationLayouts: Object.fromEntries(configurationLayouts),
+    customConfigurations: Array.from(customConfigurations,([id,record])=>({id,...record})),
     note: $('#note').value,
     theme: $('#theme').value,
     density: $('#density').value,
@@ -173,6 +234,68 @@ function save() {
   const { error } = repository.write(snapshot());
   $('#save-status').textContent = error ? 'Storage unavailable — not saved' : 'Saved on this device';
 }
+// Only arrangement state changes. Mounted content and existing source ownership stay intact.
+function switchConfiguration(next) {
+  if (!configurationIds.has(next) || next === activeConfiguration || restoring) {
+    configurationSelect.value = activeConfiguration; return;
+  }
+  let previous, applying = false;
+  restoring = true;
+  try {
+    previous = workspaceController.snapshot();
+    // First visit uses current geometry with explicit existing tool references.
+    // Subsequent visits restore user presentation choices, not a forced preset.
+    const tools = new Set(configurations.get(next).tools);
+    const savedLayout = configurationLayouts.get(next);
+    const defaultsForTools = previous.panels.filter(panel => configurationToolIds.has(panel.id))
+      .map(panel => ({...panel, hidden:!tools.has(panel.id), ...(tools.has(panel.id) ? {minimized:false, open:panel.edge ? panel.open : true} : {})}));
+    // Older snapshots predate some tools. Supply defaults only for absent tool IDs.
+    const target = panelLayout(savedLayout ? {
+      ...savedLayout, panels:[...savedLayout.panels,...defaultsForTools.filter(panel=>!savedLayout.panels.some(saved=>saved.id===panel.id))]
+    } : {...previous, panels:previous.panels.map(panel=>defaultsForTools.find(tool=>tool.id===panel.id)||panel)});
+    // The preview is a global opt-in, not a configuration-owned permission.
+    for (const panel of target.panels) if (panel.id === 'monetization-panel' && !$('#monetization-preview').checked) panel.hidden = true;
+    applying = true;
+    workspaceController.applyLayout(target);
+    configurationLayouts.set(activeConfiguration, previous);
+    configurationLayouts.delete(next);
+    activeConfiguration = next;
+  } catch (error) {
+    let rollbackFailed = false;
+    if (applying && previous) try { workspaceController.applyLayout(previous); } catch (rollbackError) {
+      rollbackFailed = true;
+      console.error('Configuration layout rollback failed:', rollbackError);
+    }
+    console.error('Configuration switch failed:', error);
+    $('#announcement').textContent = rollbackFailed
+      ? 'Unable to restore the previous layout. Reload before editing the arrangement.'
+      : 'Unable to switch configuration. Previous selection retained.';
+    configurationSelect.value = activeConfiguration;
+    return;
+  } finally { restoring = false; }
+  configurationSelect.value = activeConfiguration;
+  publishConfigurationContext();
+  refreshPanelList(); refreshLaunchers(); save();
+  $('#announcement').textContent = 'Configuration: ' + configurationSelect.selectedOptions[0].textContent;
+}
+configurationSelect.addEventListener('change', () => switchConfiguration(configurationSelect.value));
+$('#configuration-create').addEventListener('click',()=>{
+  if(restoring)return;
+  try{
+    const layout=workspaceController.snapshot(),id='custom-'+crypto.randomUUID();
+    addConfiguration(id,configurationName.value,configurations.get(activeConfiguration).sourceId);
+    configurationLayouts.set(id,layout);switchConfiguration(id);
+    if(activeConfiguration!==id){configurationLayouts.delete(id);customConfigurations.delete(id);configurations.delete(id);configurationIds.delete(id);[...configurationSelect.options].find(option=>option.value===id)?.remove();throw Error('Configuration could not be applied.');}
+    configurationName.value='';configurationFeedback.textContent='Configuration created from your current arrangement.';
+  }catch(error){configurationFeedback.textContent=error.message;}
+});
+$('#configuration-rename').addEventListener('click',()=>{
+  const record=customConfigurations.get(activeConfiguration),label=configurationName.value.trim();
+  if(!record||!label||label.length>60){configurationFeedback.textContent='Select a custom configuration and enter a name.';return;}
+  record.label=label;configurationSelect.selectedOptions[0].textContent=label;
+  configurationName.value='';save();configurationFeedback.textContent='Configuration renamed.';
+});
+
 function refreshLaunchers() {
   for (const button of workspace.querySelectorAll('[aria-controls][data-open]')) {
     const target = document.getElementById(button.dataset.open);
@@ -374,6 +497,16 @@ const stored = repository.read();
 try {
   const saved = stored.value;
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    for(const record of Array.isArray(saved.customConfigurations)?saved.customConfigurations.slice(0,20):[]){
+      try{addConfiguration(record.id,record.label,record.sourceId);}catch{configurationFeedback.textContent='An invalid saved configuration was skipped.';}
+    }
+    if (configurationIds.has(saved.configuration)) activeConfiguration = saved.configuration;
+    for (const id of configurationIds) {
+      if (id === activeConfiguration || !saved.configurationLayouts?.[id]) continue;
+      try { configurationLayouts.set(id, panelLayout(saved.configurationLayouts[id])); }
+      catch { $('#announcement').textContent = 'A saved configuration layout was invalid; defaults will be used.'; }
+    }
+    configurationSelect.value = activeConfiguration;
     workspaceController.configure(workspacePreferences(saved.workspace));
     if (typeof saved.note === 'string') $('#note').value = saved.note;
     if (['light', 'graphite', 'midnight'].includes(saved.theme)) $('#theme').value = saved.theme;
@@ -414,12 +547,13 @@ try {
   }
 } finally {
   restoring = false;
+  publishConfigurationContext();
   applySettings(); updatePauseButton(); workspaceController.layout(); refreshPanelList(); refreshLaunchers(); startTimers();
   setNoteSummary($('#notes'), $('#note'));
   for (const panel of panels().filter(panel => panel.dataset.custom === 'true')) setNoteSummary(panel, panel.querySelector('textarea'));
   if (stored.error) $('#save-status').textContent = 'Saved workspace unavailable';
 }
 window.addEventListener('pagehide', stopTimers);
-window.addEventListener('pagehide', event => { if (!event.persisted) { featureWorkspace?.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
+window.addEventListener('pagehide', event => { if (!event.persisted) { assetTools.dispose();artworkRepository.dispose().catch(()=>{});gameDisposed=true;stopResearch?.();gameWorkspace?.dispose();featureWorkspace?.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
 window.addEventListener('pageshow', startTimers);
 document.addEventListener('visibilitychange', startTimers);

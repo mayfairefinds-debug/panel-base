@@ -22,17 +22,19 @@ export class FeatureHost {
   const definition=featureManifest(manifest);
   if(typeof factory!=='function'||this.#installed.has(definition.id))throw new TypeError('Install a unique trusted feature factory');
   this.#installed.set(definition.id,{definition,factory});
-  return ()=>{if([...this.#mounted.values()].some(x=>x.featureId===definition.id)||[...this.#pending.values()].includes(definition.id))throw Error('Unmount feature instances before uninstalling');this.#installed.delete(definition.id);};
+  return ()=>{if(this.#disposed)return;if([...this.#mounted.values()].some(x=>x.featureId===definition.id)||[...this.#pending.values()].some(x=>x.featureId===definition.id))throw Error('Unmount feature instances before uninstalling');this.#installed.delete(definition.id);};
  }
  get installed(){return [...this.#installed.values()].map(x=>x.definition);}
  get instances(){return [...this.#mounted.values()].map(x=>({id:x.id,featureId:x.featureId,panel:x.panel}));}
- async mount(featureId,{id,settings={}}={}){
+ async mount(featureId,{id,settings={},context}={}){
   if(this.#disposed)throw Error('Feature host disposed');
   if(typeof id!=='string'||!INSTANCE.test(id)||(this.#mounted.has(id)||this.#pending.has(id)))throw new TypeError('Invalid or duplicate feature instance ID');
   const installed=this.#installed.get(featureId);
   if(!installed)throw new TypeError('Feature is not installed');
   const {definition,factory}=installed;
-  this.#pending.set(id,featureId);
+  if(context!==undefined&&(!context||typeof context.bind!=='function'))throw new TypeError('Expected an explicit context owner');
+  const pending={featureId,disposeContext:null};
+  this.#pending.set(id,pending);
   try {
   // The caller's permission decision is not made by a manifest, factory,
   // browser UI or AI tool. It must originate from a trusted host policy.
@@ -56,7 +58,14 @@ export class FeatureHost {
   try{
    // Trusted factory provides own content and handlers. There is no dynamic
    // import or eval of the manifest.entry string.
-   view=await factory({panel,settings:values,manifest:definition});
+   // Bind only this consumer; the caller owns the shared source and operations.
+   const binding=context?.bind();
+   if(context!==undefined){
+    if(!binding||typeof binding.dispose!=='function')throw new TypeError('Context owner must return a disposable binding');
+    pending.disposeContext=()=>binding.dispose();
+    cleanups.push(pending.disposeContext);
+   }
+   view=await factory({panel,settings:values,manifest:definition,...(binding?{context:binding}:{})});
    if(this.#disposed){view?.dispose?.();throw Error('Feature host disposed');}
    if(!view||!view.node||!view.actions||!readOnly(view.actions)||typeof view.dispose!=='function')
     throw new TypeError('Feature factory must return node, actions and dispose');
@@ -90,5 +99,5 @@ export class FeatureHost {
   for(const cleanup of instance.cleanups??[])try{cleanup();}catch{}
   instance.panel.remove();return true;
  }
- dispose(){if(this.#disposed)return;this.#disposed=true;for(const id of [...this.#mounted.keys()])this.unmount(id);}
+ dispose(){if(this.#disposed)return;this.#disposed=true;for(const pending of this.#pending.values())try{pending.disposeContext?.();}catch{}for(const id of [...this.#mounted.keys()])this.unmount(id);this.#installed.clear();}
 }

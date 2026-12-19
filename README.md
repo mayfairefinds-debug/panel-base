@@ -1,10 +1,10 @@
 # Panel Base
 
-Start with [PANELBASE.md](PANELBASE.md) for the universal contract. This README describes local use, distribution and program navigation; current development and verification live in [SPINE](docs/SPINE.md) and [STATUS](docs/STATUS.md).
+Start development at [SPINE](docs/SPINE.md), the single current-work and terminology entry point. [PANELBASE.md](PANELBASE.md) remains the universal contract. This README describes local use and distribution.
 
 [Public item sharing](docs/PUBLIC-SHARING.md): optional public canonical-link actions for existing collections/panels, addon preview/export and local Shopify/Mayfaire compositions. Explicit native share, copy/manual fallback and configured visitor destinations; no automatic posting or publication.
 
-[Development spine](docs/SPINE.md): current capability and delivery workstreams, implementation receipts, verification baseline and next task.
+[Development spine](docs/SPINE.md): current work, terminology, branch ledger and next gates.
 
 [Website addon](docs/UNIVERSAL-EMBED.md): install individual panels/flyouts on an existing website with isolated styles and site-owned public configuration. Open the library’s **Install / export** page locally; `npm run package:embed` prepares a self-hostable ZIP. No backend, durable visitor data or live publication. Square pilot acceptance is pending.
 

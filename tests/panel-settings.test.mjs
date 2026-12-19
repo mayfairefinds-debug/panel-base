@@ -26,3 +26,23 @@ test('workspace preferences validate and persist without changing legacy panel s
  assert.equal(panelLayout({...saved,workspace:{minimizeTo:'untrusted'}}).workspace.minimizeTo,'icons-bottom');
  const data=new Map(),repo=panelSettingsRepository({storage:()=>({getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)})});repo.write(a,saved);assert.equal(repo.read(a).workspace.minimizeTo,'flyout-left');assert.equal(repo.read(b),null);
 });
+
+test('named configuration scopes restore independent layouts on A to B to A without replacing content',()=>{
+ const root=new EventTarget(),data=new Map(),writes=[],errors=[];
+ const repo=panelSettingsRepository({storage:()=>({getItem:k=>data.get(k)||null,setItem:(k,v)=>{writes.push(k);data.set(k,v);}})});
+ const scopeA={userId:'local-owner',workspaceId:'configuration-a'},scopeB={userId:'local-owner',workspaceId:'configuration-b'};
+ const mountedContent={draft:'unsaved work'};
+ let state={version:1,panels:[{id:'tool',edge:'right'}]};
+ const workspace={content:mountedContent,snapshot:()=>structuredClone(state),applyLayout:value=>{state=structuredClone(value);root.dispatchEvent(new Event('panel-change'));}};
+ const binding=bindPanelSettings({root,workspace,repository:repo,onError:e=>errors.push(e)});
+ const move=edge=>{state.panels[0].edge=edge;root.dispatchEvent(new Event('panel-change'));};
+ binding.connect(scopeA);move('left');binding.disconnect();
+ const beforeB=writes.length;
+ binding.connect(scopeB);assert.equal(state.panels[0].edge,'right');assert.equal(writes.length,beforeB);
+ move('bottom');binding.disconnect();
+ const beforeA=writes.length;
+ binding.connect(scopeA);assert.equal(state.panels[0].edge,'left');assert.equal(writes.length,beforeA);
+ assert.equal(repo.read(scopeB).panels[0].edge,'bottom');
+ assert.strictEqual(workspace.content,mountedContent);assert.equal(workspace.content.draft,'unsaved work');
+ binding.dispose();assert.deepEqual(errors,[]);
+});

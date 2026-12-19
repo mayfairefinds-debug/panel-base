@@ -8,6 +8,10 @@ The accepted commercial direction is **prepaid tokens purchased as needed**, not
 
 Recovered authority: `Right2Inv-Prod/docs/monetization/web-token-plan-2026-11-10.md`, available in the preserved original under `/home/finds/Downloads/old/Right2Inv-Prod` and the earlier project’s `migration/reference/right2inv`. That document explicitly supersedes `launch-plan-2026-11-10.md`. The owner reaffirmed this product on 2026-11-15. These files are reference evidence, not active imports or permission to replay migrations/payment events.
 
+## Merchant Base Android commercial direction — 2026-12-02
+
+The owner confirmed a $0.99 one-time-purchase APK configuration using the reusable Panel-Base Android packaging system and existing Merchant capabilities. Its first commercial differentiator is on-demand Shopify-to-Etsy cross-listing without a recurring transfer subscription. Preserve existing capture, inventory, research, review and publishing capabilities while simplifying the mobile workflow. See [MARKETPLACE-ARCHITECTURE.md](MARKETPLACE-ARCHITECTURE.md#owner-direction--merchant-base-cross-listing-2026-12-02) for the owning technical direction. APK purchase, existing prepaid AI usage and ordinary marketplace fees are distinct; no change to token rules or authorization to charge is implied. Commercial provider approval, cost feasibility and independent merchant verification are open.
+
 ## Read-only audit, 2026-11-15
 
 | Area | Current evidence | Remaining distinction |

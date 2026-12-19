@@ -37,3 +37,54 @@ export function contentURL(value, base) {
   }
   return url.href;
 }
+
+/**
+ * Source-owned selection on the existing DataChannel. Each call creates an
+ * isolated selection, even for the same source/scope. Share the owner explicitly
+ * to share selection; bind once per consumer lifetime. No repository or permission
+ * is implied. Owners must validate target and revision at the authoritative write.
+ */
+export function createScopedContext({ sourceId, scopeId } = {}) {
+  const id = value => typeof value === 'string' && value.trim().length > 0;
+  const revisionValue = value => id(value) || Number.isSafeInteger(value) && value >= 0;
+  if (!id(sourceId) || !id(scopeId)) throw new TypeError('Explicit source and scope IDs required');
+  const channel = new DataChannel({ sourceId, scopeId, recordId: null, revision: null, state: 'missing', error: '', generation: 0 });
+  const life = new AbortController();
+  function publish({ recordId = null, revision = null, state = 'ready', error = '' } = {}) {
+    life.signal.throwIfAborted();
+    if (!['ready', 'loading', 'missing', 'error'].includes(state) ||
+      recordId !== null && !id(recordId) || revision !== null && !revisionValue(revision) ||
+      state === 'ready' && !id(recordId) || typeof error !== 'string') throw new TypeError('Invalid context selection');
+    channel.update({ recordId, revision, state, error, generation: channel.snapshot.generation + 1 });
+  }
+  function bind() {
+    life.signal.throwIfAborted();
+    const consumer = new AbortController();
+    const signal = AbortSignal.any([life.signal, consumer.signal]);
+    const issued = new WeakSet();
+    const isCurrent = target => !signal.aborted && target != null && issued.has(target) &&
+      target.generation === channel.snapshot.generation;
+    return Object.freeze({
+      get snapshot() { signal.throwIfAborted(); return channel.snapshot; },
+      signal,
+      subscribe(listener, { signal: external } = {}) {
+        return channel.subscribe(listener, { signal: external ? AbortSignal.any([signal, external]) : signal });
+      },
+      capture() {
+        signal.throwIfAborted();
+        const { state, revision, sourceId, scopeId, recordId, generation } = channel.snapshot;
+        if (state !== 'ready' || revision === null) throw new Error('Context target or revision unavailable');
+        const target = Object.freeze({ sourceId, scopeId, recordId, revision, generation });
+        issued.add(target);
+        return target;
+      },
+      isCurrent,
+      assertCurrent(target) {
+        if (!isCurrent(target)) throw new Error('Stale or foreign context target');
+        return target;
+      },
+      dispose() { consumer.abort(); }
+    });
+  }
+  return Object.freeze({ publish, bind, dispose() { life.abort(); } });
+}
