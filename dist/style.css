@@ -27,6 +27,7 @@
 #workspace{isolation:isolate}.atom-link{font-size:10px;text-decoration:none;padding:3px 6px;color:var(--muted)}
 
 .top-actions [data-atom=select]{width:auto}.setting [data-atom=select]{width:auto;min-width:110px}
+.tool-membership{padding:6px 0;border-top:1px solid var(--line)}.tool-membership .setting{font-size:11px;padding:6px 0}
 
 /* Keep slotted content out of normal flow until panel chrome is available. */
 #workspace > base-panel:not(:defined){display:none}

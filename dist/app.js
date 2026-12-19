@@ -89,7 +89,7 @@ function featureLoadError(error){
   }
 }
 // Load as a bounded extension after the core workspace has initialized.
-import('./feature-workspace.js?v=feature-bridge-2').then(({mountFeatureWorkspace})=>{
+import('./feature-workspace.js?v=config-merge-1').then(({mountFeatureWorkspace})=>{
   featureWorkspace=mountFeatureWorkspace({
     workspace,configurationSource,libraryPanel:$('#feature-library'),capabilityPanel:$('#feature-capabilities'),
     featuresPanel:$('#feature-host'),
@@ -124,6 +124,20 @@ import('./game-workspace.js').then(({mountGameWorkspace})=>{
   console.error('Game workspace failed:',error);
   for(const id of ['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel'])
     $('#'+id).replaceChildren(element('p',{role:'alert'},'Game tools unavailable: '+error.message));
+});
+import('./components/studio.js').then(({createStudio})=>{
+  const studio=createStudio();
+  $('#music-studio-panel').append(studio);
+  import('./platform/input-bindings.js').then(({InputBindings})=>{
+    const bindingsPanel=$('#music-bindings-panel');
+    const info=element('div',{class:'section-content'});
+    info.append(element('p',{},'Connect a MIDI controller, gamepad or keyboard to control the studio.'));
+    info.append(element('p',{class:'hint'},'Use the studio\'s Learn mode to bind controls.'));
+    bindingsPanel.append(info);
+  }).catch(()=>{});
+}).catch(error=>{
+  console.error('Music studio failed:',error);
+  $('#music-studio-panel').replaceChildren(element('p',{role:'alert'},'Music studio unavailable: '+error.message));
 });
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
 $('#inspector .section-content').prepend(panelSettingsView);
@@ -172,7 +186,8 @@ const configurations = new Map([
   ['default', {tools:[], sourceId:'base-demo'}],
   ['library', {tools:['feature-library','feature-capabilities'], sourceId:'kit-catalog'}],
   ['features', {tools:['feature-host'], sourceId:'local-features'}],
-  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel','game-dataset-panel','game-flowchart-panel'], sourceId:'game-project'}],
+  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel','game-dataset-panel','game-flowchart-panel','asset-browser-panel','sprite-editor-panel'], sourceId:'game-project'}],
+  ['music', {tools:['music-studio-panel','music-bindings-panel'], sourceId:'music-studio'}],
 ]);
 const configurationIds = new Set(configurations.keys());
 const customConfigurations = new Map();
@@ -185,11 +200,39 @@ const configurationSource = new DataChannel({id:'default',sourceId:'base-demo'})
 function publishConfigurationContext(){
   configurationSource.update({id:activeConfiguration,sourceId:configurations.get(activeConfiguration).sourceId});
 }
-function addConfiguration(id,label,sourceId){
-  if(!/^custom-[a-f0-9-]{36}$/.test(id)||configurationIds.has(id)||typeof label!=='string'||!label.trim()||label.length>60||customConfigurations.size>=20||!['base-demo','kit-catalog','local-features','game-project'].includes(sourceId))throw new TypeError('Invalid configuration reference');
-  const record={label:label.trim(),sourceId};
-  customConfigurations.set(id,record); configurations.set(id,{tools:[],sourceId});configurationIds.add(id);
+function addConfiguration(id,label,sourceId,tools){
+  if(!/^custom-[a-f0-9-]{36}$/.test(id)||configurationIds.has(id)||typeof label!=='string'||!label.trim()||label.length>60||customConfigurations.size>=20||!['base-demo','kit-catalog','local-features','game-project','music-studio'].includes(sourceId))throw new TypeError('Invalid configuration reference');
+  const toolList=Array.isArray(tools)?tools.filter(t=>configurationToolIds.has(t)):[...configurations.get(activeConfiguration).tools];
+  const record={label:label.trim(),sourceId,tools:toolList};
+  customConfigurations.set(id,record); configurations.set(id,{tools:toolList,sourceId});configurationIds.add(id);
   const option=document.createElement('option');option.value=id;option.textContent=record.label;configurationSelect.append(option);
+}
+const configurationToolsHost=$('#configuration-tools');
+function refreshToolMembership(){
+  const isCustom=customConfigurations.has(activeConfiguration);
+  configurationToolsHost.hidden=!isCustom&&!configurationToolIds.size;
+  const config=configurations.get(activeConfiguration);
+  const tools=new Set(config?config.tools:[]);
+  configurationToolsHost.querySelectorAll('.tool-toggle').forEach(el=>el.remove());
+  for(const toolId of configurationToolIds){
+    const panel=document.getElementById(toolId);
+    if(!panel)continue;
+    const label=document.createElement('label');label.className='setting tool-toggle';
+    label.textContent=panel.getAttribute('title')||toolId;
+    const toggle=document.createElement('input');toggle.type='checkbox';toggle.dataset.atom='toggle';
+    toggle.dataset.toolId=toolId;toggle.checked=tools.has(toolId);toggle.disabled=!isCustom;
+    toggle.addEventListener('change',()=>{
+      if(!customConfigurations.has(activeConfiguration))return;
+      const cfg=configurations.get(activeConfiguration);
+      const record=customConfigurations.get(activeConfiguration);
+      if(toggle.checked){if(!cfg.tools.includes(toolId)){cfg.tools.push(toolId);record.tools=cfg.tools.slice();}}
+      else{cfg.tools=cfg.tools.filter(t=>t!==toolId);record.tools=cfg.tools.slice();}
+      const p=document.getElementById(toolId);
+      if(p){p.hidden=!toggle.checked;if(toggle.checked){p.removeAttribute('minimized');if(!p.getAttribute('edge'))p.setAttribute('open','');}}
+      refreshPanelList();refreshLaunchers();save();
+    });
+    label.prepend(toggle);configurationToolsHost.append(label);
+  }
 }
 configurationSource.subscribe(context=>{$('#configuration-source').textContent=context.sourceId;});
 let customAccent = null;
@@ -203,7 +246,7 @@ function snapshot() {
     workspaceRevision: 1,
     configuration: activeConfiguration,
     configurationLayouts: Object.fromEntries(configurationLayouts),
-    customConfigurations: Array.from(customConfigurations,([id,record])=>({id,...record})),
+    customConfigurations: Array.from(customConfigurations,([id,record])=>({id,label:record.label,sourceId:record.sourceId,tools:record.tools||[]})),
     note: $('#note').value,
     theme: $('#theme').value,
     density: $('#density').value,
@@ -275,7 +318,7 @@ function switchConfiguration(next) {
   } finally { restoring = false; }
   configurationSelect.value = activeConfiguration;
   publishConfigurationContext();
-  refreshPanelList(); refreshLaunchers(); save();
+  refreshPanelList(); refreshLaunchers(); refreshToolMembership(); save();
   $('#announcement').textContent = 'Configuration: ' + configurationSelect.selectedOptions[0].textContent;
 }
 configurationSelect.addEventListener('change', () => switchConfiguration(configurationSelect.value));
@@ -498,7 +541,7 @@ try {
   const saved = stored.value;
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
     for(const record of Array.isArray(saved.customConfigurations)?saved.customConfigurations.slice(0,20):[]){
-      try{addConfiguration(record.id,record.label,record.sourceId);}catch{configurationFeedback.textContent='An invalid saved configuration was skipped.';}
+      try{addConfiguration(record.id,record.label,record.sourceId,record.tools);}catch{configurationFeedback.textContent='An invalid saved configuration was skipped.';}
     }
     if (configurationIds.has(saved.configuration)) activeConfiguration = saved.configuration;
     for (const id of configurationIds) {
@@ -548,7 +591,7 @@ try {
 } finally {
   restoring = false;
   publishConfigurationContext();
-  applySettings(); updatePauseButton(); workspaceController.layout(); refreshPanelList(); refreshLaunchers(); startTimers();
+  applySettings(); updatePauseButton(); workspaceController.layout(); refreshPanelList(); refreshLaunchers(); refreshToolMembership(); startTimers();
   setNoteSummary($('#notes'), $('#note'));
   for (const panel of panels().filter(panel => panel.dataset.custom === 'true')) setNoteSummary(panel, panel.querySelector('textarea'));
   if (stored.error) $('#save-status').textContent = 'Saved workspace unavailable';
