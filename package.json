@@ -1,8 +1,24 @@
 {
-  "name": "base-panel-workspace",
+  "name": "panel-base",
   "version": "0.7.0",
-  "private": true,
   "type": "module",
+  "description": "Composable workspace UI from original, dependency-free Web Components. Panels, flyouts, 194 atoms, notes, charts, themes — zero dependencies.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mayfairefinds-debug/panel-base.git"
+  },
+  "keywords": [
+    "web-components",
+    "ui-kit",
+    "panels",
+    "workspace",
+    "atoms",
+    "design-system",
+    "zero-dependencies",
+    "flyouts",
+    "dashboard"
+  ],
   "scripts": {
     "start": "node serve.mjs",
     "check": "node scripts/check.mjs",
