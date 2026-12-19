@@ -2,13 +2,21 @@
 
 Single development entry point. Read this first, then [AGENTS](../AGENTS.md), [PANELBASE](../PANELBASE.md) and only the mapped owning contracts. PANELBASE remains the universal architecture authority. Do not load historical receipts or scan the repository by default.
 
-## Workspace configurations and reconciliation — 2026-12-19
+## Workspace configurations — 2026-12-19
 
-- Merged `integration/recovery-accepted` into `development/consolidated`. Brings configuration system (CFG), game editor panels (WD), sprite/asset tools (RR), scoped context (CTX), flowchart (FC) and dataset explorer (DE) into the consolidated branch.
-- Modular world assembly core (steps 1–5) already on consolidated: game-module, game-assembly, game-navigation, game-browser, game-publish with 112 tests.
-- Music studio already on consolidated: loop recorder, track mixer, MIDI pad controller, input bindings.
-- Configuration select (Default / Library / Features / Game Developer) now available; Music configuration to be added.
-- Next: wire Music configuration with studio panels; verify all configs load correctly; add swatchbox/sprite tools to Game Developer configuration.
+Configurations are sets of tools. Each tool is a panel. See [CONFIGURATION-DEVELOPMENT.md](CONFIGURATION-DEVELOPMENT.md) for the full development workflow: atom → tool → panel → configuration registry.
+
+Five active configurations. Switching hides demo panels and shows only the config's tools. Custom configs copy a tool list and let users toggle individual tools on/off.
+
+| Config | Tools | Notes |
+|---|---|---|
+| Default | *(none)* | Demo panels visible |
+| Library | 2 (atom library, capability inspector) | Kit catalog |
+| Features | 1 (feature host) | Local features |
+| Game Developer | 12 (project, bank, scene, hierarchy, inspector, definitions, notebook, preview, dataset, flowchart, assets, sprite) | Full game editor |
+| Music | 9 (audio input, MIDI, transport, timeline, tracks, samples, pads, clips, bindings) | Each tool is its own panel |
+
+Merged `integration/recovery-accepted` into `development/consolidated`. Project is free and open source — landing page updated, purchase gate removed.
 
 ## Modular world assembly — contract and scope definition, 2026-12-18
 
@@ -43,7 +51,7 @@ States: idea, planned, active, candidate (code exists), verified (revision-bound
 | ID | Work / aliases | State | Owning contract / evidence | Next gate |
 |---|---|---|---|---|
 | RR | Recovered capability reuse RR-01–11; artwork/assets/sprite/tile/frame/part animation, legacy recovery, History | Integrated locally; bounded scope independently reviewed and owner-admitted at c238a99 | [Recovery contract](RECOVERED-CAPABILITY-REUSE.md), [asset ownership/tool contract](ASSET-EDITING.md), [final acceptance](reviews/recovery-acceptance/owner-admission/accepted-verification.json) | Independent review and exact sixteen-entry owner admission complete; RR-05/06/10 reference-only, RR-11 deferred |
-| CFG | Configuration, config selector, Program bar, CFG-03, CF03, CF-03, CFG-06, Demo, Default, Music | Candidate; source binding, save/rename, Music configuration implemented; Default/Library/Features/Game Developer/Music active; membership work open | [Workspace direction](COMPOSABLE-WORKSPACE-DIRECTION.md), [prior receipt](https://github.com/mayfairefinds-debug/panel-base/blob/e4bcab4f4ffb344e97386a6a5373837b4835af71/docs/SPINE.md) | Five configurations usable; CFG-05 Pokémon configuration and CFG-06 Demo/user Default membership separation remain open |
+| CFG | Configuration, config selector, Program bar, CFG-03, CF03, CF-03, CFG-06, Demo, Default, Music | Candidate; five configs active with tool membership; each tool is its own panel; config switching hides demo panels; custom configs editable | [Workspace direction](COMPOSABLE-WORKSPACE-DIRECTION.md), [config development](CONFIGURATION-DEVELOPMENT.md) | CFG-06 membership implemented; CFG-05 Pokémon configuration remains open |
 | CTX | Scoped context, shared/independent binding | Integrated locally at c238a99 | [Feature contract](FEATURE-CONTRACT.md), [receipt](https://github.com/mayfairefinds-debug/panel-base/blob/050afadbe93703daa211b85bb0f7d49bc94128ac/docs/SPINE.md), [final acceptance](reviews/recovery-acceptance/owner-admission/accepted-verification.json) | Accepted bounded implementation; final combined native isolation/lifetime/configuration pass; future changes retain review gates |
 | WD | World development, game creator, game developer, world editor | Integrated locally for bounded scope; further implementation deferred until APK/Merchant Base; partial requirements at c238a99 | [Canonical requirements/coverage](WORLD-DEVELOPMENT-REQUIREMENTS.md), [implementation](WORLD-DEVELOPMENT-IMPLEMENTATION.md), [historical WD receipt](https://github.com/mayfairefinds-debug/panel-base/blob/e4bcab4f4ffb344e97386a6a5373837b4835af71/docs/SPINE.md), [final acceptance](reviews/recovery-acceptance/owner-admission/accepted-verification.json) | Bounded admission complete; artwork/versioning/editor/backup implemented; after APK/Merchant Base finish notebook links, terrain stacks, structure geometry, crafting transitions and constraints per coverage audit |
 | PT | Panel-tool standard, add tool | Active; initial cross-tool audit recorded | [Standard](PANEL-TOOL-DEVELOPMENT.md) | Initial reusable tool audit and native scenarios accepted; continue broader tool coverage separately |
