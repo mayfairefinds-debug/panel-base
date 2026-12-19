@@ -44,7 +44,7 @@ The host owns observer/listener/request disposal. Browser back-forward cache kee
 
 ## Cloudflare preparation and manual publication
 
-Target: `mayfairefire.store`, zone `5d6af03202969db97fd3a039340ec83f`, Worker `mayfaire-fire-site` in the existing Cloudflare account. Read-only inspection found an active zone and no root/www DNS records to replace. No DNS/Worker/domain deployment has been performed for this site yet.
+Target: `mayfairefire.store`, Worker `mayfaire-fire-site` in the existing Cloudflare account. Read-only inspection found an active zone and no root/www DNS records to replace. No DNS/Worker/domain deployment has been performed for this site yet.
 
 `npm run prepare:mayfaire` creates a deterministic website ZIP and staged public directory under `releases/mayfaire-fire-<hash>/`, plus `.local/cloudflare/mayfaire-prepared.json`. Public files are original shared kit plus this site's composition, public store binding and story, with `index.html` mapped to the Mayfaire entry. Relative references and every staged byte are verified; unexpected files/symlinks fail. Merchant, Supabase, private files and other applications' root pages are excluded. This is an unsigned integrity manifest, not a trusted updater.
 

@@ -52,7 +52,7 @@ The publication Edge handler and service-only database claim/completion accept t
 
 ## Live configuration and verification boundary
 
-Destination: Merchant's Corner (`yvhrbqtvvhjraetboawr`). The original MayFaire project remains unchanged. `shopify-inventory` source v4 and `create-shopify-draft` source v16 are deployed as destination v1, with the explicit workspace/preview/version adaptations above. Their deployed entrypoints were read back and matched local files. Both reject anonymous live POSTs with 401.
+Destination: Merchant's Corner. The original MayFaire project remains unchanged. `shopify-inventory` source v4 and `create-shopify-draft` source v16 are deployed as destination v1, with the explicit workspace/preview/version adaptations above. Their deployed entrypoints were read back and matched local files. Both reject anonymous live POSTs with 401.
 
 The owner’s existing Shopify connection was verified and migrated into encrypted workspace storage. The deployed handlers now use per-workspace connections, and the old Shopify globals were removed. Owners/admins enter credentials in **API & connectors**; members cannot manage or read credentials. `OPENAI_API_KEY` remains a platform research-service key. Read [workspace connections](WORKSPACE-CONNECTIONS.md) for the database/RLS, encryption recovery, supported custom-app/token flows, Whatnot token entry and OAuth/multi-location limits.
 

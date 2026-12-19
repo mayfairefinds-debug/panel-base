@@ -34,7 +34,7 @@ Private R2 storage is the intended origin for the archives. Immutable release ob
 
 Provider check on 2026-11-17: listing R2 buckets returned **HTTP 403 / Cloudflare code 10042**, “Please enable R2 through the Cloudflare Dashboard.” Cloudflare's [R2 setup instructions](https://developers.cloudflare.com/r2/get-started/) require completing the R2 subscription checkout in Storage & databases → R2 → Overview. No subscription, billing change, bucket or object was created. Resume with private storage creation/upload/readback after the owner enables R2, then implement and verify paid delivery before advertising a working download.
 
-**Resolved 2026-11-17 20:19 UTC:** after the owner enabled R2, created private bucket `panel-base-releases` in account `d7fb2173684a6cab80b63254d5ce258a` (default jurisdiction, Standard storage, provider-selected ENAM location). Uploaded release `b01c65de326f19bf102165b0ae2a11409f959cea39126358363b721811cc7ca4` as:
+**Resolved 2026-11-17 20:19 UTC:** after the owner enabled R2, created private bucket `panel-base-releases` in the owner's Cloudflare account (default jurisdiction, Standard storage, provider-selected ENAM location). Uploaded release `b01c65de326f19bf102165b0ae2a11409f959cea39126358363b721811cc7ca4` as:
 
 | Object beneath `releases/<contentHash>/` | Bytes | SHA-256 |
 |---|---:|---|
