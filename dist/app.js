@@ -21,19 +21,13 @@ import { element } from './atoms/ui.js';
 import { stat } from './display/values.js';
 import { measure } from './display/measures.js';
 import { sparkline } from './display/series.js';
-import { createShopifyStorefront } from './platform/shopify-storefront.js';
-import { STOREFRONT_CONFIG } from './storefront-config.js';
-import { mountPurchasePanel } from './purchase.js';
+// Purchase panel retired — project is free and open source.
+// import { createShopifyStorefront } from './platform/shopify-storefront.js';
+// import { STOREFRONT_CONFIG } from './storefront-config.js';
+// import { mountPurchasePanel } from './purchase.js';
 
 const $ = selector => document.querySelector(selector);
 const workspace = $('#workspace');
-const purchasePanel = mountPurchasePanel($('#purchase-panel'), {
-  storefront: createShopifyStorefront(STOREFRONT_CONFIG), ...STOREFRONT_CONFIG,
-});
-// Public shop reads happen only after an explicit request, never on workspace load.
-document.addEventListener('click', event => {
-  if (event.target.closest('[data-open="purchase-panel"]')) purchasePanel.load();
-});
 // Application-owned sample data; never reads or writes Merchant records.
 const sampleForm = $('#atom-sample-form');
 function renderAtomSample(label, progress) {

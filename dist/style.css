@@ -3,9 +3,9 @@
 /* Page composition: reusable atoms retain their own APIs and ownership. */
 .showcase-content{display:flex;flex-direction:column;gap:10px;min-width:0}
 .showcase-content :is(h1,h2,p,dl){margin:0}.showcase-content h1{font-size:22px;line-height:1.2;letter-spacing:-.5px}.showcase-content h2{font-size:16px;line-height:1.3}
-#about-base h1{font-size:26px;max-width:26ch}#about-base .starter-price{color:var(--accent);white-space:nowrap}.starter-price-note{font-size:10px;color:var(--muted)}
+#about-base h1{font-size:26px;max-width:26ch}
 .showcase-content .toolbar{gap:8px 16px}.showcase-content p{color:var(--muted)}
-.purchase-content{overflow-wrap:anywhere}.purchase-content [data-purchase-price]{font-size:24px;color:var(--accent)}.purchase-content [data-purchase-status]{min-height:2.8em}.purchase-content .toolbar{flex-wrap:wrap}
+.purchase-content{overflow-wrap:anywhere}.purchase-content .toolbar{flex-wrap:wrap}
 .capability-list{display:grid;gap:10px}.capability-list dt{font-weight:650}.capability-list dd{margin:2px 0 0;color:var(--muted)}
 #atom-sample-form{display:grid;gap:9px}#atom-sample-form .setting{display:grid;gap:4px;margin:0;padding:0;border:0}#atom-sample-form button{justify-self:start}
 .sample-displays{display:grid;gap:8px}.sample-displays [data-ui=stat]{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.sample-displays [data-ui=stat] strong{font-size:26px;font-weight:500;color:var(--accent)}
