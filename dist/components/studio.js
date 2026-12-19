@@ -670,29 +670,10 @@ export function createStudio() {
     clearBindingsBtn,
   ], { gap: '4px' });
 
-  // --- Compose layout ---
-  const root = stack([
-    text('Studio', { kind: 'heading', level: 2 }),
-    status,
-    divider(),
-    stack([inputSection, midiSection], { direction: 'row', gap: '16px', style: { flexWrap: 'wrap' } }),
-    divider(),
-    transport,
-    divider(),
-    timelineSection,
-    divider(),
-    trackSection,
-    divider(),
-    stack([
-      stack([sampleSection, padSection], { gap: '10px', style: { flex: '1', minWidth: '240px' } }),
-      stack([clipSection, bindingsSection], { gap: '10px', style: { flex: '1', minWidth: '240px' } }),
-    ], { direction: 'row', gap: '16px', style: { flexWrap: 'wrap' } }),
-  ], { gap: '10px', style: { padding: '12px', maxWidth: '720px' } });
-
   // Initial render
   renderAll(); refreshInputs(); startTimelineAnimation();
 
-  root.dispose = () => {
+  const dispose = () => {
     controller.abort();
     cancelAnimationFrame(meterFrame);
     cancelAnimationFrame(timelineFrame);
@@ -703,5 +684,18 @@ export function createStudio() {
     bindings.dispose();
   };
 
-  return root;
+  return {
+    sections: {
+      audio: stack([inputSection, status], { gap: '6px', style: { padding: '12px' } }),
+      midi: stack([midiSection], { gap: '6px', style: { padding: '12px' } }),
+      transport: stack([transport], { gap: '6px', style: { padding: '12px' } }),
+      timeline: stack([timelineSection], { gap: '6px', style: { padding: '12px' } }),
+      tracks: stack([trackSection], { gap: '6px', style: { padding: '12px' } }),
+      samples: stack([sampleSection], { gap: '6px', style: { padding: '12px' } }),
+      pads: stack([padSection], { gap: '6px', style: { padding: '12px' } }),
+      clips: stack([clipSection], { gap: '6px', style: { padding: '12px' } }),
+      bindings: stack([bindingsSection], { gap: '6px', style: { padding: '12px' } }),
+    },
+    dispose,
+  };
 }

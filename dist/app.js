@@ -121,17 +121,16 @@ import('./game-workspace.js').then(({mountGameWorkspace})=>{
 });
 import('./components/studio.js').then(({createStudio})=>{
   const studio=createStudio();
-  $('#music-studio-panel').append(studio);
-  import('./platform/input-bindings.js').then(({InputBindings})=>{
-    const bindingsPanel=$('#music-bindings-panel');
-    const info=element('div',{class:'section-content'});
-    info.append(element('p',{},'Connect a MIDI controller, gamepad or keyboard to control the studio.'));
-    info.append(element('p',{class:'hint'},'Use the studio\'s Learn mode to bind controls.'));
-    bindingsPanel.append(info);
-  }).catch(()=>{});
+  const mounts={audio:'music-audio-panel',midi:'music-midi-panel',transport:'music-transport-panel',timeline:'music-timeline-panel',tracks:'music-tracks-panel',samples:'music-samples-panel',pads:'music-pads-panel',clips:'music-clips-panel',bindings:'music-bindings-panel'};
+  for(const[key,panelId]of Object.entries(mounts)){
+    const panel=$('#'+panelId);
+    if(panel&&studio.sections[key])panel.append(studio.sections[key]);
+  }
 }).catch(error=>{
   console.error('Music studio failed:',error);
-  $('#music-studio-panel').replaceChildren(element('p',{role:'alert'},'Music studio unavailable: '+error.message));
+  for(const id of['music-audio-panel','music-midi-panel','music-transport-panel','music-timeline-panel','music-tracks-panel','music-samples-panel','music-pads-panel','music-clips-panel','music-bindings-panel']){
+    const p=$('#'+id);if(p)p.replaceChildren(element('p',{role:'alert'},'Music tools unavailable: '+error.message));
+  }
 });
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
 $('#inspector .section-content').prepend(panelSettingsView);
@@ -181,7 +180,7 @@ const configurations = new Map([
   ['library', {tools:['feature-library','feature-capabilities'], sourceId:'kit-catalog'}],
   ['features', {tools:['feature-host'], sourceId:'local-features'}],
   ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel','game-dataset-panel','game-flowchart-panel','asset-browser-panel','sprite-editor-panel'], sourceId:'game-project'}],
-  ['music', {tools:['music-studio-panel','music-bindings-panel'], sourceId:'music-studio'}],
+  ['music', {tools:['music-audio-panel','music-midi-panel','music-transport-panel','music-timeline-panel','music-tracks-panel','music-samples-panel','music-pads-panel','music-clips-panel','music-bindings-panel'], sourceId:'music-studio'}],
 ]);
 const configurationIds = new Set(configurations.keys());
 const customConfigurations = new Map();
@@ -283,13 +282,19 @@ function switchConfiguration(next) {
     // First visit uses current geometry with explicit existing tool references.
     // Subsequent visits restore user presentation choices, not a forced preset.
     const tools = new Set(configurations.get(next).tools);
+    const hasTools = tools.size > 0;
     const savedLayout = configurationLayouts.get(next);
-    const defaultsForTools = previous.panels.filter(panel => configurationToolIds.has(panel.id))
-      .map(panel => ({...panel, hidden:!tools.has(panel.id), ...(tools.has(panel.id) ? {minimized:false, open:panel.edge ? panel.open : true} : {})}));
+    const shellIds = new Set(['inspector','activity','help','tray','account-panel','communications-panel','user-functions','monetization-panel']);
+    const isShell = id => id.startsWith('bar-') || shellIds.has(id);
+    const panelDefaults = previous.panels.map(panel => {
+      if (isShell(panel.id)) return panel;
+      if (configurationToolIds.has(panel.id)) return {...panel, hidden:!tools.has(panel.id), ...(tools.has(panel.id) ? {minimized:false, open:panel.edge ? panel.open : true} : {})};
+      return {...panel, hidden: hasTools};
+    });
     // Older snapshots predate some tools. Supply defaults only for absent tool IDs.
     const target = panelLayout(savedLayout ? {
-      ...savedLayout, panels:[...savedLayout.panels,...defaultsForTools.filter(panel=>!savedLayout.panels.some(saved=>saved.id===panel.id))]
-    } : {...previous, panels:previous.panels.map(panel=>defaultsForTools.find(tool=>tool.id===panel.id)||panel)});
+      ...savedLayout, panels:[...savedLayout.panels,...panelDefaults.filter(panel=>!savedLayout.panels.some(saved=>saved.id===panel.id))]
+    } : {...previous, panels:panelDefaults});
     // The preview is a global opt-in, not a configuration-owned permission.
     for (const panel of target.panels) if (panel.id === 'monetization-panel' && !$('#monetization-preview').checked) panel.hidden = true;
     applying = true;
