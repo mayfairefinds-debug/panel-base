@@ -4,7 +4,7 @@
 <p id="startup-status" role="status">Loading workspace…</p>
 <main id="workspace" data-panel-bars aria-label="Panel workspace">
 <header class="topbar" aria-label="Top bar panel area"></header>
-<base-panel id="bar-brand" title="Program" placement="bar" bar-order="0" style="--bar-preferred-width:245px;--w:280px;--h:160px"><div class="top-actions"><a class="brand" href="./"><span class="brand-icon">▧</span>base<span class="version">/ 0.7</span></a><select data-atom="select" id="workspace-configuration" aria-label="Workspace configuration"><option value="default">Default</option><option value="library">Library</option><option value="features">Features</option><option value="game">Game Developer</option><option value="music">Music</option></select></div>
+<base-panel id="bar-brand" title="Program" placement="bar" bar-order="0" style="--bar-preferred-width:245px;--w:280px;--h:160px"><div class="top-actions"><a class="brand" href="./"><span class="brand-icon">▧</span>base<span class="version">/ 0.7</span></a><select data-atom="select" id="workspace-configuration" aria-label="Workspace configuration"><option value="default">Default</option><option value="library">Library</option><option value="features">Features</option><option value="game">Game Developer</option><option value="music">Music</option><option value="draw">Draw</option></select></div>
 </base-panel>
 <base-panel id="bar-live" title="Live information" placement="bar" bar-order="1" style="--bar-preferred-width:520px;--w:570px;--h:160px">  <div class="live-strip" aria-label="Workspace live strip">
     <span class="demo-label" id="feed-label">● DEMO FEED</span>
@@ -86,6 +86,12 @@
   <base-panel id="music-pads-panel" title="Pads" hidden style="--x:740px;--y:660px;--w:260px;--h:280px"></base-panel>
   <base-panel id="music-clips-panel" title="Clips" edge="right" hidden style="--x:820px;--y:80px;--w:340px;--h:360px"></base-panel>
   <base-panel id="music-bindings-panel" title="Bindings" edge="right" hidden style="--x:820px;--y:460px;--w:340px;--h:280px"></base-panel>
+  <base-panel id="draw-canvas-panel" title="Canvas" hidden style="--x:200px;--y:80px;--w:560px;--h:520px"></base-panel>
+  <base-panel id="draw-tools-panel" title="Tools" hidden style="--x:40px;--y:80px;--w:150px;--h:400px"></base-panel>
+  <base-panel id="draw-color-panel" title="Color" hidden style="--x:780px;--y:80px;--w:220px;--h:300px"></base-panel>
+  <base-panel id="draw-layers-panel" title="Layers" hidden style="--x:780px;--y:400px;--w:220px;--h:280px"></base-panel>
+  <base-panel id="draw-animation-panel" title="Animation" hidden style="--x:200px;--y:620px;--w:560px;--h:300px"></base-panel>
+  <base-panel id="draw-assets-panel" title="Assets" hidden style="--x:40px;--y:500px;--w:150px;--h:380px"></base-panel>
   <div class="canvas-footer"><span><i></i>Local workspace · demo data</span><span>Drag to arrange · <kbd data-atom="key">Esc</kbd> close flyout</span><span class="base-credit"><a href="https://panel-base.site" target="_blank" rel="noopener noreferrer">Made with Panel Base</a><span>0.7</span></span></div>
 <base-panel id="user-functions" title="User functions" icon="settings" hidden style="--x:60px;--y:100px;--w:440px;--h:520px"><div class="section-content" id="user-functions-host"></div></base-panel>
 <base-panel id="atom-showcase" title="Try the atoms" icon="grid" style="--x:880px;--y:394px;--w:320px;--h:430px">
