@@ -1,5 +1,11 @@
 # Current status
 
+## Configuration layouts: Default, Changed, Saved — 2026-12-20
+
+Branch development/consolidated. Owner decided configurations show only their tools (demo panels stay in Default only) and asked for default layouts with a visible state, because autosave kept shipping updates from reaching new configurations. Added `core/configuration-layouts.js` (default layout from shipped panel attributes, membership override, change detection, status). The top bar now shows Default/Changed/Saved with **Save layout** and **↺** (confirm when a saved layout exists). Layouts persist only through Save layout (`savedLayouts`, `layoutRevision: 1`); older autosaved layouts are ignored once; notes still autosave. New configuration starts from the default layout. Draw Selection flyout moved to the left edge: at 1000px height the right edge overflowed and pushed Layers off screen.
+
+Verification: `tests/configuration-layouts.test.mjs` (7); `node --test` 669 pass, 1 skipped, 0 fail; `check.mjs` 487 files and spine pass; library browser checks pass; `scripts/bar-scenarios.mjs` now passes end to end (updated for Option A and explicit save; it also defined its missing `artifact` helper). Full `scripts/browser-check.mjs`: all scenarios pass after two fixes found by the run (switching configurations keeps that session's open flyouts; the on-demand token preview panel takes its saved placement), except `contract-pages`, whose notes-checks item "Extension examples mount without requesting hardware: music-studio" fails identically on d4ad5f8 (pre-existing, not addressed). Draw Layers flyout also moved to the left edge so every Draw tab fits at 900px height.
+
 ## Draw: SlippSprite port, layers, animation strip, asset folders, map tile art — 2026-12-20
 
 Branch development/consolidated. Owner approved porting their SlippSprite code. Ported tool functions into `core/pixel-tools.js` with icon atom buttons; layers and new sprite ops; Animation panel frame strip/play/onion skin; asset folders, thumbnails, hover view, Duplicate; Game Developer `tile-art` with art drawn in the bank and scene. Porting recipe and Draw inventory in CONFIGURATION-DEVELOPMENT.md.
@@ -10,7 +16,7 @@ Follow-up: added the "Update map tiles when art is saved in Draw" option (verifi
 
 Layout follow-up (owner direction): the Tools panel holds only the 12 tool buttons. Each canvas header has Undo/Redo/Save, zoom in/out/fit and rotate/flip, with a “⋯” overflow when the window is narrow. New Canvases panel (chooser, New canvas, exports, keyboard drawing). New Selection panel (size/position plus a selected-pixel preview; copy/paste are hotkeys only). Library browser checks 248/248; unit tests 662 pass.
 
-Limitations: `scripts/bar-scenarios.mjs` fails because cfe6b19 (music split) made configurations with tools hide every non-tool panel, while the scenario still moves `#welcome` inside the Library configuration. Awaiting the owner's decision on which behavior is intended. Wand and pick are unit-tested and wired, not exercised in the scripted browser run.
+Limitations (resolved in the layout entry above): `scripts/bar-scenarios.mjs` failed because configurations with tools hide non-tool panels; the owner chose that behavior and the scenario was updated.
 
 ## Artwork-shaped sprite windows — 2026-12-19
 

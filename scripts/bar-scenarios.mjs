@@ -1,4 +1,6 @@
 /** Real pointer, keyboard, identity and persistence checks for panel bar placement. */
+import { fileURLToPath } from 'node:url';
+const artifact = name => fileURLToPath(new URL(`../.local/browser/${name}`, import.meta.url));
 export async function exercisePanelBars(page, baseURL) {
   const assert = (condition, message) => { if (!condition) throw new Error(message); };
   await page.goto(`${baseURL}/`);
@@ -57,6 +59,10 @@ export async function exercisePanelBars(page, baseURL) {
   const note = page.locator('#note'); await note.fill('Panel bar persistence fixture');
   await page.locator('#notes select.location').selectOption('bar');
   assert(await page.evaluate(() => document.querySelector('#note') === window.barNoteNode), 'Moving a form replaced its content');
+  // Layouts persist only through explicit Save layout.
+  assert(await page.locator('#layout-state').textContent() === 'Changed', 'Moved panels did not mark the layout Changed');
+  await page.locator('#layout-save').click();
+  assert(await page.locator('#layout-state').textContent() === 'Saved', 'Save layout did not report Saved');
   await page.reload(); await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
   assert(await page.locator('#notes').getAttribute('placement') === 'bar', 'Reload lost bar placement');
   assert(await note.inputValue() === 'Panel bar persistence fixture', 'Reload lost note content');
@@ -88,24 +94,40 @@ export async function exercisePanelBars(page, baseURL) {
   });
   await note.fill('Configuration switching retains this draft');
   const defaultGeometry = await geometry();
+  const library = page.locator('#feature-library'), layoutState = page.locator('#layout-state');
   await configuration.selectOption('library');
-  assert(await page.locator('#feature-library').getAttribute('hidden') === null, 'Library configuration did not reveal existing tool');
-  await page.locator('#welcome select.location').selectOption('right');
-  assert(await welcome.getAttribute('edge') === 'right', 'Alternate arrangement did not change');
+  assert(await library.getAttribute('hidden') === null, 'Library configuration did not reveal existing tool');
+  assert(await welcome.getAttribute('hidden') !== null, 'Library configuration showed a demo panel');
+  assert(await layoutState.textContent() === 'Default', 'Untouched configuration did not run its default layout');
+  await library.locator('select.location').selectOption('right');
+  assert(await library.getAttribute('edge') === 'right', 'Alternate arrangement did not change');
+  assert(await layoutState.textContent() === 'Changed', 'Arrangement change was not reported');
   await configuration.selectOption('default');
   assert(await welcome.getAttribute('edge') === null, 'Default arrangement lost its placement');
   assert(JSON.stringify(await geometry()) === JSON.stringify(defaultGeometry), 'Default arrangement lost its requested geometry');
   assert(await page.evaluate(() => document.querySelector('#note') === window.configurationNoteNode && document.querySelector('#feature-library') === window.configurationLibraryNode), 'Configuration switch replaced mounted nodes');
   assert(await note.inputValue() === 'Configuration switching retains this draft', 'Configuration switch lost draft');
   await configuration.selectOption('library');
-  assert(await welcome.getAttribute('edge') === 'right', 'Alternate arrangement lost its placement');
+  assert(await library.getAttribute('edge') === 'right' && await layoutState.textContent() === 'Changed', 'Unsaved arrangement was lost within the session');
   await page.reload();
   await page.waitForFunction(() => document.querySelector('#startup-status').hidden);
   assert(await configuration.inputValue() === 'library', 'Reload lost selected configuration');
-  assert(await welcome.getAttribute('edge') === 'right', 'Reload lost active geometry');
+  assert(await library.getAttribute('edge') === null && await layoutState.textContent() === 'Default', 'Unsaved arrangement survived reload');
+  await library.locator('select.location').selectOption('right');
+  await page.locator('#layout-save').click();
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#startup-status').hidden);
+  assert(await library.getAttribute('edge') === 'right' && await layoutState.textContent() === 'Saved', 'Reload lost saved layout');
   await configuration.selectOption('default');
   assert(await welcome.getAttribute('edge') === null, 'Reload lost inactive geometry');
   assert(await note.inputValue() === 'Configuration switching retains this draft', 'Reload lost shared draft');
+  await configuration.selectOption('library');
+  // Reset replaces a saved layout only on a second click.
+  await page.locator('#reset').click();
+  assert(await library.getAttribute('edge') === 'right' && await page.locator('#reset').textContent() === 'Confirm reset', 'Reset did not ask for confirmation');
+  await page.locator('#reset').click();
+  assert(await library.getAttribute('edge') === null && await layoutState.textContent() === 'Default', 'Reset did not restore the default layout');
+  await configuration.selectOption('default');
   // Configuration references are presentation defaults, not a separate feature host.
   await page.waitForFunction(() => document.querySelector('#feature-library input[type=search]') && document.querySelector('#feature-host button'));
   await configuration.selectOption('library');
@@ -176,10 +198,11 @@ export async function exercisePanelBars(page, baseURL) {
   await page.reload(); await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
   assert(await page.locator('base-panel[placement=bar]').count() === 6, 'Legacy snapshot lost new header defaults');
   assert(await note.inputValue() === 'Legacy draft', 'Legacy draft lost');
-  assert(await page.locator('#notes').evaluate(node => node.style.getPropertyValue('--y')) === '140px', 'Legacy owner coordinates not migrated');
+  assert(await page.locator('#notes').evaluate(node => node.style.getPropertyValue('--y')) === '74px', 'Legacy autosaved coordinates were applied');
+  assert(await page.locator('#layout-state').textContent() === 'Default', 'Legacy autosaved layout replaced the current default');
   await note.fill('Legacy draft saved'); await page.reload();
   await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
-  assert(await page.locator('#notes').evaluate(node => node.style.getPropertyValue('--y')) === '140px', 'Legacy offset applied more than once');
+  assert(await page.locator('#layout-state').textContent() === 'Default', 'Reload did not keep the default layout');
   // Regression: Close hides tools; Reset restores the selected config, not the homepage.
   await configuration.selectOption('draw');
   const canvasPanel=page.locator('#draw-canvas-panel');
@@ -189,6 +212,7 @@ export async function exercisePanelBars(page, baseURL) {
   await page.locator('#draw-canvases-panel').getByRole('button',{name:'Canvases flyout',exact:true}).click();
   await page.locator('#draw-canvases-panel').getByText('Keyboard drawing',{exact:true}).click();
   await page.locator('#draw-canvases-panel').getByRole('button',{name:'Apply tool',exact:true}).click();
+  await page.locator('#draw-canvases-panel').getByRole('button',{name:'Canvases flyout',exact:true}).click();
   await page.locator('#draw-canvas-panel').getByRole('button',{name:'Save',exact:true}).click();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('base-workspace-v1')).drawReference?.versionId);
   const savedReference=await page.evaluate(()=>JSON.parse(localStorage.getItem('base-workspace-v1')).drawReference);
@@ -207,8 +231,8 @@ export async function exercisePanelBars(page, baseURL) {
   assert(await canvasPanel.locator('.draw-content button[data-atom],.draw-content input,.draw-content select').count()===0,'Controls remained in the drawing surface');
   assert(await page.evaluate(()=>document.querySelector('#draw-canvas-panel canvas')===window.drawCanvasNode),'Reset replaced the open artwork editor');
   await configuration.selectOption('music');
-  await page.locator('#reset').click();
-  assert(await configuration.inputValue()==='music','Reset changed the Music configuration');
+  assert(await page.locator('#reset').isDisabled()&&await page.locator('#layout-state').textContent()==='Default','Untouched Music layout was not Default');
+  assert(await configuration.inputValue()==='music','Switch changed the Music configuration');
   assert(await canvasPanel.getAttribute('hidden')!==null,'Music reset reopened Draw');
   await page.reload();
   await page.locator('#music-tracks-panel').waitFor({state:'visible'});

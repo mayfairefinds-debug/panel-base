@@ -27,3 +27,5 @@ Tabbed groups add optional presentation/active fields to existing group metadata
 UC-18 ownership bindings are host-owned in-memory composition, excluded from the existing persisted layout schema. Apply geometry first, then reapply explicit host ownership configuration; it stores no source records. Competing spatial/tabbed groups reject before `applyLayout` mutates the workspace. [Lifecycle/API](PANEL-OWNERSHIP.md).
 
 Passive responsive fitting and stack transitions do not replace requested saved geometry; transient fit tokens are not persisted. See PANELS-FLYOUTS.md.
+
+Base program configuration layouts (2026-12-20) do not autosave. Each configuration runs a default derived from shipped panel attributes and its tool membership; the top bar reports Default, Changed or Saved, and only **Save layout** writes geometry (`savedLayouts` in the Base settings record). Unsaved changes last for the session. See [CONFIGURATION-DEVELOPMENT.md](CONFIGURATION-DEVELOPMENT.md#default-changed-and-saved-layouts--2026-12-20). The scoped Merchant adapter above is unchanged.

@@ -115,9 +115,11 @@ Test: Default → new config → Default → new config.
 | New config's tools visible | Only the listed tool panels show |
 | Demo panels hidden | No demo/default panels leak through |
 | Return to Default | Demo panels restore |
-| Layout preserved | Panel positions saved and restored on return |
+| Default layout | An untouched configuration shows its shipped default and the top bar reads **Default** |
+| Unsaved changes | Moving panels reads **Changed**; switching away and back keeps them this session; reload drops them |
+| Saved layout | **Save layout** reads **Saved** and survives reload; **↺** (second click when saved) returns to the default |
 | No console errors | Clean load, no missing imports |
-| Custom config inherits tools | "Save as configuration" copies the tool list |
+| Custom config inherits tools | "New configuration" copies the tool list and starts from the default layout |
 | Tool toggles work | Custom configs allow adding/removing tools |
 
 ```bash
@@ -181,7 +183,17 @@ Draw composes the existing native button, input, select, toggle, slider, stepper
 
 ## Layout reset and closed panels
 
-Close hides an existing tool panel; it does not delete the tool or its artwork. Layout reset restores the current configuration's registered tool panels and default positions, hides other configurations and demo content, and retains the selected configuration. Notes, artwork and mounted editor drafts remain intact. The repaired arrangement is saved for the next visit.
+Close hides an existing tool panel; it does not delete the tool or its artwork. **↺** restores the current configuration's default layout (its registered tool panels at their shipped positions), hides other configurations and demo content, and retains the selected configuration. Notes, artwork and mounted editor drafts remain intact. When a layout was saved, ↺ asks for a second click and then removes that saved layout.
+
+## Default, Changed and Saved layouts — 2026-12-20
+
+Owner direction: configurations show only their tools and each has a default layout; the default can be changed; the top bar says whether you are running the default or a changed layout; custom configurations also start from the default and can be edited and saved. Layouts no longer autosave, so shipped layout updates reach every configuration you have not explicitly saved.
+
+- **Default** — the configuration's shipped arrangement, built from the panel attributes in `index.html` filtered by tool membership (`core/configuration-layouts.js`). Updating those attributes updates every unsaved configuration.
+- **Changed** — the arrangement differs from the one it started from (position, size, edge, bar order, visibility, minimized, groups). Flyouts opening/closing, notes, tool-membership toggles, newly opened canvases and the token preview opt-in do not count. Unsaved changes survive switching configurations within the session; reload drops them.
+- **Saved** — **Save layout** stores the arrangement for that configuration (`savedLayouts` in `base-workspace-v1`, `layoutRevision: 1`). Membership still wins: a panel outside the configuration never shows from a saved layout, and panels added later appear at their defaults.
+
+Notes keep autosaving their own panels. Layouts autosaved by earlier versions are ignored once, so every configuration opens on its current default.
 
 Draw starts without an open artwork document. Its panels explain that state and Canvas offers **New canvas**, an explicit action using the existing sprite/asset repository. Opening Draw alone performs no asset write. Existing saved artwork opens through Assets; resetting layout never substitutes a different document. The last explicitly opened/saved Draw asset reference reopens on reload; unsaved edits still require Save, and reopening never overwrites original artwork.
 
@@ -196,13 +208,13 @@ Draw starts without an open artwork document. Its panels explain that state and 
 | `music` | Music | 9 audio/MIDI/mixing tools | `music-studio` |
 | `draw` | Draw | Canvas, Tools, Color, Layers, Animation, Assets | `draw-studio` |
 
-Custom configurations copy an existing config's tool list and allow user editing via toggle switches in the inspector panel.
+Custom configurations copy an existing config's tool list, start from the default layout, and allow user editing via toggle switches in the inspector panel.
 
 ## Rules
 
 - Each tool is its own panel. Do not combine unrelated tools.
 - Configurations are selectors of tool lists, not special panels.
-- Demo panels hide when a config with tools is active.
+- Demo panels hide when a config with tools is active. Each configuration has a default layout; layouts persist only through Save layout.
 - Shell panels (bar, inspector, activity, help, tray) always stay visible.
 - Custom configs store their tool list in localStorage and restore on reload.
 - Preset configs are not user-editable; custom configs are.
