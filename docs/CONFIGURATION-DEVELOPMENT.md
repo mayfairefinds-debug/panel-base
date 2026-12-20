@@ -134,7 +134,7 @@ Use this when the configuration copies a working app (the owner's own code, for 
 3. **Port the functions as pure core code.** Put them in `dist/core/<name>-tools.js` with no DOM, globals or storage: inputs in, points/indices/values out. Keep the source names where they are clear. Add a node test per function.
 4. **Register the tools.** Export one frozen registry (`DRAW_TOOLS`: `{id, title, key, kind}`) so the buttons, shortcuts and tests come from one list.
 5. **Mount Panel Base atoms that call them.** For each registry entry: an atom `button` with an icon (`registerIcon`), `aria-label` = title, `data-tool` = id, `aria-keyshortcuts` = key. The click only selects or calls the ported function. Results commit through the owning data contract (sprite drafts: `session.edit` ops with Undo/Redo/Save). Never write data from the button handler itself.
-6. **House each tool group in its own panel.** Canvas body holds only the work surface; tools, colour, layers, animation, assets each get a panel/flyout. Rarely used features go under an "Advanced" accordion, not removed.
+6. **House each tool group in its own panel.** The Tools panel holds only tool buttons. Per-document actions (undo/redo/save, zoom, transforms) go on that document's window header. Standard edit actions (copy/paste/select all) stay hotkeys, not buttons. Canvas body holds only the work surface; tools, colour, layers, animation, assets each get a panel/flyout. Rarely used features go under an "Advanced" accordion, not removed.
 7. **Keep keyboard parity.** Source shortcuts work while the configuration's panels have focus, never while typing in a field.
 8. **Verify by using it.** In a real browser, use every row of the inventory and record the result in the inventory's Status column and STATUS.md. A syntax check is not verification.
 
@@ -145,21 +145,21 @@ Use this when the configuration copies a working app (the owner's own code, for 
 | Draw (D) | `stamp(strokePoints)` → `set-pixels` | Tools · pencil icon | Verified |
 | Erase (E) | `stamp(strokePoints)` → `set-pixels` 0 | Tools · eraser icon | Verified |
 | Fill (F) | `region` (selection-aware) | Tools · bucket icon | Verified |
-| Select (S), Ctrl-click add | `rectIndices` | Tools · select icon | Verified |
+| Select (S), Ctrl-click add | `rectIndices` | Tools · select icon; Selection panel shows size, position and selected pixels | Verified |
 | Rect (R) / Circle (C) / Line (L) / Tri (T), Shift constrain | `shapePoints` (`rectP`, `circP`, `bres`, `triP`, `constrain`) | Tools · shape icons, drag preview | Verified |
 | Text (A) | `textPoints` (5×7 font) | Tools · text icon + Text field | Verified |
 | Pattern (P) | `patternPoints` (10 patterns) | Tools · pattern icon + Pattern select | Verified |
 | Wand (W) | `region` as selection | Tools · wand icon | Verified (unit) |
 | Pick colour | frame pixel → `rgbaToHex` | Tools · pick icon, Color · Pick from canvas | Wired |
 | Brush size | `stamp(size)` | Color · Brush size slider | Verified |
-| Copy / Cut / Paste / Delete / Select all / Deselect | `copyPixels`, `pasteCells` | Tools · selection buttons, Ctrl+C/X/V/A, Delete, Esc | Verified |
+| Copy / Cut / Paste / Delete / Select all / Deselect | `copyPixels`, `pasteCells` | Hotkeys only: Ctrl+C/X/V/A, Delete, Esc (listed in Selection panel) | Verified |
 | Arrow nudge | `shiftPixels` → `shift` op | Keyboard arrows | Verified |
-| Undo / Redo / Save | draft history | Tools · buttons, Ctrl+Z/Y/S | Verified |
+| Undo / Redo / Save, Zoom in/out/Fit, Rotate/Flip | draft history, view scale, `transform` op | Each canvas header (icons; overflow into “⋯” when the window is narrow), Ctrl+Z/Y/S | Verified |
 | Grid, Duplicate, Clear | render option, `createDocument` copy, `set-pixels` 0 | Canvas header icons | Verified |
 | Layers (add/delete/visibility/move/merge/rename) | layer ops in `core/sprites.js` | Layers panel | Verified |
 | Frames (add copy/blank/remove/move/duration/fps), play, onion skin | frame ops, `all-frame-durations` | Animation panel frame strip | Verified |
 | Moving parts | `animation`/`part`/`keyframe` ops | Animation · Advanced accordion | Existing |
-| Export PNG / sheet / parts | `spriteSheet`, `rasterPNG` | Tools / Animation buttons | Existing |
+| Editing canvas chooser, New canvas, Export PNG / sheet | `spriteSheet`, `rasterPNG` | Canvases panel (keyboard drawing under an accordion) | Existing |
 
 ## Artwork-shaped windows and multiple sprites — 2026-12-19
 

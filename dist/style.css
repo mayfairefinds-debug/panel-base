@@ -129,13 +129,16 @@ base-panel[id^="game-"] :is(output,details){min-width:0;overflow-wrap:anywhere}
 .draw-surface>canvas{max-width:none!important;cursor:crosshair}
 base-panel[id^=draw-][edge=bottom]{--flyout-width:calc(100% - 72px);--flyout-height:min(340px,calc(100% - var(--panel-bar-height,40px) - 56px))}
 base-panel[id^=draw-][edge=left],base-panel[id^=draw-][edge=right]{--flyout-width:min(300px,calc(100% - 72px))}
-.draw-canvas-header{display:flex;align-items:center;gap:6px;min-width:0;--control-height:22px}
+.draw-canvas-header{display:flex;align-items:center;gap:2px;min-width:0;overflow:hidden;--control-height:22px}
+.draw-header-sep{flex:none;width:1px;height:14px;background:var(--line);margin:0 1px}
+.draw-more-popover{width:auto}.draw-header-overflow{display:flex;flex-wrap:wrap;gap:4px;max-width:200px}.draw-header-overflow>.draw-header-sep{display:none}
+.draw-hint{font-size:10px;color:var(--muted);margin:0}.draw-canvas-title{margin:0}
 .draw-header-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
 .draw-size-button{flex:none;font-variant-numeric:tabular-nums}
 .draw-size-popover{padding:12px;width:260px;max-width:calc(100vw - 24px);background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 .draw-tool-grid{gap:4px!important}
 .draw-tool-button{--icon-size:18px;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0}
-.draw-header-icon{--icon-size:14px;flex:none;width:22px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+.draw-header-icon{--icon-size:14px;flex:none;width:20px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
 .draw-header-icon[aria-pressed=false]{opacity:.55}
 .draw-frame-strip>button{min-width:56px}
 .draw-frame-strip>button small{font-size:10px;font-variant-numeric:tabular-nums}

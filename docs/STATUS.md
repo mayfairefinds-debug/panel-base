@@ -8,6 +8,8 @@ Verification: `node scripts/check.mjs` (485 files), `spine-check` pass; `node --
 
 Follow-up: added the "Update map tiles when art is saved in Draw" option (verified in a headless run: Draw save → tile updated) and fixed save conflicts caused by folder moves/renames.
 
+Layout follow-up (owner direction): the Tools panel holds only the 12 tool buttons. Each canvas header has Undo/Redo/Save, zoom in/out/fit and rotate/flip, with a “⋯” overflow when the window is narrow. New Canvases panel (chooser, New canvas, exports, keyboard drawing). New Selection panel (size/position plus a selected-pixel preview; copy/paste are hotkeys only). Library browser checks 248/248; unit tests 662 pass.
+
 Limitations: `scripts/bar-scenarios.mjs` fails because cfe6b19 (music split) made configurations with tools hide every non-tool panel, while the scenario still moves `#welcome` inside the Library configuration. Awaiting the owner's decision on which behavior is intended. Wand and pick are unit-tested and wired, not exercised in the scripted browser run.
 
 ## Artwork-shaped sprite windows — 2026-12-19

@@ -186,12 +186,13 @@ export async function exercisePanelBars(page, baseURL) {
   await canvasPanel.getByRole('button',{name:'New canvas',exact:true}).click();
   await canvasPanel.locator('canvas').waitFor();
   await page.evaluate(()=>{window.drawCanvasNode=document.querySelector('#draw-canvas-panel canvas');});
-  await page.locator('#draw-tools-panel').getByRole('button',{name:'Tools flyout',exact:true}).click();
-  await page.locator('#draw-tools-panel').getByRole('button',{name:'Apply tool',exact:true}).click();
-  await page.locator('#draw-tools-panel').getByRole('button',{name:'Save',exact:true}).click();
+  await page.locator('#draw-canvases-panel').getByRole('button',{name:'Canvases flyout',exact:true}).click();
+  await page.locator('#draw-canvases-panel').getByText('Keyboard drawing',{exact:true}).click();
+  await page.locator('#draw-canvases-panel').getByRole('button',{name:'Apply tool',exact:true}).click();
+  await page.locator('#draw-canvas-panel').getByRole('button',{name:'Save',exact:true}).click();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('base-workspace-v1')).drawReference?.versionId);
   const savedReference=await page.evaluate(()=>JSON.parse(localStorage.getItem('base-workspace-v1')).drawReference);
-  const drawIds=['canvas','tools','color','layers','animation','assets'].map(id=>'draw-'+id+'-panel');
+  const drawIds=['canvas','tools','canvases','selection','color','layers','animation','assets'].map(id=>'draw-'+id+'-panel');
   for(const id of drawIds){
     const panel=page.locator('#'+id);
     if(await panel.getAttribute('edge')!==null&&await panel.getAttribute('open')===null)await panel.getByRole('button',{name:/flyout$/,exact:false}).click();

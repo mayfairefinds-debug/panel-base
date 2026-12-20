@@ -48,12 +48,12 @@ await test('Three sprite canvases remain mounted with independent drafts and exp
     await tools.openReference({assetId:'asset-b',versionId:null});await tools.openReference({assetId:'asset-c',versionId:null});
     assert(tools.canvases.length===3&&made.every(p=>p.querySelector('canvas')?.isConnected),'Opening another sprite replaced a canvas');
     assert(made[0].querySelector('canvas')===first&&writes===0,'Opening sprites replaced content or wrote artwork');
-    const chooser=hosts[1].querySelector('[aria-label="Open artwork drafts"]');
+    const chooser=hosts[1].querySelector('[aria-label="Open artwork drafts"]'),headerButton=(label,panel)=>panel.querySelector('[aria-label="'+label+'"]');
     const choose=id=>{chooser.value=id+'@original';chooser.dispatchEvent(new Event('change'));};
     choose('asset-a');[...hosts[1].querySelectorAll('button')].find(b=>b.textContent==='Apply tool').click();
-    choose('asset-b');assert([...hosts[1].querySelectorAll('button')].find(b=>b.textContent==='Undo').disabled,'Sprite A edits leaked into B');
-    choose('asset-a');assert(![...hosts[1].querySelectorAll('button')].find(b=>b.textContent==='Undo').disabled,'Switching canvas lost A draft');
-    [...hosts[1].querySelectorAll('button')].find(b=>b.textContent==='Save').click();await frame();await frame();
+    choose('asset-b');assert(headerButton('Undo',made[1]).disabled,'Sprite A edits leaked into B');
+    choose('asset-a');assert(!headerButton('Undo',made[0]).disabled,'Switching canvas lost A draft');
+    headerButton('Save',made[0]).click();await frame();await frame();
     assert(writes===1&&documents.get('asset-a').frames[0].pixels[0]===0xff3366ff&&documents.get('asset-b').frames[0].pixels.every(p=>p===0),'Save targeted another sprite');
     assert(tools.canvases.find(row=>row.panelId===made[0].id).reference.versionId==='saved-1','Saved canvas reference stayed on the old version');
     made[0].close();assert(first.isConnected&&made[1].querySelector('canvas').isConnected,'Close deleted a canvas or another draft');
@@ -67,7 +67,8 @@ await test('Draw fills its surface, projects pointer coordinates and preserves d
     const canvas=stage.querySelector('canvas'),rect=canvas.getBoundingClientRect();
     assert(Math.abs(rect.width-600)<2&&Math.abs(rect.height-360)<2,'Canvas did not fill its body');
     assert(!stage.querySelector('button,input,select'),'Canvas controls still occupy the drawing body');
-    assert(tools.textContent.includes('Fit artwork')&&tools.textContent.includes('Save'),'Controls unavailable outside the drawing surface');
+    assert(view.header.querySelector('[aria-label="Fit artwork"]')&&view.header.querySelector('[aria-label="Save"]')&&view.header.querySelector('[aria-label="Undo"]'),'Canvas header lacks Undo/Save/zoom');
+    assert(!tools.querySelector('[aria-label="Save"],[aria-label="Undo"]')&&[...tools.querySelectorAll('button')].every(b=>b.dataset.tool),'Tools panel holds non-tool buttons');
     tools.querySelector('[data-tool=line]').click();
     const point={clientX:rect.left+2.5*37.5,clientY:rect.top+30+3.5*37.5,button:0,bubbles:true,pointerId:7};
     canvas.dispatchEvent(new PointerEvent('pointerdown',point));canvas.dispatchEvent(new PointerEvent('pointerup',point));
@@ -84,7 +85,7 @@ await test('Draw fills its surface, projects pointer coordinates and preserves d
 });
 await test('Draw tool buttons run the ported pixel functions: brush size, shapes, select/copy/paste, fill, layers and frames',async()=>{
   const session=createSpriteDraft({document:newSprite('Tools fixture',16,16)}),view=createDrawWorkspace({session});
-  const stage=element('div',{style:{width:'320px',height:'320px'}}),panels=element('div',{},[view.sections.tools,view.sections.color,view.sections.layers,view.sections.animation]);
+  const stage=element('div',{style:{width:'320px',height:'320px'}}),panels=element('div',{},[view.header,view.sections.tools,view.sections.color,view.sections.layers,view.sections.animation,view.sections.canvases,view.sections.selection]);
   stage.append(view.sections.canvas);fixture.append(stage,panels);await frame();await frame();
   const canvas=stage.querySelector('canvas'),rect=canvas.getBoundingClientRect(),cell=rect.width/16;
   const at=(x,y,extra={})=>({clientX:rect.left+(x+.5)*cell,clientY:rect.top+(y+.5)*cell,button:0,bubbles:true,pointerId:3,...extra});
@@ -98,10 +99,12 @@ await test('Draw tool buttons run the ported pixel functions: brush size, shapes
     size.value='1';size.dispatchEvent(new Event('input'));
     panels.querySelector('[data-tool=rect]').click();drag([0,10],[3,13]);assert(px()[10*16]===0xff3366ff&&px()[13*16+3]===0xff3366ff&&px()[11*16+1]===0,'Rectangle drag did not draw an outline');
     panels.querySelector('[data-tool=select]').click();drag([4,4],[6,6]);
-    assert(btn('Copy')&&!btn('Copy').disabled,'Selection did not enable Copy');btn('Copy').click();
+    const key=(k,extra={})=>canvas.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true,cancelable:true,...extra}));
+    assert(panels.querySelector('[aria-label="Selected pixels"]').style.display==='block','Selection panel did not show the selected pixels');
+    key('c',{ctrlKey:true});
     canvas.dispatchEvent(new PointerEvent('pointerdown',at(10,0)));assert(px()[0*16+10]===0xff3366ff&&px()[2*16+12]===0xff3366ff,'Paste did not place copied pixels');
-    btn('Delete').click();assert(px()[5*16+5]===0,'Delete did not clear the selection');
-    btn('Deselect').click();panels.querySelector('[data-tool=fill]').click();canvas.dispatchEvent(new PointerEvent('pointerdown',at(1,11)));
+    key('Delete');assert(px()[5*16+5]===0,'Delete did not clear the selection');
+    key('Escape');panels.querySelector('[data-tool=fill]').click();canvas.dispatchEvent(new PointerEvent('pointerdown',at(1,11)));
     assert(px()[11*16+1]===0xff3366ff&&px()[15*16+15]===0,'Fill escaped the rectangle outline');
     btn('Add layer').click();assert(session.snapshot.document.layers?.length===2,'Add layer did not create a layer');
     panels.querySelector('[data-tool=draw]').click();drag([15,15],[15,15]);

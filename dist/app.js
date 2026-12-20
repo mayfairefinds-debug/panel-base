@@ -106,7 +106,7 @@ workspace.addEventListener('asset-reference-open',event=>{assetTools.openReferen
 let drawTools=null,drawReference=null,drawCanvases=[],drawRestoring=false,drawCanvasLayoutVersion=0;
 const savedDrawCanvasLayouts=new Map();
 import('./components/draw-tools.js').then(async({mountDrawTools})=>{
-  drawTools=mountDrawTools({canvasPanel:$('#draw-canvas-panel'),toolsPanel:$('#draw-tools-panel'),colorPanel:$('#draw-color-panel'),layersPanel:$('#draw-layers-panel'),animationPanel:$('#draw-animation-panel'),assetsPanel:$('#draw-assets-panel'),repository:artworkRepository,createCanvasPanel:createDrawCanvasPanel,onCanvasResize:resizeDrawCanvasPanel,onCanvasesChange:rows=>{if(!drawRestoring){drawCanvases=rows;save();}},onOpen:reference=>{if(drawRestoring)return;drawReference=reference;save();},onReference:(reference,asset)=>{
+  drawTools=mountDrawTools({canvasPanel:$('#draw-canvas-panel'),toolsPanel:$('#draw-tools-panel'),colorPanel:$('#draw-color-panel'),layersPanel:$('#draw-layers-panel'),animationPanel:$('#draw-animation-panel'),assetsPanel:$('#draw-assets-panel'),canvasesPanel:$('#draw-canvases-panel'),selectionPanel:$('#draw-selection-panel'),repository:artworkRepository,createCanvasPanel:createDrawCanvasPanel,onCanvasResize:resizeDrawCanvasPanel,onCanvasesChange:rows=>{if(!drawRestoring){drawCanvases=rows;save();}},onOpen:reference=>{if(drawRestoring)return;drawReference=reference;save();},onReference:(reference,asset)=>{
     const source=gameWorkspace?.source,target=source?.snapshot;
     if(!target?.project)throw Error('Open a game project to link this asset. Copyable stable reference: '+JSON.stringify(reference));
     const record={id:source.newId(),kind:'asset',name:asset.name.slice(0,120),description:asset.original.provenance,references:[],properties:{assetRef:reference,mediaType:asset.original.mime}};
@@ -122,7 +122,7 @@ import('./components/draw-tools.js').then(async({mountDrawTools})=>{
 
 }).catch(error=>{
   console.error('Draw tools failed:',error);
-  for(const id of['draw-canvas-panel','draw-tools-panel','draw-color-panel','draw-layers-panel','draw-animation-panel','draw-assets-panel']){
+  for(const id of['draw-canvas-panel','draw-tools-panel','draw-color-panel','draw-layers-panel','draw-animation-panel','draw-assets-panel','draw-canvases-panel','draw-selection-panel']){
     const p=$('#'+id);if(p)p.replaceChildren(element('p',{role:'alert'},'Draw tools unavailable: '+error.message));
   }
 });
@@ -238,7 +238,7 @@ const configurations = new Map([
   ['features', {tools:['feature-host'], sourceId:'local-features'}],
   ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel','game-dataset-panel','game-flowchart-panel','asset-browser-panel','sprite-editor-panel'], sourceId:'game-project'}],
   ['music', {tools:['music-audio-panel','music-midi-panel','music-transport-panel','music-timeline-panel','music-tracks-panel','music-samples-panel','music-pads-panel','music-clips-panel','music-bindings-panel'], sourceId:'music-studio'}],
-  ['draw', {tools:['draw-canvas-panel','draw-tools-panel','draw-color-panel','draw-layers-panel','draw-animation-panel','draw-assets-panel'], sourceId:'draw-studio'}],
+  ['draw', {tools:['draw-canvas-panel','draw-tools-panel','draw-color-panel','draw-layers-panel','draw-animation-panel','draw-assets-panel','draw-canvases-panel','draw-selection-panel'], sourceId:'draw-studio'}],
 ]);
 const configurationIds = new Set(configurations.keys());
 const customConfigurations = new Map();

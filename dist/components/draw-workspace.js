@@ -23,6 +23,16 @@ const TOOL_ICONS = {
   'draw-pick': 'M13 3l4 4-2 2-4-4 2-2ZM11 5l-7 7v4h4l7-7',
   'draw-duplicate': 'M7 7h9v9H7ZM4 13V4h9',
   'draw-clear': 'M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10',
+  'draw-undo': 'M7 5L3 9l4 4M3 9h9a5 5 0 0 1 0 10h-2',
+  'draw-redo': 'M13 5l4 4-4 4M17 9H8a5 5 0 0 0 0 10h2',
+  'draw-save': 'M4 3h10l3 3v11H4ZM7 3v5h6V3M7 17v-5h7v5',
+  'draw-zoom-in': 'M14 8.5a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0ZM12.5 12.5L17 17M8.5 6v5M6 8.5h5',
+  'draw-zoom-out': 'M14 8.5a5.5 5.5 0 1 1-11 0a5.5 5.5 0 1 1 11 0ZM12.5 12.5L17 17M6 8.5h5',
+  'draw-fit': 'M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4M7 7h6v6H7Z',
+  'draw-rotate': 'M15 4v4h-4M15 8a6 6 0 1 0 1 5',
+  'draw-flip-h': 'M10 3v14M8 6L3 14h5ZM12 6l5 8h-5Z',
+  'draw-more': 'M4 10h.01M10 10h.01M16 10h.01M3 10a1 1 0 1 0 2 0a1 1 0 1 0-2 0M9 10a1 1 0 1 0 2 0a1 1 0 1 0-2 0M15 10a1 1 0 1 0 2 0a1 1 0 1 0-2 0',
+  'draw-flip-v': 'M3 10h14M6 8l8-5v5ZM6 12l8 5v-5Z',
 };
 for (const [name, path] of Object.entries(TOOL_ICONS)) registerIcon(name, path);
 
@@ -77,7 +87,34 @@ export function createDrawWorkspace({session, onDuplicate}) {
     disarm();
     const p = plane(); writeCells(p.map((v, i) => v ? i : -1).filter(i => i >= 0), 0, 'Layer cleared on this frame. Undo restores it.');
   }});
-  const header = element('div', {className: 'draw-canvas-header'}, [headerName, sizeButton, gridButton, duplicateButton, clearButton]);
+  const iconButton = (name, label, onClick, attrs = {}) => button([icon(name)], {'data-atom': 'button', className: 'draw-header-icon', 'aria-label': label, title: label, onClick, ...attrs});
+  const undo = iconButton('draw-undo', 'Undo', () => run(() => session.undo(state.target)), {title: 'Undo (Ctrl+Z)'});
+  const redo = iconButton('draw-redo', 'Redo', () => run(() => session.redo(state.target)), {title: 'Redo (Ctrl+Y)'});
+  function saveDraft() { if (!disposed) session.save(state.target).catch(e => say(e.message)); }
+  const save = iconButton('draw-save', 'Save', saveDraft, {title: 'Save a new version (Ctrl+S)'});
+  const zoomBy = factor => { const current = view?.scale ?? zoomLevel; zoomLevel = Math.max(1, Math.min(64, Math.round(current * factor))); fitArtwork = false; renderCanvas(); };
+  const zoomIn = iconButton('draw-zoom-in', 'Zoom in', () => zoomBy(1.5));
+  const zoomOut = iconButton('draw-zoom-out', 'Zoom out', () => zoomBy(1 / 1.5));
+  const fitButton = iconButton('draw-fit', 'Fit artwork', () => { fitArtwork = true; viewport.scrollTo(0, 0); renderCanvas(); });
+  const transforms = [['rotate', 'Rotate 90°', 'draw-rotate'], ['flip-h', 'Flip horizontal', 'draw-flip-h'], ['flip-v', 'Flip vertical', 'draw-flip-v']].map(([t, label, name]) => iconButton(name, label, () => { selection = null; run(() => edit({type: 'transform', transform: t})); }));
+  const sep = () => element('span', {className: 'draw-header-sep', 'aria-hidden': 'true'});
+  // Header controls in priority order; whatever does not fit the window moves into the "More" popover.
+  const headerItems = [sep(), undo, redo, save, sep(), zoomOut, zoomIn, fitButton, sep(), ...transforms, sep(), gridButton, duplicateButton, clearButton];
+  const overflowRow = element('div', {className: 'draw-header-overflow'});
+  const moreButton = iconButton('draw-more', 'More canvas actions', () => {});
+  const morePopover = popover(moreButton, overflowRow, {label: 'More canvas actions'}); morePopover.node.className = 'draw-size-popover draw-more-popover'; morePopover.node.dataset.atom = 'surface';
+  const header = element('div', {className: 'draw-canvas-header'}, [sizeButton, ...headerItems, moreButton]);
+  function fitHeader() {
+    if (disposed || !header.isConnected || !header.clientWidth) return;
+    const fits = () => header.scrollWidth <= header.clientWidth + 1;
+    for (const item of headerItems) header.insertBefore(item, moreButton);
+    moreButton.hidden = true;
+    if (fits()) { morePopover.hide(); return; }
+    moreButton.hidden = false;
+    for (let i = headerItems.length - 1; i >= 0 && !fits(); i--) overflowRow.prepend(headerItems[i]);
+    moreButton.hidden = !overflowRow.querySelector('button');
+  }
+  const headerObserver = new ResizeObserver(() => requestAnimationFrame(fitHeader)); headerObserver.observe(header);
 
   // --- Tools: one atom button per registered tool; the button only selects which function runs ---
   const textInput = input({'data-atom': 'input', value: 'Hello', maxlength: 200, 'aria-label': 'Text to stamp'});
@@ -92,19 +129,18 @@ export function createDrawWorkspace({session, onDuplicate}) {
     activeTool = id; anchor = null; gesture = null; if (carrying) { carrying = false; }
     for (const b of toolButtons) { const on = b.dataset.tool === id; b.setAttribute('aria-pressed', String(on)); b.dataset.variant = on ? 'primary' : 'default'; }
     textOptions.hidden = id !== 'text'; patternOptions.hidden = id !== 'pattern';
-    selectionTools.hidden = !['select', 'wand'].includes(id) && !selection;
     renderCanvas();
   }
 
   // --- Canvas surface ---
-  const zoom = slider({'data-atom': 'input', value: 12, min: 1, max: 32, label: 'Pixel zoom'});
+  let zoomLevel = 12;
   const canvas = element('canvas', {'aria-label': 'Pixel artwork', tabIndex: 0, style: {imageRendering: 'pixelated', touchAction: 'none', maxWidth: 'none', display: 'block', cursor: 'crosshair'}});
   const viewport = element('div', {className: 'draw-surface', style: {overflow: 'auto', width: '100%', height: '100%', minHeight: '0'}}, canvas);
   let fitArtwork = true, view = null;
   const checker = element('canvas', {width: 24, height: 24}), checkerContext = checker.getContext('2d');
   checkerContext.fillStyle = '#c4c9cc'; checkerContext.fillRect(0, 0, 24, 24);
   checkerContext.fillStyle = '#969da2'; checkerContext.fillRect(0, 0, 12, 12); checkerContext.fillRect(12, 12, 12, 12);
-  const canvasTitle = element('p');
+  const canvasTitle = element('p', {className: 'draw-canvas-title'});
   const onion = toggle('Onion skin', {'data-atom': 'toggle'});
   const onionInput = onion.querySelector('input');
 
@@ -136,7 +172,7 @@ export function createDrawWorkspace({session, onDuplicate}) {
     if (disposed) return;
     const availableWidth = viewport.clientWidth, availableHeight = viewport.clientHeight;
     if (!availableWidth || !availableHeight) return;
-    const scale = fitArtwork ? Math.min(availableWidth / document.width, availableHeight / document.height) : Number(zoom.value);
+    const scale = fitArtwork ? Math.min(availableWidth / document.width, availableHeight / document.height) : zoomLevel;
     const width = Math.max(availableWidth, document.width * scale), height = Math.max(availableHeight, document.height * scale);
     const x = (width - document.width * scale) / 2, y = (height - document.height * scale) / 2, W = document.width * scale, H = document.height * scale;
     const ratio = Math.min(window.devicePixelRatio || 1, 4096 / width, 4096 / height);
@@ -203,10 +239,10 @@ export function createDrawWorkspace({session, onDuplicate}) {
     return false;
   }
   function selectionChanged() {
-    selectionTools.hidden = !['select', 'wand'].includes(activeTool) && !selection;
     const b = selection && selectionBounds(selection, doc().width);
-    selectionInfo.textContent = b ? 'Selection ' + b.width + ' × ' + b.height + ' · ' + selection.length + ' px' : 'No selection';
-    for (const btn of [copyButton, cutButton, deleteButton, deselectButton, partFromSelection]) btn.disabled = !selection || state.saving;
+    selectionInfo.textContent = b ? b.width + ' × ' + b.height + ' at ' + b.x + ', ' + b.y + ' · ' + selection.length + ' px' : 'No selection';
+    partFromSelection.disabled = !selection || state.saving;
+    drawSelectionPreview();
     renderCanvas();
   }
   function copySelection({cut = false} = {}) {
@@ -280,7 +316,6 @@ export function createDrawWorkspace({session, onDuplicate}) {
     return false;
   }
   canvas.addEventListener('keydown', e => { if (handleKey(e)) { e.preventDefault(); e.stopPropagation(); } }, {signal});
-  zoom.addEventListener('input', () => { fitArtwork = false; renderCanvas(); }, {signal});
   onionInput.addEventListener('change', () => renderCanvas(), {signal});
   textInput.addEventListener('input', () => renderCanvas(), {signal});
 
@@ -300,15 +335,20 @@ export function createDrawWorkspace({session, onDuplicate}) {
     clickTool(point);
   }
 
-  // --- Selection actions ---
+  // --- Selection panel: shows what is selected (actions are hotkeys: Ctrl+C/X/V/A, Delete, Esc) ---
   const selectionInfo = element('p', {}, 'No selection');
-  const copyButton = button('Copy', {'data-atom': 'button', title: 'Copy (Ctrl+C)', onClick: () => copySelection()});
-  const cutButton = button('Cut', {'data-atom': 'button', title: 'Cut (Ctrl+X)', onClick: () => copySelection({cut: true})});
-  const pasteButton = button('Paste', {'data-atom': 'button', title: 'Paste (Ctrl+V)', onClick: paste});
-  const deleteButton = button('Delete', {'data-atom': 'button', title: 'Clear selected pixels (Delete)', onClick: deleteSelection});
-  const deselectButton = button('Deselect', {'data-atom': 'button', title: 'Deselect (Esc)', onClick: () => { selection = null; selectionChanged(); }});
-  const selectAllButton = button('Select all', {'data-atom': 'button', title: 'Select all (Ctrl+A)', onClick: () => handleKey({key: 'a', ctrlKey: true, target: null})});
-  const selectionTools = stack([selectionInfo, grid([copyButton, cutButton, pasteButton, deleteButton, deselectButton, selectAllButton], {min: '78px'})], {gap: '4px'});
+  const selectionPreview = element('canvas', {'aria-label': 'Selected pixels', style: {imageRendering: 'pixelated', maxWidth: '100%', display: 'none', background: 'repeating-conic-gradient(#c4c9cc 0 25%,#969da2 0 50%) 0 0/10px 10px'}});
+  const selectionHint = element('p', {className: 'draw-hint'}, 'Ctrl+C copy · Ctrl+X cut · Ctrl+V paste · Delete clear · Ctrl+A all · Esc deselect');
+  function drawSelectionPreview() {
+    const d = doc(), clip = selection && copyPixels(plane(), d.width, d.height, selection);
+    if (!clip) { selectionPreview.style.display = 'none'; return; }
+    selectionPreview.width = clip.width; selectionPreview.height = clip.height;
+    const context = selectionPreview.getContext('2d'), image = context.createImageData(clip.width, clip.height);
+    for (const {dx, dy, v} of clip.pixels) { const o = (dy * clip.width + dx) * 4; image.data[o] = v >>> 24; image.data[o + 1] = v >>> 16 & 255; image.data[o + 2] = v >>> 8 & 255; image.data[o + 3] = v & 255; }
+    context.putImageData(image, 0, 0);
+    const scale = Math.max(1, Math.floor(160 / Math.max(clip.width, clip.height)));
+    Object.assign(selectionPreview.style, {display: 'block', width: clip.width * scale + 'px', height: clip.height * scale + 'px'});
+  }
 
   // --- Color panel ---
   const color = colorPicker({'data-atom': 'input', value: '#ff3366', label: 'Pixel color'});
@@ -420,11 +460,6 @@ export function createDrawWorkspace({session, onDuplicate}) {
   const setKeyframe = button('Set keyframe', {'data-atom': 'button', onClick: () => run(() => edit({type: 'keyframe', partId: part.value, key: {frame: Number(keyTimeInput.value), x: Number(dx.value), y: Number(dy.value), rotation: Number(angle.value)}}))});
 
   // --- Shared actions ---
-  const undo = button('Undo', {'data-atom': 'button', title: 'Undo (Ctrl+Z)', onClick: () => run(() => session.undo(state.target))});
-  const redo = button('Redo', {'data-atom': 'button', title: 'Redo (Ctrl+Y)', onClick: () => run(() => session.redo(state.target))});
-  function saveDraft() { if (!disposed) session.save(state.target).catch(e => say(e.message)); }
-  const save = button('Save', {'data-atom': 'button', title: 'Save a new version (Ctrl+S)', onClick: saveDraft});
-  const transforms = [['rotate', 'Rotate 90°'], ['flip-h', 'Flip horizontal'], ['flip-v', 'Flip vertical']].map(([t, label]) => button(label, {'data-atom': 'button', onClick: () => { selection = null; run(() => edit({type: 'transform', transform: t})); }}));
   const exportPNG = async mode => {
     try {
       const name = doc().name;
@@ -462,42 +497,37 @@ export function createDrawWorkspace({session, onDuplicate}) {
     part.value = d.animation?.parts.some(p => p.id === selected) ? selected : d.animation?.parts[0]?.id || '';
     timeline.max = Math.max(0, (playback.value === 'parts' ? d.animation?.length ?? 1 : d.frames.length) - 1);
     time = Math.min(time, Number(timeline.max)); timeline.value = time; keyTimeInput.max = timeline.max;
-    for (const b of [undo, redo, save, addFrame, blankFrame, removeFrame, moveEarlier, moveLater, setDuration, applyFps, ...transforms, exportSprite, exportSheet, exportParts, configAnimation, addPart, removePart, setKeyframe, playBtn, stopBtn, clearButton, duplicateButton, gridButton, pasteButton, selectAllButton, renameLayer, ...toolButtons]) b.disabled = s.saving;
+    for (const b of [undo, redo, save, addFrame, blankFrame, removeFrame, moveEarlier, moveLater, setDuration, applyFps, ...transforms, exportSprite, exportSheet, exportParts, configAnimation, addPart, removePart, setKeyframe, playBtn, stopBtn, clearButton, duplicateButton, gridButton, zoomIn, zoomOut, fitButton, renameLayer, ...toolButtons]) b.disabled = s.saving;
     undo.disabled = s.saving || !s.canUndo; redo.disabled = s.saving || !s.canRedo; save.disabled = s.saving || !s.saveAvailable;
     removeFrame.disabled = s.saving || d.frames.length < 2; moveEarlier.disabled = s.saving || frameIndex() === 0; moveLater.disabled = s.saving || frameIndex() === d.frames.length - 1;
     selectionChanged();
     if (documentChanged || !playTimer) drawPreview();
   }
 
-  const fitButton = button('Fit artwork', {'data-atom': 'button', onClick: () => { fitArtwork = true; viewport.scrollTo(0, 0); renderCanvas(); }});
   const resizeObserver = new ResizeObserver(() => renderCanvas()); resizeObserver.observe(viewport);
   const detach = session.subscribe(renderAll);
   setTool('draw');
-  const dispose = () => { if (disposed) return; disposed = true; sizePopover.dispose(); resizeObserver.disconnect(); stop(); gesture = null; detach(); controller.abort(); };
+  const dispose = () => { if (disposed) return; disposed = true; sizePopover.dispose(); morePopover.dispose(); headerObserver.disconnect(); resizeObserver.disconnect(); stop(); gesture = null; detach(); controller.abort(); };
 
   return {
     header,
     handleKey,
-    closeSurfaces: () => sizePopover.hide(),
+    closeSurfaces: () => { sizePopover.hide(); morePopover.hide(); },
     get tool() { return activeTool; },
     setTool,
     sections: {
       canvas: viewport,
       tools: stack([
-        canvasTitle,
-        stack([undo, redo, save], {direction: 'row', gap: '4px'}),
-        field('Zoom', zoom), fitButton,
-        divider(),
         grid(toolButtons, {min: '40px', className: 'draw-tool-grid'}),
-        textOptions, patternOptions, selectionTools,
-        divider(),
-        field('Pixel X', xStepper), field('Pixel Y', yStepper),
-        button('Apply tool', {'data-atom': 'button', onClick: applyAtCursor}),
-        divider(),
-        grid(transforms, {min: '96px'}),
-        divider(),
-        stack([exportSprite, exportSheet], {direction: 'row', gap: '4px'}), status
+        textOptions, patternOptions
       ], {gap: '6px', style: {padding: '12px'}}),
+      canvases: stack([
+        canvasTitle,
+        stack([exportSprite, exportSheet], {direction: 'row', gap: '4px'}),
+        status,
+        accordion([{label: 'Keyboard drawing', content: stack([field('Pixel X', xStepper), field('Pixel Y', yStepper), button('Apply tool', {'data-atom': 'button', onClick: applyAtCursor})], {gap: '6px'})}])
+      ], {gap: '6px', style: {padding: '8px 12px 12px'}}),
+      selection: stack([selectionInfo, selectionPreview, selectionHint], {gap: '6px', style: {padding: '12px'}}),
       color: stack([
         field('Color', color), hex, field('Brush size', brushSize), brushReadout,
         divider(),
