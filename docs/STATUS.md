@@ -6,7 +6,9 @@ Branch development/consolidated. Owner approved porting their SlippSprite code. 
 
 Verification: `node scripts/check.mjs` (485 files), `spine-check` pass; `node --test` 663 tests, 662 pass, 1 skipped, 0 fail; library browser checks 248/248 (new Draw tools check); headless Playwright runs of the real app: drawing with brush sizes, shapes, fill, text on a second layer, select/copy/paste, frames, save, reload restores 2 layers × 2 frames, Duplicate opens a second canvas, folder move, then tile art pinned and painted on 5 scene cells, no page errors. Screenshot `artifacts/draw-configuration-2026-12-20.png`.
 
-Limitations: `scripts/bar-scenarios.mjs` fails at the homepage "Panel location" select before reaching Draw — the same failure occurs on the previous commit 6b3f718, so it is pre-existing. Tile art does not follow later art edits until re-pinned. Wand and pick are unit-tested and wired, not exercised in the scripted browser run.
+Follow-up: added the "Update map tiles when art is saved in Draw" option (verified in a headless run: Draw save → tile updated) and fixed save conflicts caused by folder moves/renames.
+
+Limitations: `scripts/bar-scenarios.mjs` fails because cfe6b19 (music split) made configurations with tools hide every non-tool panel, while the scenario still moves `#welcome` inside the Library configuration. Awaiting the owner's decision on which behavior is intended. Wand and pick are unit-tested and wired, not exercised in the scripted browser run.
 
 ## Artwork-shaped sprite windows — 2026-12-19
 

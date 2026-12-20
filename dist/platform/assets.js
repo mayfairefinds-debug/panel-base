@@ -8,6 +8,9 @@ const digest=async blob=>[...new Uint8Array(await crypto.subtle.digest('SHA-256'
 /** Independent asset ownership on the same original record/blob transaction store. */
 export class AssetRepository {
  #records;
+ #saved=new Set();
+ /** Notify same-page listeners (e.g. map tiles following latest art) after a new version is saved. Returns unsubscribe. */
+ onSaved(fn){this.#saved.add(fn);return ()=>this.#saved.delete(fn);}
  constructor(options={}){this.#records=new BlobRecordRepository({...options,metadataKey:'asset',validate:validateAsset,attachmentIds:assetBlobIds});}
  async list(){return (await this.#records.list()).map(({record:a,revision})=>({id:a.id,name:a.name,revision,original:a.original,activeVersionId:a.activeVersionId,versions:a.versions.length,folder:a.folder??''}));}
  async load(id){const {record:asset,...rest}=await this.#records.load(id);return {asset,...rest};}
@@ -30,9 +33,10 @@ export class AssetRepository {
  }
  async saveDocument(document,{reference,expectedRevision,signal}={}){
   const ref=validateAssetReference(reference),d=validateSprite(document),loaded=await this.load(ref.assetId);signal?.throwIfAborted();
-  if(expectedRevision!==undefined?loaded.revision!==expectedRevision:loaded.asset.activeVersionId!==ref.versionId)throw Object.assign(Error('Asset has a newer saved version; draft retained. Open the saved version or save a separate copy.'),{name:'ConflictError'});
+  // Metadata-only changes (rename, folder) bump the revision but are not a content conflict.
+  if(loaded.asset.activeVersionId!==ref.versionId||(expectedRevision!==undefined&&loaded.revision<expectedRevision))throw Object.assign(Error('Asset has a newer saved version; draft retained. Open the saved version or save a separate copy.'),{name:'ConflictError'});
   const documentBlob=new Blob([JSON.stringify(d)],{type:'application/json'}),sha256=await digest(documentBlob),blobId=crypto.randomUUID(),versionId=crypto.randomUUID(),now=new Date().toISOString(),asset=validateAsset({...loaded.asset,updatedAt:now,activeVersionId:versionId,versions:[...loaded.asset.versions,{id:versionId,parentId:ref.versionId,blobId,kind:'sprite',sha256,createdAt:now}]});
-  loaded.assets.set(blobId,documentBlob);if([...loaded.assets.values()].reduce((n,b)=>n+b.size,0)>ASSET_BYTE_LIMIT)throw Error('Asset exceeds the complete-backup byte bound');await this.#records.save(asset,loaded.assets,{expectedRevision:loaded.revision,signal});return {reference:{assetId:asset.id,versionId},asset,storageRevision:loaded.revision+1};
+  loaded.assets.set(blobId,documentBlob);if([...loaded.assets.values()].reduce((n,b)=>n+b.size,0)>ASSET_BYTE_LIMIT)throw Error('Asset exceeds the complete-backup byte bound');await this.#records.save(asset,loaded.assets,{expectedRevision:loaded.revision,signal});const result={reference:{assetId:asset.id,versionId},asset,storageRevision:loaded.revision+1};for(const fn of this.#saved)try{fn(result.reference);}catch(e){console.error(e);}return result;
  }
  async setFolder(id,folder,{expectedRevision,signal}={}){const {asset,assets}=await this.load(id);const next={...asset,updatedAt:new Date().toISOString()};const clean=String(folder??'').trim().replace(/\/+/g,'/').replace(/^\/|\/$/g,'');if(clean)next.folder=clean;else delete next.folder;return this.#records.save(validateAsset(next),assets,{expectedRevision,signal});}
  async rename(id,name,{expectedRevision,signal}={}){const {asset,assets}=await this.load(id);return this.#records.save(validateAsset({...asset,name,updatedAt:new Date().toISOString()}),assets,{expectedRevision,signal});}
