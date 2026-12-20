@@ -125,6 +125,30 @@ npm run check   # syntax + spine
 npm test         # 650+ tests pass
 ```
 
+## Artwork-shaped windows and multiple sprites — 2026-12-19
+
+Owner correction: fitting a square into a wide, maximized panel leaves unwanted blank sides. New sprite windows now use the document's aspect ratio and a normal opening size (16×16 opens with a 320×320 drawing body when space permits). Existing oversized screen-fit arrangements receive a one-time layout correction; later saved manual geometry is retained. No automatic maximize is applied.
+
+Each opened sprite keeps its own ordinary Canvas panel, draft, undo history and version-bound Save. Creating or opening another sprite leaves earlier canvases mounted and visible. New canvas remains available in Tools, with an explicit Editing canvas selector. Drawing in a canvas selects that document's existing controls without rebinding any other draft. Window identities, saved asset references and geometry reopen on reload; unsaved edits still require Save. Closing hides a window and retains its session draft.
+
+Each header shows a clickable width × height control. Apply size changes the actual sprite pixel dimensions (1–256 per side), preserves pixels at the top-left across all frames, and participates in the existing draft Undo/Redo and explicit Save. Shrinking that would discard painted pixels or invalidate animation parts rejects without changing the document. Window proportions update with the dimensions. Town import is deferred at the owner's request; the multi-sprite workflow remains its future context.
+
+## Earlier full-surface implementation — 2026-12-19
+
+The Canvas body contains only the drawing surface. Zoom, Grid, Fit artwork, Undo/Redo, Save and the artwork label live in the existing Tools panel, docked as a left flyout. Color/Layers dock right, Assets left and Animation below. Existing tabs, housing and close/detach behavior remain in use; no second workspace is introduced.
+
+The drawing surface fills each document-shaped panel body. Viewport fitting and zoom affect presentation only; the header size form is the explicit operation that changes document dimensions. Pointer coordinates are projected into document pixels. Canvas/content remains mounted across configurations and panel moves. The earlier maximized default is superseded by the artwork-shaped windows described above.
+
+## Draw appearance
+
+Draw composes the existing native button, input, select, toggle, slider, stepper, color-picker, grid, stack and divider atoms. Controls opt into `data-atom` styling at construction; selection uses the existing primary button variant. The stepper's existing native children and divider carry their own atom markers. No DOM retagging pass or replacement control implementation is used. Drawing, frame editing, playback, saving and exports retain their original operations.
+
+## Layout reset and closed panels
+
+Close hides an existing tool panel; it does not delete the tool or its artwork. Layout reset restores the current configuration's registered tool panels and default positions, hides other configurations and demo content, and retains the selected configuration. Notes, artwork and mounted editor drafts remain intact. The repaired arrangement is saved for the next visit.
+
+Draw starts without an open artwork document. Its panels explain that state and Canvas offers **New canvas**, an explicit action using the existing sprite/asset repository. Opening Draw alone performs no asset write. Existing saved artwork opens through Assets; resetting layout never substitutes a different document. The last explicitly opened/saved Draw asset reference reopens on reload; unsaved edits still require Save, and reopening never overwrites original artwork.
+
 ## Active configurations
 
 | Key | Display | Tools | Source ID |
@@ -134,6 +158,7 @@ npm test         # 650+ tests pass
 | `features` | Features | feature-host | `local-features` |
 | `game` | Game Developer | 12 game/asset/research tools | `game-project` |
 | `music` | Music | 9 audio/MIDI/mixing tools | `music-studio` |
+| `draw` | Draw | Canvas, Tools, Color, Layers, Animation, Assets | `draw-studio` |
 
 Custom configurations copy an existing config's tool list and allow user editing via toggle switches in the inspector panel.
 

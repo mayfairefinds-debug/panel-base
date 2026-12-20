@@ -180,5 +180,44 @@ export async function exercisePanelBars(page, baseURL) {
   await note.fill('Legacy draft saved'); await page.reload();
   await page.waitForFunction(() => document.querySelector('#panel-list')?.children.length > 0);
   assert(await page.locator('#notes').evaluate(node => node.style.getPropertyValue('--y')) === '140px', 'Legacy offset applied more than once');
+  // Regression: Close hides tools; Reset restores the selected config, not the homepage.
+  await configuration.selectOption('draw');
+  const canvasPanel=page.locator('#draw-canvas-panel');
+  await canvasPanel.getByRole('button',{name:'New canvas',exact:true}).click();
+  await canvasPanel.locator('canvas').waitFor();
+  await page.evaluate(()=>{window.drawCanvasNode=document.querySelector('#draw-canvas-panel canvas');});
+  await page.locator('#draw-tools-panel').getByRole('button',{name:'Tools flyout',exact:true}).click();
+  await page.locator('#draw-tools-panel').getByRole('button',{name:'Apply tool',exact:true}).click();
+  await page.locator('#draw-tools-panel').getByRole('button',{name:'Save',exact:true}).click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('base-workspace-v1')).drawReference?.versionId);
+  const savedReference=await page.evaluate(()=>JSON.parse(localStorage.getItem('base-workspace-v1')).drawReference);
+  const drawIds=['canvas','tools','color','layers','animation','assets'].map(id=>'draw-'+id+'-panel');
+  for(const id of drawIds){
+    const panel=page.locator('#'+id);
+    if(await panel.getAttribute('edge')!==null&&await panel.getAttribute('open')===null)await panel.getByRole('button',{name:/flyout$/,exact:false}).click();
+    await panel.getByRole('button',{name:'Close panel',exact:true}).click();
+    await page.waitForFunction(id=>{const p=document.getElementById(id);return p.hidden||p.hasAttribute('edge')&&!p.hasAttribute('open');},id);
+  }
+  await page.locator('#reset').click();
+  assert(await configuration.inputValue()==='draw','Reset changed the selected Draw configuration');
+  for(const id of drawIds)assert(await page.locator('#'+id).getAttribute('hidden')===null,'Reset left Draw tool closed: '+id);
+  assert(await page.locator('#welcome').getAttribute('hidden')!==null,'Reset leaked the homepage into Draw');
+  assert(await canvasPanel.evaluate(p=>{const r=p.getBoundingClientRect();return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1;}),'Fitted Canvas exceeded the screen');
+  assert(await canvasPanel.locator('.draw-content button[data-atom],.draw-content input,.draw-content select').count()===0,'Controls remained in the drawing surface');
+  assert(await page.evaluate(()=>document.querySelector('#draw-canvas-panel canvas')===window.drawCanvasNode),'Reset replaced the open artwork editor');
+  await configuration.selectOption('music');
+  await page.locator('#reset').click();
+  assert(await configuration.inputValue()==='music','Reset changed the Music configuration');
+  assert(await canvasPanel.getAttribute('hidden')!==null,'Music reset reopened Draw');
+  await page.reload();
+  await page.locator('#music-tracks-panel').waitFor({state:'visible'});
+  assert(await canvasPanel.getAttribute('hidden')!==null,'Restoring the Draw reference revealed it in Music');
+  await configuration.selectOption('draw');
+  await canvasPanel.locator('canvas').waitFor();
+  assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('base-workspace-v1')).drawReference.assetId)===savedReference.assetId,'Reload lost the explicitly opened artwork');
+  assert(await page.evaluate(()=>JSON.parse(localStorage.getItem('base-workspace-v1')).drawReference.versionId)===savedReference.versionId,'Reload reverted the saved artwork version');
+  assert(await note.inputValue()==='Legacy draft saved','Draw reset lost existing notes');
+  await page.screenshot({path:artifact('draw-configuration-reset.png')});
+
 }
 

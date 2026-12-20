@@ -1,4 +1,5 @@
-﻿import {AssetRepository} from './platform/assets.js';
+import {AssetRepository} from './platform/assets.js';
+import {validateAssetReference} from './core/assets.js';
 import {mountAssetTools} from './components/asset-browser.js';
 import { PanelWorkspace } from './components/workspace.js';
 import './components/panels.js';
@@ -102,21 +103,61 @@ const assetTools=mountAssetTools({browserPanel:$('#asset-browser-panel'),editorP
 
 workspace.addEventListener('asset-reference-open',event=>{assetTools.openReference(event.detail.reference).catch(error=>{$('#announcement').textContent='Artwork could not open: '+error.message;});});
 // Draw config tools — split sprite editor panels, same repository.
-let drawTools=null;
-import('./components/draw-tools.js').then(({mountDrawTools})=>{
-  drawTools=mountDrawTools({canvasPanel:$('#draw-canvas-panel'),toolsPanel:$('#draw-tools-panel'),colorPanel:$('#draw-color-panel'),layersPanel:$('#draw-layers-panel'),animationPanel:$('#draw-animation-panel'),assetsPanel:$('#draw-assets-panel'),repository:artworkRepository,onReference:(reference,asset)=>{
+let drawTools=null,drawReference=null,drawCanvases=[],drawRestoring=false,drawCanvasLayoutVersion=0;
+const savedDrawCanvasLayouts=new Map();
+import('./components/draw-tools.js').then(async({mountDrawTools})=>{
+  drawTools=mountDrawTools({canvasPanel:$('#draw-canvas-panel'),toolsPanel:$('#draw-tools-panel'),colorPanel:$('#draw-color-panel'),layersPanel:$('#draw-layers-panel'),animationPanel:$('#draw-animation-panel'),assetsPanel:$('#draw-assets-panel'),repository:artworkRepository,createCanvasPanel:createDrawCanvasPanel,onCanvasResize:resizeDrawCanvasPanel,onCanvasesChange:rows=>{if(!drawRestoring){drawCanvases=rows;save();}},onOpen:reference=>{if(drawRestoring)return;drawReference=reference;save();},onReference:(reference,asset)=>{
     const source=gameWorkspace?.source,target=source?.snapshot;
     if(!target?.project)throw Error('Open a game project to link this asset. Copyable stable reference: '+JSON.stringify(reference));
     const record={id:source.newId(),kind:'asset',name:asset.name.slice(0,120),description:asset.original.provenance,references:[],properties:{assetRef:reference,mediaType:asset.original.mime}};
     if(!source.edit(target,{type:'record',record}))throw Error(source.snapshot.message);
     return 'Pinned asset reference saved in project '+target.project.name+'.';
   }});
+  const selected=drawReference,windows=drawCanvases.length?[...drawCanvases]:selected?[{panelId:'draw-canvas-panel',reference:selected}]:[];
+  drawRestoring=true;
+  try{for(const row of windows)try{await drawTools.openReference(row.reference,{reveal:false});}catch(error){$('#announcement').textContent='Saved artwork could not reopen: '+error.message;}}
+  finally{drawRestoring=false;drawCanvasLayoutVersion=1;}
+  if(selected)try{await drawTools.openReference(selected,{reveal:false});}catch{}
+  refreshPanelList();refreshLaunchers();
+
 }).catch(error=>{
   console.error('Draw tools failed:',error);
   for(const id of['draw-canvas-panel','draw-tools-panel','draw-color-panel','draw-layers-panel','draw-animation-panel','draw-assets-panel']){
     const p=$('#'+id);if(p)p.replaceChildren(element('p',{role:'alert'},'Draw tools unavailable: '+error.message));
   }
 });
+function resizeDrawCanvasPanel(panel,artwork){
+  const availableWidth=Math.max(1,workspace.clientWidth-72),bar=Number.parseFloat(workspace.style.getPropertyValue('--panel-bar-height'))||40;
+  const header=Math.max(26,panel.clientHeight-(panel.layoutContext?.height??panel.clientHeight-26));
+  const scale=Math.max(.1,Math.min(20,360/artwork.width,360/artwork.height,availableWidth/artwork.width,Math.max(1,workspace.clientHeight-bar-72-header)/artwork.height));
+  panel.style.setProperty('--w',Math.round(artwork.width*scale)+'px');panel.style.setProperty('--h',(Math.round(artwork.height*scale)+header)+'px');
+  defaults.set(panel.id,defaultPanelState(panel));workspaceController.layout();save();
+}
+// Application housing only; each document retains its own existing draft/editor.
+function createDrawCanvasPanel({reference,document:artwork,index}){
+  const saved=drawCanvases.find(row=>row.reference.assetId===reference.assetId&&row.reference.versionId===reference.versionId);
+  let panel=index===0?$('#draw-canvas-panel'):null;
+  if(!panel){panel=document.createElement('base-panel');panel.id=saved?.panelId&&saved.panelId!=='draw-canvas-panel'?saved.panelId:'draw-canvas-'+crypto.randomUUID();workspace.insertBefore(panel,workspace.querySelector('.canvas-footer'));}
+  panel.dataset.drawCanvas='';panel.removeAttribute('data-draw-fit');panel.setAttribute('free-layout','');panel.setAttribute('title',artwork.name+' · '+artwork.width+'×'+artwork.height);
+  const availableWidth=Math.max(1,workspace.clientWidth-72),bar=Number.parseFloat(workspace.style.getPropertyValue('--panel-bar-height'))||40;
+  const availableHeight=Math.max(1,workspace.clientHeight-bar-72),header=26;
+  const scale=Math.max(.1,Math.min(20,360/artwork.width,360/artwork.height,availableWidth/artwork.width,Math.max(1,availableHeight-header)/artwork.height));
+  const width=Math.round(artwork.width*scale),height=Math.round(artwork.height*scale)+header;
+  const across=Math.max(1,Math.floor(availableWidth/(width+24)));
+  const x=Math.min(48+(index%across)*(width+24),Math.max(0,workspace.clientWidth-width-36));
+  const y=Math.min(bar+24+Math.floor(index/across)*32,Math.max(bar,workspace.clientHeight-height-28));
+  for(const [token,value]of Object.entries({'--x':x,'--y':y,'--w':width,'--h':height}))panel.style.setProperty(token,value+'px');
+  defaults.set(panel.id,defaultPanelState(panel));
+  configurationToolIds.add(panel.id);const draw=configurations.get('draw');if(!draw.tools.includes(panel.id))draw.tools.push(panel.id);
+  const current=configurations.get(activeConfiguration);if(activeConfiguration.startsWith('custom-')&&current.sourceId==='draw-studio'&&!current.tools.includes(panel.id)){current.tools.push(panel.id);customConfigurations.get(activeConfiguration).tools=[...current.tools];}
+  panel.hidden=!current.tools.includes(panel.id);
+  const stored=savedDrawCanvasLayouts.get(panel.id);
+  if(drawCanvasLayoutVersion===1&&stored&&saved)try{
+    const restoredWidth=Math.min(Number.parseFloat(stored.w)||width,availableWidth,Math.max(1,availableHeight-header)*artwork.width/artwork.height);
+    workspaceController.applyLayout({...workspaceController.snapshot(),panels:[{...stored,w:restoredWidth+'px',h:(restoredWidth*artwork.height/artwork.width+header)+'px'}]});
+  }catch{}
+  return panel;
+}
 // Optional game tools use the existing workspace and do not block shell startup.
 import('./game-workspace.js').then(({mountGameWorkspace})=>{
   if(gameDisposed)return;
@@ -208,6 +249,7 @@ const configurationLayouts = new Map();
 let activeConfiguration = 'default';
 const configurationSource = new DataChannel({id:'default',sourceId:'base-demo'});
 function publishConfigurationContext(){
+  drawTools?.closeSurfaces();
   configurationSource.update({id:activeConfiguration,sourceId:configurations.get(activeConfiguration).sourceId});
 }
 function addConfiguration(id,label,sourceId,tools){
@@ -255,6 +297,9 @@ function snapshot() {
     version: 2,
     workspaceRevision: 1,
     configuration: activeConfiguration,
+    drawReference,
+    drawCanvases:drawTools?.canvases??drawCanvases,
+    drawCanvasLayoutVersion,
     configurationLayouts: Object.fromEntries(configurationLayouts),
     customConfigurations: Array.from(customConfigurations,([id,record])=>({id,label:record.label,sourceId:record.sourceId,tools:record.tools||[]})),
     note: $('#note').value,
@@ -283,7 +328,7 @@ function snapshot() {
   };
 }
 function save() {
-  if (restoring) return;
+  if (restoring || drawRestoring) return;
   const { error } = repository.write(snapshot());
   $('#save-status').textContent = error ? 'Storage unavailable — not saved' : 'Saved on this device';
 }
@@ -516,24 +561,31 @@ workspace.addEventListener('panel-change', event => {
 });
 
 $('#reset').addEventListener('click', () => {
-  for (const panel of panels()) {
-    if (panel.id === 'monetization-panel' && !$('#monetization-preview').checked) { panel.hidden = true; continue; }
-    const initial = defaults.get(panel.id);
-    if (!initial) continue; // Keep custom notes and their positions.
-    panel.hidden = initial.hidden;
-    panel.removeAttribute('open');
-    panel.removeAttribute('minimized');panel.removeAttribute('free-layout');
-    for(const [key,token]of [['w','--w'],['h','--h'],['flyoutWidth','--flyout-width'],['flyoutHeight','--flyout-height']]){if(initial[key])panel.style.setProperty(token,initial[key]);else panel.style.removeProperty(token);}
-    if (initial.placement) panel.setAttribute('placement', initial.placement); else panel.removeAttribute('placement');
-    if (initial.barAlign) panel.setAttribute('bar-align', initial.barAlign); else panel.removeAttribute('bar-align');
-    if (initial.barOrder !== null) panel.setAttribute('bar-order', initial.barOrder);
-    if (initial.edge) panel.setAttribute('edge', initial.edge); else panel.removeAttribute('edge');
-    panel.style.setProperty('--x', initial.x);
-    panel.style.setProperty('--y', initial.y);
-    if (!initial.edge) panel.fitPosition();
-  }
-  workspaceController.layout(); save();
-  $('#announcement').textContent = 'Default layout restored. Notes preserved.';
+  const tools = new Set(configurations.get(activeConfiguration).tools);
+  restoring = true;
+  try {
+    for (const panel of panels()) {
+      if (panel.id === 'monetization-panel' && !$('#monetization-preview').checked) { panel.hidden = true; continue; }
+      const initial = defaults.get(panel.id);
+      if (!initial) continue; // Keep custom notes and their positions.
+      // Reset the selected configuration, not the HTML demo arrangement.
+      panel.hidden = configurationToolIds.has(panel.id) ? !tools.has(panel.id)
+        : tools.size && !panel.id.startsWith('bar-') && !['inspector','activity','help','tray','account-panel','communications-panel','user-functions','monetization-panel'].includes(panel.id) ? true : initial.hidden;
+      panel.removeAttribute('open');
+      panel.removeAttribute('minimized');panel.removeAttribute('free-layout');
+      for(const [key,token]of [['w','--w'],['h','--h'],['flyoutWidth','--flyout-width'],['flyoutHeight','--flyout-height']]){if(initial[key])panel.style.setProperty(token,initial[key]);else panel.style.removeProperty(token);}
+      if (initial.placement) panel.setAttribute('placement', initial.placement); else panel.removeAttribute('placement');
+      if (initial.barAlign) panel.setAttribute('bar-align', initial.barAlign); else panel.removeAttribute('bar-align');
+      if (initial.barOrder !== null) panel.setAttribute('bar-order', initial.barOrder);
+      if (initial.edge) panel.setAttribute('edge', initial.edge); else panel.removeAttribute('edge');
+      panel.style.setProperty('--x', initial.x);
+      panel.style.setProperty('--y', initial.y);
+      if (!initial.edge) panel.fitPosition();
+    }
+  } finally { restoring = false; }
+  configurationLayouts.delete(activeConfiguration);
+  workspaceController.layout(); refreshPanelList(); refreshLaunchers(); save();
+  $('#announcement').textContent = configurationSelect.selectedOptions[0].textContent + ' layout restored. Notes and artwork preserved.';
 });
 $('#embed-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -556,10 +608,19 @@ const stored = repository.read();
 try {
   const saved = stored.value;
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    drawCanvasLayoutVersion=saved.drawCanvasLayoutVersion===1?1:0;
+    for(const row of Array.isArray(saved.drawCanvases)?saved.drawCanvases.slice(0,50):[])try{
+      if(!/^draw-canvas-(?:panel|[a-f0-9-]{36})$/.test(row?.panelId))continue;
+      if(drawCanvases.some(item=>item.panelId===row.panelId))continue;
+      drawCanvases.push({panelId:row.panelId,reference:validateAssetReference(row.reference)});configurationToolIds.add(row.panelId);
+    }catch{}
+    for(const raw of Array.isArray(saved.panels)?saved.panels:[]){const state=normalizePanel(raw);if(state&&(state.id==='draw-canvas-panel'||drawCanvases.some(row=>row.panelId===state.id)))savedDrawCanvasLayouts.set(state.id,state);}
+
     for(const record of Array.isArray(saved.customConfigurations)?saved.customConfigurations.slice(0,20):[]){
       try{addConfiguration(record.id,record.label,record.sourceId,record.tools);}catch{configurationFeedback.textContent='An invalid saved configuration was skipped.';}
     }
     if (configurationIds.has(saved.configuration)) activeConfiguration = saved.configuration;
+    if(saved.drawReference)try{drawReference=validateAssetReference(saved.drawReference);}catch{configurationFeedback.textContent='The saved artwork reference was invalid; artwork is still available in Assets.';}
     for (const id of configurationIds) {
       if (id === activeConfiguration || !saved.configurationLayouts?.[id]) continue;
       try { configurationLayouts.set(id, panelLayout(saved.configurationLayouts[id])); }

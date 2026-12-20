@@ -1,3 +1,4 @@
+import {popover} from '../atoms/overlays.js';
 import {element, text} from '../atoms/ui.js';
 import {button, input, field, select, toggle, slider, stepper, colorPicker} from '../atoms/inputs.js';
 import {stack, grid, divider, accordion} from '../atoms/layout.js';
@@ -17,40 +18,76 @@ export function createDrawWorkspace({session}) {
   function edit(op) { return session.edit(state.target, op); }
 
   const status = element('output', {role: 'status', 'aria-live': 'polite'});
+  const headerName=element('span',{className:'draw-header-name'});
+  let sizeTarget=state.target;
+  const sizeWidth=input({'data-atom':'input',type:'number',min:1,max:256,required:true,'aria-label':'Canvas width'});
+  const sizeHeight=input({'data-atom':'input',type:'number',min:1,max:256,required:true,'aria-label':'Canvas height'});
+  const sizeStatus=element('output',{role:'status','aria-live':'polite'});
+  const sizeButton=button('',{'data-atom':'button',className:'draw-size-button',onClick:()=>{sizeTarget=state.target;sizeWidth.value=state.document.width;sizeHeight.value=state.document.height;sizeStatus.textContent='';}});
+  const sizeForm=element('form',{},[field('Width (pixels)',sizeWidth),field('Height (pixels)',sizeHeight),element('p',{},'Existing pixels stay at the top left. Painted pixels are never silently cropped.'),button('Apply size',{'data-atom':'button','data-variant':'primary',type:'submit'}),sizeStatus]);
+  const sizePopover=popover(sizeButton,sizeForm,{label:'Canvas dimensions'});sizePopover.node.className='draw-size-popover';sizePopover.node.dataset.atom='surface';
+  sizeForm.addEventListener('submit',event=>{event.preventDefault();if(!sizeForm.reportValidity())return;try{session.edit(sizeTarget,{type:'resize',width:Number(sizeWidth.value),height:Number(sizeHeight.value)});sizePopover.hide();}catch(error){sizeStatus.textContent=error.message;}},{signal});
+  const header=element('div',{className:'draw-canvas-header'},[headerName,sizeButton]);
+
 
   // --- Tool state (button grid instead of dropdown) ---
   let activeTool = 'pencil';
-  const toolButtons = TOOLS.map(t => button(t, {
+  const toolButtons = TOOLS.map(t => button(t, {'data-atom': 'button',
     onClick: () => { activeTool = t; anchor = null; updateToolButtons(); },
-    'aria-pressed': String(t === 'pencil')
+    'aria-pressed': String(t === 'pencil'), 'data-variant': t === 'pencil' ? 'primary' : 'default'
   }));
   function updateToolButtons() {
     toolButtons.forEach((btn, i) => {
       btn.setAttribute('aria-pressed', String(TOOLS[i] === activeTool));
       btn.dataset.active = String(TOOLS[i] === activeTool);
+      btn.dataset.variant = TOOLS[i] === activeTool ? 'primary' : 'default';
     });
   }
 
   // --- Canvas ---
-  const zoom = slider({value: 12, min: 1, max: 32, label: 'Pixel zoom'});
-  const gridWrap = toggle('Grid', {checked: true});
+  const zoom = slider({'data-atom': 'input', value: 12, min: 1, max: 32, label: 'Pixel zoom'});
+  const gridWrap = toggle('Grid', {'data-atom': 'toggle', checked: true});
   const gridInput = gridWrap.querySelector('input');
   const canvas = element('canvas', {'aria-label': 'Pixel artwork', tabIndex: 0, style: {imageRendering: 'pixelated', touchAction: 'none', maxWidth: 'none', display: 'block'}});
-  const viewport = element('div', {style: {overflow: 'auto', flex: '1', minHeight: '120px'}}, canvas);
+  const viewport = element('div', {className: 'draw-surface', style: {overflow: 'auto', width: '100%', height: '100%', minHeight: '0'}}, canvas);
+  let fitArtwork = true, view = null;
+  const checker = element('canvas', {width: 24, height: 24}), checkerContext = checker.getContext('2d');
+  checkerContext.fillStyle = '#c4c9cc'; checkerContext.fillRect(0, 0, 24, 24);
+  checkerContext.fillStyle = '#969da2'; checkerContext.fillRect(0, 0, 12, 12); checkerContext.fillRect(12, 12, 12, 12);
   const canvasTitle = element('p');
 
+  // Presentation projection only: document pixels and exports keep their dimensions.
+  function renderCanvas(document = state.document) {
+    if (disposed) return;
+    const availableWidth = viewport.clientWidth, availableHeight = viewport.clientHeight;
+    if (!availableWidth || !availableHeight) return;
+    const scale = fitArtwork ? Math.min(availableWidth / document.width, availableHeight / document.height) : Number(zoom.value);
+    const width = Math.max(availableWidth, document.width * scale), height = Math.max(availableHeight, document.height * scale);
+    const x = (width - document.width * scale) / 2, y = (height - document.height * scale) / 2;
+    const ratio = Math.min(window.devicePixelRatio || 1, 4096 / width, 4096 / height);
+    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
+    canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
+    const context = canvas.getContext('2d'); context.setTransform(ratio, 0, 0, ratio, 0, 0); context.imageSmoothingEnabled = false;
+    if (gridInput.checked) {
+      context.fillStyle = context.createPattern(checker, 'repeat');
+      context.fillRect(x, y, document.width * scale, document.height * scale);
+    }
+    context.drawImage(rasterCanvas(renderSprite(document, {frameId: active})), x, y, document.width * scale, document.height * scale);
+    view = {x, y, width, height, scale};
+  }
   const coordinate = e => {
+    if (!view) return null;
     const rect = canvas.getBoundingClientRect();
-    return {
-      x: Math.min(state.document.width - 1, Math.max(0, Math.floor((e.clientX - rect.left) / rect.width * state.document.width))),
-      y: Math.min(state.document.height - 1, Math.max(0, Math.floor((e.clientY - rect.top) / rect.height * state.document.height)))
-    };
+    const x = ((e.clientX - rect.left) / rect.width * view.width - view.x) / view.scale;
+    const y = ((e.clientY - rect.top) / rect.height * view.height - view.y) / view.scale;
+    if (x < 0 || y < 0 || x >= state.document.width || y >= state.document.height) return null;
+    return {x: Math.floor(x), y: Math.floor(y)};
   };
 
   // --- Tools ---
-  const xStepper = stepper({value: 0, min: 0, label: 'Pixel X'});
+  const xStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Pixel X'});
   const xInput = xStepper.querySelector('input');
-  const yStepper = stepper({value: 0, min: 0, label: 'Pixel Y'});
+  const yStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Pixel Y'});
   const yInput = yStepper.querySelector('input');
 
   function paint(point) {
@@ -76,24 +113,24 @@ export function createDrawWorkspace({session}) {
 
   canvas.addEventListener('pointerdown', e => {
     if (stroke || disposed || e.button !== 0 || state.saving) return;
+    const point = coordinate(e); if (!point) return;
     e.preventDefault(); canvas.focus();
     if (['pencil', 'erase'].includes(activeTool)) {
-      stroke = {pointerId: e.pointerId, target: state.target, frameId: active, points: [coordinate(e)], color: activeTool === 'erase' ? 0 : ((parseInt(color.value.slice(1), 16) * 256) + 255) >>> 0};
+      stroke = {pointerId: e.pointerId, target: state.target, frameId: active, points: [point], color: activeTool === 'erase' ? 0 : ((parseInt(color.value.slice(1), 16) * 256) + 255) >>> 0};
       canvas.setPointerCapture(e.pointerId);
-    } else paint(coordinate(e));
+    } else paint(point);
   }, {signal});
   canvas.addEventListener('pointermove', e => {
     if (!stroke || stroke.pointerId !== e.pointerId) return;
     const point = coordinate(e), last = stroke.points.at(-1);
-    if (last.x === point.x && last.y === point.y) return;
+    if (!point || last.x === point.x && last.y === point.y) return;
     if (stroke.points.length >= 4096) { cancelStroke(); status.textContent = 'Stroke exceeds the point bound.'; renderAll(state); return; }
     stroke.points.push(point);
-    const picture = rasterCanvas(renderSprite(editSprite(state.document, {type: 'stroke', ...stroke}), {frameId: active}));
-    canvas.getContext('2d').drawImage(picture, 0, 0);
+    renderCanvas(editSprite(state.document, {type: 'stroke', ...stroke}));
   }, {signal});
   canvas.addEventListener('pointerup', e => {
     if (!stroke || stroke.pointerId !== e.pointerId) return;
-    const saved = stroke; saved.points.push(coordinate(e)); cancelStroke();
+    const saved = stroke, point = coordinate(e); if (point) saved.points.push(point); cancelStroke();
     run(() => session.edit(saved.target, {type: 'stroke', frameId: saved.frameId, points: saved.points, color: saved.color}));
   }, {signal});
   canvas.addEventListener('pointercancel', () => { cancelStroke(); renderAll(state); }, {signal});
@@ -111,22 +148,22 @@ export function createDrawWorkspace({session}) {
       e.preventDefault(); e.stopPropagation(); anchor = null; cancelStroke(); renderAll(state); status.textContent = 'Shape cancelled.';
     }
   }, {signal});
-  zoom.addEventListener('input', () => renderAll(state), {signal});
+  zoom.addEventListener('input', () => { fitArtwork = false; renderAll(state); }, {signal});
   gridInput.addEventListener('change', () => renderAll(state), {signal});
 
   // --- Color ---
-  const color = colorPicker({value: '#ff3366', label: 'Pixel color'});
-  const brushSize = slider({value: 1, min: 1, max: 16, label: 'Brush size'});
+  const color = colorPicker({'data-atom': 'input', value: '#ff3366', label: 'Pixel color'});
+  const brushSize = slider({'data-atom': 'input', value: 1, min: 1, max: 16, label: 'Brush size'});
   const swatches = ['#000000', '#ffffff', '#ff3366', '#ff6633', '#ffcc00', '#33cc33', '#3399ff', '#9933ff', '#ff99cc', '#996633', '#666666', '#cccccc', '#00cccc', '#ff0000', '#00ff00', '#0000ff'];
-  const swatchGrid = grid(swatches.map(c => button('', {
+  const swatchGrid = grid(swatches.map(c => button('', {'data-atom': 'button',
     onClick: () => { color.value = c; },
     style: {width: '24px', height: '24px', background: c, padding: '0', borderRadius: '4px', border: '1px solid var(--border,#ccc)'},
     'aria-label': c
   })), {min: '28px'});
-  const eyedropper = button('Pick from canvas', {onClick: () => {
+  const eyedropper = button('Pick from canvas', {'data-atom': 'button', onClick: () => {
     status.textContent = 'Click a pixel on the canvas to pick its color.';
     const once = e => {
-      const point = coordinate(e);
+      const point = coordinate(e); if (!point) return;
       const d = state.document, f = d.frames.find(fr => fr.id === active);
       if (f) {
         const idx = (point.y * d.width + point.x) * 4;
@@ -140,37 +177,37 @@ export function createDrawWorkspace({session}) {
   }});
 
   // --- Layers/Frames ---
-  const frame = select([], {label: 'Frame'});
-  const durationStepper = stepper({value: 100, min: 1, max: 60000, label: 'Frame duration ms'});
+  const frame = select([], {'data-atom': 'select', label: 'Frame'});
+  const durationStepper = stepper({'data-atom': 'input', value: 100, min: 1, max: 60000, label: 'Frame duration ms'});
   const durationInput = durationStepper.querySelector('input');
-  const addFrame = button('Add frame', {onClick: () => { const id = crypto.randomUUID(); run(() => { edit({type: 'add-frame', id, copyFrom: active, duration: Number(durationInput.value)}); active = id; renderAll(state); }); }});
-  const removeFrame = button('Remove frame', {onClick: () => run(() => edit({type: 'delete-frame', frameId: active}))});
-  const moveEarlier = button('Move earlier', {onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.max(0, state.document.frames.findIndex(f => f.id === active) - 1)}))});
-  const moveLater = button('Move later', {onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.min(state.document.frames.length - 1, state.document.frames.findIndex(f => f.id === active) + 1)}))});
-  const setDuration = button('Set duration', {onClick: () => run(() => edit({type: 'frame-duration', frameId: active, duration: Number(durationInput.value)}))});
+  const addFrame = button('Add frame', {'data-atom': 'button', onClick: () => { const id = crypto.randomUUID(); run(() => { edit({type: 'add-frame', id, copyFrom: active, duration: Number(durationInput.value)}); active = id; renderAll(state); }); }});
+  const removeFrame = button('Remove frame', {'data-atom': 'button', onClick: () => run(() => edit({type: 'delete-frame', frameId: active}))});
+  const moveEarlier = button('Move earlier', {'data-atom': 'button', onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.max(0, state.document.frames.findIndex(f => f.id === active) - 1)}))});
+  const moveLater = button('Move later', {'data-atom': 'button', onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.min(state.document.frames.length - 1, state.document.frames.findIndex(f => f.id === active) + 1)}))});
+  const setDuration = button('Set duration', {'data-atom': 'button', onClick: () => run(() => edit({type: 'frame-duration', frameId: active, duration: Number(durationInput.value)}))});
   frame.addEventListener('change', () => { active = frame.value; anchor = null; renderAll(state); }, {signal});
 
   // --- Animation ---
-  const playback = select([{value: 'frames', label: 'Authored frames'}, {value: 'parts', label: 'Part animation'}], {value: 'frames', label: 'Playback mode'});
-  const timeline = slider({value: 0, min: 0, max: 0, label: 'Preview frame'});
+  const playback = select([{value: 'frames', label: 'Authored frames'}, {value: 'parts', label: 'Part animation'}], {'data-atom': 'select', value: 'frames', label: 'Playback mode'});
+  const timeline = slider({'data-atom': 'input', value: 0, min: 0, max: 0, label: 'Preview frame'});
   const preview = element('canvas', {'aria-label': 'Animation preview', style: {imageRendering: 'pixelated', maxWidth: '100%'}});
-  const baseFrame = select([], {label: 'Part source frame'});
-  const lengthStepper = stepper({value: 8, min: 1, max: 128, label: 'Part frames'});
+  const baseFrame = select([], {'data-atom': 'select', label: 'Part source frame'});
+  const lengthStepper = stepper({'data-atom': 'input', value: 8, min: 1, max: 128, label: 'Part frames'});
   const lengthInput = lengthStepper.querySelector('input');
-  const stepStepper = stepper({value: 100, min: 1, max: 60000, label: 'Step ms'});
+  const stepStepper = stepper({'data-atom': 'input', value: 100, min: 1, max: 60000, label: 'Step ms'});
   const stepInput = stepStepper.querySelector('input');
-  const part = select([], {label: 'Animation part'});
-  const partName = input({value: 'Part', 'aria-label': 'Part name'});
-  const rxStepper = stepper({value: 0, min: 0, label: 'Rect X'}); const rxInput = rxStepper.querySelector('input');
-  const ryStepper = stepper({value: 0, min: 0, label: 'Rect Y'}); const ryInput = ryStepper.querySelector('input');
-  const rwStepper = stepper({value: 1, min: 1, label: 'Rect W'}); const rwInput = rwStepper.querySelector('input');
-  const rhStepper = stepper({value: 1, min: 1, label: 'Rect H'}); const rhInput = rhStepper.querySelector('input');
-  const pivotX = input({type: 'number', step: 'any', value: 0, 'aria-label': 'Pivot X'});
-  const pivotY = input({type: 'number', step: 'any', value: 0, 'aria-label': 'Pivot Y'});
-  const keyTimeStepper = stepper({value: 0, min: 0, label: 'Keyframe'}); const keyTimeInput = keyTimeStepper.querySelector('input');
-  const dx = input({type: 'number', step: 'any', value: 0, 'aria-label': 'Offset X'});
-  const dy = input({type: 'number', step: 'any', value: 0, 'aria-label': 'Offset Y'});
-  const angle = input({type: 'number', step: 'any', value: 0, 'aria-label': 'Rotation'});
+  const part = select([], {'data-atom': 'select', label: 'Animation part'});
+  const partName = input({'data-atom': 'input', value: 'Part', 'aria-label': 'Part name'});
+  const rxStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Rect X'}); const rxInput = rxStepper.querySelector('input');
+  const ryStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Rect Y'}); const ryInput = ryStepper.querySelector('input');
+  const rwStepper = stepper({'data-atom': 'input', value: 1, min: 1, label: 'Rect W'}); const rwInput = rwStepper.querySelector('input');
+  const rhStepper = stepper({'data-atom': 'input', value: 1, min: 1, label: 'Rect H'}); const rhInput = rhStepper.querySelector('input');
+  const pivotX = input({'data-atom': 'input', type: 'number', step: 'any', value: 0, 'aria-label': 'Pivot X'});
+  const pivotY = input({'data-atom': 'input', type: 'number', step: 'any', value: 0, 'aria-label': 'Pivot Y'});
+  const keyTimeStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Keyframe'}); const keyTimeInput = keyTimeStepper.querySelector('input');
+  const dx = input({'data-atom': 'input', type: 'number', step: 'any', value: 0, 'aria-label': 'Offset X'});
+  const dy = input({'data-atom': 'input', type: 'number', step: 'any', value: 0, 'aria-label': 'Offset Y'});
+  const angle = input({'data-atom': 'input', type: 'number', step: 'any', value: 0, 'aria-label': 'Rotation'});
 
   function drawPreview() {
     if (playback.value === 'parts' && !state.document.animation) { preview.width = preview.height = 0; return; }
@@ -191,18 +228,18 @@ export function createDrawWorkspace({session}) {
   playback.addEventListener('change', () => { stop(); time = 0; renderAll(state); }, {signal});
   timeline.addEventListener('input', () => { stop(); time = Number(timeline.value); drawPreview(); }, {signal});
 
-  const configAnimation = button('Configure', {onClick: () => { run(() => edit({type: 'animation', frameId: baseFrame.value, length: Number(lengthInput.value), stepMs: Number(stepInput.value)})); stop(); playback.value = 'parts'; time = 0; renderAll(state); }});
-  const addPart = button('Add part', {onClick: () => run(() => edit({type: 'part', part: {id: crypto.randomUUID(), name: partName.value, rect: {x: Number(rxInput.value), y: Number(ryInput.value), width: Number(rwInput.value), height: Number(rhInput.value)}, pivotX: Number(pivotX.value), pivotY: Number(pivotY.value), keys: []}}))});
-  const removePart = button('Remove part', {onClick: () => run(() => edit({type: 'delete-part', partId: part.value}))});
-  const setKeyframe = button('Set keyframe', {onClick: () => run(() => edit({type: 'keyframe', partId: part.value, key: {frame: Number(keyTimeInput.value), x: Number(dx.value), y: Number(dy.value), rotation: Number(angle.value)}}))});
-  const playBtn = button('Play', {onClick: () => { stop(); tick(); }});
-  const stopBtn = button('Stop', {onClick: stop});
+  const configAnimation = button('Configure', {'data-atom': 'button', onClick: () => { run(() => edit({type: 'animation', frameId: baseFrame.value, length: Number(lengthInput.value), stepMs: Number(stepInput.value)})); stop(); playback.value = 'parts'; time = 0; renderAll(state); }});
+  const addPart = button('Add part', {'data-atom': 'button', onClick: () => run(() => edit({type: 'part', part: {id: crypto.randomUUID(), name: partName.value, rect: {x: Number(rxInput.value), y: Number(ryInput.value), width: Number(rwInput.value), height: Number(rhInput.value)}, pivotX: Number(pivotX.value), pivotY: Number(pivotY.value), keys: []}}))});
+  const removePart = button('Remove part', {'data-atom': 'button', onClick: () => run(() => edit({type: 'delete-part', partId: part.value}))});
+  const setKeyframe = button('Set keyframe', {'data-atom': 'button', onClick: () => run(() => edit({type: 'keyframe', partId: part.value, key: {frame: Number(keyTimeInput.value), x: Number(dx.value), y: Number(dy.value), rotation: Number(angle.value)}}))});
+  const playBtn = button('Play', {'data-atom': 'button', onClick: () => { stop(); tick(); }});
+  const stopBtn = button('Stop', {'data-atom': 'button', onClick: stop});
 
   // --- Shared actions ---
-  const undo = button('Undo', {onClick: () => run(() => session.undo(state.target))});
-  const redo = button('Redo', {onClick: () => run(() => session.redo(state.target))});
-  const save = button('Save', {onClick: () => { if (!disposed) session.save(state.target).catch(e => { if (!disposed) status.textContent = e.message; }); }});
-  const transforms = ['rotate', 'flip-h', 'flip-v'].map(t => button(t, {onClick: () => run(() => edit({type: 'transform', transform: t}))}));
+  const undo = button('Undo', {'data-atom': 'button', onClick: () => run(() => session.undo(state.target))});
+  const redo = button('Redo', {'data-atom': 'button', onClick: () => run(() => session.redo(state.target))});
+  const save = button('Save', {'data-atom': 'button', onClick: () => { if (!disposed) session.save(state.target).catch(e => { if (!disposed) status.textContent = e.message; }); }});
+  const transforms = ['rotate', 'flip-h', 'flip-v'].map(t => button(t, {'data-atom': 'button', onClick: () => run(() => edit({type: 'transform', transform: t}))}));
   const exportPNG = async mode => {
     try {
       const name = state.document.name;
@@ -212,9 +249,9 @@ export function createDrawWorkspace({session}) {
       if (mode !== 'sprite' && !disposed) { const {pixels, ...manifest} = raster; download(new Blob([JSON.stringify(manifest, null, 2)], {type: 'application/json'}), name + '-' + mode + '.json'); }
     } catch (e) { if (!disposed) status.textContent = e.message; }
   };
-  const exportSprite = button('Export PNG', {onClick: () => exportPNG('sprite')});
-  const exportSheet = button('Export sheet', {onClick: () => exportPNG('frames')});
-  const exportParts = button('Export parts', {onClick: () => exportPNG('parts')});
+  const exportSprite = button('Export PNG', {'data-atom': 'button', onClick: () => exportPNG('sprite')});
+  const exportSheet = button('Export sheet', {'data-atom': 'button', onClick: () => exportPNG('frames')});
+  const exportParts = button('Export parts', {'data-atom': 'button', onClick: () => exportPNG('parts')});
 
   // --- Render ---
   let durationModel = '', animationModel = '';
@@ -222,6 +259,7 @@ export function createDrawWorkspace({session}) {
     if (disposed) return;
     state = s; if (anchor && anchor.target !== s.target) anchor = null; if (stroke && stroke.target !== s.target) cancelStroke();
     const d = s.document; if (!d.frames.some(f => f.id === active)) active = d.frames[0].id;
+    headerName.textContent=d.name;sizeButton.textContent=d.width+' × '+d.height;sizeButton.setAttribute('aria-label','Canvas size '+d.width+' by '+d.height);
     canvasTitle.textContent = d.name + ' · ' + d.width + '×' + d.height + ' · ' + (s.dirty ? 'Draft' : 'Saved');
     status.textContent = s.message;
     const durationKey = active + ':' + d.frames.find(f => f.id === active).duration;
@@ -231,10 +269,7 @@ export function createDrawWorkspace({session}) {
     xInput.max = d.width - 1; yInput.max = d.height - 1;
     frame.replaceChildren(...d.frames.map((f, i) => element('option', {value: f.id}, (i + 1) + ' · ' + f.duration + 'ms'))); frame.value = active;
     const old = baseFrame.value; baseFrame.replaceChildren(...d.frames.map((f, i) => element('option', {value: f.id}, 'Frame ' + (i + 1)))); baseFrame.value = d.animation?.baseFrameId ?? (d.frames.some(f => f.id === old) ? old : active);
-    const picture = rasterCanvas(renderSprite(d, {frameId: active}));
-    canvas.width = d.width; canvas.height = d.height; canvas.getContext('2d').drawImage(picture, 0, 0);
-    canvas.style.width = (d.width * Number(zoom.value)) + 'px'; canvas.style.height = (d.height * Number(zoom.value)) + 'px';
-    canvas.style.background = gridInput.checked ? 'repeating-conic-gradient(#8884 0% 25%, transparent 0% 50%) 0 / 16px 16px' : '#fff';
+    renderCanvas(d);
     const selected = part.value;
     part.replaceChildren(...(d.animation?.parts ?? []).map(p => element('option', {value: p.id}, p.name)));
     part.value = d.animation?.parts.some(p => p.id === selected) ? selected : d.animation?.parts[0]?.id || '';
@@ -245,21 +280,25 @@ export function createDrawWorkspace({session}) {
     drawPreview();
   }
 
+  const fitButton = button('Fit artwork', {'data-atom': 'button', onClick: () => { fitArtwork = true; viewport.scrollTo(0, 0); renderCanvas(); }});
+  const resizeObserver = new ResizeObserver(() => renderCanvas()); resizeObserver.observe(viewport);
   const detach = session.subscribe(renderAll);
-  const dispose = () => { if (disposed) return; disposed = true; stop(); cancelStroke(); detach(); controller.abort(); };
+  const dispose = () => { if (disposed) return; disposed = true; sizePopover.dispose(); resizeObserver.disconnect(); stop(); cancelStroke(); detach(); controller.abort(); };
 
   return {
+    header,
+    closeSurfaces:()=>sizePopover.hide(),
     sections: {
-      canvas: stack([
-        canvasTitle, viewport,
-        field('Zoom', zoom), gridWrap,
-        stack([undo, redo, save], {direction: 'row', gap: '4px'})
-      ], {gap: '6px', style: {padding: '8px', display: 'flex', flexDirection: 'column', minHeight: '0'}}),
+      canvas: viewport,
       tools: stack([
-        grid(toolButtons, {min: '40px'}),
+        canvasTitle,
+        stack([undo, redo, save], {direction: 'row', gap: '4px'}),
+        field('Zoom', zoom), fitButton, gridWrap,
+        divider(),
+        grid(toolButtons, {min: '72px'}),
         divider(),
         field('Pixel X', xStepper), field('Pixel Y', yStepper),
-        button('Apply tool', {onClick: () => paint({x: Number(xInput.value), y: Number(yInput.value)})}),
+        button('Apply tool', {'data-atom': 'button', onClick: () => paint({x: Number(xInput.value), y: Number(yInput.value)})}),
         divider(),
         stack(transforms, {direction: 'row', gap: '4px'}),
         divider(),

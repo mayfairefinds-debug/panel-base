@@ -3,7 +3,7 @@ export const box = (children, attributes = {}) => element('div', { 'data-ui': 'b
 export const stack = (children, { direction = 'column', gap = 'var(--space-2)', ...attributes } = {}) => element('div', { ...attributes, 'data-ui': 'stack', 'data-direction':direction, style: { display: 'flex', flexDirection: direction, gap, ...attributes.style } }, children);
 export const grid = (children, { min = '180px', ...attributes } = {}) => element('div', { ...attributes, 'data-ui': 'grid', style: { display: 'grid', gridTemplateColumns: `repeat(auto-fit,minmax(min(100%,${min}),1fr))`, gap: 'var(--space-2)', ...attributes.style } }, children);
 export const spacer = () => element('span', { 'data-ui': 'spacer', style: { flex: '1' }, 'aria-hidden': 'true' });
-export const divider = () => element('hr', { 'data-ui': 'divider' });
+export const divider = () => element('hr', { 'data-ui': 'divider', 'data-atom': 'divider' });
 export const scrollArea = (children, { height = '200px', label = 'Scrollable content' } = {}) => element('div', { 'data-ui': 'scroll', tabindex: 0, role: 'region', 'aria-label': label, style: { maxHeight: height } }, children);
 export function panelShell({ title, body, footer, actions = [] } = {}) {
   return element('section', { 'data-ui': 'panel-shell' }, [element('header', {}, [element('strong', {}, title), spacer(), ...actions]), element('div', { 'data-ui': 'panel-body' }, body), footer ? element('footer', {}, footer) : null]);

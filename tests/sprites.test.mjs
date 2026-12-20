@@ -68,3 +68,15 @@ test('one finalized pixel stroke is one reversible history step; malformed asset
  assert.deepEqual(validateAssetReference({assetId:'asset-a',versionId:null}),{assetId:'asset-a',versionId:null});for(const ref of [{assetId:'',versionId:null},{assetId:'asset-a',versionId:0},{notebookId:'b',entryId:'e',revisionId:null}])assert.throws(()=>validateAssetReference(ref));
  assert.throws(()=>validateAsset({format:'panelbase-asset'}));
 });
+
+test('explicit canvas resizing preserves frame pixels and rejects silent data loss',()=>{
+ const original=newSprite('Resize',2,2);original.frames[0].pixels=[red,0,0,blue];
+ const expanded=editSprite(original,{type:'resize',width:4,height:3});
+ assert.equal(expanded.width,4);assert.equal(expanded.height,3);assert.equal(expanded.frames[0].pixels[0],red);assert.equal(expanded.frames[0].pixels[5],blue);assert.equal(expanded.frames[0].pixels.length,12);
+ assert.deepEqual(original.frames[0].pixels,[red,0,0,blue]);
+ assert.deepEqual(editSprite(expanded,{type:'resize',width:2,height:2}),original);
+ assert.throws(()=>editSprite(original,{type:'resize',width:1,height:1}),/painted pixels/);
+ assert.throws(()=>editSprite(original,{type:'resize',width:257,height:2}));
+ const part=partDoc();assert.throws(()=>editSprite(part,{type:'resize',width:1,height:1}));
+ const frames=editSprite(original,{type:'add-frame',id:'other',copyFrom:'frame-1'});const resized=editSprite(frames,{type:'resize',width:3,height:3});assert.equal(resized.frames[1].pixels[4],blue);
+});

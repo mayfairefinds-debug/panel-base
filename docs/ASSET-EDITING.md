@@ -35,3 +35,7 @@ Injected repositories remain caller-owned. Disposing an asset browser/editor clo
 
 
 Independent acceptance corrections: concurrent opens of the same stable pin share one mounted draft, with the last requested pin retaining selection even when older loads finish later. Asset backup import enforces the same aggregate 70 MiB decoded-byte limit as export before any transaction and rejects attachment IDs not owned by the original/version manifest. Notebook backup semantics are unchanged. Native regressions cover delayed opens/disposal, byte-complete attachment ownership, transport-valid over-limit bundles and no partial writes.
+
+## Explicit sprite dimensions
+
+The existing editSprite operation accepts `{type:"resize",width,height}` within the same 1–256 and aggregate-pixel bounds. Every frame retains its pixel coordinates at the top-left; new space is transparent. Shrinks that would discard any nonzero RGBA value reject atomically. Existing part rectangles must still validate. The existing SpriteDraft History/Save boundary applies unchanged. Draw exposes the operation through the width × height header button; display zoom never changes pixel dimensions. Multiple housed canvases retain separate bound drafts and histories.

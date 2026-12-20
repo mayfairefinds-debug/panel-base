@@ -28,7 +28,20 @@ export function validateSprite(input){
 export function newSprite(name,width=16,height=16){if(!integer(width,1,256)||!integer(height,1,256))throw Error('Sprite dimensions must be 1–256');return validateSprite({format:'panelbase-sprite',version:1,name,width,height,frames:[{id:'frame-1',duration:100,pixels:Array(width*height).fill(0)}],animation:null});}
 export function editSprite(input,op){
  const d=validateSprite(input),frame=d.frames.find(f=>f.id===op.frameId);
- if(op.type==='paint'){
+ if(op.type==='resize'){
+  const width=op.width,height=op.height;
+  if(!integer(width,1,256)||!integer(height,1,256)||width*height*d.frames.length>262144)throw Error('Canvas dimensions must be 1–256 within the document pixel bound');
+  for(const f of d.frames){
+   const out=Array(width*height).fill(0);
+   for(let y=0;y<d.height;y++)for(let x=0;x<d.width;x++){
+    const value=f.pixels[y*d.width+x];
+    if(x<width&&y<height)out[y*width+x]=value;
+    else if(value!==0)throw Error('Smaller canvas would remove painted pixels. Erase or move them first.');
+   }
+   f.pixels=out;
+  }
+  d.width=width;d.height=height;
+ }else if(op.type==='paint'){
   if(!frame||!pixel(op.color))throw Error('Choose a frame and RGBA color');
   for(const i of gridCells(d.width,d.height,{tool:op.tool??'line',start:op.start,end:op.end,cells:frame.pixels,maxCells:65536}))frame.pixels[i]=op.color;
  }else if(op.type==='stroke'){

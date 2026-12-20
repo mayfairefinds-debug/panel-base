@@ -2,11 +2,27 @@
 
 Single development entry point. Read this first, then [AGENTS](../AGENTS.md), [PANELBASE](../PANELBASE.md) and only the mapped owning contracts. PANELBASE remains the universal architecture authority. Do not load historical receipts or scan the repository by default.
 
+## Sprite windows and editable dimensions — 2026-12-19
+
+Owner clarified that 16×16 art needs normal document-shaped windows, no wide blank margins, and two or three sprites open simultaneously before importing another person's town to compare them. DRAW now retains independent canvas panels/drafts and uses artwork-proportioned opening geometry; the prior maximized default is superseded. Existing small-window controls remain in Tools. Each canvas header exposes its pixel dimensions and an explicit validated resize action with pixel preservation, Undo/Redo and Save. Owner deferred town importing for this change; retain that scenario as future context.
+
+## Draw surface and screen fit — 2026-12-19
+
+Owner requested the entire Canvas body as the drawing surface, controls outside it, and panels fitted to the screen. DRAW composition now moves the existing controls into the Tools flyout, docks auxiliary panels, and uses opt-in Canvas screen-fit presentation. Artwork projection preserves source dimensions and aspect ratio; manual layout remains available. Verification is recorded in STATUS; unfinished drawing features remain open.
+
+## Configuration restore correction — 2026-12-19
+
+Owner found that closing old panels and using Layout reset restored the homepage instead of the selected configuration. CFG correction resets the selected tool membership and geometry, preserves notes/artwork/editor drafts, and refreshes the panel launchers. Draw's no-document state is explicit and offers New canvas through the existing asset repository; configuration mount never creates artwork. Current verification is recorded in STATUS.
+
+## Owner notes still outstanding — 2026-12-19 review
+
+The handwritten session notes are retained in their existing work rows below. Current code does not complete the requested world layout (globe, separate zones/climates, 0–13 layers, zone-versus-label distinction and elements toolbar), PB Projects/working folder/file explorer, community/collaboration, clean Default-versus-Demo split or CFG-05 Pokémon configuration. These remain requirements/ideas, not shipped outcomes. Draw's Tip×Media×Apply×Stroke model is still proposed. Existing Draw brush-size input is not used by paint/stroke, and Select currently falls through to line painting; preserve these as open functionality gaps, not accepted features. The current owner request changes appearance only; it does not authorize inventing those behaviors.
+
 ## Workspace configurations — 2026-12-19
 
 Configurations are sets of tools. Each tool is a panel. See [CONFIGURATION-DEVELOPMENT.md](CONFIGURATION-DEVELOPMENT.md) for the full development workflow: atom → tool → panel → configuration registry.
 
-Five active configurations. Switching hides demo panels and shows only the config's tools. Custom configs copy a tool list and let users toggle individual tools on/off.
+Six active configurations. Switching hides demo panels and shows only the config's tools. Custom configs copy a tool list and let users toggle individual tools on/off.
 
 | Config | Tools | Notes |
 |---|---|---|
@@ -15,6 +31,7 @@ Five active configurations. Switching hides demo panels and shows only the confi
 | Features | 1 (feature host) | Local features |
 | Game Developer | 12 (project, bank, scene, hierarchy, inspector, definitions, notebook, preview, dataset, flowchart, assets, sprite) | Full game editor |
 | Music | 9 (audio input, MIDI, transport, timeline, tracks, samples, pads, clips, bindings) | Each tool is its own panel |
+| Draw | 6 (Canvas, Tools, Color, Layers, Animation, Assets) | Existing sprite/asset tools; atom appearance and reset/reload corrected |
 
 Merged `integration/recovery-accepted` into `development/consolidated`. Project is free and open source — landing page updated, purchase gate removed.
 

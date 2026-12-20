@@ -42,6 +42,8 @@ The complete supplied sheet is now implemented through the seven-layer kit. The 
 | Key hint | `kbd[data-atom=key]` | Static shortcut hint, not a keyboard handler. |
 | Metric / tooltip | existing components | Their documented attributes/events remain the contract. |
 
+The existing `stepper()` factory applies the native input/button skin markers when constructing its controls; `divider()` applies its divider marker. Values, native events, validation and step behavior are unchanged. Draw consumes those atoms and passes the existing skin markers to its other atom helpers at construction.
+
 ## Theme and update policy
 
 Theme presets live in tokens.css. Atomic sizing uses `--control-height`, `--control-gap`, `--control-pad`, `--icon-size`, `--atom-cut`, `--focus-width`; colors use shared semantic tokens including danger/warning. Per-subtree overrides work. Runtime attributes and native properties are the update API; no copied second state store.

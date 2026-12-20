@@ -1,3 +1,7 @@
+import {mountDrawTools} from './components/draw-tools.js';
+import {createDrawWorkspace} from './components/draw-workspace.js';
+import {createSpriteDraft} from './core/sprite-draft.js';
+import {newSprite} from './core/sprites.js';
 import {EXTENSIONS} from './extensions.js';
 import {extensionDemo} from './extension-demos.js';
 import { createPublicShare } from './components/public-share.js';
@@ -32,6 +36,68 @@ import { CanvasWorkspace } from './components/canvas.js';
 import { SAMPLE } from './library-data.js';
 const fixture = document.querySelector('#test-fixture'), results = [], assert = (condition, message) => { if (!condition) throw new Error(message); }, frame = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 async function test(name, run) { try { await run(); results.push({ name, passed: true }); } catch (error) { results.push({ name, passed: false, error: error.message }); } finally { fixture.replaceChildren(); } const result = results.at(-1); document.querySelector('#test-results').append(element('li', { style: { color: result.passed ? 'var(--success)' : 'var(--danger)' } }, `${result.passed ? 'PASS' : 'FAIL'} ${name}${result.error ? `: ${result.error}` : ''}`)); }
+await test('Three sprite canvases remain mounted with independent drafts and explicit source-bound Save',async()=>{
+  const root=element('div',{style:{position:'relative',width:'1000px',height:'650px'}});fixture.append(root);
+  const hosts=Array.from({length:6},(_,i)=>element('base-panel',{id:'draw-fixture-'+i,style:{'--w':'200px','--h':'226px'}}));root.append(...hosts);
+  const documents=new Map(['a','b','c'].map(id=>['asset-'+id,newSprite('Sprite '+id,16,16)]));let writes=0;
+  const repository={list:async()=>[],document:async reference=>({document:documents.get(reference.assetId),loaded:{revision:1}}),saveDocument:async(document,{reference})=>{writes++;documents.set(reference.assetId,document);return {reference:{assetId:reference.assetId,versionId:'saved-1'},storageRevision:2};}};
+  const made=[];
+  const tools=mountDrawTools({canvasPanel:hosts[0],toolsPanel:hosts[1],colorPanel:hosts[2],layersPanel:hosts[3],animationPanel:hosts[4],assetsPanel:hosts[5],repository,createCanvasPanel:({index})=>{const p=index?element('base-panel',{id:'draw-fixture-canvas-'+index,style:{'--x':(index*220)+'px','--w':'200px','--h':'226px'}}):hosts[0];if(index)root.append(p);made.push(p);return p;}});
+  try{
+    await tools.openReference({assetId:'asset-a',versionId:null});const first=made[0].querySelector('canvas');
+    await tools.openReference({assetId:'asset-b',versionId:null});await tools.openReference({assetId:'asset-c',versionId:null});
+    assert(tools.canvases.length===3&&made.every(p=>p.querySelector('canvas')?.isConnected),'Opening another sprite replaced a canvas');
+    assert(made[0].querySelector('canvas')===first&&writes===0,'Opening sprites replaced content or wrote artwork');
+    const chooser=hosts[1].querySelector('[aria-label="Open artwork drafts"]');
+    const choose=id=>{chooser.value=id+'@original';chooser.dispatchEvent(new Event('change'));};
+    choose('asset-a');[...hosts[1].querySelectorAll('button')].find(b=>b.textContent==='Apply tool').click();
+    choose('asset-b');assert([...hosts[1].querySelectorAll('button')].find(b=>b.textContent==='Undo').disabled,'Sprite A edits leaked into B');
+    choose('asset-a');assert(![...hosts[1].querySelectorAll('button')].find(b=>b.textContent==='Undo').disabled,'Switching canvas lost A draft');
+    [...hosts[1].querySelectorAll('button')].find(b=>b.textContent==='Save').click();await frame();await frame();
+    assert(writes===1&&documents.get('asset-a').frames[0].pixels[0]===0xff3366ff&&documents.get('asset-b').frames[0].pixels.every(p=>p===0),'Save targeted another sprite');
+    assert(tools.canvases.find(row=>row.panelId===made[0].id).reference.versionId==='saved-1','Saved canvas reference stayed on the old version');
+    made[0].close();assert(first.isConnected&&made[1].querySelector('canvas').isConnected,'Close deleted a canvas or another draft');
+  }finally{tools.dispose();root.remove();}
+});
+await test('Draw fills its surface, projects pointer coordinates and preserves document size on resize',async()=>{
+  const session=createSpriteDraft({document:newSprite('Surface fixture',16,8)}),view=createDrawWorkspace({session});
+  const stage=element('div',{style:{width:'600px',height:'360px'}}),tools=element('div',{},view.sections.tools);
+  stage.append(view.sections.canvas);fixture.append(stage,tools);await frame();await frame();
+  try{
+    const canvas=stage.querySelector('canvas'),rect=canvas.getBoundingClientRect();
+    assert(Math.abs(rect.width-600)<2&&Math.abs(rect.height-360)<2,'Canvas did not fill its body');
+    assert(!stage.querySelector('button,input,select'),'Canvas controls still occupy the drawing body');
+    assert(tools.textContent.includes('Fit artwork')&&tools.textContent.includes('Save'),'Controls unavailable outside the drawing surface');
+    [...tools.querySelectorAll('button')].find(b=>b.textContent==='line').click();
+    const point={clientX:rect.left+2.5*37.5,clientY:rect.top+30+3.5*37.5,button:0,bubbles:true};
+    canvas.dispatchEvent(new PointerEvent('pointerdown',point));canvas.dispatchEvent(new PointerEvent('pointerdown',point));
+    const pixels=session.snapshot.document.frames[0].pixels;
+    assert(pixels[3*16+2]===0xff3366ff,'Fitted pointer did not select the intended document pixel');
+    const revision=session.snapshot.revision;
+    canvas.dispatchEvent(new PointerEvent('pointerdown',{...point,clientY:rect.top+4}));
+    assert(session.snapshot.revision===revision,'Letterbox margin edited the artwork');
+    stage.style.width='400px';stage.style.height='200px';await frame();await frame();
+    const resized=canvas.getBoundingClientRect();
+    assert(Math.abs(resized.width-400)<2&&Math.abs(resized.height-200)<2,'Canvas did not follow panel resize');
+    assert(session.snapshot.document.width===16&&session.snapshot.document.height===8&&session.snapshot.revision===revision,'Passive fitting changed document pixels or history');
+  }finally{view.dispose();session.dispose();}
+});
+await test('Existing stepper and divider keep native behavior with atom skins',async()=>{
+  const entry=CHECKLIST.find(item=>item.id==='ui-inputs-6'),demo=demoFor(entry);
+  try{
+    fixture.append(demo.node);
+    const control=fixture.querySelector('[data-ui=stepper] input');
+    assert(control.dataset.atom==='input','Stepper input missed native skin');
+    assert([...fixture.querySelectorAll('[data-ui=stepper] button')].every(node=>node.dataset.atom==='button'),'Stepper buttons missed native skin');
+    let inputs=0;control.addEventListener('input',()=>inputs++);
+    fixture.querySelector('[aria-label="Increase Quantity"]').click();
+    assert(control.value==='4'&&inputs===1,'Native stepper events or value changed');
+    fixture.querySelector('[aria-label="Increase Bounded quantity"]').click();
+    assert(fixture.querySelector('[aria-label="Bounded quantity"]').value==='0','Stepper crossed its native bound');
+    const structure=demoFor(CHECKLIST.find(item=>item.id==='ui-structure-5'));
+    try{fixture.append(structure.node);assert(fixture.querySelector('hr').dataset.atom==='divider','Divider missed native skin');}finally{structure.dispose();}
+  }finally{demo.dispose();}
+});
 await test('Session subscriptions compose native consent controls across three unrelated domains',async()=>{
  const {createConditionalSubscriptionDemo}=await import('./extension-demos.js');
  for(const example of CONDITIONAL_SUBSCRIPTION_EXAMPLES){const demo=createConditionalSubscriptionDemo(example);fixture.append(demo.node);try{

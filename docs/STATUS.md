@@ -1,5 +1,21 @@
 # Current status
 
+## Artwork-shaped sprite windows — 2026-12-19
+
+Owner corrected the maximized Canvas interpretation. Sprite windows now open at document-proportioned normal sizes, retain several independent mounted canvases, share an explicit Editing canvas selector, and persist saved references/window geometry. Legacy maximized geometry is corrected once; original artwork is unchanged. Town import was deferred by the owner. Canvas headers now expose editable pixel width/height; resize preserves top-left pixels, rejects destructive shrink and uses the existing Undo/Save boundary. Native verification passed for a 320×320 drawing body, changing 16×16 to 32×16 with a 360×180 body, and Undo back to 16×16. Seventeen relevant Node contracts and 247/247 library browser contracts passed, including three independent mounted drafts with source-bound Save. Native two-window verification passed with two 320×320 drawing surfaces side by side, stable identities after reload and no side gutters. Newly created canvases ignore stale empty-panel geometry. Broad bar-scenarios integration remains unrun. No GitHub push or live publication.
+
+## Full Draw surface and screen fit — 2026-12-19
+
+Canvas body now contains only the drawing surface; existing controls moved to Tools. Other Draw panels use existing edge flyouts. Canvas screen-fit is display-only and releases on explicit drag/resize/dock; pointer projection preserves document size and ignores margins. Fit artwork resets manual zoom. Observed verification: 246/246 library browser contracts passed, including fitted pointer-to-pixel projection, non-drawing letterbox margins, resize without document/history changes, and external controls. 16/16 relevant Node tests passed; changed JavaScript syntax, SPINE and whitespace checks passed. Native desktop drawing/Undo and 390×844 Canvas/Tools bounds passed. Fixed the fitted Canvas stacking order so it cannot intercept open flyout controls. Broad bar-scenarios integration remains unrun; no live publication.
+
+## Draw atom appearance — 2026-12-19
+
+Owner requested appearance changes only. Draw now opts into the existing atom skins at construction and uses the existing primary variant for the active drawing tool. Existing stepper/divider factories expose their native atom skin markers. No drawing, transform, frame, animation, save or export operations changed. Observed verification: 245/245 library browser contracts passed, including native stepper events/bounds and divider skin checks; Draw controls inspected in the real browser. Existing drawing operation handlers were retained.
+
+## Configuration reset and Draw empty state — 2026-12-19
+
+Owner-reported correction: Layout reset restores the selected configuration tool membership and positions instead of the homepage. Closing panels only hides them; reset preserves mounted drafts, notes and artwork. Draw explains its no-open-document state and offers an explicit New canvas action using existing sprite/asset operations. The last explicitly opened/saved Draw asset reference reopens on reload; no artwork is created on configuration mount. Observed verification: 24/24 targeted Node contracts passed (panel settings, sprite operations/lifetime, recovered capabilities and dependency layers); changed JavaScript syntax and SPINE checks passed. Native browser checks covered closing tools, resetting Draw without the homepage, retaining the open canvas, restoring the saved reference on reload, Music reload without revealing Draw, and returning to Draw. The broad bar-scenarios regression was added but not run end to end in this session. No GitHub push or live deployment.
+
 ## Owner-approved recovery baseline — 2026-12-02
 
 - Owner explicitly replied **“approved”** to the consolidated exact-patch decision at review checkpoint `39cd27c1e2e0d201e3094651e9c685fa1ddb2615`. Applied only the reviewed sixteen explicit application paths, patch SHA-256 `06374cd275079489e0b3ef8ff4a52c0234d8ca45b71b786142d33f613f99b569`. All frozen identities, baseline version/provenance and enforcement/root contracts unchanged. [Approval](reviews/recovery-acceptance/owner-admission/owner-approval.json).

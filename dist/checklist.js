@@ -7,8 +7,10 @@ const definitions = [
     ['Utilities', 'Scales (linear, time, band, log)|Number/currency/percent/compact formatters|Date and relative time|Event bus|Type inference for fields', 'core/descriptor.js', 'utilities'],
   ]],
   ['ui', 'Layout and general UI', 49, [
+    // Divider retains its original entry ID and constructs the shared native skin.
     ['Structure', 'Box|Stack|Grid|Spacer|Divider|Panel shell (header, body, footer)|Scroll area|Split pane|Tabs|Accordion|Portal/layer', 'atoms/layout.js', 'structure'],
     ['Text and icons', 'Heading|Body|Caption|Mono text|Truncate with tooltip|Link|Key cap|Icon registry|Image with fallback|Avatar and stack|Emoji slot', 'atoms/ui.js', 'text'],
+    // Stepper retains native value/events/bounds and constructs input/button skins.
     ['Inputs', 'Button variants|Text, number, textarea, search|Select, multi-select, combobox|Checkbox, radio, switch|Slider and range|Stepper|Color picker|Date and range picker|File drop zone|Field wrapper', 'atoms/inputs.js', 'inputs'],
     ['Overlays and feedback', 'Tooltip|Popover|Dropdown|Context menu and submenu|Modal|Drawer|Toast|Banner|Spinner|Skeleton|Confirm dialog|Empty state', 'atoms/overlays.js', 'overlays'],
     ['Navigation', 'Breadcrumb|Pagination|Sidebar item|Command palette|Workspace switcher', 'atoms/navigation.js', 'navigation'],
