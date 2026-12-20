@@ -9,6 +9,7 @@ export function validateAsset(value){
  if(o.mime.startsWith('image/')&&(!Number.isInteger(o.width)||!Number.isInteger(o.height)||o.width<1||o.height<1||o.width>4096||o.height>4096))throw Error('Invalid original artwork dimensions');
  const ids=new Set(),blobs=new Set([o.blobId]);
  for(const v of a.versions){if(!id(v.id)||ids.has(v.id)||!id(v.blobId)||blobs.has(v.blobId)||v.parentId!==null&&!ids.has(v.parentId)||v.kind!=='sprite'||!date(v.createdAt)||!/^[a-f0-9]{64}$/.test(v.sha256))throw Error('Invalid derived asset lineage');ids.add(v.id);blobs.add(v.blobId);}
- if(a.activeVersionId!==null&&!ids.has(a.activeVersionId))throw Error('Missing derived asset version');return a;
+ if(a.activeVersionId!==null&&!ids.has(a.activeVersionId))throw Error('Missing derived asset version');
+ if(a.folder!==undefined&&(typeof a.folder!=='string'||a.folder.length>120||/[\u0000-\u001f]/.test(a.folder)))throw Error('Invalid asset folder');return a;
 }
 export const assetBlobIds=a=>[a.original.blobId,...a.versions.map(v=>v.blobId)];

@@ -68,9 +68,9 @@ await test('Draw fills its surface, projects pointer coordinates and preserves d
     assert(Math.abs(rect.width-600)<2&&Math.abs(rect.height-360)<2,'Canvas did not fill its body');
     assert(!stage.querySelector('button,input,select'),'Canvas controls still occupy the drawing body');
     assert(tools.textContent.includes('Fit artwork')&&tools.textContent.includes('Save'),'Controls unavailable outside the drawing surface');
-    [...tools.querySelectorAll('button')].find(b=>b.textContent==='line').click();
-    const point={clientX:rect.left+2.5*37.5,clientY:rect.top+30+3.5*37.5,button:0,bubbles:true};
-    canvas.dispatchEvent(new PointerEvent('pointerdown',point));canvas.dispatchEvent(new PointerEvent('pointerdown',point));
+    tools.querySelector('[data-tool=line]').click();
+    const point={clientX:rect.left+2.5*37.5,clientY:rect.top+30+3.5*37.5,button:0,bubbles:true,pointerId:7};
+    canvas.dispatchEvent(new PointerEvent('pointerdown',point));canvas.dispatchEvent(new PointerEvent('pointerup',point));
     const pixels=session.snapshot.document.frames[0].pixels;
     assert(pixels[3*16+2]===0xff3366ff,'Fitted pointer did not select the intended document pixel');
     const revision=session.snapshot.revision;
@@ -80,6 +80,35 @@ await test('Draw fills its surface, projects pointer coordinates and preserves d
     const resized=canvas.getBoundingClientRect();
     assert(Math.abs(resized.width-400)<2&&Math.abs(resized.height-200)<2,'Canvas did not follow panel resize');
     assert(session.snapshot.document.width===16&&session.snapshot.document.height===8&&session.snapshot.revision===revision,'Passive fitting changed document pixels or history');
+  }finally{view.dispose();session.dispose();}
+});
+await test('Draw tool buttons run the ported pixel functions: brush size, shapes, select/copy/paste, fill, layers and frames',async()=>{
+  const session=createSpriteDraft({document:newSprite('Tools fixture',16,16)}),view=createDrawWorkspace({session});
+  const stage=element('div',{style:{width:'320px',height:'320px'}}),panels=element('div',{},[view.sections.tools,view.sections.color,view.sections.layers,view.sections.animation]);
+  stage.append(view.sections.canvas);fixture.append(stage,panels);await frame();await frame();
+  const canvas=stage.querySelector('canvas'),rect=canvas.getBoundingClientRect(),cell=rect.width/16;
+  const at=(x,y,extra={})=>({clientX:rect.left+(x+.5)*cell,clientY:rect.top+(y+.5)*cell,button:0,bubbles:true,pointerId:3,...extra});
+  const drag=(a,b,extra)=>{canvas.dispatchEvent(new PointerEvent('pointerdown',at(...a,extra)));canvas.dispatchEvent(new PointerEvent('pointermove',at(...b,extra)));canvas.dispatchEvent(new PointerEvent('pointerup',at(...b,extra)));};
+  const px=()=>session.snapshot.document.frames.find(f=>f.id===session.snapshot.document.frames[0].id).pixels;
+  const btn=label=>[...panels.querySelectorAll('button')].find(b=>b.textContent===label||b.getAttribute('aria-label')===label);
+  try{
+    assert(['draw','erase','fill','select','rect','circle','line','tri','text','pattern','wand','pick'].every(t=>panels.querySelector('[data-tool='+t+']')),'A ported tool has no button');
+    const size=panels.querySelector('[aria-label="Brush size"]');size.value='3';size.dispatchEvent(new Event('input'));
+    drag([5,5],[5,5]);assert(px()[4*16+4]===0xff3366ff&&px()[6*16+6]===0xff3366ff&&px()[3*16+3]===0,'Brush size did not stamp a 3×3 square');
+    size.value='1';size.dispatchEvent(new Event('input'));
+    panels.querySelector('[data-tool=rect]').click();drag([0,10],[3,13]);assert(px()[10*16]===0xff3366ff&&px()[13*16+3]===0xff3366ff&&px()[11*16+1]===0,'Rectangle drag did not draw an outline');
+    panels.querySelector('[data-tool=select]').click();drag([4,4],[6,6]);
+    assert(btn('Copy')&&!btn('Copy').disabled,'Selection did not enable Copy');btn('Copy').click();
+    canvas.dispatchEvent(new PointerEvent('pointerdown',at(10,0)));assert(px()[0*16+10]===0xff3366ff&&px()[2*16+12]===0xff3366ff,'Paste did not place copied pixels');
+    btn('Delete').click();assert(px()[5*16+5]===0,'Delete did not clear the selection');
+    btn('Deselect').click();panels.querySelector('[data-tool=fill]').click();canvas.dispatchEvent(new PointerEvent('pointerdown',at(1,11)));
+    assert(px()[11*16+1]===0xff3366ff&&px()[15*16+15]===0,'Fill escaped the rectangle outline');
+    btn('Add layer').click();assert(session.snapshot.document.layers?.length===2,'Add layer did not create a layer');
+    panels.querySelector('[data-tool=draw]').click();drag([15,15],[15,15]);
+    const doc=session.snapshot.document;assert(doc.frames[0].layers[1][255]===0xff3366ff&&doc.frames[0].layers[0][255]===0,'Drawing did not target the active layer');
+    panels.querySelector('[aria-label^="Show Layer 2"]').click();assert(session.snapshot.document.frames[0].pixels[255]===0,'Hiding a layer did not hide its pixels');
+    btn('Add frame').click();assert(session.snapshot.document.frames.length===2&&panels.querySelectorAll('[aria-label="Frames"] button').length===2,'Frame strip did not show the new frame');
+    btn('Undo').click();assert(session.snapshot.document.frames.length===1,'Undo did not remove the added frame');
   }finally{view.dispose();session.dispose();}
 });
 await test('Existing stepper and divider keep native behavior with atom skins',async()=>{

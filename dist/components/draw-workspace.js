@@ -1,225 +1,404 @@
 import {popover} from '../atoms/overlays.js';
-import {element, text} from '../atoms/ui.js';
+import {element, icon, registerIcon} from '../atoms/ui.js';
 import {button, input, field, select, toggle, slider, stepper, colorPicker} from '../atoms/inputs.js';
 import {stack, grid, divider, accordion} from '../atoms/layout.js';
-import {renderSprite, spriteSheet, editSprite} from '../core/sprites.js';
+import {renderSprite, spriteSheet} from '../core/sprites.js';
+import {DRAW_TOOLS, PATTERNS, shapePoints, region, textPoints, patternPoints, stamp, strokePoints, rectIndices, selectionBounds, copyPixels, pasteCells, hexToRGBA, rgbaToHex} from '../core/pixel-tools.js';
 import {rasterCanvas, rasterPNG} from '../platform/sprite-images.js';
 import {download} from '../platform/export.js';
 
-const TOOLS = ['pencil', 'erase', 'line', 'rectangle', 'fill', 'circle', 'tri', 'select'];
+// Original line icons for the ported SlippSprite tools (20×20 path data only).
+const TOOL_ICONS = {
+  'draw-draw': 'M4 16l1-4 8-8 3 3-8 8-4 1ZM12 5l3 3',
+  'draw-erase': 'M8 16h9M3 12l7-7 6 6-5 5H7l-4-4ZM6 9l5 5',
+  'draw-fill': 'M4 10l6-6 6 6-6 6-6-6ZM4 10h12M17 13c0 1.5-1 3-1 3s-1-1.5-1-3',
+  'draw-select': 'M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4',
+  'draw-rect': 'M4 5h12v10H4Z',
+  'draw-circle': 'M16 10a6 6 0 1 1-12 0a6 6 0 1 1 12 0Z',
+  'draw-line': 'M4 16L16 4',
+  'draw-tri': 'M10 4l7 12H3Z',
+  'draw-text': 'M5 16l5-12 5 12M7 12h6',
+  'draw-pattern': 'M3 3h14v14H3ZM3 8h14M3 13h14M8 3v14M13 3v14',
+  'draw-wand': 'M4 16l9-9M13 3v2M16 7h-2M15.5 4.5l-1 1M17 10l-1.5-.5M10 4l.5 1.5',
+  'draw-pick': 'M13 3l4 4-2 2-4-4 2-2ZM11 5l-7 7v4h4l7-7',
+  'draw-duplicate': 'M7 7h9v9H7ZM4 13V4h9',
+  'draw-clear': 'M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10',
+};
+for (const [name, path] of Object.entries(TOOL_ICONS)) registerIcon(name, path);
 
-export function createDrawWorkspace({session}) {
+const SWATCHES = ['#0a0a0a', '#44aaff', '#ff3366', '#c8ff00', '#ffaa00', '#00cc88', '#cc44ff', '#ffffff', '#000000', '#666666', '#cccccc', '#996633', '#ff99cc', '#3399ff', '#33cc33', '#ffcc00'];
+const editableTarget = target => target instanceof Element && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+
+/**
+ * Draw content for one sprite draft. Each section mounts into its own panel (Canvas, Tools, Color,
+ * Layers, Animation). Buttons are display only: each calls a ported function from core/pixel-tools.js
+ * and commits through the draft's explicit edit/undo/save boundary.
+ */
+export function createDrawWorkspace({session, onDuplicate}) {
   const controller = new AbortController();
   const {signal} = controller;
-  let state = session.snapshot, active = state.document.frames[0].id;
-  let anchor = null, disposed = false, stroke = null, playTimer = null, time = 0;
-
-  const run = fn => { if (disposed) return; try { fn(); } catch (e) { status.textContent = e.message; } };
-  function edit(op) { return session.edit(state.target, op); }
+  let state = session.snapshot, active = state.document.frames[0].id, activeLayer = state.document.layers?.at(-1)?.id ?? null;
+  let disposed = false, playTimer = null, time = 0;
+  let activeTool = 'draw', anchor = null, gesture = null, hover = null;
+  let selection = null;            // sorted pixel indices, or null
+  let clipboard = null, carrying = false;
 
   const status = element('output', {role: 'status', 'aria-live': 'polite'});
-  const headerName=element('span',{className:'draw-header-name'});
-  let sizeTarget=state.target;
-  const sizeWidth=input({'data-atom':'input',type:'number',min:1,max:256,required:true,'aria-label':'Canvas width'});
-  const sizeHeight=input({'data-atom':'input',type:'number',min:1,max:256,required:true,'aria-label':'Canvas height'});
-  const sizeStatus=element('output',{role:'status','aria-live':'polite'});
-  const sizeButton=button('',{'data-atom':'button',className:'draw-size-button',onClick:()=>{sizeTarget=state.target;sizeWidth.value=state.document.width;sizeHeight.value=state.document.height;sizeStatus.textContent='';}});
-  const sizeForm=element('form',{},[field('Width (pixels)',sizeWidth),field('Height (pixels)',sizeHeight),element('p',{},'Existing pixels stay at the top left. Painted pixels are never silently cropped.'),button('Apply size',{'data-atom':'button','data-variant':'primary',type:'submit'}),sizeStatus]);
-  const sizePopover=popover(sizeButton,sizeForm,{label:'Canvas dimensions'});sizePopover.node.className='draw-size-popover';sizePopover.node.dataset.atom='surface';
-  sizeForm.addEventListener('submit',event=>{event.preventDefault();if(!sizeForm.reportValidity())return;try{session.edit(sizeTarget,{type:'resize',width:Number(sizeWidth.value),height:Number(sizeHeight.value)});sizePopover.hide();}catch(error){sizeStatus.textContent=error.message;}},{signal});
-  const header=element('div',{className:'draw-canvas-header'},[headerName,sizeButton]);
+  const say = message => { if (!disposed) status.textContent = message; };
+  const run = fn => { if (disposed) return false; try { fn(); return true; } catch (e) { say(e.message); return false; } };
+  const edit = op => session.edit(state.target, op);
+  const doc = () => state.document;
+  const layerId = () => { const d = doc(); if (!d.layers) return undefined; return d.layers.some(l => l.id === activeLayer) ? activeLayer : d.layers.at(-1).id; };
+  const plane = () => { const d = doc(), f = d.frames.find(x => x.id === active); return d.layers ? f.layers[d.layers.findIndex(l => l.id === layerId())] : f.pixels; };
+  const rgba = () => hexToRGBA(color.value);
+  const writeCells = (indices, value, message) => {
+    if (!indices.length) return false;
+    return run(() => { edit({type: 'set-pixels', frameId: active, layerId: layerId(), cells: indices.map(i => [i, value])}); if (message) say(message); });
+  };
 
+  // --- Canvas header: name, resolution, grid, duplicate, clear (owner notes: "nothing else in it") ---
+  const headerName = element('span', {className: 'draw-header-name'});
+  let sizeTarget = state.target;
+  const sizeWidth = input({'data-atom': 'input', type: 'number', min: 1, max: 256, required: true, 'aria-label': 'Canvas width'});
+  const sizeHeight = input({'data-atom': 'input', type: 'number', min: 1, max: 256, required: true, 'aria-label': 'Canvas height'});
+  const sizeStatus = element('output', {role: 'status', 'aria-live': 'polite'});
+  const sizeButton = button('', {'data-atom': 'button', className: 'draw-size-button', onClick: () => { sizeTarget = state.target; sizeWidth.value = doc().width; sizeHeight.value = doc().height; sizeStatus.textContent = ''; }});
+  const sizeForm = element('form', {}, [field('Width (pixels)', sizeWidth), field('Height (pixels)', sizeHeight), element('p', {}, 'Existing pixels stay at the top left. Painted pixels are never silently cropped.'), button('Apply size', {'data-atom': 'button', 'data-variant': 'primary', type: 'submit'}), sizeStatus]);
+  const sizePopover = popover(sizeButton, sizeForm, {label: 'Canvas dimensions'}); sizePopover.node.className = 'draw-size-popover'; sizePopover.node.dataset.atom = 'surface';
+  sizeForm.addEventListener('submit', event => { event.preventDefault(); if (!sizeForm.reportValidity()) return; try { session.edit(sizeTarget, {type: 'resize', width: Number(sizeWidth.value), height: Number(sizeHeight.value)}); selection = null; sizePopover.hide(); } catch (error) { sizeStatus.textContent = error.message; } }, {signal});
+  // Compact header controls: icon atoms with accessible names so a 16×16 window still fits them.
+  const gridInput = {checked: true};
+  const gridButton = button([icon('grid')], {'data-atom': 'button', className: 'draw-header-icon', 'aria-label': 'Pixel grid', title: 'Pixel grid', 'aria-pressed': 'true', onClick: () => { gridInput.checked = !gridInput.checked; gridButton.setAttribute('aria-pressed', String(gridInput.checked)); renderCanvas(); }});
+  const duplicateButton = button([icon('draw-duplicate')], {'data-atom': 'button', className: 'draw-header-icon', 'aria-label': 'Duplicate', title: 'Duplicate: open a copy of this sprite as a new canvas', onClick: () => { if (!onDuplicate) { say('Duplicate needs the Draw configuration.'); return; } Promise.resolve(onDuplicate(doc())).catch(e => say('Not duplicated: ' + e.message)); }});
+  let clearArmed = false;
+  const disarm = () => { clearArmed = false; clearButton.setAttribute('aria-label', 'Clear layer'); clearButton.title = 'Clear this layer on this frame (click twice)'; clearButton.dataset.variant = 'default'; };
+  const clearButton = button([icon('draw-clear')], {'data-atom': 'button', className: 'draw-header-icon', 'aria-label': 'Clear layer', title: 'Clear this layer on this frame (click twice)', onClick: () => {
+    if (!clearArmed) { clearArmed = true; clearButton.setAttribute('aria-label', 'Confirm clear layer'); clearButton.title = 'Click again to clear'; clearButton.dataset.variant = 'danger'; say('Click Clear again to clear this layer.'); setTimeout(disarm, 3000); return; }
+    disarm();
+    const p = plane(); writeCells(p.map((v, i) => v ? i : -1).filter(i => i >= 0), 0, 'Layer cleared on this frame. Undo restores it.');
+  }});
+  const header = element('div', {className: 'draw-canvas-header'}, [headerName, sizeButton, gridButton, duplicateButton, clearButton]);
 
-  // --- Tool state (button grid instead of dropdown) ---
-  let activeTool = 'pencil';
-  const toolButtons = TOOLS.map(t => button(t, {'data-atom': 'button',
-    onClick: () => { activeTool = t; anchor = null; updateToolButtons(); },
-    'aria-pressed': String(t === 'pencil'), 'data-variant': t === 'pencil' ? 'primary' : 'default'
-  }));
-  function updateToolButtons() {
-    toolButtons.forEach((btn, i) => {
-      btn.setAttribute('aria-pressed', String(TOOLS[i] === activeTool));
-      btn.dataset.active = String(TOOLS[i] === activeTool);
-      btn.dataset.variant = TOOLS[i] === activeTool ? 'primary' : 'default';
-    });
+  // --- Tools: one atom button per registered tool; the button only selects which function runs ---
+  const textInput = input({'data-atom': 'input', value: 'Hello', maxlength: 200, 'aria-label': 'Text to stamp'});
+  const pattern = select(PATTERNS.map(p => ({value: p.id, label: p.label})), {'data-atom': 'select', value: 'checker', label: 'Pattern'});
+  const textOptions = field('Text', textInput), patternOptions = field('Pattern', pattern);
+  const toolButtons = DRAW_TOOLS.map(t => {
+    const b = button([icon('draw-' + t.id)], {'data-atom': 'button', 'data-tool': t.id, className: 'draw-tool-button', title: t.title + ' (' + t.key.toUpperCase() + ')', 'aria-label': t.title, 'aria-keyshortcuts': t.key.toUpperCase(), onClick: () => setTool(t.id)});
+    return b;
+  });
+  function setTool(id) {
+    if (!DRAW_TOOLS.some(t => t.id === id)) return;
+    activeTool = id; anchor = null; gesture = null; if (carrying) { carrying = false; }
+    for (const b of toolButtons) { const on = b.dataset.tool === id; b.setAttribute('aria-pressed', String(on)); b.dataset.variant = on ? 'primary' : 'default'; }
+    textOptions.hidden = id !== 'text'; patternOptions.hidden = id !== 'pattern';
+    selectionTools.hidden = !['select', 'wand'].includes(id) && !selection;
+    renderCanvas();
   }
 
-  // --- Canvas ---
+  // --- Canvas surface ---
   const zoom = slider({'data-atom': 'input', value: 12, min: 1, max: 32, label: 'Pixel zoom'});
-  const gridWrap = toggle('Grid', {'data-atom': 'toggle', checked: true});
-  const gridInput = gridWrap.querySelector('input');
-  const canvas = element('canvas', {'aria-label': 'Pixel artwork', tabIndex: 0, style: {imageRendering: 'pixelated', touchAction: 'none', maxWidth: 'none', display: 'block'}});
+  const canvas = element('canvas', {'aria-label': 'Pixel artwork', tabIndex: 0, style: {imageRendering: 'pixelated', touchAction: 'none', maxWidth: 'none', display: 'block', cursor: 'crosshair'}});
   const viewport = element('div', {className: 'draw-surface', style: {overflow: 'auto', width: '100%', height: '100%', minHeight: '0'}}, canvas);
   let fitArtwork = true, view = null;
   const checker = element('canvas', {width: 24, height: 24}), checkerContext = checker.getContext('2d');
   checkerContext.fillStyle = '#c4c9cc'; checkerContext.fillRect(0, 0, 24, 24);
   checkerContext.fillStyle = '#969da2'; checkerContext.fillRect(0, 0, 12, 12); checkerContext.fillRect(12, 12, 12, 12);
   const canvasTitle = element('p');
+  const onion = toggle('Onion skin', {'data-atom': 'toggle'});
+  const onionInput = onion.querySelector('input');
 
+  /** Preview cells for the gesture in progress (not yet committed). */
+  function previewCells() {
+    const d = doc(), w = d.width, h = d.height, size = Number(brushSize.value);
+    if (carrying && clipboard && hover) return {cells: pasteCells(clipboard, hover.x, hover.y, w, h), kind: 'paste'};
+    if (gesture?.kind === 'stroke') return {indices: stamp(strokePoints(gesture.points), size, w, h), kind: activeTool};
+    if (gesture?.kind === 'shape' && gesture.end) return {indices: stamp(shapePoints(activeTool, gesture.start, gesture.end, {shift: gesture.shift}), size, w, h), kind: 'shape'};
+    if (gesture?.kind === 'select' && gesture.end) return {selection: rectIndices(gesture.start, gesture.end, w, h)};
+    if (activeTool === 'text' && hover && textInput.value) return {indices: stamp(textPoints(textInput.value, hover.x, hover.y), 1, w, h), kind: 'text'};
+    return null;
+  }
+  function outline(context, indices, w, scale, x0, y0) {
+    const set = new Set(indices);
+    context.save(); context.lineWidth = 1; context.strokeStyle = '#44aaff'; context.setLineDash([3, 2]);
+    context.beginPath();
+    for (const i of indices) {
+      const x = i % w, y = Math.floor(i / w), px = x0 + x * scale, py = y0 + y * scale;
+      if (!set.has(i - w) || y === 0) { context.moveTo(px, py + .5); context.lineTo(px + scale, py + .5); }
+      if (!set.has(i + w)) { context.moveTo(px, py + scale - .5); context.lineTo(px + scale, py + scale - .5); }
+      if (x === 0 || !set.has(i - 1)) { context.moveTo(px + .5, py); context.lineTo(px + .5, py + scale); }
+      if (x === w - 1 || !set.has(i + 1)) { context.moveTo(px + scale - .5, py); context.lineTo(px + scale - .5, py + scale); }
+    }
+    context.stroke(); context.restore();
+  }
   // Presentation projection only: document pixels and exports keep their dimensions.
-  function renderCanvas(document = state.document) {
+  function renderCanvas(document = doc()) {
     if (disposed) return;
     const availableWidth = viewport.clientWidth, availableHeight = viewport.clientHeight;
     if (!availableWidth || !availableHeight) return;
     const scale = fitArtwork ? Math.min(availableWidth / document.width, availableHeight / document.height) : Number(zoom.value);
     const width = Math.max(availableWidth, document.width * scale), height = Math.max(availableHeight, document.height * scale);
-    const x = (width - document.width * scale) / 2, y = (height - document.height * scale) / 2;
+    const x = (width - document.width * scale) / 2, y = (height - document.height * scale) / 2, W = document.width * scale, H = document.height * scale;
     const ratio = Math.min(window.devicePixelRatio || 1, 4096 / width, 4096 / height);
     canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
     canvas.style.width = width + 'px'; canvas.style.height = height + 'px';
     const context = canvas.getContext('2d'); context.setTransform(ratio, 0, 0, ratio, 0, 0); context.imageSmoothingEnabled = false;
-    if (gridInput.checked) {
-      context.fillStyle = context.createPattern(checker, 'repeat');
-      context.fillRect(x, y, document.width * scale, document.height * scale);
+    context.fillStyle = context.createPattern(checker, 'repeat'); context.fillRect(x, y, W, H);
+    const index = document.frames.findIndex(f => f.id === active);
+    if (onionInput.checked && index > 0) { context.globalAlpha = .3; context.drawImage(rasterCanvas(renderSprite(document, {frameId: document.frames[index - 1].id})), x, y, W, H); context.globalAlpha = 1; }
+    context.drawImage(rasterCanvas(renderSprite(document, {frameId: active})), x, y, W, H);
+    const preview = previewCells();
+    if (preview?.indices || preview?.cells) {
+      const cells = preview.cells ?? preview.indices.map(i => [i, activeTool === 'erase' ? null : rgba()]);
+      for (const [i, v] of cells) {
+        context.fillStyle = v === null ? 'rgba(255,255,255,.55)' : rgbaToHex(v); context.globalAlpha = v === null ? 1 : .75;
+        context.fillRect(x + (i % document.width) * scale, y + Math.floor(i / document.width) * scale, scale, scale);
+      }
+      context.globalAlpha = 1;
     }
-    context.drawImage(rasterCanvas(renderSprite(document, {frameId: active})), x, y, document.width * scale, document.height * scale);
+    if (gridInput.checked && scale >= 6) {
+      context.save(); context.strokeStyle = 'rgba(0,0,0,.18)'; context.lineWidth = 1; context.beginPath();
+      for (let c = 1; c < document.width; c++) { const px = Math.round(x + c * scale) + .5; context.moveTo(px, y); context.lineTo(px, y + H); }
+      for (let r = 1; r < document.height; r++) { const py = Math.round(y + r * scale) + .5; context.moveTo(x, py); context.lineTo(x + W, py); }
+      context.stroke(); context.restore();
+    }
+    const shown = preview?.selection ?? selection;
+    if (shown?.length) outline(context, shown, document.width, scale, x, y);
     view = {x, y, width, height, scale};
   }
-  const coordinate = e => {
+  const coordinate = (e, {clamp = false} = {}) => {
     if (!view) return null;
-    const rect = canvas.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width * view.width - view.x) / view.scale;
-    const y = ((e.clientY - rect.top) / rect.height * view.height - view.y) / view.scale;
-    if (x < 0 || y < 0 || x >= state.document.width || y >= state.document.height) return null;
-    return {x: Math.floor(x), y: Math.floor(y)};
+    const rect = canvas.getBoundingClientRect(), d = doc();
+    let x = Math.floor(((e.clientX - rect.left) / rect.width * view.width - view.x) / view.scale);
+    let y = Math.floor(((e.clientY - rect.top) / rect.height * view.height - view.y) / view.scale);
+    if (clamp) { x = Math.max(0, Math.min(d.width - 1, x)); y = Math.max(0, Math.min(d.height - 1, y)); }
+    else if (x < 0 || y < 0 || x >= d.width || y >= d.height) return null;
+    return {x, y};
   };
 
-  // --- Tools ---
-  const xStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Pixel X'});
-  const xInput = xStepper.querySelector('input');
-  const yStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Pixel Y'});
-  const yInput = yStepper.querySelector('input');
-
-  function paint(point) {
-    if (disposed || state.saving) return;
-    run(() => {
-      const rgba = activeTool === 'erase' ? 0 : ((parseInt(color.value.slice(1), 16) * 256) + 255) >>> 0;
-      if (['line', 'rectangle', 'circle', 'tri'].includes(activeTool) && !anchor) {
-        anchor = {point, target: state.target};
-        status.textContent = 'Start selected; choose end pixel.';
-        return;
-      }
-      const start = anchor?.point ?? point, target = anchor?.target ?? state.target;
-      anchor = null;
-      const shape = activeTool === 'fill' ? 'fill' : activeTool === 'rectangle' ? 'rectangle' : activeTool === 'circle' ? 'circle' : activeTool === 'tri' ? 'tri' : 'line';
-      session.edit(target, {type: 'paint', frameId: active, color: rgba, start, end: point, tool: shape});
-    });
+  // --- Tool functions (each button/shortcut resolves to one of these) ---
+  const inSelection = i => selection?.includes(i);
+  function clickTool(point, {ctrl = false} = {}) {
+    const d = doc(), w = d.width, h = d.height, i = point.y * w + point.x;
+    if (activeTool === 'fill') {
+      const cells = selection && inSelection(i) ? selection : region(plane(), w, h, point.x, point.y);
+      return writeCells(cells, rgba(), 'Filled ' + cells.length + ' pixels.');
+    }
+    if (activeTool === 'wand') {
+      const picked = region(plane(), w, h, point.x, point.y);
+      selection = ctrl && selection ? [...new Set([...selection, ...picked])].sort((a, b) => a - b) : picked;
+      selectionChanged(); return true;
+    }
+    if (activeTool === 'text') return writeCells(stamp(textPoints(textInput.value, point.x, point.y), 1, w, h), rgba(), 'Text stamped.');
+    if (activeTool === 'pattern') {
+      const all = stamp(patternPoints(pattern.value, w, h), 1, w, h);
+      return writeCells(selection ? all.filter(inSelection) : all, rgba(), 'Pattern applied' + (selection ? ' inside the selection.' : '.'));
+    }
+    if (activeTool === 'pick') {
+      const v = d.frames.find(f => f.id === active).pixels[i];
+      if (!v) { say('That pixel is transparent.'); return false; }
+      setColor(rgbaToHex(v)); say('Picked ' + color.value + '.'); return true;
+    }
+    if (activeTool === 'draw' || activeTool === 'erase') return writeCells(stamp([point], Number(brushSize.value), w, h), activeTool === 'erase' ? 0 : rgba());
+    return false;
   }
-
-  function cancelStroke() {
-    if (stroke && canvas.hasPointerCapture(stroke.pointerId)) canvas.releasePointerCapture(stroke.pointerId);
-    stroke = null;
+  function selectionChanged() {
+    selectionTools.hidden = !['select', 'wand'].includes(activeTool) && !selection;
+    const b = selection && selectionBounds(selection, doc().width);
+    selectionInfo.textContent = b ? 'Selection ' + b.width + ' × ' + b.height + ' · ' + selection.length + ' px' : 'No selection';
+    for (const btn of [copyButton, cutButton, deleteButton, deselectButton, partFromSelection]) btn.disabled = !selection || state.saving;
+    renderCanvas();
   }
+  function copySelection({cut = false} = {}) {
+    const d = doc(), clip = copyPixels(plane(), d.width, d.height, selection);
+    if (!clip) { say('Nothing to copy: the selection is transparent.'); return; }
+    clipboard = clip; carrying = true;
+    if (cut) writeCells(selection ?? plane().map((_, i) => i), 0);
+    say((cut ? 'Cut ' : 'Copied ') + clip.pixels.length + ' pixels. Click the canvas to place them; Esc cancels.');
+    renderCanvas();
+  }
+  function paste() { if (!clipboard) { say('Copy a selection first (Ctrl+C).'); return; } carrying = true; say('Click the canvas to place the copied pixels; Esc cancels.'); renderCanvas(); }
+  function deleteSelection() { if (selection) writeCells(selection, 0, 'Selection cleared.'); }
+  function cancel() { const had = gesture || anchor || carrying || selection; gesture = null; anchor = null; carrying = false; selection = null; selectionChanged(); if (had) say('Cancelled.'); return Boolean(had); }
 
+  canvas.addEventListener('contextmenu', e => { if (gesture || carrying) e.preventDefault(); }, {signal});
   canvas.addEventListener('pointerdown', e => {
-    if (stroke || disposed || e.button !== 0 || state.saving) return;
+    if (gesture || disposed || e.button !== 0 || state.saving) return;
     const point = coordinate(e); if (!point) return;
     e.preventDefault(); canvas.focus();
-    if (['pencil', 'erase'].includes(activeTool)) {
-      stroke = {pointerId: e.pointerId, target: state.target, frameId: active, points: [point], color: activeTool === 'erase' ? 0 : ((parseInt(color.value.slice(1), 16) * 256) + 255) >>> 0};
-      canvas.setPointerCapture(e.pointerId);
-    } else paint(point);
+    const d = doc();
+    if (carrying && clipboard) { run(() => { const cells = pasteCells(clipboard, point.x, point.y, d.width, d.height); if (cells.length) edit({type: 'set-pixels', frameId: active, layerId: layerId(), cells}); }); carrying = false; say('Placed. Ctrl+V places another copy.'); renderCanvas(); return; }
+    const tool = DRAW_TOOLS.find(t => t.id === activeTool);
+    if (tool.kind === 'stroke') gesture = {kind: 'stroke', pointerId: e.pointerId, target: state.target, frameId: active, points: [point]};
+    else if (tool.kind === 'shape') gesture = {kind: 'shape', pointerId: e.pointerId, target: state.target, start: point, end: point, shift: e.shiftKey};
+    else if (activeTool === 'select') {
+      if (e.ctrlKey || e.metaKey) { const i = point.y * d.width + point.x, set = new Set(selection ?? []); set.has(i) ? set.delete(i) : set.add(i); selection = set.size ? [...set].sort((a, b) => a - b) : null; selectionChanged(); return; }
+      gesture = {kind: 'select', pointerId: e.pointerId, target: state.target, start: point, end: point};
+    } else { clickTool(point, {ctrl: e.ctrlKey || e.metaKey}); return; }
+    try { canvas.setPointerCapture(e.pointerId); } catch {} renderCanvas();
   }, {signal});
   canvas.addEventListener('pointermove', e => {
-    if (!stroke || stroke.pointerId !== e.pointerId) return;
-    const point = coordinate(e), last = stroke.points.at(-1);
-    if (!point || last.x === point.x && last.y === point.y) return;
-    if (stroke.points.length >= 4096) { cancelStroke(); status.textContent = 'Stroke exceeds the point bound.'; renderAll(state); return; }
-    stroke.points.push(point);
-    renderCanvas(editSprite(state.document, {type: 'stroke', ...stroke}));
-  }, {signal});
-  canvas.addEventListener('pointerup', e => {
-    if (!stroke || stroke.pointerId !== e.pointerId) return;
-    const saved = stroke, point = coordinate(e); if (point) saved.points.push(point); cancelStroke();
-    run(() => session.edit(saved.target, {type: 'stroke', frameId: saved.frameId, points: saved.points, color: saved.color}));
-  }, {signal});
-  canvas.addEventListener('pointercancel', () => { cancelStroke(); renderAll(state); }, {signal});
-  canvas.addEventListener('keydown', e => {
-    if (disposed) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); run(() => e.shiftKey ? session.redo(state.target) : session.undo(state.target)); return; }
-    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-      e.preventDefault();
-      xInput.value = Math.max(0, Math.min(state.document.width - 1, Number(xInput.value) + (e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0)));
-      yInput.value = Math.max(0, Math.min(state.document.height - 1, Number(yInput.value) + (e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0)));
-      status.textContent = 'Pixel ' + xInput.value + ', ' + yInput.value;
-    } else if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault(); paint({x: Number(xInput.value), y: Number(yInput.value)});
-    } else if (e.key === 'Escape' && (anchor || stroke)) {
-      e.preventDefault(); e.stopPropagation(); anchor = null; cancelStroke(); renderAll(state); status.textContent = 'Shape cancelled.';
+    if (gesture && gesture.pointerId === e.pointerId) {
+      const point = coordinate(e, {clamp: true});
+      if (gesture.kind === 'stroke') { const last = gesture.points.at(-1); if (last.x === point.x && last.y === point.y) return; if (gesture.points.length >= 4096) return; gesture.points.push(point); }
+      else { gesture.end = point; gesture.shift = e.shiftKey; }
+      renderCanvas(); return;
     }
+    if (carrying || activeTool === 'text') { const point = coordinate(e); if (point?.x !== hover?.x || point?.y !== hover?.y) { hover = point; renderCanvas(); } }
   }, {signal});
-  zoom.addEventListener('input', () => { fitArtwork = false; renderAll(state); }, {signal});
-  gridInput.addEventListener('change', () => renderAll(state), {signal});
+  canvas.addEventListener('pointerleave', () => { if (!gesture && hover) { hover = null; renderCanvas(); } }, {signal});
+  canvas.addEventListener('pointerup', e => {
+    if (!gesture || gesture.pointerId !== e.pointerId) return;
+    const g = gesture, d = doc(); gesture = null;
+    if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    if (g.target !== state.target) { renderCanvas(); return; }
+    if (g.kind === 'stroke') writeCells(stamp(strokePoints(g.points), Number(brushSize.value), d.width, d.height), activeTool === 'erase' ? 0 : rgba());
+    else if (g.kind === 'shape') writeCells(stamp(shapePoints(activeTool, g.start, g.end, {shift: g.shift}), Number(brushSize.value), d.width, d.height), rgba());
+    else if (g.kind === 'select') { selection = rectIndices(g.start, g.end, d.width, d.height); selectionChanged(); return; }
+    renderCanvas();
+  }, {signal});
+  canvas.addEventListener('pointercancel', () => { gesture = null; renderCanvas(); }, {signal});
 
-  // --- Color ---
+  /** Keyboard map from SlippSprite (D,E,F,S,R,C,L,T,A,P,W + I pick), plus undo/copy/paste/nudge. Returns true when handled. */
+  function handleKey(e) {
+    if (disposed || editableTarget(e.target)) return false;
+    const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+    if (mod && k === 'z') { run(() => e.shiftKey ? session.redo(state.target) : session.undo(state.target)); return true; }
+    if (mod && k === 'y') { run(() => session.redo(state.target)); return true; }
+    if (mod && k === 'c') { copySelection(); return true; }
+    if (mod && k === 'x') { copySelection({cut: true}); return true; }
+    if (mod && k === 'v') { paste(); return true; }
+    if (mod && k === 'a') { const d = doc(); selection = rectIndices({x: 0, y: 0}, {x: d.width - 1, y: d.height - 1}, d.width, d.height); selectionChanged(); return true; }
+    if (mod && k === 's') { saveDraft(); return true; }
+    if (mod || e.altKey) return false;
+    if (k === 'escape') return cancel();
+    if ((k === 'delete' || k === 'backspace') && selection) { deleteSelection(); return true; }
+    const arrows = {arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1]};
+    if (arrows[k]) { const [dx, dy] = arrows[k]; run(() => edit({type: 'shift', frameId: active, layerId: layerId(), dx, dy})); return true; }
+    const tool = DRAW_TOOLS.find(t => t.key === k);
+    if (tool) { setTool(tool.id); say(tool.title + ' tool.'); return true; }
+    return false;
+  }
+  canvas.addEventListener('keydown', e => { if (handleKey(e)) { e.preventDefault(); e.stopPropagation(); } }, {signal});
+  zoom.addEventListener('input', () => { fitArtwork = false; renderCanvas(); }, {signal});
+  onionInput.addEventListener('change', () => renderCanvas(), {signal});
+  textInput.addEventListener('input', () => renderCanvas(), {signal});
+
+  // Keyboard-only alternative: choose a pixel and apply the active tool (shapes take two applies).
+  const xStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Pixel X'}), xInput = xStepper.querySelector('input');
+  const yStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Pixel Y'}), yInput = yStepper.querySelector('input');
+  function applyAtCursor() {
+    const point = {x: Number(xInput.value), y: Number(yInput.value)}, d = doc();
+    if (point.x < 0 || point.y < 0 || point.x >= d.width || point.y >= d.height) { say('Pixel outside the canvas.'); return; }
+    const tool = DRAW_TOOLS.find(t => t.id === activeTool);
+    if (tool.kind === 'shape' || activeTool === 'select') {
+      if (!anchor) { anchor = {point, target: state.target}; say('Start set at ' + point.x + ', ' + point.y + '; choose the end pixel and apply again.'); return; }
+      const start = anchor.point; anchor = null;
+      if (activeTool === 'select') { selection = rectIndices(start, point, d.width, d.height); selectionChanged(); return; }
+      writeCells(stamp(shapePoints(activeTool, start, point), Number(brushSize.value), d.width, d.height), rgba()); return;
+    }
+    clickTool(point);
+  }
+
+  // --- Selection actions ---
+  const selectionInfo = element('p', {}, 'No selection');
+  const copyButton = button('Copy', {'data-atom': 'button', title: 'Copy (Ctrl+C)', onClick: () => copySelection()});
+  const cutButton = button('Cut', {'data-atom': 'button', title: 'Cut (Ctrl+X)', onClick: () => copySelection({cut: true})});
+  const pasteButton = button('Paste', {'data-atom': 'button', title: 'Paste (Ctrl+V)', onClick: paste});
+  const deleteButton = button('Delete', {'data-atom': 'button', title: 'Clear selected pixels (Delete)', onClick: deleteSelection});
+  const deselectButton = button('Deselect', {'data-atom': 'button', title: 'Deselect (Esc)', onClick: () => { selection = null; selectionChanged(); }});
+  const selectAllButton = button('Select all', {'data-atom': 'button', title: 'Select all (Ctrl+A)', onClick: () => handleKey({key: 'a', ctrlKey: true, target: null})});
+  const selectionTools = stack([selectionInfo, grid([copyButton, cutButton, pasteButton, deleteButton, deselectButton, selectAllButton], {min: '78px'})], {gap: '4px'});
+
+  // --- Color panel ---
   const color = colorPicker({'data-atom': 'input', value: '#ff3366', label: 'Pixel color'});
   const brushSize = slider({'data-atom': 'input', value: 1, min: 1, max: 16, label: 'Brush size'});
-  const swatches = ['#000000', '#ffffff', '#ff3366', '#ff6633', '#ffcc00', '#33cc33', '#3399ff', '#9933ff', '#ff99cc', '#996633', '#666666', '#cccccc', '#00cccc', '#ff0000', '#00ff00', '#0000ff'];
-  const swatchGrid = grid(swatches.map(c => button('', {'data-atom': 'button',
-    onClick: () => { color.value = c; },
-    style: {width: '24px', height: '24px', background: c, padding: '0', borderRadius: '4px', border: '1px solid var(--border,#ccc)'},
-    'aria-label': c
-  })), {min: '28px'});
-  const eyedropper = button('Pick from canvas', {'data-atom': 'button', onClick: () => {
-    status.textContent = 'Click a pixel on the canvas to pick its color.';
-    const once = e => {
-      const point = coordinate(e); if (!point) return;
-      const d = state.document, f = d.frames.find(fr => fr.id === active);
-      if (f) {
-        const idx = (point.y * d.width + point.x) * 4;
-        const r = f.pixels?.[idx], g = f.pixels?.[idx + 1], b = f.pixels?.[idx + 2];
-        if (r !== undefined) color.value = '#' + [r, g, b].map(v => (v ?? 0).toString(16).padStart(2, '0')).join('');
-      }
-      canvas.removeEventListener('pointerdown', once);
-      status.textContent = 'Color picked.';
-    };
-    canvas.addEventListener('pointerdown', once, {once: true});
-  }});
+  const brushReadout = element('output', {}, '1 px');
+  brushSize.addEventListener('input', () => { brushReadout.textContent = brushSize.value + ' px'; }, {signal});
+  const hex = element('output', {'aria-label': 'Hex color'}, '#ff3366');
+  color.addEventListener('input', () => { hex.textContent = color.value; renderCanvas(); }, {signal});
+  const setColor = c => { color.value = c; hex.textContent = c; renderCanvas(); };
+  const swatchGrid = grid(SWATCHES.map(c => button('', {'data-atom': 'button', className: 'draw-swatch', onClick: () => setColor(c), style: {width: '24px', height: '24px', background: c, padding: '0', borderRadius: '4px', border: '1px solid var(--border,#ccc)'}, 'aria-label': 'Color ' + c, title: c})), {min: '28px'});
+  const eyedropper = button('Pick from canvas', {'data-atom': 'button', title: 'Pick color tool (I)', onClick: () => { setTool('pick'); say('Click a pixel on the canvas to pick its color.'); }});
 
-  // --- Layers/Frames ---
-  const frame = select([], {'data-atom': 'select', label: 'Frame'});
-  const durationStepper = stepper({'data-atom': 'input', value: 100, min: 1, max: 60000, label: 'Frame duration ms'});
-  const durationInput = durationStepper.querySelector('input');
-  const addFrame = button('Add frame', {'data-atom': 'button', onClick: () => { const id = crypto.randomUUID(); run(() => { edit({type: 'add-frame', id, copyFrom: active, duration: Number(durationInput.value)}); active = id; renderAll(state); }); }});
+  // --- Layers panel ---
+  const layerList = element('div', {className: 'draw-layer-list', role: 'list', 'aria-label': 'Layers'});
+  const layerName = input({'data-atom': 'input', maxlength: 120, 'aria-label': 'Layer name'});
+  const layerOp = (op, message) => run(() => { edit(op); if (message) say(message); });
+  const addLayer = button('Add layer', {'data-atom': 'button', onClick: () => { const id = 'layer-' + crypto.randomUUID().slice(0, 8), d = doc(), at = d.layers ? d.layers.findIndex(l => l.id === layerId()) + 1 : 1; if (layerOp({type: 'add-layer', id, name: 'Layer ' + ((d.layers?.length ?? 1) + 1), index: at}, 'Layer added above the active layer.')) { activeLayer = id; renderAll(state); } }});
+  const deleteLayer = button('Delete layer', {'data-atom': 'button', onClick: () => layerOp({type: 'delete-layer', layerId: layerId()}, 'Layer deleted. Undo restores it.')});
+  const layerUp = button('Move up', {'data-atom': 'button', onClick: () => { const d = doc(), i = d.layers.findIndex(l => l.id === layerId()); layerOp({type: 'move-layer', layerId: layerId(), index: Math.min(d.layers.length - 1, i + 1)}); }});
+  const layerDown = button('Move down', {'data-atom': 'button', onClick: () => { const d = doc(), i = d.layers.findIndex(l => l.id === layerId()); layerOp({type: 'move-layer', layerId: layerId(), index: Math.max(0, i - 1)}); }});
+  const mergeDown = button('Merge down', {'data-atom': 'button', onClick: () => layerOp({type: 'merge-layer-down', layerId: layerId()}, 'Merged into the layer below.')});
+  const renameLayer = button('Rename', {'data-atom': 'button', onClick: () => { if (layerName.value.trim()) layerOp({type: 'rename-layer', layerId: layerId() ?? 'layer-1', name: layerName.value.trim()}); }});
+  function renderLayers(d) {
+    const rows = d.layers ?? [{id: null, name: 'Layer 1', visible: true}], current = layerId() ?? null;
+    layerList.replaceChildren(...[...rows].reverse().map(l => {
+      const show = input({type: 'checkbox', 'data-atom': 'input', style: {flex: 'none', width: '18px', height: '18px', margin: '0'}, checked: l.visible, 'aria-label': 'Show ' + l.name, disabled: !d.layers || state.saving});
+      show.checked = l.visible;
+      show.addEventListener('change', () => layerOp({type: 'layer-visibility', layerId: l.id, visible: show.checked}));
+      const pick = button(l.name, {'data-atom': 'button', 'aria-pressed': String(l.id === current), 'data-variant': l.id === current ? 'primary' : 'default', style: {flex: '1', minWidth: '0', textAlign: 'left', justifyContent: 'flex-start', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}, onClick: () => { activeLayer = l.id; renderAll(state); say('Editing ' + l.name + '.'); }});
+      return element('div', {role: 'listitem', style: {display: 'flex', gap: '6px', alignItems: 'center'}}, [show, pick]);
+    }));
+    const name = rows.find(l => l.id === current)?.name ?? 'Layer 1';
+    if (document.activeElement !== layerName) layerName.value = name;
+    const single = !d.layers || d.layers.length < 2, index = d.layers ? d.layers.findIndex(l => l.id === current) : 0;
+    deleteLayer.disabled = mergeDown.disabled = single || state.saving; if (index === 0) mergeDown.disabled = true;
+    layerUp.disabled = single || index === d.layers.length - 1 || state.saving; layerDown.disabled = single || index === 0 || state.saving;
+    addLayer.disabled = (d.layers?.length ?? 1) >= 8 || state.saving;
+  }
+
+  // --- Animation panel: frame strip, playback, onion skin; part animation under Advanced ---
+  const strip = element('div', {className: 'draw-frame-strip', role: 'listbox', 'aria-label': 'Frames', style: {display: 'flex', gap: '6px', overflowX: 'auto', padding: '4px 2px'}});
+  const durationStepper = stepper({'data-atom': 'input', value: 100, min: 1, max: 60000, label: 'Frame duration ms'}), durationInput = durationStepper.querySelector('input');
+  const fps = select([1, 2, 4, 6, 8, 10, 12, 15, 20, 24, 30].map(v => ({value: String(v), label: v + ' fps'})), {'data-atom': 'select', value: '8', label: 'Frames per second'});
+  const frameIndex = () => doc().frames.findIndex(f => f.id === active);
+  const addFrame = button('Add frame', {'data-atom': 'button', title: 'Copy this frame after it', onClick: () => { const id = crypto.randomUUID(); if (run(() => edit({type: 'add-frame', id, copyFrom: active, duration: Number(durationInput.value), index: frameIndex() + 1}))) { active = id; renderAll(state); } }});
+  const blankFrame = button('Blank frame', {'data-atom': 'button', onClick: () => { const id = crypto.randomUUID(); if (run(() => edit({type: 'add-frame', id, duration: Number(durationInput.value), index: frameIndex() + 1}))) { active = id; renderAll(state); } }});
   const removeFrame = button('Remove frame', {'data-atom': 'button', onClick: () => run(() => edit({type: 'delete-frame', frameId: active}))});
-  const moveEarlier = button('Move earlier', {'data-atom': 'button', onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.max(0, state.document.frames.findIndex(f => f.id === active) - 1)}))});
-  const moveLater = button('Move later', {'data-atom': 'button', onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.min(state.document.frames.length - 1, state.document.frames.findIndex(f => f.id === active) + 1)}))});
+  const moveEarlier = button('Move earlier', {'data-atom': 'button', onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.max(0, frameIndex() - 1)}))});
+  const moveLater = button('Move later', {'data-atom': 'button', onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.min(doc().frames.length - 1, frameIndex() + 1)}))});
   const setDuration = button('Set duration', {'data-atom': 'button', onClick: () => run(() => edit({type: 'frame-duration', frameId: active, duration: Number(durationInput.value)}))});
-  frame.addEventListener('change', () => { active = frame.value; anchor = null; renderAll(state); }, {signal});
+  const applyFps = button('Apply fps to all frames', {'data-atom': 'button', onClick: () => run(() => { const ms = Math.round(1000 / Number(fps.value)); edit({type: 'all-frame-durations', duration: ms}); say('Every frame now lasts ' + ms + ' ms.'); })});
+  function renderStrip(d) {
+    strip.replaceChildren(...d.frames.map((f, i) => {
+      const picture = rasterCanvas(renderSprite(d, {frameId: f.id})), scale = Math.max(1, Math.floor(48 / Math.max(d.width, d.height)));
+      Object.assign(picture.style, {width: d.width * scale + 'px', height: d.height * scale + 'px', imageRendering: 'pixelated', display: 'block', background: 'repeating-conic-gradient(#c4c9cc 0 25%,#969da2 0 50%) 0 0/8px 8px'});
+      const b = button([picture, element('small', {}, (i + 1) + ' · ' + f.duration + 'ms')], {'data-atom': 'button', role: 'option', 'aria-selected': String(f.id === active), 'aria-label': 'Frame ' + (i + 1) + ', ' + f.duration + ' ms', 'data-variant': f.id === active ? 'primary' : 'default', style: {display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', padding: '4px', flexShrink: '0'}, onClick: () => { active = f.id; anchor = null; renderAll(state); }});
+      return b;
+    }));
+  }
 
-  // --- Animation ---
-  const playback = select([{value: 'frames', label: 'Authored frames'}, {value: 'parts', label: 'Part animation'}], {'data-atom': 'select', value: 'frames', label: 'Playback mode'});
+  const playback = select([{value: 'frames', label: 'Frames'}, {value: 'parts', label: 'Moving parts'}], {'data-atom': 'select', value: 'frames', label: 'Playback mode'});
   const timeline = slider({'data-atom': 'input', value: 0, min: 0, max: 0, label: 'Preview frame'});
-  const preview = element('canvas', {'aria-label': 'Animation preview', style: {imageRendering: 'pixelated', maxWidth: '100%'}});
+  const preview = element('canvas', {'aria-label': 'Animation preview', style: {imageRendering: 'pixelated', maxWidth: '100%', background: 'repeating-conic-gradient(#c4c9cc 0 25%,#969da2 0 50%) 0 0/12px 12px'}});
   const baseFrame = select([], {'data-atom': 'select', label: 'Part source frame'});
-  const lengthStepper = stepper({'data-atom': 'input', value: 8, min: 1, max: 128, label: 'Part frames'});
-  const lengthInput = lengthStepper.querySelector('input');
-  const stepStepper = stepper({'data-atom': 'input', value: 100, min: 1, max: 60000, label: 'Step ms'});
-  const stepInput = stepStepper.querySelector('input');
+  const lengthStepper = stepper({'data-atom': 'input', value: 8, min: 1, max: 128, label: 'Part frames'}), lengthInput = lengthStepper.querySelector('input');
+  const stepStepper = stepper({'data-atom': 'input', value: 100, min: 1, max: 60000, label: 'Step ms'}), stepInput = stepStepper.querySelector('input');
   const part = select([], {'data-atom': 'select', label: 'Animation part'});
   const partName = input({'data-atom': 'input', value: 'Part', 'aria-label': 'Part name'});
-  const rxStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Rect X'}); const rxInput = rxStepper.querySelector('input');
-  const ryStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Rect Y'}); const ryInput = ryStepper.querySelector('input');
-  const rwStepper = stepper({'data-atom': 'input', value: 1, min: 1, label: 'Rect W'}); const rwInput = rwStepper.querySelector('input');
-  const rhStepper = stepper({'data-atom': 'input', value: 1, min: 1, label: 'Rect H'}); const rhInput = rhStepper.querySelector('input');
+  const rxStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Rect X'}), rxInput = rxStepper.querySelector('input');
+  const ryStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Rect Y'}), ryInput = ryStepper.querySelector('input');
+  const rwStepper = stepper({'data-atom': 'input', value: 1, min: 1, label: 'Rect W'}), rwInput = rwStepper.querySelector('input');
+  const rhStepper = stepper({'data-atom': 'input', value: 1, min: 1, label: 'Rect H'}), rhInput = rhStepper.querySelector('input');
   const pivotX = input({'data-atom': 'input', type: 'number', step: 'any', value: 0, 'aria-label': 'Pivot X'});
   const pivotY = input({'data-atom': 'input', type: 'number', step: 'any', value: 0, 'aria-label': 'Pivot Y'});
-  const keyTimeStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Keyframe'}); const keyTimeInput = keyTimeStepper.querySelector('input');
+  const keyTimeStepper = stepper({'data-atom': 'input', value: 0, min: 0, label: 'Keyframe'}), keyTimeInput = keyTimeStepper.querySelector('input');
   const dx = input({'data-atom': 'input', type: 'number', step: 'any', value: 0, 'aria-label': 'Offset X'});
   const dy = input({'data-atom': 'input', type: 'number', step: 'any', value: 0, 'aria-label': 'Offset Y'});
   const angle = input({'data-atom': 'input', type: 'number', step: 'any', value: 0, 'aria-label': 'Rotation'});
 
   function drawPreview() {
-    if (playback.value === 'parts' && !state.document.animation) { preview.width = preview.height = 0; return; }
-    const picture = rasterCanvas(renderSprite(state.document, playback.value === 'parts' ? {timeFrame: time} : {frameId: state.document.frames[time]?.id ?? active}));
+    if (playback.value === 'parts' && !doc().animation) { preview.width = preview.height = 0; return; }
+    const picture = rasterCanvas(renderSprite(doc(), playback.value === 'parts' ? {timeFrame: time} : {frameId: doc().frames[time]?.id ?? active}));
     preview.width = picture.width; preview.height = picture.height;
     preview.getContext('2d').drawImage(picture, 0, 0);
-    preview.style.width = (picture.width * Number(zoom.value)) + 'px';
+    preview.style.width = Math.min(192, picture.width * Math.max(1, Math.floor(128 / Math.max(picture.width, picture.height)))) + 'px';
   }
-  function stop() { clearTimeout(playTimer); playTimer = null; }
+  function stop() { clearTimeout(playTimer); playTimer = null; playBtn.textContent = 'Play'; }
   function tick() {
     if (disposed) return;
-    const d = state.document, a = d.animation;
+    const d = doc(), a = d.animation;
     if (playback.value === 'parts' && !a) return;
     const count = playback.value === 'parts' ? a.length : d.frames.length;
     time = ((time % count) + count) % count; timeline.value = time; drawPreview();
@@ -227,27 +406,33 @@ export function createDrawWorkspace({session}) {
   }
   playback.addEventListener('change', () => { stop(); time = 0; renderAll(state); }, {signal});
   timeline.addEventListener('input', () => { stop(); time = Number(timeline.value); drawPreview(); }, {signal});
+  const playBtn = button('Play', {'data-atom': 'button', 'data-variant': 'primary', onClick: () => { if (playTimer) { stop(); return; } tick(); playBtn.textContent = 'Stop'; }});
+  const stopBtn = button('Stop', {'data-atom': 'button', onClick: stop});
 
   const configAnimation = button('Configure', {'data-atom': 'button', onClick: () => { run(() => edit({type: 'animation', frameId: baseFrame.value, length: Number(lengthInput.value), stepMs: Number(stepInput.value)})); stop(); playback.value = 'parts'; time = 0; renderAll(state); }});
+  const partFromSelection = button('Use selection as part', {'data-atom': 'button', title: 'Fill the part rectangle and pivot from the current selection', onClick: () => {
+    const b = selection && selectionBounds(selection, doc().width); if (!b) { say('Select pixels first (Select or Wand tool).'); return; }
+    rxInput.value = b.x; ryInput.value = b.y; rwInput.value = b.width; rhInput.value = b.height; pivotX.value = (b.width - 1) / 2; pivotY.value = (b.height - 1) / 2;
+    say('Part rectangle set from the selection. Choose Add part.');
+  }});
   const addPart = button('Add part', {'data-atom': 'button', onClick: () => run(() => edit({type: 'part', part: {id: crypto.randomUUID(), name: partName.value, rect: {x: Number(rxInput.value), y: Number(ryInput.value), width: Number(rwInput.value), height: Number(rhInput.value)}, pivotX: Number(pivotX.value), pivotY: Number(pivotY.value), keys: []}}))});
   const removePart = button('Remove part', {'data-atom': 'button', onClick: () => run(() => edit({type: 'delete-part', partId: part.value}))});
   const setKeyframe = button('Set keyframe', {'data-atom': 'button', onClick: () => run(() => edit({type: 'keyframe', partId: part.value, key: {frame: Number(keyTimeInput.value), x: Number(dx.value), y: Number(dy.value), rotation: Number(angle.value)}}))});
-  const playBtn = button('Play', {'data-atom': 'button', onClick: () => { stop(); tick(); }});
-  const stopBtn = button('Stop', {'data-atom': 'button', onClick: stop});
 
   // --- Shared actions ---
-  const undo = button('Undo', {'data-atom': 'button', onClick: () => run(() => session.undo(state.target))});
-  const redo = button('Redo', {'data-atom': 'button', onClick: () => run(() => session.redo(state.target))});
-  const save = button('Save', {'data-atom': 'button', onClick: () => { if (!disposed) session.save(state.target).catch(e => { if (!disposed) status.textContent = e.message; }); }});
-  const transforms = ['rotate', 'flip-h', 'flip-v'].map(t => button(t, {'data-atom': 'button', onClick: () => run(() => edit({type: 'transform', transform: t}))}));
+  const undo = button('Undo', {'data-atom': 'button', title: 'Undo (Ctrl+Z)', onClick: () => run(() => session.undo(state.target))});
+  const redo = button('Redo', {'data-atom': 'button', title: 'Redo (Ctrl+Y)', onClick: () => run(() => session.redo(state.target))});
+  function saveDraft() { if (!disposed) session.save(state.target).catch(e => say(e.message)); }
+  const save = button('Save', {'data-atom': 'button', title: 'Save a new version (Ctrl+S)', onClick: saveDraft});
+  const transforms = [['rotate', 'Rotate 90°'], ['flip-h', 'Flip horizontal'], ['flip-v', 'Flip vertical']].map(([t, label]) => button(label, {'data-atom': 'button', onClick: () => { selection = null; run(() => edit({type: 'transform', transform: t})); }}));
   const exportPNG = async mode => {
     try {
-      const name = state.document.name;
-      const raster = mode === 'sprite' ? renderSprite(state.document, {frameId: active}) : spriteSheet(state.document, {mode});
+      const name = doc().name;
+      const raster = mode === 'sprite' ? renderSprite(doc(), {frameId: active}) : spriteSheet(doc(), {mode});
       const blob = await rasterPNG(raster);
       if (!disposed) download(blob, name + '-' + mode + '.png');
       if (mode !== 'sprite' && !disposed) { const {pixels, ...manifest} = raster; download(new Blob([JSON.stringify(manifest, null, 2)], {type: 'application/json'}), name + '-' + mode + '.json'); }
-    } catch (e) { if (!disposed) status.textContent = e.message; }
+    } catch (e) { say(e.message); }
   };
   const exportSprite = button('Export PNG', {'data-atom': 'button', onClick: () => exportPNG('sprite')});
   const exportSheet = button('Export sheet', {'data-atom': 'button', onClick: () => exportPNG('frames')});
@@ -257,71 +442,87 @@ export function createDrawWorkspace({session}) {
   let durationModel = '', animationModel = '';
   function renderAll(s) {
     if (disposed) return;
-    state = s; if (anchor && anchor.target !== s.target) anchor = null; if (stroke && stroke.target !== s.target) cancelStroke();
+    const documentChanged = s.document !== state.document;
+    state = s; if (anchor && anchor.target !== s.target) anchor = null; if (gesture && gesture.target !== s.target) gesture = null;
     const d = s.document; if (!d.frames.some(f => f.id === active)) active = d.frames[0].id;
-    headerName.textContent=d.name;sizeButton.textContent=d.width+' × '+d.height;sizeButton.setAttribute('aria-label','Canvas size '+d.width+' by '+d.height);
+    if (d.layers && !d.layers.some(l => l.id === activeLayer)) activeLayer = d.layers.at(-1).id;
+    if (selection && selection.some(i => i >= d.width * d.height)) selection = null;
+    headerName.textContent = d.name; sizeButton.textContent = d.width + ' × ' + d.height; sizeButton.setAttribute('aria-label', 'Canvas size ' + d.width + ' by ' + d.height);
     canvasTitle.textContent = d.name + ' · ' + d.width + '×' + d.height + ' · ' + (s.dirty ? 'Draft' : 'Saved');
-    status.textContent = s.message;
-    const durationKey = active + ':' + d.frames.find(f => f.id === active).duration;
-    if (durationModel !== durationKey) { durationModel = durationKey; durationInput.value = d.frames.find(f => f.id === active).duration; }
+    if (s.message) say(s.message);
+    const current = d.frames.find(f => f.id === active), durationKey = active + ':' + current.duration;
+    if (durationModel !== durationKey) { durationModel = durationKey; durationInput.value = current.duration; }
     const animationKey = JSON.stringify(d.animation && [d.animation.baseFrameId, d.animation.length, d.animation.stepMs]);
     if (d.animation && animationKey !== animationModel) { animationModel = animationKey; lengthInput.value = d.animation.length; stepInput.value = d.animation.stepMs; }
     xInput.max = d.width - 1; yInput.max = d.height - 1;
-    frame.replaceChildren(...d.frames.map((f, i) => element('option', {value: f.id}, (i + 1) + ' · ' + f.duration + 'ms'))); frame.value = active;
     const old = baseFrame.value; baseFrame.replaceChildren(...d.frames.map((f, i) => element('option', {value: f.id}, 'Frame ' + (i + 1)))); baseFrame.value = d.animation?.baseFrameId ?? (d.frames.some(f => f.id === old) ? old : active);
-    renderCanvas(d);
+    renderCanvas(d); renderLayers(d); renderStrip(d);
     const selected = part.value;
     part.replaceChildren(...(d.animation?.parts ?? []).map(p => element('option', {value: p.id}, p.name)));
     part.value = d.animation?.parts.some(p => p.id === selected) ? selected : d.animation?.parts[0]?.id || '';
     timeline.max = Math.max(0, (playback.value === 'parts' ? d.animation?.length ?? 1 : d.frames.length) - 1);
     time = Math.min(time, Number(timeline.max)); timeline.value = time; keyTimeInput.max = timeline.max;
-    for (const b of [undo, redo, save, addFrame, removeFrame, moveEarlier, moveLater, setDuration, ...transforms, exportSprite, exportSheet, exportParts, configAnimation, addPart, removePart, setKeyframe, playBtn, stopBtn]) b.disabled = s.saving;
+    for (const b of [undo, redo, save, addFrame, blankFrame, removeFrame, moveEarlier, moveLater, setDuration, applyFps, ...transforms, exportSprite, exportSheet, exportParts, configAnimation, addPart, removePart, setKeyframe, playBtn, stopBtn, clearButton, duplicateButton, gridButton, pasteButton, selectAllButton, renameLayer, ...toolButtons]) b.disabled = s.saving;
     undo.disabled = s.saving || !s.canUndo; redo.disabled = s.saving || !s.canRedo; save.disabled = s.saving || !s.saveAvailable;
-    drawPreview();
+    removeFrame.disabled = s.saving || d.frames.length < 2; moveEarlier.disabled = s.saving || frameIndex() === 0; moveLater.disabled = s.saving || frameIndex() === d.frames.length - 1;
+    selectionChanged();
+    if (documentChanged || !playTimer) drawPreview();
   }
 
   const fitButton = button('Fit artwork', {'data-atom': 'button', onClick: () => { fitArtwork = true; viewport.scrollTo(0, 0); renderCanvas(); }});
   const resizeObserver = new ResizeObserver(() => renderCanvas()); resizeObserver.observe(viewport);
   const detach = session.subscribe(renderAll);
-  const dispose = () => { if (disposed) return; disposed = true; sizePopover.dispose(); resizeObserver.disconnect(); stop(); cancelStroke(); detach(); controller.abort(); };
+  setTool('draw');
+  const dispose = () => { if (disposed) return; disposed = true; sizePopover.dispose(); resizeObserver.disconnect(); stop(); gesture = null; detach(); controller.abort(); };
 
   return {
     header,
-    closeSurfaces:()=>sizePopover.hide(),
+    handleKey,
+    closeSurfaces: () => sizePopover.hide(),
+    get tool() { return activeTool; },
+    setTool,
     sections: {
       canvas: viewport,
       tools: stack([
         canvasTitle,
         stack([undo, redo, save], {direction: 'row', gap: '4px'}),
-        field('Zoom', zoom), fitButton, gridWrap,
+        field('Zoom', zoom), fitButton,
         divider(),
-        grid(toolButtons, {min: '72px'}),
+        grid(toolButtons, {min: '40px', className: 'draw-tool-grid'}),
+        textOptions, patternOptions, selectionTools,
         divider(),
         field('Pixel X', xStepper), field('Pixel Y', yStepper),
-        button('Apply tool', {'data-atom': 'button', onClick: () => paint({x: Number(xInput.value), y: Number(yInput.value)})}),
+        button('Apply tool', {'data-atom': 'button', onClick: applyAtCursor}),
         divider(),
-        stack(transforms, {direction: 'row', gap: '4px'}),
+        grid(transforms, {min: '96px'}),
         divider(),
-        exportSprite, exportSheet, status
+        stack([exportSprite, exportSheet], {direction: 'row', gap: '4px'}), status
       ], {gap: '6px', style: {padding: '12px'}}),
       color: stack([
-        field('Color', color), field('Brush size', brushSize),
+        field('Color', color), hex, field('Brush size', brushSize), brushReadout,
         divider(),
         swatchGrid, eyedropper
       ], {gap: '8px', style: {padding: '12px'}}),
       layers: stack([
-        field('Frame', frame), field('Duration (ms)', durationStepper), setDuration,
-        divider(),
-        stack([addFrame, removeFrame], {direction: 'row', gap: '4px'}),
-        stack([moveEarlier, moveLater], {direction: 'row', gap: '4px'})
+        layerList,
+        stack([addLayer, deleteLayer], {direction: 'row', gap: '4px'}),
+        stack([layerUp, layerDown, mergeDown], {direction: 'row', gap: '4px', style: {flexWrap: 'wrap'}}),
+        field('Layer name', layerName), renameLayer
       ], {gap: '6px', style: {padding: '12px'}}),
       animation: stack([
-        field('Playback', playback), field('Preview frame', timeline), preview,
+        strip,
+        stack([addFrame, blankFrame, removeFrame], {direction: 'row', gap: '4px', style: {flexWrap: 'wrap'}}),
+        stack([moveEarlier, moveLater], {direction: 'row', gap: '4px'}),
+        field('Duration (ms)', durationStepper), setDuration,
+        stack([field('Speed', fps), applyFps], {direction: 'row', gap: '4px', style: {alignItems: 'end', flexWrap: 'wrap'}}),
+        onion,
+        divider(),
+        field('Playback', playback), preview, field('Preview frame', timeline),
         stack([playBtn, stopBtn], {direction: 'row', gap: '4px'}),
-        accordion([{label: 'Part animation', content: stack([
+        accordion([{label: 'Advanced · moving parts', content: stack([
           field('Source frame', baseFrame), field('Timeline frames', lengthStepper), field('Step (ms)', stepStepper), configAnimation,
           divider(),
-          field('Part', part), field('Name', partName),
+          field('Part', part), field('Name', partName), partFromSelection,
           field('Rect X', rxStepper), field('Rect Y', ryStepper), field('Width', rwStepper), field('Height', rhStepper),
           field('Pivot X', pivotX), field('Pivot Y', pivotY),
           addPart, removePart,

@@ -80,3 +80,33 @@ test('explicit canvas resizing preserves frame pixels and rejects silent data lo
  const part=partDoc();assert.throws(()=>editSprite(part,{type:'resize',width:1,height:1}));
  const frames=editSprite(original,{type:'add-frame',id:'other',copyFrom:'frame-1'});const resized=editSprite(frames,{type:'resize',width:3,height:3});assert.equal(resized.frames[1].pixels[4],blue);
 });
+
+test('layers composite visible planes, survive resize/rotate/frames and merge down',async()=>{
+ const {newSprite,editSprite,validateSprite}=await import('../dist/core/sprites.js');
+ let d=newSprite('Layers',4,4);
+ d=editSprite(d,{type:'set-pixels',frameId:'frame-1',cells:[[0,0x00ff00ff]]});
+ d=editSprite(d,{type:'add-layer',id:'top',name:'Top'});
+ assert.equal(d.layers.length,2);assert.equal(d.frames[0].layers[0][0],0x00ff00ff);
+ d=editSprite(d,{type:'set-pixels',frameId:'frame-1',layerId:'top',cells:[[0,0xff0000ff],[1,0x0000ff80]]});
+ assert.equal(d.frames[0].pixels[0],0xff0000ff);assert.notEqual(d.frames[0].pixels[1],0);
+ d=editSprite(d,{type:'layer-visibility',layerId:'top',visible:false});assert.equal(d.frames[0].pixels[0],0x00ff00ff);assert.equal(d.frames[0].pixels[1],0);
+ d=editSprite(d,{type:'layer-visibility',layerId:'top',visible:true});
+ d=editSprite(d,{type:'add-frame',id:'f2',copyFrom:'frame-1'});assert.equal(d.frames[1].layers.length,2);
+ d=editSprite(d,{type:'resize',width:6,height:4});d=editSprite(d,{type:'transform',transform:'rotate'});
+ assert.equal(d.width,4);assert.equal(d.height,6);assert.ok(d.frames.every(f=>f.layers.every(p=>p.length===24)&&f.pixels.length===24));
+ d=editSprite(d,{type:'move-layer',layerId:'top',index:0});assert.equal(d.layers[0].id,'top');
+ d=editSprite(d,{type:'move-layer',layerId:'top',index:1});
+ d=editSprite(d,{type:'merge-layer-down',layerId:'top'});assert.equal(d.layers.length,1);
+ assert.throws(()=>editSprite(d,{type:'delete-layer',layerId:d.layers[0].id}),/at least one/);
+ assert.throws(()=>validateSprite({...d,frames:d.frames.map(f=>({...f,layers:[]}))}),/layers/);
+ const legacy=newSprite('Legacy',2,2);assert.equal(validateSprite(legacy).layers,undefined);
+});
+test('set-pixels, shift and all-frame-durations validate their input',async()=>{
+ const {newSprite,editSprite}=await import('../dist/core/sprites.js');
+ let d=newSprite('Ops',3,3);
+ assert.throws(()=>editSprite(d,{type:'set-pixels',frameId:'frame-1',cells:[[9,1]]}),/cell/);
+ d=editSprite(d,{type:'set-pixels',frameId:'frame-1',cells:[[0,0xffffffff]]});
+ d=editSprite(d,{type:'shift',frameId:'frame-1',dx:1,dy:1});assert.equal(d.frames[0].pixels[4],0xffffffff);assert.equal(d.frames[0].pixels[0],0);
+ d=editSprite(d,{type:'add-frame',id:'b',index:0});assert.equal(d.frames[0].id,'b');
+ d=editSprite(d,{type:'all-frame-durations',duration:125});assert.ok(d.frames.every(f=>f.duration===125));
+});

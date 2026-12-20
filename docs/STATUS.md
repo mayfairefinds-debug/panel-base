@@ -1,5 +1,13 @@
 # Current status
 
+## Draw: SlippSprite port, layers, animation strip, asset folders, map tile art — 2026-12-20
+
+Branch development/consolidated. Owner approved porting their SlippSprite code. Ported tool functions into `core/pixel-tools.js` with icon atom buttons; layers and new sprite ops; Animation panel frame strip/play/onion skin; asset folders, thumbnails, hover view, Duplicate; Game Developer `tile-art` with art drawn in the bank and scene. Porting recipe and Draw inventory in CONFIGURATION-DEVELOPMENT.md.
+
+Verification: `node scripts/check.mjs` (485 files), `spine-check` pass; `node --test` 663 tests, 662 pass, 1 skipped, 0 fail; library browser checks 248/248 (new Draw tools check); headless Playwright runs of the real app: drawing with brush sizes, shapes, fill, text on a second layer, select/copy/paste, frames, save, reload restores 2 layers × 2 frames, Duplicate opens a second canvas, folder move, then tile art pinned and painted on 5 scene cells, no page errors. Screenshot `artifacts/draw-configuration-2026-12-20.png`.
+
+Limitations: `scripts/bar-scenarios.mjs` fails at the homepage "Panel location" select before reaching Draw — the same failure occurs on the previous commit 6b3f718, so it is pre-existing. Tile art does not follow later art edits until re-pinned. Wand and pick are unit-tested and wired, not exercised in the scripted browser run.
+
 ## Artwork-shaped sprite windows — 2026-12-19
 
 Owner corrected the maximized Canvas interpretation. Sprite windows now open at document-proportioned normal sizes, retain several independent mounted canvases, share an explicit Editing canvas selector, and persist saved references/window geometry. Legacy maximized geometry is corrected once; original artwork is unchanged. Town import was deferred by the owner. Canvas headers now expose editable pixel width/height; resize preserves top-left pixels, rejects destructive shrink and uses the existing Undo/Save boundary. Native verification passed for a 320×320 drawing body, changing 16×16 to 32×16 with a 360×180 body, and Undo back to 16×16. Seventeen relevant Node contracts and 247/247 library browser contracts passed, including three independent mounted drafts with source-bound Save. Native two-window verification passed with two 320×320 drawing surfaces side by side, stable identities after reload and no side gutters. Newly created canvases ignore stale empty-panel geometry. Broad bar-scenarios integration remains unrun. No GitHub push or live publication.

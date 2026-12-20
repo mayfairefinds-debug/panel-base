@@ -133,4 +133,13 @@ base-panel[id^=draw-][edge=left],base-panel[id^=draw-][edge=right]{--flyout-widt
 .draw-header-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px}
 .draw-size-button{flex:none;font-variant-numeric:tabular-nums}
 .draw-size-popover{padding:12px;width:260px;max-width:calc(100vw - 24px);background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.draw-tool-grid{gap:4px!important}
+.draw-tool-button{--icon-size:18px;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0}
+.draw-header-icon{--icon-size:14px;flex:none;width:22px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+.draw-header-icon[aria-pressed=false]{opacity:.55}
+.draw-frame-strip>button{min-width:56px}
+.draw-frame-strip>button small{font-size:10px;font-variant-numeric:tabular-nums}
+.draw-layer-list{display:grid;gap:4px}
+.asset-folder>summary{cursor:pointer;font-size:11px;color:var(--muted);margin:4px 0}
+[data-cell][data-blocked=true]::after{content:'×';position:absolute;right:2px;top:0;font-size:10px;color:var(--danger,#d33);text-shadow:0 0 2px #000}
 .draw-size-popover form{display:grid;gap:10px}.draw-size-popover p{font-size:11px;margin:0}.draw-size-popover output{font-size:11px}

@@ -2,7 +2,7 @@ import {element} from './atoms/ui.js';
 import {gameWorldMap} from './game-world-map.js';
 import {gameFrame} from './game-project.js';
 import {button,input,field} from './atoms/inputs.js';
-export function mountGameScenePanel(panel,source){
+export function mountGameScenePanel(panel,source,{thumbnails=null}={}){
  const name=input({maxlength:120,'aria-label':'Scene name'});
  const width=input({type:'number',min:1,max:64,value:12,'aria-label':'Scene width'});
  const height=input({type:'number',min:1,max:64,value:12,'aria-label':'Scene height'});
@@ -64,7 +64,7 @@ export function mountGameScenePanel(panel,source){
    const tile=byId.get(scene.cells[i]),override=scene.overrides[i]||{},label='Cell '+(i%scene.width+1)+', '+(Math.floor(i/scene.width)+1);
    const content=scene.loaded===false?'?':overlay.value!=='tiles'?String(override[overlay.value]??'unknown'):tile?((override.walkable??tile.walkable)?'':'×')+tile.name.slice(0,3):'·';
    grid.append(button(content,{'aria-label':label+': '+(scene.loaded===false?'unloaded':overlay.value!=='tiles'?String(override[overlay.value]??'unknown'):tile?tile.name:'empty'),title:tile?tile.name:'Empty','aria-pressed':String(s.cellIndex===i),'data-cell':String(i),disabled:s.blocked||scene.loaded===false,
-    style:{minHeight:'32px',padding:'2px',overflow:'hidden',opacity:tile?1:0.65},
+    style:{minHeight:'32px',padding:'2px',overflow:'hidden',opacity:tile?1:0.65,position:'relative'},
     onClick:()=>{
      const point={x:i%scene.width,y:Math.floor(i/scene.width)};let ok;
      if(mode.value==='select')ok=source.selectCell(s,sceneRecord.id,i);
@@ -74,6 +74,9 @@ export function mountGameScenePanel(panel,source){
      if(ok)grid.querySelector('[data-cell="'+i+'"]')?.focus();
     }
    }));
+   // Drawn tile art: the cell shows the pinned artwork instead of the name abbreviation.
+   if(thumbnails&&tile?.art&&overlay.value==='tiles'&&scene.loaded!==false){const cell=grid.lastElementChild,art=thumbnails.image(tile.art,{size:30,alt:''});Object.assign(art.style,{position:'absolute',inset:'0',width:'100%',height:'100%',objectFit:'fill'});cell.textContent='';cell.append(art);if(!(override.walkable??tile.walkable))cell.dataset.blocked='true';}
+   if(overlay.value==='tiles')Object.assign(grid.lastElementChild.style,{aspectRatio:'1 / 1',minHeight:'0'});
   }
  }
  const stop=source.subscribe(render);

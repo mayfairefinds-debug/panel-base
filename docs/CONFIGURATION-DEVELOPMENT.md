@@ -125,6 +125,42 @@ npm run check   # syntax + spine
 npm test         # 650+ tests pass
 ```
 
+## Porting an existing app into a configuration
+
+Use this when the configuration copies a working app (the owner's own code, for example SlippSprite/SwatchBox for Draw). Housing comes from Panel Base; behavior comes from the source app. Do not redesign the tools while porting.
+
+1. **Inventory every visible control.** Open the source app as it first appears. Every button, slider, select and shortcut is one function. List them in a table (see the Draw inventory below) before writing code.
+2. **Find the function behind each control.** The control is only display. Follow its handler to the code that changes data (for example SlippSprite's line tool → `bres`). That code is what gets ported.
+3. **Port the functions as pure core code.** Put them in `dist/core/<name>-tools.js` with no DOM, globals or storage: inputs in, points/indices/values out. Keep the source names where they are clear. Add a node test per function.
+4. **Register the tools.** Export one frozen registry (`DRAW_TOOLS`: `{id, title, key, kind}`) so the buttons, shortcuts and tests come from one list.
+5. **Mount Panel Base atoms that call them.** For each registry entry: an atom `button` with an icon (`registerIcon`), `aria-label` = title, `data-tool` = id, `aria-keyshortcuts` = key. The click only selects or calls the ported function. Results commit through the owning data contract (sprite drafts: `session.edit` ops with Undo/Redo/Save). Never write data from the button handler itself.
+6. **House each tool group in its own panel.** Canvas body holds only the work surface; tools, colour, layers, animation, assets each get a panel/flyout. Rarely used features go under an "Advanced" accordion, not removed.
+7. **Keep keyboard parity.** Source shortcuts work while the configuration's panels have focus, never while typing in a field.
+8. **Verify by using it.** In a real browser, use every row of the inventory and record the result in the inventory's Status column and STATUS.md. A syntax check is not verification.
+
+### Draw inventory (SlippSprite → Panel Base) — 2026-12-20
+
+| SlippSprite control | Ported function (`core/pixel-tools.js` / sprite op) | Panel Base control | Status |
+|---|---|---|---|
+| Draw (D) | `stamp(strokePoints)` → `set-pixels` | Tools · pencil icon | Verified |
+| Erase (E) | `stamp(strokePoints)` → `set-pixels` 0 | Tools · eraser icon | Verified |
+| Fill (F) | `region` (selection-aware) | Tools · bucket icon | Verified |
+| Select (S), Ctrl-click add | `rectIndices` | Tools · select icon | Verified |
+| Rect (R) / Circle (C) / Line (L) / Tri (T), Shift constrain | `shapePoints` (`rectP`, `circP`, `bres`, `triP`, `constrain`) | Tools · shape icons, drag preview | Verified |
+| Text (A) | `textPoints` (5×7 font) | Tools · text icon + Text field | Verified |
+| Pattern (P) | `patternPoints` (10 patterns) | Tools · pattern icon + Pattern select | Verified |
+| Wand (W) | `region` as selection | Tools · wand icon | Verified (unit) |
+| Pick colour | frame pixel → `rgbaToHex` | Tools · pick icon, Color · Pick from canvas | Wired |
+| Brush size | `stamp(size)` | Color · Brush size slider | Verified |
+| Copy / Cut / Paste / Delete / Select all / Deselect | `copyPixels`, `pasteCells` | Tools · selection buttons, Ctrl+C/X/V/A, Delete, Esc | Verified |
+| Arrow nudge | `shiftPixels` → `shift` op | Keyboard arrows | Verified |
+| Undo / Redo / Save | draft history | Tools · buttons, Ctrl+Z/Y/S | Verified |
+| Grid, Duplicate, Clear | render option, `createDocument` copy, `set-pixels` 0 | Canvas header icons | Verified |
+| Layers (add/delete/visibility/move/merge/rename) | layer ops in `core/sprites.js` | Layers panel | Verified |
+| Frames (add copy/blank/remove/move/duration/fps), play, onion skin | frame ops, `all-frame-durations` | Animation panel frame strip | Verified |
+| Moving parts | `animation`/`part`/`keyframe` ops | Animation · Advanced accordion | Existing |
+| Export PNG / sheet / parts | `spriteSheet`, `rasterPNG` | Tools / Animation buttons | Existing |
+
 ## Artwork-shaped windows and multiple sprites — 2026-12-19
 
 Owner correction: fitting a square into a wide, maximized panel leaves unwanted blank sides. New sprite windows now use the document's aspect ratio and a normal opening size (16×16 opens with a 320×320 drawing body when space permits). Existing oversized screen-fit arrangements receive a one-time layout correction; later saved manual geometry is retained. No automatic maximize is applied.

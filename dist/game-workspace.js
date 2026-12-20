@@ -1,3 +1,4 @@
+import {createArtworkThumbnails} from './components/asset-thumbnails.js';
 import {gameProjectRepository} from './game-project.js';
 import {createGameSource} from './game-source.js';
 import {mountGameProjectPanel} from './game-project-panel.js';
@@ -15,8 +16,9 @@ export function mountGameWorkspace({projectPanel,bankPanel,scenePanel,hierarchyP
  const stops=[];
  try{
   stops.push(mountGameProjectPanel(projectPanel,source,{assetRepository}));
-  stops.push(mountGameBankPanel(bankPanel,source));
-  stops.push(mountGameScenePanel(scenePanel,source));
+  const thumbnails=assetRepository?createArtworkThumbnails(assetRepository):null;
+  stops.push(mountGameBankPanel(bankPanel,source,{assetRepository,thumbnails}));
+  stops.push(mountGameScenePanel(scenePanel,source,{thumbnails}));
   if(hierarchyPanel)stops.push(mountGameHierarchyPanel(hierarchyPanel,source));
   if(inspectorPanel)stops.push(mountGameInspectorPanel(inspectorPanel,source));
   if(definitionsPanel)stops.push(mountGameDefinitionsPanel(definitionsPanel,source));

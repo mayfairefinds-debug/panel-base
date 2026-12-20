@@ -1,3 +1,4 @@
+import {validateAssetReference} from './core/assets.js';
 import {gridCells} from './core/geometry.js';
 import {validateGraph} from './core/descriptive-graph.js';
 import {GAME_KINDS,validateDefinitionFields} from './game-definitions.js';
@@ -23,6 +24,7 @@ export function validateGameProject(input) {
   const tiles=new Set(),scenes=new Set();
   for(const t of p.tiles){
     if(!t||!id(t.id)||tiles.has(t.id)||!label(t.name)||typeof t.walkable!=='boolean')throw Error('Invalid tile definition');
+    if(t.art!==undefined&&t.art!==null)t.art=validateAssetReference(t.art);
     tiles.add(t.id);
   }
   for(const s of p.scenes){
@@ -79,7 +81,8 @@ export function validateGameProject(input) {
 }
 export function editGameProject(project, operation) {
   const p=validateGameProject(project);
-  if(operation.type==='tile')p.tiles.push({id:operation.id,name:operation.name,walkable:operation.walkable});
+  if(operation.type==='tile')p.tiles.push({id:operation.id,name:operation.name,walkable:operation.walkable,...(operation.art?{art:operation.art}:{})});
+  else if(operation.type==='tile-art'){const t=p.tiles.find(t=>t.id===operation.id);if(!t)throw Error('Unknown tile');if(operation.art===null)delete t.art;else t.art=validateAssetReference(operation.art);}
   else if(operation.type==='scene'){
     const {id,name,width,height}=operation;
     if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>64||height>64)throw Error('Scene dimensions must be 1–64');

@@ -9,7 +9,7 @@ const digest=async blob=>[...new Uint8Array(await crypto.subtle.digest('SHA-256'
 export class AssetRepository {
  #records;
  constructor(options={}){this.#records=new BlobRecordRepository({...options,metadataKey:'asset',validate:validateAsset,attachmentIds:assetBlobIds});}
- async list(){return (await this.#records.list()).map(({record:a,revision})=>({id:a.id,name:a.name,revision,original:a.original,activeVersionId:a.activeVersionId,versions:a.versions.length}));}
+ async list(){return (await this.#records.list()).map(({record:a,revision})=>({id:a.id,name:a.name,revision,original:a.original,activeVersionId:a.activeVersionId,versions:a.versions.length,folder:a.folder??''}));}
  async load(id){const {record:asset,...rest}=await this.#records.load(id);return {asset,...rest};}
  async importOriginal(blob,{name=blob.name||'Artwork',provenance='',signal}={}){
   signal?.throwIfAborted();const inspected=await inspectRasterBlob(blob);signal?.throwIfAborted();
@@ -34,6 +34,7 @@ export class AssetRepository {
   const documentBlob=new Blob([JSON.stringify(d)],{type:'application/json'}),sha256=await digest(documentBlob),blobId=crypto.randomUUID(),versionId=crypto.randomUUID(),now=new Date().toISOString(),asset=validateAsset({...loaded.asset,updatedAt:now,activeVersionId:versionId,versions:[...loaded.asset.versions,{id:versionId,parentId:ref.versionId,blobId,kind:'sprite',sha256,createdAt:now}]});
   loaded.assets.set(blobId,documentBlob);if([...loaded.assets.values()].reduce((n,b)=>n+b.size,0)>ASSET_BYTE_LIMIT)throw Error('Asset exceeds the complete-backup byte bound');await this.#records.save(asset,loaded.assets,{expectedRevision:loaded.revision,signal});return {reference:{assetId:asset.id,versionId},asset,storageRevision:loaded.revision+1};
  }
+ async setFolder(id,folder,{expectedRevision,signal}={}){const {asset,assets}=await this.load(id);const next={...asset,updatedAt:new Date().toISOString()};const clean=String(folder??'').trim().replace(/\/+/g,'/').replace(/^\/|\/$/g,'');if(clean)next.folder=clean;else delete next.folder;return this.#records.save(validateAsset(next),assets,{expectedRevision,signal});}
  async rename(id,name,{expectedRevision,signal}={}){const {asset,assets}=await this.load(id);return this.#records.save(validateAsset({...asset,name,updatedAt:new Date().toISOString()}),assets,{expectedRevision,signal});}
  async backup(ids){
   const records=[];let bytes=0;for(const id of new Set(ids)){const {asset,assets}=await this.load(id);bytes+=[...assets.values()].reduce((n,b)=>n+b.size,0);if(bytes>ASSET_BYTE_LIMIT)throw Error('Complete asset backup exceeds its byte bound');records.push({asset,attachments:await encodeAttachments(assets)});}

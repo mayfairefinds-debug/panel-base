@@ -56,7 +56,7 @@ export function mountDrawTools({canvasPanel,toolsPanel,colorPanel,layersPanel,an
       browser.refresh().catch(()=>{});
       return receipt;
     }});
-    const w=createDrawWorkspace({session});
+    const w=createDrawWorkspace({session,onDuplicate:duplicate});
     const panel=createCanvasPanel?.({reference,document:opened.document,index:drafts.size})??canvasPanel;
     panel.querySelector('.draw-content')?.remove();
     const content=element('div',{className:'draw-content'});content.append(w.sections.canvas);panel.append(content);
@@ -71,6 +71,22 @@ export function mountDrawTools({canvasPanel,toolsPanel,colorPanel,layersPanel,an
     if(request===ticket)show(key,options);
   }
 
+  // Header Duplicate: save an independent copy as a new asset and open it in its own canvas.
+  async function duplicate(document){
+    if(disposed)return;
+    const copy=structuredClone(document);copy.name=(document.name+' copy').slice(0,200);
+    const added=await repository.createDocument(copy,{signal:life.signal});if(disposed)return;
+    await openReference(added.reference);await browser.refresh();return added;
+  }
+  // SlippSprite shortcuts work while a Draw panel (or nothing) has focus; typing in fields is never captured.
+  const drawPanels=()=>[toolsPanel,colorPanel,layersPanel,animationPanel,assetsPanel,...[...drafts.values()].map(d=>d.panel)];
+  document.addEventListener('keydown',event=>{
+    if(event.defaultPrevented||disposed)return;
+    const draft=[...drafts.values()].find(d=>d.active);if(!draft||draft.panel.hidden||!draft.panel.isConnected)return;
+    const focus=document.activeElement,inside=!focus||focus===document.body||drawPanels().some(p=>p.contains(focus));
+    if(!inside)return;
+    if(draft.workspace.handleKey(event))event.preventDefault();
+  },{signal:life.signal});
   const browser=createAssetBrowser({repository,onReference,onEdit:openReference});
   const assetsContent=element('div',{className:'draw-content'});
   assetsContent.append(browser);

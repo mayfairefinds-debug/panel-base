@@ -39,3 +39,11 @@ Independent acceptance corrections: concurrent opens of the same stable pin shar
 ## Explicit sprite dimensions
 
 The existing editSprite operation accepts `{type:"resize",width,height}` within the same 1–256 and aggregate-pixel bounds. Every frame retains its pixel coordinates at the top-left; new space is transparent. Shrinks that would discard any nonzero RGBA value reject atomically. Existing part rectangles must still validate. The existing SpriteDraft History/Save boundary applies unchanged. Draw exposes the operation through the width × height header button; display zoom never changes pixel dimensions. Multiple housed canvases retain separate bound drafts and histories.
+
+## Layers, pixel ops, folders and tile art — 2026-12-20
+
+- **Layers (optional).** A sprite may declare `layers: [{id,name,visible}]` (1–8). Each frame then carries `layers` planes (bottom→top); `frame.pixels` is always the visible composite, derived in `validateSprite`, so existing readers are unchanged. Bound: width × height × frames × layers ≤ 1,048,576. Documents without `layers` stay valid and are converted to one layer on first layer op.
+- **New ops:** `set-pixels {frameId, layerId?, cells:[[index,rgba]]}` (≤65,536 cells), `shift {frameId, layerId?, dx, dy}`, `all-frame-durations {duration}`, `add-layer`, `delete-layer`, `rename-layer`, `layer-visibility`, `move-layer`, `merge-layer-down`; `add-frame` accepts `index` and copies layer planes. `paint`, `stroke`, `resize` and `transform` are layer-aware.
+- **Tool functions** live in `core/pixel-tools.js` (ported from the owner's SlippSprite). They return indices/points only; all writes go through draft ops.
+- **Folders.** Assets may have `folder` (≤120 chars, `/`-separated). `AssetRepository.setFolder(id, folder, {expectedRevision})`; empty clears it. The asset browser groups by folder, filters, and shows thumbnails with a hover/focus quick view.
+- **Tile art.** Game tiles accept `art: {assetId, versionId}` (`tile-art` op; `null` removes). The bank and the scene's tiles overlay draw the pinned version. Pins are exact versions: after editing art, re-pin to update the map.
