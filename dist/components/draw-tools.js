@@ -5,13 +5,13 @@ import {createAssetBrowser} from './asset-browser.js';
 import {createDrawWorkspace} from './draw-workspace.js';
 import {createSpriteDraft} from '../core/sprite-draft.js';
 
-export function mountDrawTools({canvasPanel,toolsPanel,colorPanel,layersPanel,animationPanel,assetsPanel,canvasesPanel=toolsPanel,selectionPanel=null,repository,onReference,onOpen,createCanvasPanel,onCanvasesChange,onCanvasResize}){
+export function mountDrawTools({canvasPanel,toolsPanel,colorPanel,layersPanel,animationPanel,previewPanel=null,assetsPanel,canvasesPanel=toolsPanel,selectionPanel=null,repository,onReference,onOpen,createCanvasPanel,onCanvasesChange,onCanvasResize}){
   let disposed=false,ticket=0,creating=false;
   const life=new AbortController();
   const chooser=element('select',{'data-atom':'select','aria-label':'Open artwork drafts'});
   const drafts=new Map();
 
-  const sectionPanels=()=>[['tools',toolsPanel],['color',colorPanel],['layers',layersPanel],['animation',animationPanel],['canvases',canvasesPanel],...(selectionPanel?[['selection',selectionPanel]]:[])];
+  const sectionPanels=()=>[['tools',toolsPanel],['color',colorPanel],['layers',layersPanel],['animation',animationPanel],...(previewPanel?[['preview',previewPanel]]:[]),['canvases',canvasesPanel],...(selectionPanel?[['selection',selectionPanel]]:[])];
   function clearPanels(){
     for(const p of new Set(sectionPanels().map(([,panel])=>panel))){
       for(const existing of p.querySelectorAll(':scope > .draw-content'))existing.remove();
@@ -79,7 +79,7 @@ export function mountDrawTools({canvasPanel,toolsPanel,colorPanel,layersPanel,an
     await openReference(added.reference);await browser.refresh();return added;
   }
   // SlippSprite shortcuts work while a Draw panel (or nothing) has focus; typing in fields is never captured.
-  const drawPanels=()=>[toolsPanel,colorPanel,layersPanel,animationPanel,assetsPanel,canvasesPanel,selectionPanel,...[...drafts.values()].map(d=>d.panel)];
+  const drawPanels=()=>[toolsPanel,colorPanel,layersPanel,animationPanel,previewPanel,assetsPanel,canvasesPanel,selectionPanel,...[...drafts.values()].map(d=>d.panel)];
   document.addEventListener('keydown',event=>{
     if(event.defaultPrevented||disposed)return;
     const draft=[...drafts.values()].find(d=>d.active);if(!draft||draft.panel.hidden||!draft.panel.isConnected)return;
@@ -110,7 +110,7 @@ export function mountDrawTools({canvasPanel,toolsPanel,colorPanel,layersPanel,an
   function newCanvasButton(){const b=button('New canvas',{'data-atom':'button','data-variant':'primary',onClick:createNewCanvas});createButtons.push(b);return b;}
   const documentControls=element('div',{className:'draw-document-controls',style:{padding:'12px 12px 0'}},[field('Editing canvas',chooser),newCanvasButton()]);
   canvasesPanel.prepend(documentControls);
-  for(const panel of new Set([canvasPanel,toolsPanel,colorPanel,layersPanel,animationPanel,canvasesPanel,selectionPanel].filter(Boolean))){
+  for(const panel of new Set([canvasPanel,toolsPanel,colorPanel,layersPanel,animationPanel,previewPanel,canvasesPanel,selectionPanel].filter(Boolean))){
     panel.append(element('div',{className:'draw-content',style:{padding:'12px'}},
       panel===canvasPanel ? [element('p',{},'Create a canvas, or open a saved sprite version in Assets.'),newCanvasButton(),emptyStatus]
         : element('p',{},'Create or open artwork in Canvas or Assets to use this tool.')));

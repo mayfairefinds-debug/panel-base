@@ -69,3 +69,25 @@ export function layoutChanged(current, baseline, ignore = () => false) {
 export function layoutStatus({changed, saved}) {
   return changed ? 'changed' : saved ? 'saved' : 'default';
 }
+
+/**
+ * Place panels from a configuration's registry entry.
+ * `preset.panels` maps panel id → {x,y,w,h,edge,open} as workspace percentages.
+ * In a tool configuration, bar panels not listed in `bars` are hidden.
+ */
+export function applyLayoutPreset(layout, preset, {scale, bars = null, hasTools = false} = {}) {
+  if (!preset) return layout;
+  const pct = value => value + '%';
+  return {...layout, panels: layout.panels.map(panel => {
+    const place = preset.panels?.[panel.id];
+    if (place) return {...panel, edge: place.edge || null, placement: null, open: Boolean(place.open), x: pct(place.x), y: pct(place.y), w: pct(place.w), h: pct(place.h)};
+    if (hasTools && bars && panel.id.startsWith('bar-') && !bars.includes(panel.id)) return {...panel, hidden: true};
+    return panel;
+  })};
+}
+
+/** Scale that fits a preset frame into the workspace without growing past `max`. */
+export function presetScale(frame, width, height, max = 1.25) {
+  if (!frame || !(width > 0) || !(height > 0)) return 1;
+  return Math.max(0.5, Math.min(max, width / frame.width, height / frame.height));
+}

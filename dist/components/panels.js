@@ -268,6 +268,7 @@ export class BasePanel extends HTMLElement {
     if (!PANEL_PLACEMENTS.includes(edge) || (edge === 'bar' && !this.parentElement?.hasAttribute('data-panel-bars'))) return;
     this.#formAnimation?.cancel();
     this.closePreviews();
+    const wasVisible = !this.hidden && (!this.hasAttribute('edge') || this.hasAttribute('open')) && !this.hasAttribute('minimized');
     const rect = this.getBoundingClientRect();
     const parentRect = this.parentElement.getBoundingClientRect();
     this.hidden = false;
@@ -288,6 +289,7 @@ export class BasePanel extends HTMLElement {
     }
     this.raise();
     this.changed('Docked');
+    if (edge !== 'bar' && wasVisible) this.animateTransition(rect);
   }
   toggle() {
     if(this.hasAttribute('data-panel-owner-suspended'))return;
@@ -344,7 +346,8 @@ export class BasePanel extends HTMLElement {
     if (this.hasAttribute('edge')) this.setAttribute('open', '');
     else if(!this.hasAttribute('data-panel-tab-inactive'))this.fitPosition();
     this.raise(); this.focusTitle(); this.changed('Restored');
-    if (wasMinimized && !icon && !this.hasAttribute('edge')) this.animateForm(previous);
+    if (wasMinimized && icon) this.animateTransition(previous);
+    else if (wasMinimized && !icon && !this.hasAttribute('edge')) this.animateForm(previous);
   }
   animateForm(previous) {
     this.#formAnimation?.cancel();
@@ -352,6 +355,19 @@ export class BasePanel extends HTMLElement {
     const current = this.getBoundingClientRect();
     if (!previous.width || !current.width || !previous.height || !current.height) return;
     this.#formAnimation = this.animate([{ transform: `scale(${previous.width / current.width},${previous.height / current.height})`, opacity: .65, transformOrigin: '0 0' }, { transform: 'scale(1)', opacity: 1, transformOrigin: '0 0' }], { duration: 180, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }
+  animateTransition(previous) {
+    this.#formAnimation?.cancel();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || this.closest('[data-reduced-motion=true]')) return;
+    const current = this.getBoundingClientRect();
+    if (!previous.width || !current.width || !previous.height || !current.height) return;
+    const dx = previous.left - current.left, dy = previous.top - current.top;
+    const sx = previous.width / current.width, sy = previous.height / current.height;
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(1 - sx) < 0.02 && Math.abs(1 - sy) < 0.02) return;
+    this.#formAnimation = this.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0' },
+      { transform: 'translate(0,0) scale(1)', transformOrigin: '0 0' }
+    ], { duration: 280, easing: 'cubic-bezier(.22,.8,.25,1)' });
   }
   changed(action) {
     this.dispatchEvent(new CustomEvent('panel-change', { bubbles: true, composed: true, detail: { action, title: this.getAttribute('title'), id: this.id } }));

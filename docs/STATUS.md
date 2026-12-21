@@ -1,5 +1,11 @@
 # Current status
 
+## Responsive configuration layouts — 2026-12-20
+
+Branch development/consolidated. Configuration default layouts converted from hardcoded pixel positions to percentage-based positioning relative to the workspace. Panels maintain their spatial arrangement at any screen size. Changes: `normalizePanel` in `core/layout.js` accepts `%` unit for y/w/h (x already did; flyout dimensions stay px-only); `applyLayoutPreset` in `core/configuration-layouts.js` outputs `%` strings instead of px; workspace `#rect` in `components/workspace.js` resolves `%` against the correct axis (clientWidth for x/w, clientHeight for y/h — was using clientWidth for all); `presets/configuration-layouts.js` rewritten with percentage values; `app.js` `createDrawCanvasPanel` derives start offset from workspace width instead of hardcoded 170px. Existing saved user layouts (px) are unaffected; layout reset restores the responsive defaults.
+
+Verification: `node --test` 669 pass, 1 skipped, 0 fail; `node scripts/check.mjs` 488 files, spine pass. Browser scenarios: Draw config verified at 768×500, 1024×600, 1920×1080 and default viewport — panels maintain proportional placement at all sizes. Config switching (Default → Library → Game → Music → Draw) positions panels correctly. Layout reset restores "Default" state with correct percentage positions. Zero console errors. Config round-trip (Draw → Game → Music → Draw) preserves layout.
+
 ## Configuration layouts: Default, Changed, Saved — 2026-12-20
 
 Branch development/consolidated. Owner decided configurations show only their tools (demo panels stay in Default only) and asked for default layouts with a visible state, because autosave kept shipping updates from reaching new configurations. Added `core/configuration-layouts.js` (default layout from shipped panel attributes, membership override, change detection, status). The top bar now shows Default/Changed/Saved with **Save layout** and **↺** (confirm when a saved layout exists). Layouts persist only through Save layout (`savedLayouts`, `layoutRevision: 1`); older autosaved layouts are ignored once; notes still autosave. New configuration starts from the default layout. Draw Selection flyout moved to the left edge: at 1000px height the right edge overflowed and pushed Layers off screen.

@@ -27,9 +27,10 @@ export function normalizePanel(state) {
     hidden: state.hidden === true,
     minimized: state.minimized === true,
     x: typeof state.x === 'string' && /^\d+(\.\d+)?(px|%)$/.test(state.x) ? state.x : null,
-    y: typeof state.y === 'string' && /^\d+(\.\d+)?px$/.test(state.y) ? state.y : null,
+    y: typeof state.y === 'string' && /^\d+(\.\d+)?(px|%)$/.test(state.y) ? state.y : null,
     freeLayout: state.freeLayout === true,
-    ...Object.fromEntries(['w','h','flyoutWidth','flyoutHeight'].map(key=>[key,typeof state[key]==='string'&&/^\d+(\.\d+)?px$/.test(state[key])?state[key]:null])),
+    ...Object.fromEntries(['w','h'].map(key=>[key,typeof state[key]==='string'&&/^\d+(\.\d+)?(px|%)$/.test(state[key])?state[key]:null])),
+    ...Object.fromEntries(['flyoutWidth','flyoutHeight'].map(key=>[key,typeof state[key]==='string'&&/^\d+(\.\d+)?px$/.test(state[key])?state[key]:null])),
     custom: state.custom === true,
     text: typeof state.text === 'string' ? state.text : '',
   };

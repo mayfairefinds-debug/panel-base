@@ -1,4 +1,4 @@
-import {popover} from '../atoms/overlays.js';
+import {popover, contextMenu} from '../atoms/overlays.js';
 import {element, icon, registerIcon} from '../atoms/ui.js';
 import {button, input, field, select, toggle, slider, stepper, colorPicker} from '../atoms/inputs.js';
 import {stack, grid, divider, accordion} from '../atoms/layout.js';
@@ -361,32 +361,51 @@ export function createDrawWorkspace({session, onDuplicate}) {
   const swatchGrid = grid(SWATCHES.map(c => button('', {'data-atom': 'button', className: 'draw-swatch', onClick: () => setColor(c), style: {width: '24px', height: '24px', background: c, padding: '0', borderRadius: '4px', border: '1px solid var(--border,#ccc)'}, 'aria-label': 'Color ' + c, title: c})), {min: '28px'});
   const eyedropper = button('Pick from canvas', {'data-atom': 'button', title: 'Pick color tool (I)', onClick: () => { setTool('pick'); say('Click a pixel on the canvas to pick its color.'); }});
 
-  // --- Layers panel ---
+  // --- Layers panel (compact, Adobe-style) ---
   const layerList = element('div', {className: 'draw-layer-list', role: 'list', 'aria-label': 'Layers'});
-  const layerName = input({'data-atom': 'input', maxlength: 120, 'aria-label': 'Layer name'});
   const layerOp = (op, message) => run(() => { edit(op); if (message) say(message); });
-  const addLayer = button('Add layer', {'data-atom': 'button', onClick: () => { const id = 'layer-' + crypto.randomUUID().slice(0, 8), d = doc(), at = d.layers ? d.layers.findIndex(l => l.id === layerId()) + 1 : 1; if (layerOp({type: 'add-layer', id, name: 'Layer ' + ((d.layers?.length ?? 1) + 1), index: at}, 'Layer added above the active layer.')) { activeLayer = id; renderAll(state); } }});
-  const deleteLayer = button('Delete layer', {'data-atom': 'button', onClick: () => layerOp({type: 'delete-layer', layerId: layerId()}, 'Layer deleted. Undo restores it.')});
-  const layerUp = button('Move up', {'data-atom': 'button', onClick: () => { const d = doc(), i = d.layers.findIndex(l => l.id === layerId()); layerOp({type: 'move-layer', layerId: layerId(), index: Math.min(d.layers.length - 1, i + 1)}); }});
-  const layerDown = button('Move down', {'data-atom': 'button', onClick: () => { const d = doc(), i = d.layers.findIndex(l => l.id === layerId()); layerOp({type: 'move-layer', layerId: layerId(), index: Math.max(0, i - 1)}); }});
-  const mergeDown = button('Merge down', {'data-atom': 'button', onClick: () => layerOp({type: 'merge-layer-down', layerId: layerId()}, 'Merged into the layer below.')});
-  const renameLayer = button('Rename', {'data-atom': 'button', onClick: () => { if (layerName.value.trim()) layerOp({type: 'rename-layer', layerId: layerId() ?? 'layer-1', name: layerName.value.trim()}); }});
+  const layerContextMenus = [];
+  function startRename(row, l) {
+    const nameEl = row.querySelector('.draw-layer-name');
+    if (!nameEl || nameEl.isContentEditable) return;
+    nameEl.contentEditable = 'plaintext-only'; nameEl.focus();
+    const range = document.createRange(); range.selectNodeContents(nameEl); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    const commit = () => { nameEl.contentEditable = 'false'; const name = nameEl.textContent.trim(); if (name && name !== l.name) layerOp({type: 'rename-layer', layerId: l.id ?? 'layer-1', name: name.slice(0, 120)}); else renderAll(state); };
+    nameEl.addEventListener('blur', commit, {once: true});
+    nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); nameEl.blur(); } if (e.key === 'Escape') { nameEl.textContent = l.name; nameEl.blur(); } }, {signal});
+  }
   function renderLayers(d) {
+    for (const cm of layerContextMenus) cm.dispose(); layerContextMenus.length = 0;
     const rows = d.layers ?? [{id: null, name: 'Layer 1', visible: true}], current = layerId() ?? null;
     layerList.replaceChildren(...[...rows].reverse().map(l => {
-      const show = input({type: 'checkbox', 'data-atom': 'input', style: {flex: 'none', width: '18px', height: '18px', margin: '0'}, checked: l.visible, 'aria-label': 'Show ' + l.name, disabled: !d.layers || state.saving});
+      const show = input({type: 'checkbox', 'data-atom': 'input', className: 'draw-layer-eye', style: {flex: 'none', width: '14px', height: '14px', margin: '0'}, checked: l.visible, 'aria-label': 'Show ' + l.name, disabled: !d.layers || state.saving});
       show.checked = l.visible;
       show.addEventListener('change', () => layerOp({type: 'layer-visibility', layerId: l.id, visible: show.checked}));
-      const pick = button(l.name, {'data-atom': 'button', 'aria-pressed': String(l.id === current), 'data-variant': l.id === current ? 'primary' : 'default', style: {flex: '1', minWidth: '0', textAlign: 'left', justifyContent: 'flex-start', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'}, onClick: () => { activeLayer = l.id; renderAll(state); say('Editing ' + l.name + '.'); }});
-      return element('div', {role: 'listitem', style: {display: 'flex', gap: '6px', alignItems: 'center'}}, [show, pick]);
+      const active = l.id === current;
+      const nameEl = element('span', {className: 'draw-layer-name', style: {flex: '1', minWidth: '0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'default', fontSize: '12px', lineHeight: '20px', padding: '0 4px', borderRadius: '3px', outline: 'none'}}, l.name);
+      const row = element('div', {role: 'listitem', className: 'draw-layer-row' + (active ? ' active' : ''), style: {display: 'flex', gap: '4px', alignItems: 'center', padding: '2px 6px', cursor: 'pointer', borderRadius: '3px', background: active ? 'var(--surface-active, rgba(68,170,255,.15))' : 'transparent', borderLeft: active ? '2px solid var(--accent, #44aaff)' : '2px solid transparent'}}, [show, nameEl]);
+      row.addEventListener('click', e => { if (e.target === show || nameEl.isContentEditable) return; activeLayer = l.id; renderAll(state); });
+      nameEl.addEventListener('dblclick', () => startRename(row, l));
+      const cm = contextMenu(row, [
+        {label: 'Rename', action: () => startRename(row, l)},
+        {label: 'Duplicate', action: () => { const id = 'layer-' + crypto.randomUUID().slice(0, 8), at = d.layers ? d.layers.findIndex(x => x.id === l.id) + 1 : 1; if (layerOp({type: 'add-layer', id, name: l.name + ' copy', index: at, copyFrom: l.id})) { activeLayer = id; renderAll(state); } }},
+        {label: 'Delete', action: () => layerOp({type: 'delete-layer', layerId: l.id}, 'Layer deleted. Undo restores it.'), disabled: !d.layers || d.layers.length < 2},
+        {label: 'Merge down', action: () => layerOp({type: 'merge-layer-down', layerId: l.id}), disabled: !d.layers || d.layers.findIndex(x => x.id === l.id) === 0},
+      ]);
+      layerContextMenus.push(cm);
+      return row;
     }));
-    const name = rows.find(l => l.id === current)?.name ?? 'Layer 1';
-    if (document.activeElement !== layerName) layerName.value = name;
     const single = !d.layers || d.layers.length < 2, index = d.layers ? d.layers.findIndex(l => l.id === current) : 0;
-    deleteLayer.disabled = mergeDown.disabled = single || state.saving; if (index === 0) mergeDown.disabled = true;
-    layerUp.disabled = single || index === d.layers.length - 1 || state.saving; layerDown.disabled = single || index === 0 || state.saving;
-    addLayer.disabled = (d.layers?.length ?? 1) >= 8 || state.saving;
+    layerAddBtn.disabled = (d.layers?.length ?? 1) >= 8 || state.saving;
+    layerUpBtn.disabled = single || index === d.layers.length - 1 || state.saving;
+    layerDownBtn.disabled = single || index === 0 || state.saving;
   }
+  const layerAddBtn = button([icon('plus')], {'data-atom': 'button', className: 'draw-layer-action', 'aria-label': 'Add layer', title: 'Add layer', onClick: () => { const id = 'layer-' + crypto.randomUUID().slice(0, 8), d = doc(), at = d.layers ? d.layers.findIndex(l => l.id === layerId()) + 1 : 1; if (layerOp({type: 'add-layer', id, name: 'Layer ' + ((d.layers?.length ?? 1) + 1), index: at})) { activeLayer = id; renderAll(state); } }});
+  const layerUpBtn = button([icon('chevron-up')], {'data-atom': 'button', className: 'draw-layer-action', 'aria-label': 'Move up', title: 'Move up', onClick: () => { const d = doc(), i = d.layers.findIndex(l => l.id === layerId()); layerOp({type: 'move-layer', layerId: layerId(), index: Math.min(d.layers.length - 1, i + 1)}); }});
+  const layerDownBtn = button([icon('chevron-down')], {'data-atom': 'button', className: 'draw-layer-action', 'aria-label': 'Move down', title: 'Move down', onClick: () => { const d = doc(), i = d.layers.findIndex(l => l.id === layerId()); layerOp({type: 'move-layer', layerId: layerId(), index: Math.max(0, i - 1)}); }});
+  registerIcon('plus', 'M10 4v12M4 10h12');
+  registerIcon('chevron-up', 'M5 13l5-5 5 5');
+  registerIcon('chevron-down', 'M5 7l5 5 5-5');
 
   // --- Animation panel: frame strip, playback, onion skin; part animation under Advanced ---
   const strip = element('div', {className: 'draw-frame-strip', role: 'listbox', 'aria-label': 'Frames', style: {display: 'flex', gap: '6px', overflowX: 'auto', padding: '4px 2px'}});
@@ -489,7 +508,6 @@ export function createDrawWorkspace({session, onDuplicate}) {
     if (durationModel !== durationKey) { durationModel = durationKey; durationInput.value = current.duration; }
     const animationKey = JSON.stringify(d.animation && [d.animation.baseFrameId, d.animation.length, d.animation.stepMs]);
     if (d.animation && animationKey !== animationModel) { animationModel = animationKey; lengthInput.value = d.animation.length; stepInput.value = d.animation.stepMs; }
-    xInput.max = d.width - 1; yInput.max = d.height - 1;
     const old = baseFrame.value; baseFrame.replaceChildren(...d.frames.map((f, i) => element('option', {value: f.id}, 'Frame ' + (i + 1)))); baseFrame.value = d.animation?.baseFrameId ?? (d.frames.some(f => f.id === old) ? old : active);
     renderCanvas(d); renderLayers(d); renderStrip(d);
     const selected = part.value;
@@ -497,9 +515,9 @@ export function createDrawWorkspace({session, onDuplicate}) {
     part.value = d.animation?.parts.some(p => p.id === selected) ? selected : d.animation?.parts[0]?.id || '';
     timeline.max = Math.max(0, (playback.value === 'parts' ? d.animation?.length ?? 1 : d.frames.length) - 1);
     time = Math.min(time, Number(timeline.max)); timeline.value = time; keyTimeInput.max = timeline.max;
-    for (const b of [undo, redo, save, addFrame, blankFrame, removeFrame, moveEarlier, moveLater, setDuration, applyFps, ...transforms, exportSprite, exportSheet, exportParts, configAnimation, addPart, removePart, setKeyframe, playBtn, stopBtn, clearButton, duplicateButton, gridButton, zoomIn, zoomOut, fitButton, renameLayer, ...toolButtons]) b.disabled = s.saving;
+    for (const b of [undo, redo, save, addFrame, blankFrame, removeFrame, setDuration, applyFps, ...transforms, exportSprite, exportSheet, exportParts, configAnimation, addPart, removePart, setKeyframe, playBtn, stopBtn, clearButton, duplicateButton, gridButton, zoomIn, zoomOut, fitButton, ...toolButtons]) b.disabled = s.saving;
     undo.disabled = s.saving || !s.canUndo; redo.disabled = s.saving || !s.canRedo; save.disabled = s.saving || !s.saveAvailable;
-    removeFrame.disabled = s.saving || d.frames.length < 2; moveEarlier.disabled = s.saving || frameIndex() === 0; moveLater.disabled = s.saving || frameIndex() === d.frames.length - 1;
+    removeFrame.disabled = s.saving || d.frames.length < 2;
     selectionChanged();
     if (documentChanged || !playTimer) drawPreview();
   }
@@ -519,46 +537,39 @@ export function createDrawWorkspace({session, onDuplicate}) {
       canvas: viewport,
       tools: stack([
         grid(toolButtons, {min: '40px', className: 'draw-tool-grid'}),
-        textOptions, patternOptions
+        textOptions, patternOptions,
+        field('Brush size', brushSize), brushReadout
       ], {gap: '6px', style: {padding: '12px'}}),
       canvases: stack([
         canvasTitle,
         stack([exportSprite, exportSheet], {direction: 'row', gap: '4px'}),
-        status,
-        accordion([{label: 'Keyboard drawing', content: stack([field('Pixel X', xStepper), field('Pixel Y', yStepper), button('Apply tool', {'data-atom': 'button', onClick: applyAtCursor})], {gap: '6px'})}])
+        status
       ], {gap: '6px', style: {padding: '8px 12px 12px'}}),
       selection: stack([selectionInfo, selectionPreview, selectionHint], {gap: '6px', style: {padding: '12px'}}),
       color: stack([
-        field('Color', color), hex, field('Brush size', brushSize), brushReadout,
+        field('Color', color), hex,
         divider(),
         swatchGrid, eyedropper
       ], {gap: '8px', style: {padding: '12px'}}),
       layers: stack([
         layerList,
-        stack([addLayer, deleteLayer], {direction: 'row', gap: '4px'}),
-        stack([layerUp, layerDown, mergeDown], {direction: 'row', gap: '4px', style: {flexWrap: 'wrap'}}),
-        field('Layer name', layerName), renameLayer
-      ], {gap: '6px', style: {padding: '12px'}}),
+        element('div', {className: 'draw-layer-toolbar', style: {display: 'flex', gap: '2px', padding: '4px 6px', borderTop: '1px solid var(--border, #333)'}}, [layerAddBtn, layerUpBtn, layerDownBtn])
+      ], {gap: '0', style: {padding: '4px 0'}}),
       animation: stack([
         strip,
-        stack([addFrame, blankFrame, removeFrame], {direction: 'row', gap: '4px', style: {flexWrap: 'wrap'}}),
-        stack([moveEarlier, moveLater], {direction: 'row', gap: '4px'}),
-        field('Duration (ms)', durationStepper), setDuration,
-        stack([field('Speed', fps), applyFps], {direction: 'row', gap: '4px', style: {alignItems: 'end', flexWrap: 'wrap'}}),
-        onion,
-        divider(),
-        field('Playback', playback), preview, field('Preview frame', timeline),
+        element('div', {className: 'draw-anim-controls', style: {display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', padding: '0 4px'}}, [
+          addFrame, blankFrame, removeFrame,
+          element('span', {style: {flex: '1'}}),
+          fps
+        ])
+      ], {gap: '4px', style: {padding: '6px'}}),
+      preview: stack([
+        preview, field('Preview frame', timeline),
         stack([playBtn, stopBtn], {direction: 'row', gap: '4px'}),
-        accordion([{label: 'Advanced · moving parts', content: stack([
-          field('Source frame', baseFrame), field('Timeline frames', lengthStepper), field('Step (ms)', stepStepper), configAnimation,
-          divider(),
-          field('Part', part), field('Name', partName), partFromSelection,
-          field('Rect X', rxStepper), field('Rect Y', ryStepper), field('Width', rwStepper), field('Height', rhStepper),
-          field('Pivot X', pivotX), field('Pivot Y', pivotY),
-          addPart, removePart,
-          divider(),
-          field('Keyframe', keyTimeStepper), field('X', dx), field('Y', dy), field('Rotation', angle), setKeyframe
-        ], {gap: '6px'})}]),
+        onion,
+        field('Playback', playback),
+        stack([field('Duration (ms)', durationStepper), setDuration], {gap: '4px'}),
+        stack([applyFps], {gap: '4px'}),
         exportParts
       ], {gap: '6px', style: {padding: '12px'}})
     },
