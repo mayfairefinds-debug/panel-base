@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGameProject,editGameProject,gameProjectRepository,validateGameProject,gameProjectBackup,readGameProjectBackup} from '../dist/game-project.js';
+import {newGameProject,editGameProject,gameProjectRepository,validateGameProject,gameProjectBackup,readGameProjectBackup} from '../dist/tools/game/game-project.js';
 const make=()=>newGameProject('World','world');
 const tile={type:'tile',id:'grass',name:'Grass',walkable:true};
 const scene={type:'scene',id:'room',name:'Room',width:2,height:2};

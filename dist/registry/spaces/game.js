@@ -1,0 +1,28 @@
+export default Object.freeze({
+  id: 'game',
+  name: 'Game Developer',
+  sourceId: 'game-project',
+  description: 'World-building tools for game design: scenes, hierarchy, definitions, preview and research.',
+  tools: [
+    'game-project-panel', 'game-bank-panel', 'game-scene-panel',
+    'game-hierarchy-panel', 'game-inspector-panel', 'game-definitions-panel',
+    'game-notebook-panel', 'game-preview-panel', 'game-dataset-panel',
+    'game-flowchart-panel', 'asset-browser-panel', 'sprite-editor-panel',
+  ],
+  layout: {panels: {
+    'game-project-panel':     {x: 1, y: 7, w: 22, h: 30, edge: null, open: true},
+    'game-bank-panel':        {x: 1, y: 39, w: 22, h: 52, edge: null, open: true},
+    'game-scene-panel':       {x: 24, y: 7, w: 50, h: 82, edge: null, open: true},
+    'game-hierarchy-panel':   {x: 76, y: 7, w: 23, h: 52, edge: null, open: true},
+    'game-inspector-panel':   {x: 76, y: 7, w: 24, h: 82, edge: 'right', open: false},
+    'game-definitions-panel': {x: 2, y: 10, w: 36, h: 80, edge: 'left', open: false},
+    'game-notebook-panel':    {x: 3, y: 14, w: 34, h: 72, edge: 'left', open: false},
+    'game-preview-panel':     {x: 13, y: 14, w: 40, h: 80, edge: 'bottom', open: false},
+    'game-dataset-panel':     {x: 1, y: 7, w: 36, h: 68, edge: 'left', open: false},
+    'game-flowchart-panel':   {x: 38, y: 7, w: 44, h: 68, edge: 'bottom', open: false},
+    'asset-browser-panel':    {x: 2, y: 7, w: 32, h: 82, edge: null, open: true},
+    'sprite-editor-panel':    {x: 36, y: 7, w: 38, h: 82, edge: null, open: true},
+  }},
+  tags: ['creative', 'game-development'],
+  order: 3,
+});

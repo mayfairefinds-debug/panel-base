@@ -1,13 +1,15 @@
 import {AssetRepository} from './platform/assets.js';
 import {validateAssetReference} from './core/assets.js';
-import {mountAssetTools} from './components/asset-browser.js';
+import {mountAssetTools} from './tools/assets/asset-browser.js';
 import { PanelWorkspace } from './components/workspace.js';
 import './components/panels.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {workspaceSettings} from './components/workspace-settings.js';
 import {panelLayout,workspacePreferences} from './core/panel-settings.js';
 import {defaultConfigurationLayout,applyMembership,withMissingPanels,layoutChanged,layoutStatus,applyLayoutPreset} from './core/configuration-layouts.js';
-import {CONFIGURATION_LAYOUTS,TOOL_CONFIGURATION_BARS} from './presets/configuration-layouts.js';
+import {TOOL_ENTRIES} from './registry/tools/index.js';
+import {SPACE_ENTRIES} from './registry/spaces/index.js';
+import {Registry} from './registry/loader.js';
 import './components/metric.js';
 import './components/display.js';
 import './components/content.js';
@@ -107,7 +109,7 @@ workspace.addEventListener('asset-reference-open',event=>{assetTools.openReferen
 // Draw config tools — split sprite editor panels, same repository.
 let drawTools=null,drawReference=null,drawCanvases=[],drawRestoring=false,drawCanvasLayoutVersion=0;
 const savedDrawCanvasLayouts=new Map();
-import('./components/draw-tools.js').then(async({mountDrawTools})=>{
+import('./tools/draw/draw-tools.js').then(async({mountDrawTools})=>{
   drawTools=mountDrawTools({canvasPanel:$('#draw-canvas-panel'),toolsPanel:$('#draw-tools-panel'),colorPanel:$('#draw-color-panel'),layersPanel:$('#draw-layers-panel'),animationPanel:$('#draw-animation-panel'),previewPanel:$('#draw-preview-panel'),assetsPanel:$('#draw-assets-panel'),canvasesPanel:$('#draw-canvases-panel'),selectionPanel:$('#draw-selection-panel'),repository:artworkRepository,createCanvasPanel:createDrawCanvasPanel,onCanvasResize:resizeDrawCanvasPanel,onCanvasesChange:rows=>{if(!drawRestoring){drawCanvases=rows;save();}},onOpen:reference=>{if(drawRestoring)return;drawReference=reference;save();},onReference:(reference,asset)=>{
     const source=gameWorkspace?.source,target=source?.snapshot;
     if(!target?.project)throw Error('Open a game project to link this asset. Copyable stable reference: '+JSON.stringify(reference));
@@ -166,11 +168,11 @@ function createDrawCanvasPanel({reference,document:artwork,index}){
   return panel;
 }
 // Optional game tools use the existing workspace and do not block shell startup.
-import('./game-workspace.js').then(({mountGameWorkspace})=>{
+import('./tools/game/game-workspace.js').then(({mountGameWorkspace})=>{
   if(gameDisposed)return;
   const game=gameWorkspace=mountGameWorkspace({assetRepository:artworkRepository,projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel'),inspectorPanel:$('#game-inspector-panel'),definitionsPanel:$('#game-definitions-panel'),notebookPanel:$('#game-notebook-panel'),previewPanel:$('#game-preview-panel')});
   // Optional research tools must not disable an already mounted game workspace.
-  return import('./game-research-panels.js').then(({mountGameResearchPanels})=>{
+  return import('./tools/game/game-research-panels.js').then(({mountGameResearchPanels})=>{
     if(gameDisposed)return;
     stopResearch=mountGameResearchPanels({datasetPanel:$('#game-dataset-panel'),flowchartPanel:$('#game-flowchart-panel'),source:game.source});
   }).catch(error=>{
@@ -183,7 +185,7 @@ import('./game-workspace.js').then(({mountGameWorkspace})=>{
   for(const id of ['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel'])
     $('#'+id).replaceChildren(element('p',{role:'alert'},'Game tools unavailable: '+error.message));
 });
-import('./components/studio.js').then(({createStudio})=>{
+import('./tools/music/studio.js').then(({createStudio})=>{
   const studio=createStudio();
   const mounts={audio:'music-audio-panel',midi:'music-midi-panel',transport:'music-transport-panel',timeline:'music-timeline-panel',tracks:'music-tracks-panel',samples:'music-samples-panel',pads:'music-pads-panel',clips:'music-clips-panel',bindings:'music-bindings-panel'};
   for(const[key,panelId]of Object.entries(mounts)){
@@ -244,19 +246,28 @@ let restoring = true;
 // Base-host arrangement preferences; not a second workspace or feature registry.
 const configurationSelect = $('#workspace-configuration');
 // Host-owned references to existing tools; presentation is not authorization.
-const configurations = new Map([
-  ['default', {tools:[], sourceId:'base-demo'}],
-  ['library', {tools:['feature-library','feature-capabilities'], sourceId:'kit-catalog'}],
-  ['features', {tools:['feature-host'], sourceId:'local-features'}],
-  ['game', {tools:['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel','game-dataset-panel','game-flowchart-panel','asset-browser-panel','sprite-editor-panel'], sourceId:'game-project'}],
-  ['music', {tools:['music-audio-panel','music-midi-panel','music-transport-panel','music-timeline-panel','music-tracks-panel','music-samples-panel','music-pads-panel','music-clips-panel','music-bindings-panel'], sourceId:'music-studio'}],
-  ['draw', {tools:['draw-canvas-panel','draw-tools-panel','draw-color-panel','draw-layers-panel','draw-animation-panel','draw-preview-panel','draw-assets-panel','draw-canvases-panel','draw-selection-panel'], sourceId:'draw-studio'}],
-]);
+// Configurations (spaces) and tools are driven by the registry.
+const toolRegistry = new Registry(TOOL_ENTRIES);
+const spaceRegistry = new Registry(SPACE_ENTRIES);
+for (const space of spaceRegistry.list().sort((a, b) => a.order - b.order)) {
+  const option = document.createElement('option');
+  option.value = space.id;
+  option.textContent = space.name;
+  configurationSelect.append(option);
+}
+// Bars are workspace-global; per-space bars are a future capability.
+const TOOL_CONFIGURATION_BARS = Object.freeze(['bar-brand', 'bar-clock', 'bar-personal']);
+const CONFIGURATION_LAYOUTS = Object.freeze(Object.fromEntries(
+  spaceRegistry.list().map(space => [space.id, space.layout])
+));
+const configurations = new Map(
+  spaceRegistry.list().map(space => [space.id, {tools: [...space.tools], sourceId: space.sourceId}])
+);
 const configurationIds = new Set(configurations.keys());
 const customConfigurations = new Map();
 const configurationName = $('#configuration-name');
 const configurationFeedback = $('#configuration-feedback');
-const configurationToolIds = new Set([...configurations.values()].flatMap(config => config.tools));
+const configurationToolIds = new Set(toolRegistry.ids());
 // Layouts: each configuration runs its shipped default until the user explicitly saves one.
 // Unsaved changes last for this session only, so updated defaults are never shadowed by an autosave.
 const savedLayouts = new Map();

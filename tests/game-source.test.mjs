@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createGameSource} from '../dist/game-source.js';
-import {gameProjectRepository} from '../dist/game-project.js';
+import {createGameSource} from '../dist/tools/game/game-source.js';
+import {gameProjectRepository} from '../dist/tools/game/game-project.js';
 function fixture(){const data=new Map();let fail=false,n=0,writes=0;const storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('quota');writes++;data.set(k,v);}};const source=createGameSource(gameProjectRepository(storage),{makeId:()=>String(++n)});return {source,data,fail:()=>{fail=true;},writes:()=>writes};}
 function setup(s){assert.equal(s.create('World'),true);assert.equal(s.edit(s.snapshot,{type:'tile',id:'grass',name:'Grass',walkable:true}),true);assert.equal(s.edit(s.snapshot,{type:'scene',id:'room',name:'Room',width:2,height:2}),true);}
 test('shared subscribers see selection without writing records',()=>{

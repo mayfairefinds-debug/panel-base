@@ -52,7 +52,7 @@ export async function exerciseGameDesigner(page,baseURL,assert){
  const restored=await page.evaluate(()=>JSON.parse(localStorage.getItem('panelbase-game-project-v2')).projects[0]);assert(JSON.stringify(restored)===JSON.stringify(JSON.parse(backup).project),'Browser backup / import round trip differs');await page.reload();await page.locator('#game-scene-panel [data-cell="0"]').waitFor();
  // Test separate consumer mounts with identical record IDs; never touch authoritative browser projects.
  const isolation=await page.evaluate(async()=>{
-  const {gameProjectRepository}=await import('./game-project.js'),{createGameSource}=await import('./game-source.js'),{mountGameInspectorPanel}=await import('./game-inspector-panel.js');
+  const {gameProjectRepository}=await import('./tools/game/game-project.js'),{createGameSource}=await import('./tools/game/game-source.js'),{mountGameInspectorPanel}=await import('./tools/game/game-inspector-panel.js');
   const make=()=>{const data=new Map();return createGameSource(gameProjectRepository({getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)}),{makeId:()=> 'same'});};
   const a=make(),b=make();a.create('A');b.create('B');const one=document.createElement('section'),two=document.createElement('section');document.body.append(one,two);const stopA=mountGameInspectorPanel(one,a),stopB=mountGameInspectorPanel(two,b);
   const input=two.querySelector('input[aria-label="Name"]');input.value='B draft';input.dispatchEvent(new Event('input',{bubbles:true}));a.edit(a.snapshot,{type:'rename',kind:'project',name:'A changed'});

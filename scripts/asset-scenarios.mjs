@@ -34,7 +34,7 @@ export async function exerciseAssetStorage(page,baseURL,assert){
    const controller=new AbortController();controller.abort();await rejects(()=>primitives.save(fresh,now.assets,{signal:controller.signal}),'Aborted storage write accepted');
    const stale=await other.load('legacy-note');await notes.save(n.snapshot,loaded.assets,{expectedRevision:1});await rejects(()=>other.save(stale.book,stale.assets,{expectedRevision:1}),'Notebook conflict lost');
    const preserved=readNotebookBackup(await notebookBackup(loaded.book,loaded.assets));check(await preserved.assets.get('same').text()==='retained original','Notebook binary backup regressed');
-   const {createSpriteDraft}=await import('./core/sprite-draft.js'),{createSpriteEditor}=await import('./components/sprite-editor.js'),{createAssetBrowser}=await import('./components/asset-browser.js');
+   const {createSpriteDraft}=await import('./tools/assets/sprite-draft.js'),{createSpriteEditor}=await import('./tools/assets/sprite-editor.js'),{createAssetBrowser}=await import('./tools/assets/asset-browser.js');
    let saves=0,reads=0;const draft=createSpriteDraft({document:newSprite('Borrowed source'),save:async()=>{saves++;return {reference:{assetId:'asset-dispose',versionId:null}};}}),view=createSpriteEditor({session:draft});document.body.append(view);view.dispose();
    for(const label of ['Apply pixel tool','Save asset version'])[...view.querySelectorAll('button')].find(b=>b.textContent===label).click();await Promise.resolve();check(!draft.snapshot.dirty&&saves===0,'Disposed editor wrote its borrowed source');view.remove();draft.dispose();
    const manager=createAssetBrowser({repository:{list:async()=>{reads++;return [];},load:async()=>{reads++;throw Error('Unexpected disposed read');}}});await manager.refresh();const before=reads;manager.dispose();await manager.refresh();await manager.selectAsset('ignored');check(reads===before,'Disposed manager invoked borrowed storage');
@@ -83,7 +83,7 @@ export async function exerciseArtworkImport(page,baseURL,assert,backup,project){
 export async function exerciseAssetOpenIsolation(page,baseURL,assert){
  await page.goto(baseURL+'/');
  const result=await page.evaluate(async()=>{
-  const {mountAssetTools}=await import('./components/asset-browser.js'),{newSprite}=await import('./core/sprites.js');
+  const {mountAssetTools}=await import('./tools/assets/asset-browser.js'),{newSprite}=await import('./core/sprites.js');
   const pending=[],repository={list:async()=>[],document:reference=>new Promise(resolve=>pending.push(()=>resolve({document:newSprite(reference.assetId,2,1),loaded:{revision:1}}))),saveDocument:async()=>{throw Error('Disposed view attempted a save');}};
   const browserPanel=document.createElement('section'),editorPanel=document.createElement('section');editorPanel.restore=()=>{};editorPanel.raise=()=>{};document.body.append(browserPanel,editorPanel);
   const tools=mountAssetTools({browserPanel,editorPanel,repository}),ref={assetId:'asset-shared',versionId:null};

@@ -10,7 +10,23 @@ Panel Base and Merchant’s Square are separate programs sharing one kit impleme
 
 Read this when changing structure, after the root contract. The full seven-layer kit extends this original map: see [START-HERE.md](START-HERE.md), [LAYERED-KIT.md](LAYERED-KIT.md) and [KIT-API.md](KIT-API.md). For individual behaviors, read [SYSTEMS.md](SYSTEMS.md). Earlier custom-element APIs remain in [COMPONENTS.md](COMPONENTS.md).
 
-## Layers
+## Organizational layers: Core, Tools and Spaces
+
+The codebase is organized into three layers on top of the seven-layer dependency kit:
+
+| Layer | Location | Responsibility |
+|---|---|---|
+| **Core** | `dist/core/`, `dist/platform/`, `dist/atoms/`, `dist/display/`, `dist/charts/`, `dist/effects/`, `dist/presets/`, `dist/components/`, `dist/registry/` | Stable platform: atoms, panels, display, settings, registry system, themes, effects. Pure data models (`sprites.js`, `pixel-tools.js`) stay in `core/`; platform adapters (`sprite-images.js`) stay in `platform/`. Rarely touched. |
+| **Tools** | `dist/tools/{music,draw,assets,game}/` | Independent registered pieces of composition/UI code. Each tool is one or more files in a domain subfolder. Tools compose Core atoms and components into usable interfaces. Not tied to any space. |
+| **Spaces** | `dist/registry/spaces/` | Named collections of tool IDs with layouts. Each space references tool panel IDs; it does not contain implementation. Spaces replace the previous "configurations" terminology. |
+
+The generic `Registry` class (`dist/registry/loader.js`) drives both tool and space registries. `dist/app.js` builds its `configurations` Map and tool ID set from the registries instead of a hardcoded Map. See [REGISTRY.md](REGISTRY.md) for the system contract.
+
+This Core/Tools/Spaces split is an organizational layer. The existing seven-layer dependency kit ([LAYERED-KIT.md](LAYERED-KIT.md)) still governs import direction and dependency order.
+
+Within `dist/tools/`, cross-domain imports allow Draw → Assets and Game → Assets only; Assets and Music remain independent of other tool domains. Music's `audio-engine.js` and `midi.js` adapters may be imported only from `tools/music/`. The layer tests enforce these boundaries for static imports/re-exports and literal dynamic imports.
+
+## Dependency layers (kit)
 
 | Order | Layer | Owners / responsibility |
 |---|---|---|
@@ -22,8 +38,9 @@ Read this when changing structure, after the root contract. The full seven-layer
 | 6 | Alive and fun | effects/* optional motion, ambient/reward/personality, reduced motion and cleanup |
 | 7 | Business presets | presets/* data-only labels, priorities, simulations and general-atom configurations |
 | Outside kit | Application composition | Root page modules connect sources, state, settings and persistence; no server authorization here |
+| Outside kit | Tools | `dist/tools/` composition/UI code imports kit modules; never imported by them |
 
-Imports flow from composition into reusable components and adapters, then into core. Components never import app.js or storage. Content's optional JSON method uses the small anonymous JSON adapter. It can be replaced with an application-owned service that passes a Node to `mount()`.
+Imports flow from composition into reusable components and adapters, then into core. Components never import app.js or storage. Tool files in `dist/tools/` import from Core; Core never imports from `dist/tools/`. Content's optional JSON method uses the small anonymous JSON adapter. It can be replaced with an application-owned service that passes a Node to `mount()`.
 
 No build step, dependencies, framework, global application singleton, generated templates, or third-party copied component code. Custom elements use shadow DOM for their chrome and slots for application-owned content. `components.js` is a convenience barrel; individual modules can be imported directly.
 

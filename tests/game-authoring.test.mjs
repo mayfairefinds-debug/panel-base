@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGameProject,editGameProject,gameProjectBackup,readGameProjectBackup,validateGameProject} from '../dist/game-project.js';
-import {GAME_KINDS} from '../dist/game-definitions.js';
-import {previewGameDesign,gameRuntimeHandoff} from '../dist/game-preview.js';
-import {createGameSource} from '../dist/game-source.js';
-import {gameProjectRepository} from '../dist/game-project.js';
+import {newGameProject,editGameProject,gameProjectBackup,readGameProjectBackup,validateGameProject} from '../dist/tools/game/game-project.js';
+import {GAME_KINDS} from '../dist/tools/game/game-definitions.js';
+import {previewGameDesign,gameRuntimeHandoff} from '../dist/tools/game/game-preview.js';
+import {createGameSource} from '../dist/tools/game/game-source.js';
+import {gameProjectRepository} from '../dist/tools/game/game-project.js';
 const record=(id,kind,properties={})=>({id,kind,name:id,description:'Research',references:[],properties});
 const edit=(p,op)=>editGameProject(p,op);
 function fixture(){let p=newGameProject('Design','design');for(const kind of GAME_KINDS)p=edit(p,{type:'record',record:record(kind,kind)});p=edit(p,{type:'tile',id:'grass',name:'Grass',walkable:true});return edit(p,{type:'scene',id:'world',name:'World',width:2,height:2});}
@@ -85,7 +85,7 @@ test('graph content shares project backup, stale write rejection and storage fai
  assert.deepEqual(s.snapshot.project.graphs,[graph]);s.dispose();other.dispose();
 });
 test('scenario comparison bounds long display names and preserves unknown observations',async()=>{
- const {gameScenarioComparison}=await import('../dist/game-preview.js');
+ const {gameScenarioComparison}=await import('../dist/tools/game/game-preview.js');
  const result=previewGameDesign(fixture());const config=gameScenarioComparison([1,2].map(i=>({id:String(i),label:'n'.repeat(243),revision:i,result})));
  assert.equal(config.records[0].label.length,200);assert.equal(config.records[0].values.covered.value,null);
  assert.equal(config.records[0].values.revision.value,1);

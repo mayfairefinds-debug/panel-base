@@ -1,5 +1,68 @@
 # Current status
 
+## Core/Tools/Spaces registry restructuring — 2026-12-21
+
+Uncommitted candidate on branch `development/consolidated`, based on `040cd395253fba8162821cd043aa8be8d8d1957b`. Shared development was checked with `git ls-remote` and matches that revision; the branch's configured upstream points at the older architecture-baseline branch and is not current tracking authority. Existing restructuring work is preserved. New unified registry system replaces the hardcoded configurations Map in app.js with a generic Registry class and one-file-per-entry registries for tools and spaces.
+
+**Created:**
+- `dist/registry/loader.js` — generic `Registry` class with `get`/`has`/`list`/`search`/`filter`/`byTag`; frozen entries, duplicate rejection
+- `dist/registry/tools/index.js` and 33 tool entry files (one per tool panel)
+- `dist/registry/spaces/index.js` and 6 space entry files (Default, Library, Features, Game Developer, Music, Draw)
+
+**Moved (composition/UI code only):**
+- `dist/components/studio.js` → `dist/tools/music/studio.js`
+- `dist/components/draw-tools.js` → `dist/tools/draw/draw-tools.js`
+- `dist/components/draw-workspace.js` → `dist/tools/draw/draw-workspace.js`
+- `dist/components/asset-browser.js` → `dist/tools/assets/asset-browser.js`
+- `dist/components/asset-thumbnails.js` → `dist/tools/assets/asset-thumbnails.js`
+- `dist/components/sprite-editor.js` → `dist/tools/assets/sprite-editor.js`
+- `dist/core/sprite-draft.js` → `dist/tools/assets/sprite-draft.js`
+- `dist/core/audio-studio.js` → `dist/tools/music/audio-studio.js`
+- `dist/core/song-builder.js` → `dist/tools/music/song-builder.js`
+- `dist/platform/audio-engine.js` → `dist/tools/music/audio-engine.js`
+- `dist/platform/midi.js` → `dist/tools/music/midi.js`
+- 16 `dist/game-*.js` files → `dist/tools/game/`
+
+**Stayed in place (not moved):**
+- `dist/core/sprites.js`, `dist/core/pixel-tools.js` — pure data models
+- `dist/platform/sprite-images.js` — platform adapter
+- `dist/core/assets.js`, `dist/platform/assets.js`, `dist/platform/blob-records.js` — asset data/platform
+
+**Updated references:**
+- `dist/app.js` — imports registries, builds configurations Map and tool ID set from them
+- `dist/extensions.js`, `dist/extension-demos.js` — updated import paths
+- `scripts/package-panel-base.mjs`, `scripts/prepare-mayfaire-fire.mjs`, `scripts/asset-scenarios.mjs`, `scripts/game-scenarios.mjs` — updated file references
+- `server/kit-assets.mjs` — updated asset serve paths
+- `tests/architecture-baseline.json` — reflects new entry-path structure
+- `dist/library-checks.js` — updated import paths
+- 6 test files — updated import paths for moved modules
+
+**Terminology:** "Configurations" renamed to "Spaces" in the registry layer. The user-facing config selector label is unchanged.
+
+Earlier restructuring receipt: `npm run check` — 533 syntax files, spine pass; `npm test` — 709 pass, 0 fail, 1 skipped.
+
+### Seven structural corrections
+
+Trigger: owner-supplied review found mutable nested registry metadata, duplicate layout data, hardcoded selector options and incomplete boundary/schema documentation. Expected result: immutable registry entries and registry-derived space labels/order, with explicit global bars and enforced tool boundaries. Invariants: preserve mounted tool behavior, custom-space persistence, tool IDs, descriptive entry metadata and the baseline atom catalog. Affected owners are the existing registry loader/space data, application composition, import/registry tests and their contracts; no tool implementation changed.
+
+- Deep freeze traverses nested objects/arrays, including shallow-frozen containers and cycles. Regression tests reject nested layout edits and tool-list injection.
+- Deleted the unused `dist/presets/configuration-layouts.js` after source/test/packaging/server reference search found no imports; `dist/core/configuration-layouts.js` remains the layout-logic owner.
+- The native selector now derives IDs, labels and ascending `order` from spaces. Bars use the owner's Option A: one workspace-global list; six duplicated space fields removed and schema/example updated.
+- Layer enforcement allows only Draw → Assets and Game → Assets across tool domains, and confines audio/MIDI adapter imports to Music. Static imports/re-exports and literal dynamic imports are checked; negative boundary fixtures exercise rejection.
+- All existing input/output declarations were reviewed. Vocabulary includes the six suggested types plus existing `artwork`, `asset-reference`, `audio-stream` and `midi-stream`; entry contents are unchanged. The registry contract documents these labels, shared composition lifecycle, served module paths, discovery-only semantics and percentage axes.
+
+### Verification
+
+`npm run check`: **532 syntax files and spine passed**. Full `npm test`: **713 passed / 0 failed / 1 Windows-only skip**. Targeted registry/layer suites: **45 passed**. The initial sandboxed full run failed; the rerun with local fixture-server/child-process access passed. `git diff --check` passed. All **61** files under tool implementation and tool-entry paths are byte-identical to the session-start snapshot.
+
+Actual Chrome native-select scenario against an isolated local Base preview: Default → Library → Features → Game Developer → Music → Draw → Default. Labels/order match the registry; tool counts are 0/2/1/12/9/9, demo panels return only in Default, and all three shared bars remain visible. No browser console errors or warnings. No physical device, publishing or independent architecture admission claimed.
+
+### Reuse evidence and next gate
+
+Classification: **extend/compose the existing owners**, with no new capability ID or dependency. Discovery queries `registry immutable metadata workspace configuration` and `configuration` returned no catalog match; routing resolved CREG through the existing spine/registry contract. Inspected owners: `Registry`, `SPACE_ENTRIES`, `TOOL_ENTRIES`, `app.js:defaultLayoutFor`/custom-option handling and `core/configuration-layouts.js`; tests are the existing registry/tool/space/layer suites. The only space-entry schema change is removal of unused `bars` duplication under the explicit owner-approved global approach.
+
+Base revision: `040cd395253fba8162821cd043aa8be8d8d1957b`; branch: `development/consolidated`. Correction content fingerprint (SHA-256, **not a Git candidate revision**): `c6c915d75bfe93b0073f8222c49dab156bebb570aa760c1adcecf83fe7d212b3`. It covers sorted paths and bytes, NUL-delimited, for the loader, app, HTML, four changed tests, all space-entry/barrel files, followed by `deleted:dist/presets/configuration-layouts.js` and NUL. The pre-existing restructuring is still uncommitted. Next gate: assign a committed candidate revision and supply the revision-bound review receipt per USE-CASE-DEVELOPMENT before independent architecture/owner admission. Passing checks do not self-approve the broader restructuring.
+
 ## Responsive configuration layouts — 2026-12-20
 
 Branch development/consolidated. Configuration default layouts converted from hardcoded pixel positions to percentage-based positioning relative to the workspace. Panels maintain their spatial arrangement at any screen size. Changes: `normalizePanel` in `core/layout.js` accepts `%` unit for y/w/h (x already did; flyout dimensions stay px-only); `applyLayoutPreset` in `core/configuration-layouts.js` outputs `%` strings instead of px; workspace `#rect` in `components/workspace.js` resolves `%` against the correct axis (clientWidth for x/w, clientHeight for y/h — was using clientWidth for all); `presets/configuration-layouts.js` rewritten with percentage values; `app.js` `createDrawCanvasPanel` derives start offset from workspace width instead of hardcoded 170px. Existing saved user layouts (px) are unaffected; layout reset restores the responsive defaults.

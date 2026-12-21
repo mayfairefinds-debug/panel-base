@@ -8,7 +8,7 @@ import {zipFiles} from './release/zip.mjs';
 import {seoSettings} from './release/seo.mjs';
 
 const repository=fileURLToPath(new URL('../',import.meta.url));
-const directories=new Set(['embed','core','platform','atoms','display','charts','components','effects','presets']);
+const directories=new Set(['embed','core','platform','atoms','display','charts','components','effects','presets','registry','tools']);
 const pathAllowed=path=>path==='embed/example.json'||!path.split('/').some(part=>part.startsWith('.')||!part||part==='..')&&!path.includes('\\')&&(/^[a-zA-Z0-9_./ -]+\.(?:html|js|css|svg)$/.test(path)||['robots.txt','sitemap.xml'].includes(path));
 
 export function verifyReferences(files){

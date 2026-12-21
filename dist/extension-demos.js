@@ -1,7 +1,7 @@
-import { createStudio } from './components/studio.js';
-import {createAssetBrowser} from './components/asset-browser.js';
-import {createSpriteEditor} from './components/sprite-editor.js';
-import {createSpriteDraft} from './core/sprite-draft.js';
+import { createStudio } from './tools/music/studio.js';
+import {createAssetBrowser} from './tools/assets/asset-browser.js';
+import {createSpriteEditor} from './tools/assets/sprite-editor.js';
+import {createSpriteDraft} from './tools/assets/sprite-draft.js';
 import {newSprite} from './core/sprites.js';
 import { createPublicShare } from './components/public-share.js';
 import { createConditionalCalculation, createConditionalSubscriptions } from './components/conditional-calculation.js';

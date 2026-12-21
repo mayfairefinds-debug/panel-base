@@ -5,8 +5,8 @@ import {mkdtempSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {gridCells} from '../dist/core/geometry.js';
-import {newGameProject,editGameProject,stageRecoveredMap,stageRecoveredSeed,gameProjectBackup,readGameProjectBackup,gameProjectRepository} from '../dist/game-project.js';
-import {createGameSource} from '../dist/game-source.js';
+import {newGameProject,editGameProject,stageRecoveredMap,stageRecoveredSeed,gameProjectBackup,readGameProjectBackup,gameProjectRepository} from '../dist/tools/game/game-project.js';
+import {createGameSource} from '../dist/tools/game/game-source.js';
 const hash='a'.repeat(64);
 function map(){return {width:3,height:2,ground_data:[0,1,0,1,1,0],zone_data:[0,1,0,0,1,2],collision_data:[0,1,0,0,0,0],objects_data:[{id:'well',x:1,y:1,w:1,h:1,action:'battle'}]};}
 function fixture(){const data=new Map();let fail=false,n=0,writes=0;const source=createGameSource(gameProjectRepository({getItem:k=>data.get(k)??null,setItem:(k,v)=>{if(fail)throw Error('quota');data.set(k,v);writes++;}}),{makeId:()=>String(++n)});return {source,data,fail:v=>{fail=v;},writes:()=>writes};}

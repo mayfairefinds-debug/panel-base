@@ -44,7 +44,7 @@ test('malformed data rejects before an edit; independent arbitrary-domain docume
  assert.throws(()=>validateSprite({...a,width:300}));assert.throws(()=>spriteSheet(a,{columns:0}));
 });
 
-import {createSpriteDraft} from '../dist/core/sprite-draft.js';
+import {createSpriteDraft} from '../dist/tools/assets/sprite-draft.js';
 test('shared History handles whole-document inverse/redo, stale tokens and independent source lifetimes',()=>{
  const a=createSpriteDraft({document:newSprite('Tile'),scopeId:'a'}),b=createSpriteDraft({document:newSprite('Logo'),scopeId:'b'}),old=a.snapshot.target;
  a.edit(old,{type:'paint',frameId:'frame-1',color:red,start:{x:0,y:0}});assert.throws(()=>a.undo(old));assert.throws(()=>b.undo(a.snapshot.target));a.undo(a.snapshot.target);assert.equal(a.snapshot.document.frames[0].pixels[0],0);a.redo(a.snapshot.target);assert.equal(a.snapshot.document.frames[0].pixels[0],red);assert.equal(b.snapshot.document.frames[0].pixels[0],0);a.dispose();assert.throws(()=>a.edit(old,{}));b.dispose();

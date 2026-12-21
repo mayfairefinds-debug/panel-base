@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newGameProject,editGameProject,validateGameProject} from '../dist/game-project.js';
+import {newGameProject,editGameProject,validateGameProject} from '../dist/tools/game/game-project.js';
 
 test('tiles can pin drawn artwork and clear it; invalid references reject',()=>{
  let p=newGameProject('Map','proj');

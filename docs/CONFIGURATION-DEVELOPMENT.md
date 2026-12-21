@@ -1,21 +1,22 @@
-# Configuration development — how to add or change a workspace configuration
+# Configuration development — how to add or change a workspace space
 
-Inherits [PANELBASE.md](../PANELBASE.md), [COMPOSABLE-WORKSPACE-DIRECTION.md](COMPOSABLE-WORKSPACE-DIRECTION.md) (CFG-01–06), [PANEL-TOOL-DEVELOPMENT.md](PANEL-TOOL-DEVELOPMENT.md). A configuration is a set of tools. A tool is a panel. An atom is a component inside a tool.
+Inherits [PANELBASE.md](../PANELBASE.md), [COMPOSABLE-WORKSPACE-DIRECTION.md](COMPOSABLE-WORKSPACE-DIRECTION.md) (CFG-01–06), [PANEL-TOOL-DEVELOPMENT.md](PANEL-TOOL-DEVELOPMENT.md), [REGISTRY.md](REGISTRY.md). A space (formerly "configuration") is a set of tools. A tool is a panel. An atom is a component inside a tool.
 
-## Pipeline: atom → tool → configuration
+## Pipeline: atom → tool → space
 
 ```
-Atom (component)  →  Tool (panel)  →  Configuration (set of tools)
-atoms/inputs.js       <base-panel>      configurations Map in app.js
-atoms/layout.js       id, title         tools: [panelId, ...]
-atoms/ui.js           own content       sourceId
+Atom (component)  →  Tool (panel)         →  Space (set of tools)
+atoms/inputs.js       <base-panel>            registry/spaces/<id>.js
+atoms/layout.js       id, title               tools: [panelId, ...]
+atoms/ui.js           own content             sourceId, layout
+                      registry/tools/<id>.js
 ```
 
 **Atoms** are reusable components: buttons, sliders, toggles, layout stacks, text elements. They live in `dist/atoms/` and the extension registry (`dist/extensions.js`). The 194 baseline IDs are in the kit catalog; additions use the extension mechanism.
 
-**Tools** are panels. Each tool is a `<base-panel>` element in `dist/index.html` with its own `id` and `title`. A tool composes atoms and domain logic into a usable interface. The panel system handles housing, movement, docking, minimizing, flyouts and lifecycle.
+**Tools** are panels. Each tool is a `<base-panel>` element in `dist/index.html` with its own `id` and `title`. A tool composes atoms and domain logic into a usable interface. The panel system handles housing, movement, docking, minimizing, flyouts and lifecycle. Each tool has a registry entry in `dist/registry/tools/` (one file per tool) with metadata: id, name, purpose, tags and implementation path.
 
-**Configurations** are sets of tool panel IDs. The `configurations` Map in `dist/app.js` lists each config's tools. Switching configs hides the previous tools and shows the new ones. Demo panels (non-tool workspace content) hide when any config with tools is active.
+**Spaces** (formerly "configurations") are named collections of tool panel IDs with default layouts. Each space has a registry entry in `dist/registry/spaces/` (one file per space). `dist/app.js` builds its `configurations` Map from the space registry at startup. Switching spaces hides the previous tools and shows the new ones. Demo panels (non-tool workspace content) hide when any space with tools is active.
 
 ## Steps to create or update a configuration
 
@@ -65,7 +66,7 @@ For each tool that does not exist yet:
 
 1. **Atoms first.** If the tool needs components that do not exist, build them in `dist/atoms/` or `dist/extensions.js`. Follow [CREATING-ATOMS.md](CREATING-ATOMS.md). Update the catalog registry and example states.
 
-2. **Tool source.** Build the tool's logic in a component file (e.g., `dist/components/studio.js`). The tool exports a mountable section — a DOM element that goes into a panel.
+2. **Tool source.** Build the tool's logic in a file under `dist/tools/<domain>/` (e.g., `dist/tools/music/studio.js`). The tool exports a mountable section — a DOM element that goes into a panel. Add a tool registry entry in `dist/registry/tools/<tool-id>.js`.
 
 3. **Does the atom work?** Test atoms independently before composing them into tools. `npm test` for pure behavior; browser for interaction.
 
@@ -89,22 +90,29 @@ For each tool that does not exist yet:
 
 6. **Does the panel work?** Start the dev server, switch to the config, verify the tool renders in its panel, responds to interaction, and cleans up on hide.
 
-### 5. Register the configuration
+### 5. Register the space
 
-Add the config to the `configurations` Map in `dist/app.js`:
+Create a space entry in `dist/registry/spaces/<space-id>.js`:
 
 ```javascript
-['music', {
+export default Object.freeze({
+  id: 'music',
+  name: 'Music',
+  sourceId: 'music-studio',
+  description: 'Audio recording, mixing, MIDI control, clip management.',
   tools: ['music-audio-panel', 'music-midi-panel', ...],
-  sourceId: 'music-studio'
-}],
+  layout: {panels: {
+    'music-audio-panel': {x: 1, y: 7, w: 20, h: 40, edge: null, open: true},
+    // ...
+  }},
+  tags: ['music', 'audio'],
+  order: 4,
+});
 ```
 
-Add the `<option>` to the config select in `dist/index.html`:
+Add the import to `dist/registry/spaces/index.js` and the entry to the `SPACE_ENTRIES` array.
 
-```html
-<option value="music">Music</option>
-```
+The native config select and `configurations` Map in `dist/app.js` are built from the space registry at startup. Set the entry's `name` and numeric `order` to control its label and position; no HTML option or manual Map entry is needed. Bars are workspace-global and defined once in `app.js`; omit `bars` from space entries.
 
 ### 6. Verify the full switch cycle
 
