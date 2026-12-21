@@ -1,5 +1,7 @@
 # Merchant’s Square rebuild
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PROGRAMS.md](PROGRAMS.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Product intent and recovered prepaid-token plan: [MERCHANT-PRODUCT.md](MERCHANT-PRODUCT.md). The operator is also a user of this customer-facing inventory product.
 
 The active application lives in `~/Projects/merchants-square/panel-base`. Base is its reusable foundation. The earlier `~/Downloads/MerchantsSquare` composition is a separate attempt and is not imported here. Following the owner's instruction to move the working workflow, original Right2Inv rules/API handlers and deployed GPT workers are now retained in explicit application/service modules; the Base UI composition remains separate. Read WORKFLOW-MIGRATION.md for provenance and adaptations.
@@ -7,8 +9,8 @@ The active application lives in `~/Projects/merchants-square/panel-base`. Base i
 ## Confirmed direction
 
 - Compose Base’s documented exports. Inspect the relevant atoms for every workflow; add a generic atom with examples only when an actual gap exists. Business workflows stay outside reusable atoms.
-- Use the existing new Supabase project, Merchant’s Corner (`yvhrbqtvvhjraetboawr`), for Merchant’s Square.
-- Preserve the existing MayFaireFireInventory project (`pftuhfiasjmfilcdhguw`) as the source. Source queries in this pass are read-only.
+- Use the existing new Supabase project, Merchant’s Corner, for Merchant’s Square.
+- Preserve the existing MayFaireFireInventory project as the source. Source queries in this pass are read-only.
 - The existing inventory belongs to the owner’s private business workspace. Other customers get separate workspaces; membership in one grants no access to another.
 - Authentication uses Supabase email/password. Access tokens stay in memory; the current host supports encrypted server-owned persistent sessions as documented in PERSISTENT-LOGIN.md. Minimal account creation collects those same two fields, without a profile form; email confirmation follows the hosted project configuration. Creating an identity grants no workspace membership. No account mapping or business ownership is inferred from an email, profile or dashboard login.
 

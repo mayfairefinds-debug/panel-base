@@ -1,11 +1,27 @@
 {
-  "name": "base-panel-workspace",
+  "name": "panel-base",
   "version": "0.7.0",
-  "private": true,
   "type": "module",
+  "description": "Composable workspace UI from original, dependency-free Web Components. Panels, flyouts, 194 atoms, notes, charts, themes — zero dependencies.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mayfairefinds-debug/panel-base.git"
+  },
+  "keywords": [
+    "web-components",
+    "ui-kit",
+    "panels",
+    "workspace",
+    "atoms",
+    "design-system",
+    "zero-dependencies",
+    "flyouts",
+    "dashboard"
+  ],
   "scripts": {
     "start": "node serve.mjs",
-    "check": "node scripts/check.mjs",
+    "check": "node scripts/check.mjs && npm run spine:check",
     "test": "node --test",
     "test:browser": "node scripts/browser-check.mjs",
     "start:base": "node apps/panel-base/serve.mjs",
@@ -15,17 +31,24 @@
     "start:merchant": "node apps/merchant-corner/serve.mjs",
     "start:all": "node scripts/start-programs.mjs",
     "package:base": "node scripts/package-panel-base.mjs",
+    "package:update": "npm run package:base && npm run package:shopify",
     "seo:preview": "node scripts/site-seo.mjs --directory dist",
     "seo:apply": "node scripts/site-seo.mjs --directory dist --apply",
     "verify:package": "node scripts/distribution-browser-check.mjs",
     "prepare:deploy": "node scripts/cloudflare-release.mjs",
+    "preprepare:deploy": "npm run package:update",
     "deploy:base": "node scripts/cloudflare-release.mjs --publish",
+    "predeploy:base": "npm run package:update",
     "verify:live": "node scripts/verify-live-base.mjs",
     "publish:status": "node scripts/publishing-status.mjs",
     "storefront:status": "node scripts/storefront-status.mjs",
     "package:shopify": "node scripts/build-shopify-theme.mjs",
     "check:shopify": "node scripts/check-shopify-theme.mjs",
     "verify:shopify": "node scripts/shopify-theme-browser-check.mjs",
-    "start:shopify-fixture": "node scripts/shopify/fixture-preview.mjs"
+    "start:shopify-fixture": "node scripts/shopify/fixture-preview.mjs",
+    "package:embed": "node scripts/package-embed.mjs",
+    "verify:embed": "node scripts/embed-browser-check.mjs",
+    "spine:check": "node scripts/spine-check.mjs",
+    "spine:find": "node scripts/spine-check.mjs --find"
   }
 }

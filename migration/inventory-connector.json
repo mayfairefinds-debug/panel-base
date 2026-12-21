@@ -1,7 +1,7 @@
 {
   "source": "Right2Inv existing deployed Shopify handlers",
-  "sourceProject": "pftuhfiasjmfilcdhguw",
-  "targetProject": "yvhrbqtvvhjraetboawr",
+  "sourceProject": "",
+  "targetProject": "",
   "verifiedAt": "2026-11-13",
   "functions": [
     {
@@ -27,28 +27,28 @@
   ],
   "retainedRules": [
     {
-      "source": "/home/finds/Downloads/Right2Inv-Prod/src/inventory-view.mjs",
+      "source": "Right2Inv-Prod/src/inventory-view.mjs",
       "target": "dist/merchant/legacy/src/inventory-view.mjs",
       "sourceSha256": "d0b864e008a38fa5b718b2c46faf54f1b62c26b4aeea67918426a311a1297839",
       "targetSha256": "d0b864e008a38fa5b718b2c46faf54f1b62c26b4aeea67918426a311a1297839",
       "adapted": false
     },
     {
-      "source": "/home/finds/Downloads/Right2Inv-Prod/src/inventory-edit.mjs",
+      "source": "Right2Inv-Prod/src/inventory-edit.mjs",
       "target": "dist/merchant/legacy/src/inventory-edit.mjs",
       "sourceSha256": "e098054e74446929ef0977e66bf920adbd0bf658a6331bdd839557f59d8bf343",
       "targetSha256": "e098054e74446929ef0977e66bf920adbd0bf658a6331bdd839557f59d8bf343",
       "adapted": false
     },
     {
-      "source": "/home/finds/Downloads/Right2Inv-Prod/src/unified-inventory.mjs",
+      "source": "Right2Inv-Prod/src/unified-inventory.mjs",
       "target": "dist/merchant/legacy/src/unified-inventory.mjs",
       "sourceSha256": "87bdc87ef3a10555cca24f9f46bc31055d690ac8dab629e1f24b526214d77216",
       "targetSha256": "b301b8885874e9ef194ed4548fb84eccc056a01fee564e50ddcdc4b174c40bb2",
       "adapted": true
     },
     {
-      "source": "/home/finds/Downloads/Right2Inv-Prod/src/pricing-records.mjs",
+      "source": "Right2Inv-Prod/src/pricing-records.mjs",
       "target": "dist/merchant/legacy/src/pricing-records.mjs",
       "sourceSha256": "4b69b2ccf647fefe489b07d99095fd1f5369a32f3303558a9fb18b2c3aea051b",
       "targetSha256": "4b69b2ccf647fefe489b07d99095fd1f5369a32f3303558a9fb18b2c3aea051b",

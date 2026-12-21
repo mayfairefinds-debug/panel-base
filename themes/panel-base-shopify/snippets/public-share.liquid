@@ -1,0 +1,27 @@
+{% doc %}
+Public product link sharing with explicit visitor actions and native no-script fallback.
+@param {product} item - Public Shopify product
+{% enddoc %}
+{% assign share_url = item.url | prepend: shop.url %}
+{% assign share_image = '' %}{% if item.featured_image %}{% assign share_image = item.featured_image | image_url: width: 1200 %}{% assign image_start = share_image | slice: 0, 2 %}{% if image_start == '//' %}{% assign share_image = share_image | prepend: 'https:' %}{% else %}{% unless share_image contains '://' %}{% assign share_image = share_image | prepend: shop.url %}{% endunless %}{% endif %}{% endif %}
+{% capture share_messages %}{"shared":{{ 'sharing.shared' | t | json }},"cancelled":{{ 'sharing.cancelled' | t | json }},"failed":{{ 'sharing.failed' | t | json }},"unavailable":{{ 'sharing.unavailable' | t | json }},"copied":{{ 'sharing.copied' | t | json }},"handoff":{{ 'sharing.handoff' | t | json }}}{% endcapture %}
+<public-item-share data-url="{{ share_url | escape }}" data-title="{{ item.title | escape }}" data-image="{{ share_image | escape }}" data-pinterest="{{ settings.share_pinterest }}" data-email="{{ settings.share_email }}" data-facebook-app-id="{{ settings.share_facebook_app_id | escape }}" data-messages="{{ share_messages | escape }}">
+  <details data-public-share>
+    <summary>{{ 'sharing.title' | t }}</summary>
+    <div class="share-controls">
+      <button type="button" data-share-native hidden>{{ 'sharing.device' | t }}</button>
+      <button type="button" data-share-copy hidden>{{ 'sharing.copy' | t }}</button>
+      {% if settings.share_pinterest and share_image != blank %}<a data-share-destination="pinterest" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.pinterest.com/pin/create/button/?url={{ share_url | url_encode }}&amp;media={{ share_image | url_encode }}&amp;description={{ item.title | url_encode }}">{{ 'sharing.pinterest' | t }}</a>{% endif %}
+      {% if settings.share_facebook_app_id != blank %}<a data-share-destination="facebook" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" href="https://www.facebook.com/dialog/share?app_id={{ settings.share_facebook_app_id | url_encode }}&amp;display=page&amp;href={{ share_url | url_encode }}&amp;redirect_uri={{ share_url | url_encode }}">{{ 'sharing.facebook' | t }}</a>{% endif %}
+      {% if settings.share_email %}<a data-share-destination="email" href="mailto:?subject={{ item.title | url_encode }}&amp;body={{ share_url | url_encode }}">{{ 'sharing.email' | t }}</a>{% endif %}
+      <label>{{ 'sharing.url' | t }}<input readonly data-share-url value="{{ share_url | escape }}"></label>
+      <p role="status" data-share-status></p>
+    </div>
+  </details>
+</public-item-share>
+{% stylesheet %}
+  public-item-share{display:block;min-width:0;margin-block:1rem}
+  public-item-share .share-controls{display:flex;flex-wrap:wrap;gap:.6rem;padding-block:.6rem}
+  public-item-share label,public-item-share [data-share-status]{flex-basis:100%;min-width:0}
+  public-item-share input{box-sizing:border-box;width:100%;min-width:0}
+{% endstylesheet %}

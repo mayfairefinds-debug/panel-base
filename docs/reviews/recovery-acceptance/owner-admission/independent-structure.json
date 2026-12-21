@@ -1,0 +1,55 @@
+{
+  "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+  "candidate": "11f7338047c2918eb4d48cb289c2c3ac8b8724bb",
+  "review": [
+    "AGENTS.md",
+    "PANELBASE.md",
+    "apps/panel-base/serve.mjs",
+    "dist/extensions.js",
+    "dist/feature-workspace.js",
+    "docs/SYSTEMS.md",
+    "package.json"
+  ],
+  "violations": [
+    "Unlisted entry candidate: dist/game-bank-panel.js",
+    "Unlisted entry candidate: dist/game-definitions-panel.js",
+    "Unlisted entry candidate: dist/game-definitions.js",
+    "Unlisted entry candidate: dist/game-fields.js",
+    "Unlisted entry candidate: dist/game-hierarchy-panel.js",
+    "Unlisted entry candidate: dist/game-inspector-panel.js",
+    "Unlisted entry candidate: dist/game-preview-panel.js",
+    "Unlisted entry candidate: dist/game-preview.js",
+    "Unlisted entry candidate: dist/game-project-panel.js",
+    "Unlisted entry candidate: dist/game-project.js",
+    "Unlisted entry candidate: dist/game-research-panels.js",
+    "Unlisted entry candidate: dist/game-rule.js",
+    "Unlisted entry candidate: dist/game-scene-panel.js",
+    "Unlisted entry candidate: dist/game-source.js",
+    "Unlisted entry candidate: dist/game-workspace.js",
+    "Unlisted entry candidate: dist/game-world-map.js"
+  ],
+  "mountCandidates": [
+    "dist/feature-workspace.js"
+  ],
+  "reuseTargets": [
+    "dist/components/asset-browser.js",
+    "dist/components/collection-manager.js",
+    "dist/components/conditional-calculation.js",
+    "dist/components/dataset-explorer.js",
+    "dist/components/flowchart.js",
+    "dist/components/sprite-editor.js",
+    "dist/core/assets.js",
+    "dist/core/conditional-calculation.js",
+    "dist/core/descriptive-graph.js",
+    "dist/core/sprite-draft.js",
+    "dist/core/sprites.js",
+    "dist/extensions.js",
+    "dist/platform/assets.js",
+    "dist/platform/blob-records.js",
+    "dist/platform/sprite-images.js",
+    "dist/presets/collection-action-examples.js",
+    "dist/presets/conditional-calculation-examples.js",
+    "dist/presets/conditional-subscription-examples.js"
+  ],
+  "reuseIssues": []
+}

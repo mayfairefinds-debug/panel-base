@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "runtimeCandidate": "236ca6c6200d37749eadd6b0857e510858d0353d",
+  "acceptance": "not accepted; owner-controlled architecture admission and unfinished World Development coverage remain",
+  "checks": {
+    "syntax": {
+      "exitCode": 0,
+      "files": 452,
+      "logSha256": "613499701fb626e76b49a826d7b768bd11e2570246cbb00a1e0a648f9faf76a5"
+    },
+    "node": {
+      "exitCode": 1,
+      "tests": 519,
+      "passed": 517,
+      "failed": 1,
+      "skipped": 1,
+      "failure": "Protected entry admission: 17 explicitly listed game modules",
+      "skip": "Windows-only platform test",
+      "logSha256": "4534b671786a5f47be5c6c1aae449b0415e4b3c4ddc46f74970e008a2623fc3d"
+    },
+    "nativeBrowser": {
+      "exitCode": 0,
+      "scenarios": 17,
+      "desktop": [
+        1440,
+        1000
+      ],
+      "phone": [
+        390,
+        844
+      ],
+      "scope": "Actual World Developer authoring, XP samples and scenario comparison, DE/FC world/Pok\u00e9mon/inventory fixtures, stale/pending/rejected saves, disposal, crowded tabs all four edges and desktop return, shared/independent contexts, configuration switching, backup/import/reload",
+      "logSha256": "b50a5ea4bc019790b44a6e6b2510321961d5388ef4351b36514f455cdb439a20"
+    },
+    "standalonePackage": {
+      "exitCode": 0,
+      "files": 240,
+      "websiteArchive": "panel-base-0.7.0-49ee31fcd1c7-website.zip",
+      "sha256": "fc60454a188062195dc26223283d8075834ef5ec9c5350f0450f376a8a99a92f",
+      "logSha256": "55d91bc69267bfdf55b4d92c65f9cf20db193cb18cd449e2850b206eed9bebc0",
+      "scope": "Desktop/phone library/panel/product contracts; root and /example Node preview; independent Python server; archive integrity checked before/after"
+    },
+    "extractedWorldAuthoring": {
+      "exitCode": 0,
+      "passed": 5,
+      "scenarios": [
+        "world-desktop",
+        "world-mobile",
+        "research-mobile",
+        "world-subdirectory",
+        "context-extracted"
+      ],
+      "archive": "panel-base-0.7.0-49ee31fcd1c7-website.zip",
+      "logSha256": "19e64adea2104ddbdd7f074e679ab71f95ad120f64d97cc4b33955d229375462"
+    },
+    "spine": {
+      "exitCode": 0,
+      "scope": "Structure, IDs, branch formats, routing aliases, local links"
+    }
+  },
+  "independentReview": {
+    "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+    "candidate": "93b79809592a3bcc7f19261643aa0a32b436aec5",
+    "checkerExitCode": 1,
+    "unlistedEntries": 17,
+    "protectedReviewPaths": 7,
+    "reuseIssues": [],
+    "semanticResult": "No further confirmed blocking defect found; not owner admission",
+    "testedRuntime": "236ca6c6200d37749eadd6b0857e510858d0353d"
+  },
+  "sourceTrees": {
+    "dist": "cb9957ee68602aaedbb8ec27335acea8bda29f06",
+    "apps": "dc0334808e881cdc73f8650473f7408a1807a7c2",
+    "scripts": "dbf584a1dd6ad32bf140b28c0c87693317d5df2c",
+    "tests": "e9a204b35e3031dab2c6d03d7ce785cb843a7650",
+    "server": "b7b0142781be6027bd71893a8504744827a4a934",
+    "package.json": "15e3d2f3f4e3566bdbc174659398d5cfbf3151a2"
+  },
+  "limitations": [
+    "No full World Development requirements acceptance; see canonical coverage audit",
+    "Original N/C text gaps do not block repository-owned development",
+    "No physical-device, screen-reader or other-engine certification",
+    "No production deployment or consolidated promotion"
+  ],
+  "publishedCheckpoint": "93b79809592a3bcc7f19261643aa0a32b436aec5",
+  "runtimeEquality": {
+    "candidate": "93b79809592a3bcc7f19261643aa0a32b436aec5",
+    "testedRuntime": "236ca6c6200d37749eadd6b0857e510858d0353d",
+    "paths": [
+      "dist",
+      "apps",
+      "scripts",
+      "tests",
+      "server",
+      "package.json"
+    ],
+    "result": "git diff --exit-code reports no differences; checkpoint changes documentation/evidence only"
+  }
+}

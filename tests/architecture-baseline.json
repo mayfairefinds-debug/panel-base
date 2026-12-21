@@ -1,0 +1,1039 @@
+{
+  "version": 1,
+  "sourceCommit": "d2d0865f27fa6c45e3e374b6091a2bd1471f11b1",
+  "paths": [
+    "apps/mayfaire-fire/serve.mjs",
+    "apps/merchant-corner/serve.mjs",
+    "apps/panel-base/serve.mjs",
+    "deployment/panel-base-delivery.mjs",
+    "deployment/panel-base-download-closed.mjs",
+    "deployment/panel-base-download.mjs",
+    "deployment/panel-base-worker.mjs",
+    "deployment/theme-support-closed.mjs",
+    "deployment/theme-support-handler.mjs",
+    "deployment/theme-support/theme-guide.html",
+    "deployment/theme-support/theme-quick-start.html",
+    "deployment/theme-support/theme-support.html",
+    "dist/app.js",
+    "dist/atom-checks.html",
+    "dist/atom-checks.js",
+    "dist/atom-lab.js",
+    "dist/atoms.html",
+    "dist/atoms.js",
+    "dist/browser-proof-checks.html",
+    "dist/browser-proof-checks.js",
+    "dist/capability-catalog.js",
+    "dist/capability-explorer.html",
+    "dist/capability-explorer.js",
+    "dist/checklist.js",
+    "dist/components.js",
+    "dist/embed/builder.js",
+    "dist/embed/host.js",
+    "dist/embed/index.html",
+    "dist/embed/loader.js",
+    "dist/embed/manifest.js",
+    "dist/embed/runtime.js",
+    "dist/extension-demos.js",
+    "dist/extensions.js",
+    "dist/feature-host-demo.html",
+    "dist/feature-host-demo.js",
+    "dist/feature-workspace.js",
+    "dist/forms.html",
+    "dist/forms.js",
+    "dist/index.html",
+    "dist/input-checks.html",
+    "dist/input-checks.js",
+    "dist/inventory.html",
+    "dist/inventory.js",
+    "dist/layers.html",
+    "dist/layers.js",
+    "dist/library-checks.html",
+    "dist/library-checks.js",
+    "dist/library-data.js",
+    "dist/library-demos.js",
+    "dist/library.html",
+    "dist/library.js",
+    "dist/mayfaire-fire.html",
+    "dist/merchant-checks.html",
+    "dist/merchant-collection-checks.html",
+    "dist/merchant-commercial-checks.html",
+    "dist/merchant-connections-checks.html",
+    "dist/merchant-inventory-checks.html",
+    "dist/merchant-layout-checks.html",
+    "dist/merchant-queue-checks.html",
+    "dist/merchant-seo-checks.html",
+    "dist/merchant-session-checks.html",
+    "dist/merchant-shows-checks.html",
+    "dist/merchant-whatnot-checks.html",
+    "dist/merchant-workflow-checks.html",
+    "dist/merchant.html",
+    "dist/note-guide.html",
+    "dist/notes-checks.html",
+    "dist/notes-checks.js",
+    "dist/notes.html",
+    "dist/notes.js",
+    "dist/panel-layout-checks.html",
+    "dist/panel-layout-checks.js",
+    "dist/panel-tools-checks.html",
+    "dist/panel-tools-checks.js",
+    "dist/peripherals.html",
+    "dist/peripherals.js",
+    "dist/purchase.js",
+    "dist/startup.js",
+    "dist/storefront-config.js",
+    "dist/system.html",
+    "dist/system.js",
+    "dist/verify.html",
+    "dist/verify.js",
+    "dist/workspace-bench.js",
+    "scripts/shopify/fixture-preview.mjs",
+    "scripts/start-programs.mjs",
+    "serve.mjs",
+    "supabase/functions/create-shopify-draft/index.ts",
+    "supabase/functions/merchant-token-billing/index.ts",
+    "supabase/functions/process-research-jobs/index.ts",
+    "supabase/functions/research-inventory-item/index.ts",
+    "supabase/functions/shopify-inventory/index.ts",
+    "supabase/functions/store-connections/index.ts",
+    "supabase/functions/whatnot-shows/index.ts",
+    "themes/panel-base-shopify/assets/gift-card.js",
+    "themes/panel-base-shopify/assets/gift-recipient.js",
+    "themes/panel-base-shopify/assets/hero-carousel.js",
+    "themes/panel-base-shopify/assets/predictive-search.js",
+    "themes/panel-base-shopify/assets/product-recommendations.js",
+    "themes/panel-base-shopify/assets/public-share.js",
+    "themes/panel-base-shopify/layout/password.liquid",
+    "themes/panel-base-shopify/layout/theme.liquid",
+    "themes/panel-base-shopify/templates/404.json",
+    "themes/panel-base-shopify/templates/article.json",
+    "themes/panel-base-shopify/templates/blog.json",
+    "themes/panel-base-shopify/templates/cart.json",
+    "themes/panel-base-shopify/templates/collection.json",
+    "themes/panel-base-shopify/templates/gift_card.liquid",
+    "themes/panel-base-shopify/templates/index.json",
+    "themes/panel-base-shopify/templates/list-collections.json",
+    "themes/panel-base-shopify/templates/page.contact.json",
+    "themes/panel-base-shopify/templates/page.json",
+    "themes/panel-base-shopify/templates/password.json",
+    "themes/panel-base-shopify/templates/product.json",
+    "themes/panel-base-shopify/templates/search.json"
+  ],
+  "identities": [
+    {
+      "id": "business-ads-and-growth-1",
+      "name": "Campaign status chip"
+    },
+    {
+      "id": "business-ads-and-growth-10",
+      "name": "Flight-date timeline"
+    },
+    {
+      "id": "business-ads-and-growth-2",
+      "name": "Budget bar with pacing marker"
+    },
+    {
+      "id": "business-ads-and-growth-3",
+      "name": "ROAS, CTR, CPC, CPA tiles"
+    },
+    {
+      "id": "business-ads-and-growth-4",
+      "name": "Audience pyramid"
+    },
+    {
+      "id": "business-ads-and-growth-5",
+      "name": "Impressions by region map"
+    },
+    {
+      "id": "business-ads-and-growth-6",
+      "name": "Conversion funnel"
+    },
+    {
+      "id": "business-ads-and-growth-7",
+      "name": "A/B test with confidence"
+    },
+    {
+      "id": "business-ads-and-growth-8",
+      "name": "Ad creative preview frames"
+    },
+    {
+      "id": "business-ads-and-growth-9",
+      "name": "Platform icons"
+    },
+    {
+      "id": "business-general-business-1",
+      "name": "Goal tracker with forecast line"
+    },
+    {
+      "id": "business-general-business-2",
+      "name": "Leaderboard"
+    },
+    {
+      "id": "business-general-business-3",
+      "name": "Anomaly alert (spend up 40%)"
+    },
+    {
+      "id": "business-general-business-4",
+      "name": "Pipeline stages"
+    },
+    {
+      "id": "business-general-business-5",
+      "name": "Invoice or revenue tile"
+    },
+    {
+      "id": "business-general-business-6",
+      "name": "Task and owner row"
+    },
+    {
+      "id": "business-general-business-7",
+      "name": "Report export and share"
+    },
+    {
+      "id": "charts-chart-parts-1",
+      "name": "Axis (linear, time, category, log)"
+    },
+    {
+      "id": "charts-chart-parts-10",
+      "name": "Annotation marker"
+    },
+    {
+      "id": "charts-chart-parts-11",
+      "name": "Brush/zoom"
+    },
+    {
+      "id": "charts-chart-parts-12",
+      "name": "Chart empty, loading, error"
+    },
+    {
+      "id": "charts-chart-parts-2",
+      "name": "Tick"
+    },
+    {
+      "id": "charts-chart-parts-3",
+      "name": "Gridline"
+    },
+    {
+      "id": "charts-chart-parts-4",
+      "name": "Axis label"
+    },
+    {
+      "id": "charts-chart-parts-5",
+      "name": "Legend and legend toggle"
+    },
+    {
+      "id": "charts-chart-parts-6",
+      "name": "Tooltip"
+    },
+    {
+      "id": "charts-chart-parts-7",
+      "name": "Crosshair"
+    },
+    {
+      "id": "charts-chart-parts-8",
+      "name": "Data label"
+    },
+    {
+      "id": "charts-chart-parts-9",
+      "name": "Threshold line"
+    },
+    {
+      "id": "charts-display-as-1",
+      "name": "Data descriptor contract"
+    },
+    {
+      "id": "charts-display-as-2",
+      "name": "Chart resolver"
+    },
+    {
+      "id": "charts-display-as-3",
+      "name": "Valid-options context menu"
+    },
+    {
+      "id": "charts-display-as-4",
+      "name": "Chart shell (table/graph without losing state)"
+    },
+    {
+      "id": "charts-display-as-5",
+      "name": "Export (PNG, PDF, copy link)"
+    },
+    {
+      "id": "charts-full-charts-1",
+      "name": "Line"
+    },
+    {
+      "id": "charts-full-charts-10",
+      "name": "Treemap"
+    },
+    {
+      "id": "charts-full-charts-11",
+      "name": "Geo map"
+    },
+    {
+      "id": "charts-full-charts-2",
+      "name": "Area"
+    },
+    {
+      "id": "charts-full-charts-3",
+      "name": "Bar (grouped, stacked)"
+    },
+    {
+      "id": "charts-full-charts-4",
+      "name": "Donut and pie"
+    },
+    {
+      "id": "charts-full-charts-5",
+      "name": "Scatter and bubble"
+    },
+    {
+      "id": "charts-full-charts-6",
+      "name": "Heatmap"
+    },
+    {
+      "id": "charts-full-charts-7",
+      "name": "Funnel"
+    },
+    {
+      "id": "charts-full-charts-8",
+      "name": "Sankey"
+    },
+    {
+      "id": "charts-full-charts-9",
+      "name": "Radar"
+    },
+    {
+      "id": "charts-marks-1",
+      "name": "Bar"
+    },
+    {
+      "id": "charts-marks-2",
+      "name": "Line"
+    },
+    {
+      "id": "charts-marks-3",
+      "name": "Area"
+    },
+    {
+      "id": "charts-marks-4",
+      "name": "Point"
+    },
+    {
+      "id": "charts-marks-5",
+      "name": "Arc"
+    },
+    {
+      "id": "charts-marks-6",
+      "name": "Heatmap cell"
+    },
+    {
+      "id": "charts-marks-7",
+      "name": "Flow link"
+    },
+    {
+      "id": "charts-marks-8",
+      "name": "Candlestick or range"
+    },
+    {
+      "id": "display-collections-1",
+      "name": "Table"
+    },
+    {
+      "id": "display-collections-2",
+      "name": "List"
+    },
+    {
+      "id": "display-collections-3",
+      "name": "Tree"
+    },
+    {
+      "id": "display-collections-4",
+      "name": "Card grid"
+    },
+    {
+      "id": "display-collections-5",
+      "name": "Kanban lane"
+    },
+    {
+      "id": "display-collections-6",
+      "name": "Timeline"
+    },
+    {
+      "id": "display-collections-7",
+      "name": "Gallery"
+    },
+    {
+      "id": "display-collections-8",
+      "name": "Rich cell (value + sparkline + delta in one cell)"
+    },
+    {
+      "id": "display-measures-1",
+      "name": "Progress bar"
+    },
+    {
+      "id": "display-measures-2",
+      "name": "Ring"
+    },
+    {
+      "id": "display-measures-3",
+      "name": "Segmented bar"
+    },
+    {
+      "id": "display-measures-4",
+      "name": "Gauge"
+    },
+    {
+      "id": "display-measures-5",
+      "name": "Meter with target marker"
+    },
+    {
+      "id": "display-measures-6",
+      "name": "Score dial"
+    },
+    {
+      "id": "display-measures-7",
+      "name": "Bullet bar"
+    },
+    {
+      "id": "display-renderer-1",
+      "name": "Auto-picker: field type to best atom"
+    },
+    {
+      "id": "display-renderer-2",
+      "name": "Layout switcher (table, cards, graph)"
+    },
+    {
+      "id": "display-renderer-3",
+      "name": "Missing/loading/error states"
+    },
+    {
+      "id": "display-series-and-sets-1",
+      "name": "Sparkline"
+    },
+    {
+      "id": "display-series-and-sets-2",
+      "name": "Mini bars"
+    },
+    {
+      "id": "display-series-and-sets-3",
+      "name": "Heat cell strip"
+    },
+    {
+      "id": "display-series-and-sets-4",
+      "name": "Calendar heat grid"
+    },
+    {
+      "id": "display-series-and-sets-5",
+      "name": "Stacked share bar"
+    },
+    {
+      "id": "display-series-and-sets-6",
+      "name": "Rank list with change arrows"
+    },
+    {
+      "id": "display-series-and-sets-7",
+      "name": "Timeline bar"
+    },
+    {
+      "id": "display-single-values-1",
+      "name": "Value (auto-formats by type)"
+    },
+    {
+      "id": "display-single-values-2",
+      "name": "Stat with count-up"
+    },
+    {
+      "id": "display-single-values-3",
+      "name": "Delta badge with trend arrow"
+    },
+    {
+      "id": "display-single-values-4",
+      "name": "Status dot with pulse"
+    },
+    {
+      "id": "display-single-values-5",
+      "name": "Tag, chip, pill"
+    },
+    {
+      "id": "display-single-values-6",
+      "name": "Counter bubble"
+    },
+    {
+      "id": "display-single-values-7",
+      "name": "Rating"
+    },
+    {
+      "id": "display-single-values-8",
+      "name": "Key-value row"
+    },
+    {
+      "id": "effects-ambient-1",
+      "name": "Animated gradient"
+    },
+    {
+      "id": "effects-ambient-2",
+      "name": "Grain or particle layer"
+    },
+    {
+      "id": "effects-ambient-3",
+      "name": "Glow on live data"
+    },
+    {
+      "id": "effects-ambient-4",
+      "name": "Shimmer on loading"
+    },
+    {
+      "id": "effects-motion-1",
+      "name": "Number ticker"
+    },
+    {
+      "id": "effects-motion-2",
+      "name": "Bar grow-in"
+    },
+    {
+      "id": "effects-motion-3",
+      "name": "Line draw-on"
+    },
+    {
+      "id": "effects-motion-4",
+      "name": "Staggered fade"
+    },
+    {
+      "id": "effects-motion-5",
+      "name": "Hover lift"
+    },
+    {
+      "id": "effects-motion-6",
+      "name": "Spring on drag"
+    },
+    {
+      "id": "effects-personality-1",
+      "name": "Custom empty-state art"
+    },
+    {
+      "id": "effects-personality-2",
+      "name": "Mascot slot"
+    },
+    {
+      "id": "effects-personality-3",
+      "name": "Theme swatches"
+    },
+    {
+      "id": "effects-personality-4",
+      "name": "Accent picker"
+    },
+    {
+      "id": "effects-personality-5",
+      "name": "Sound cues (optional, off by default)"
+    },
+    {
+      "id": "effects-reward-1",
+      "name": "Confetti burst"
+    },
+    {
+      "id": "effects-reward-2",
+      "name": "Badge unlock pop"
+    },
+    {
+      "id": "effects-reward-3",
+      "name": "Click ripple"
+    },
+    {
+      "id": "effects-reward-4",
+      "name": "Streak flame"
+    },
+    {
+      "id": "effects-reward-5",
+      "name": "Milestone medal"
+    },
+    {
+      "id": "effects-reward-6",
+      "name": "Emoji reaction"
+    },
+    {
+      "id": "extension-capture-status",
+      "name": "Capture status"
+    },
+    {
+      "id": "extension-collection-builder",
+      "name": "Ordered collection draft builder"
+    },
+    {
+      "id": "extension-collection-completion",
+      "name": "Exact target collection completion"
+    },
+    {
+      "id": "extension-collection-query",
+      "name": "Collection search rules"
+    },
+    {
+      "id": "extension-collection-search",
+      "name": "Tagged collection search"
+    },
+    {
+      "id": "extension-communication-methods",
+      "name": "Communication methods"
+    },
+    {
+      "id": "extension-device-capture",
+      "name": "Peripheral capture adapter"
+    },
+    {
+      "id": "extension-device-picker",
+      "name": "Device picker"
+    },
+    {
+      "id": "extension-hover-panel",
+      "name": "Item hover panel"
+    },
+    {
+      "id": "extension-image-inspector",
+      "name": "Read-only image inspection"
+    },
+    {
+      "id": "extension-information-model",
+      "name": "Field information & settings model"
+    },
+    {
+      "id": "extension-information-row",
+      "name": "Editable information row"
+    },
+    {
+      "id": "extension-ink-pad",
+      "name": "Pressure-aware ink pad"
+    },
+    {
+      "id": "extension-input-information",
+      "name": "Information & universal input"
+    },
+    {
+      "id": "extension-input-settings",
+      "name": "Scoped input settings"
+    },
+    {
+      "id": "extension-item-collection",
+      "name": "Table and image item collection"
+    },
+    {
+      "id": "extension-list-matching",
+      "name": "Quantity-aware supplied list matching"
+    },
+    {
+      "id": "extension-note-board",
+      "name": "Connected notes and sheets"
+    },
+    {
+      "id": "extension-note-structure",
+      "name": "Note relationships"
+    },
+    {
+      "id": "extension-note-view",
+      "name": "Same-content note view"
+    },
+    {
+      "id": "extension-note-widget",
+      "name": "Versatile note widget"
+    },
+    {
+      "id": "extension-panel-bars",
+      "name": "Movable panels in top bar areas"
+    },
+    {
+      "id": "extension-panel-groups",
+      "name": "General panel groups"
+    },
+    {
+      "id": "extension-panel-header-tabs",
+      "name": "Compact context viewer tabs"
+    },
+    {
+      "id": "extension-panel-owned-flyouts",
+      "name": "Panel-owned flyout housing"
+    },
+    {
+      "id": "extension-panel-responsive",
+      "name": "Adaptive movable panels"
+    },
+    {
+      "id": "extension-public-item-sharing",
+      "name": "Public item sharing"
+    },
+    {
+      "id": "extension-recognition-adapter",
+      "name": "Recognition adapter"
+    },
+    {
+      "id": "extension-record-comparison",
+      "name": "Mapped record comparison"
+    },
+    {
+      "id": "extension-reference-comparison",
+      "name": "Compatible reference comparison"
+    },
+    {
+      "id": "extension-related-records",
+      "name": "Supplied related-record display"
+    },
+    {
+      "id": "extension-service-connectors",
+      "name": "Service connector definitions"
+    },
+    {
+      "id": "extension-session-profile",
+      "name": "Profile editor / player shell"
+    },
+    {
+      "id": "extension-token-packs",
+      "name": "Optional token & pack preview"
+    },
+    {
+      "id": "extension-user-functions",
+      "name": "Program function area"
+    },
+    {
+      "id": "foundation-hooks-1",
+      "name": "useDrag"
+    },
+    {
+      "id": "foundation-hooks-2",
+      "name": "useResizeObserver"
+    },
+    {
+      "id": "foundation-hooks-3",
+      "name": "useInView"
+    },
+    {
+      "id": "foundation-hooks-4",
+      "name": "useAnimatedNumber"
+    },
+    {
+      "id": "foundation-hooks-5",
+      "name": "useContextMenu"
+    },
+    {
+      "id": "foundation-hooks-6",
+      "name": "useHotkey"
+    },
+    {
+      "id": "foundation-hooks-7",
+      "name": "useDataDescriptor"
+    },
+    {
+      "id": "foundation-providers-1",
+      "name": "ThemeProvider + useTheme"
+    },
+    {
+      "id": "foundation-providers-2",
+      "name": "Accent color per panel"
+    },
+    {
+      "id": "foundation-providers-3",
+      "name": "Reduced-motion flag"
+    },
+    {
+      "id": "foundation-providers-4",
+      "name": "Locale provider"
+    },
+    {
+      "id": "foundation-tokens-1",
+      "name": "Color"
+    },
+    {
+      "id": "foundation-tokens-2",
+      "name": "Spacing"
+    },
+    {
+      "id": "foundation-tokens-3",
+      "name": "Radius"
+    },
+    {
+      "id": "foundation-tokens-4",
+      "name": "Shadow"
+    },
+    {
+      "id": "foundation-tokens-5",
+      "name": "Font size"
+    },
+    {
+      "id": "foundation-tokens-6",
+      "name": "Motion duration"
+    },
+    {
+      "id": "foundation-tokens-7",
+      "name": "Motion easing"
+    },
+    {
+      "id": "foundation-tokens-8",
+      "name": "Z-index layers"
+    },
+    {
+      "id": "foundation-utilities-1",
+      "name": "Scales (linear, time, band, log)"
+    },
+    {
+      "id": "foundation-utilities-2",
+      "name": "Number/currency/percent/compact formatters"
+    },
+    {
+      "id": "foundation-utilities-3",
+      "name": "Date and relative time"
+    },
+    {
+      "id": "foundation-utilities-4",
+      "name": "Event bus"
+    },
+    {
+      "id": "foundation-utilities-5",
+      "name": "Type inference for fields"
+    },
+    {
+      "id": "ui-inputs-1",
+      "name": "Button variants"
+    },
+    {
+      "id": "ui-inputs-10",
+      "name": "Field wrapper"
+    },
+    {
+      "id": "ui-inputs-2",
+      "name": "Text, number, textarea, search"
+    },
+    {
+      "id": "ui-inputs-3",
+      "name": "Select, multi-select, combobox"
+    },
+    {
+      "id": "ui-inputs-4",
+      "name": "Checkbox, radio, switch"
+    },
+    {
+      "id": "ui-inputs-5",
+      "name": "Slider and range"
+    },
+    {
+      "id": "ui-inputs-6",
+      "name": "Stepper"
+    },
+    {
+      "id": "ui-inputs-7",
+      "name": "Color picker"
+    },
+    {
+      "id": "ui-inputs-8",
+      "name": "Date and range picker"
+    },
+    {
+      "id": "ui-inputs-9",
+      "name": "File drop zone"
+    },
+    {
+      "id": "ui-navigation-1",
+      "name": "Breadcrumb"
+    },
+    {
+      "id": "ui-navigation-2",
+      "name": "Pagination"
+    },
+    {
+      "id": "ui-navigation-3",
+      "name": "Sidebar item"
+    },
+    {
+      "id": "ui-navigation-4",
+      "name": "Command palette"
+    },
+    {
+      "id": "ui-navigation-5",
+      "name": "Workspace switcher"
+    },
+    {
+      "id": "ui-overlays-and-feedback-1",
+      "name": "Tooltip"
+    },
+    {
+      "id": "ui-overlays-and-feedback-10",
+      "name": "Skeleton"
+    },
+    {
+      "id": "ui-overlays-and-feedback-11",
+      "name": "Confirm dialog"
+    },
+    {
+      "id": "ui-overlays-and-feedback-12",
+      "name": "Empty state"
+    },
+    {
+      "id": "ui-overlays-and-feedback-2",
+      "name": "Popover"
+    },
+    {
+      "id": "ui-overlays-and-feedback-3",
+      "name": "Dropdown"
+    },
+    {
+      "id": "ui-overlays-and-feedback-4",
+      "name": "Context menu and submenu"
+    },
+    {
+      "id": "ui-overlays-and-feedback-5",
+      "name": "Modal"
+    },
+    {
+      "id": "ui-overlays-and-feedback-6",
+      "name": "Drawer"
+    },
+    {
+      "id": "ui-overlays-and-feedback-7",
+      "name": "Toast"
+    },
+    {
+      "id": "ui-overlays-and-feedback-8",
+      "name": "Banner"
+    },
+    {
+      "id": "ui-overlays-and-feedback-9",
+      "name": "Spinner"
+    },
+    {
+      "id": "ui-structure-1",
+      "name": "Box"
+    },
+    {
+      "id": "ui-structure-10",
+      "name": "Accordion"
+    },
+    {
+      "id": "ui-structure-11",
+      "name": "Portal/layer"
+    },
+    {
+      "id": "ui-structure-2",
+      "name": "Stack"
+    },
+    {
+      "id": "ui-structure-3",
+      "name": "Grid"
+    },
+    {
+      "id": "ui-structure-4",
+      "name": "Spacer"
+    },
+    {
+      "id": "ui-structure-5",
+      "name": "Divider"
+    },
+    {
+      "id": "ui-structure-6",
+      "name": "Panel shell (header, body, footer)"
+    },
+    {
+      "id": "ui-structure-7",
+      "name": "Scroll area"
+    },
+    {
+      "id": "ui-structure-8",
+      "name": "Split pane"
+    },
+    {
+      "id": "ui-structure-9",
+      "name": "Tabs"
+    },
+    {
+      "id": "ui-text-and-icons-1",
+      "name": "Heading"
+    },
+    {
+      "id": "ui-text-and-icons-10",
+      "name": "Avatar and stack"
+    },
+    {
+      "id": "ui-text-and-icons-11",
+      "name": "Emoji slot"
+    },
+    {
+      "id": "ui-text-and-icons-2",
+      "name": "Body"
+    },
+    {
+      "id": "ui-text-and-icons-3",
+      "name": "Caption"
+    },
+    {
+      "id": "ui-text-and-icons-4",
+      "name": "Mono text"
+    },
+    {
+      "id": "ui-text-and-icons-5",
+      "name": "Truncate with tooltip"
+    },
+    {
+      "id": "ui-text-and-icons-6",
+      "name": "Link"
+    },
+    {
+      "id": "ui-text-and-icons-7",
+      "name": "Key cap"
+    },
+    {
+      "id": "ui-text-and-icons-8",
+      "name": "Icon registry"
+    },
+    {
+      "id": "ui-text-and-icons-9",
+      "name": "Image with fallback"
+    },
+    {
+      "id": "workspace-canvas-1",
+      "name": "Background layer"
+    },
+    {
+      "id": "workspace-canvas-2",
+      "name": "Minimap"
+    },
+    {
+      "id": "workspace-canvas-3",
+      "name": "Connector line between panels"
+    },
+    {
+      "id": "workspace-canvas-4",
+      "name": "Zoom and pan"
+    },
+    {
+      "id": "workspace-canvas-5",
+      "name": "Undo/redo toast"
+    },
+    {
+      "id": "workspace-canvas-6",
+      "name": "Saved layouts"
+    },
+    {
+      "id": "workspace-panels-1",
+      "name": "Panel icon (collapsed form)"
+    },
+    {
+      "id": "workspace-panels-2",
+      "name": "Icon-to-panel expand transition"
+    },
+    {
+      "id": "workspace-panels-3",
+      "name": "Drag handle"
+    },
+    {
+      "id": "workspace-panels-4",
+      "name": "Resize handle"
+    },
+    {
+      "id": "workspace-panels-5",
+      "name": "Snap guides"
+    },
+    {
+      "id": "workspace-panels-6",
+      "name": "Pin and favorite"
+    },
+    {
+      "id": "workspace-panels-7",
+      "name": "Selection outline"
+    },
+    {
+      "id": "workspace-panels-8",
+      "name": "Multi-select box"
+    }
+  ]
+}

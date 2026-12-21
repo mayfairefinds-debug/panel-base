@@ -1,6 +1,8 @@
 # Layered kit contract
 
-The user's full 194-entry sheet is authoritative. Build order runs top to bottom; imports may consume only the same or earlier layers. Business items configure general atoms and create no business-specific component classes.
+Inherits [PANELBASE.md](../PANELBASE.md) and [ARCHITECTURE.md](ARCHITECTURE.md). Owns detailed shared kit behavior and baseline layer counts; implementation dependency policy belongs to ARCHITECTURE.
+
+The original 194-entry sheet is the preserved baseline; additive capabilities are maintained in the canonical extension registry. The table records baseline counts and module owners.
 
 | Order | Layer | Module owners |
 |---|---|---|
@@ -12,7 +14,7 @@ The user's full 194-entry sheet is authoritative. Build order runs top to bottom
 | 6 | Alive and fun / 21 | `effects/motion.js`, `ambient.js`, `rewards.js`, `personality.js` |
 | 7 | Business presets / 17 | `presets/business.js` |
 
-Root modules are application composition, outside these reusable layers. Static import direction and cycles are tested. Platform exports may access browser APIs; pure rules may not. Same-layer modules compose without cycles.
+See ARCHITECTURE for dependency direction and I/O boundaries; static imports and cycles are tested.
 
 ## Data, views and source ownership
 
@@ -34,7 +36,7 @@ Browser hooks are framework-independent functions named `use*`; they are not Rea
 
 ## Workspace
 
-`base-panel[resizable]` opts into pointer/keyboard resizing. `pinned` blocks title movement and resizing; `favorite` changes its indicator. Floating minimize/restore uses a short scale transition, with reduced-motion bypass. Content remains mounted through size/location/visibility changes.
+`base-panel` supports pointer/keyboard resizing unless disabled (`resizable=false`) or disallowed by its state. See [panel placement](PANELS-FLYOUTS.md). `pinned` blocks title movement and resizing; `favorite` changes its indicator. Floating minimize/restore uses a short scale transition, with reduced-motion bypass. Content remains mounted through size/location/visibility changes.
 
 CanvasWorkspace owns a virtual world, pan/zoom, minimap, configured connector links, selection, a 16px snap grid with guides, history and named local layouts. It adds PanelWorkspace's existing scoped tab packing and Escape policy. Shift+click toggles selection; Shift+drag selects intersecting panels; dragging blank space pans. Toolbar controls provide keyboard alternatives. Selection does not imply moving all selected panels together. A docked panel attaches to its owner's virtual-world edge; pan/zoom can change which edge is visible.
 

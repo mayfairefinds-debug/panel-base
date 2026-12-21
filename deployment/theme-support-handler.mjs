@@ -48,7 +48,7 @@ export async function handleThemeSupport(request, env, pages) {
     if (!ipLimit.success || !emailLimit.success) return page('Please wait a minute before trying again, or email support@panel-base.site. Select screenshots again if you retry.',429);
     const reference=crypto.randomUUID();
     const text='Panel Base theme support\nReference: '+reference+'\n\nName: '+values.name+'\nReply email: '+values.email+'\nStore: '+values.store+'\nTheme version: '+values.version+'\n\n'+values.message;
-    const result=await env.SUPPORT_EMAIL.send({from:{email:'support@panel-base.site',name:'Panel Base support'},to:'mayfairefinds@gmail.com',replyTo:values.email,subject:'Panel Base theme support request '+reference,text,html:'<pre>'+escapeSupport(text)+'</pre>',attachments});
+    const result=await env.SUPPORT_EMAIL.send({from:{email:'support@panel-base.site',name:'Panel Base support'},to:'support@panel-base.site',replyTo:values.email,subject:'Panel Base theme support request '+reference,text,html:'<pre>'+escapeSupport(text)+'</pre>',attachments});
     if (!result?.messageId) throw Error('No provider acceptance');
     let receiptAccepted=false;
     try {

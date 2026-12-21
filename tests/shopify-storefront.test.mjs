@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createShopifyStorefront} from '../dist/platform/shopify-storefront.js';
+import {STOREFRONT_CONFIG} from '../dist/storefront-config.js';
 const productId='gid://shopify/Product/1',variantId='gid://shopify/ProductVariant/2';
 const reply=data=>new Response(JSON.stringify({data}),{headers:{'Content-Type':'application/json'}});
 const cart=()=>({cartCreate:{cart:{checkoutUrl:'https://fixture.myshopify.com/checkouts/example',totalQuantity:1,lines:{nodes:[{quantity:1,merchandise:{id:variantId}}]}},userErrors:[],warnings:[]}});
@@ -70,4 +71,12 @@ test('configuration accepts explicit store checkout hosts and rejects malformed 
  assert.throws(()=>createShopifyStorefront({shop:'fixture.myshopify.com',checkoutHosts:['attacker.example/path']}),TypeError);
  const data=cart();data.cartCreate.cart.checkoutUrl='https://shop.example/checkouts/example';
  assert.equal(await client(async()=>reply(data),{checkoutHosts:['shop.example']}).checkout(variantId),'https://shop.example/checkouts/example');
+});
+test('Panel Base checkout accepts the store custom domain and rejects lookalike hosts',async()=>{
+ const data=cart();
+ const api=createShopifyStorefront({...STOREFRONT_CONFIG,fetcher:async()=>reply(data)});
+ data.cartCreate.cart.checkoutUrl='https://mayfairefinds.store/checkouts/example';
+ assert.equal(await api.checkout(variantId),data.cartCreate.cart.checkoutUrl);
+ data.cartCreate.cart.checkoutUrl='https://mayfairefinds.store.attacker.example/checkouts/example';
+ await assert.rejects(api.checkout(variantId),{name:'StorefrontError'});
 });

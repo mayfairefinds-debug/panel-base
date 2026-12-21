@@ -7,7 +7,7 @@ import {zipFiles} from './release/zip.mjs';
 import {verifyReferences} from './package-panel-base.mjs';
 import {createCloudflareBundle} from './cloudflare-release.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const folders=new Set(['core','platform','atoms','display','charts','components','effects','presets']);
+const folders=new Set(['core','platform','atoms','display','charts','components','effects','presets','registry','tools']);
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml'};
 export async function prepareMayfaire({outputRoot=join(root,'releases')}={}){
  const selected=new Map();

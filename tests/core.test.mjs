@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DataChannel, formatMetric, contentURL } from '../dist/core/data.js';
 import { barPositions, clampPosition, normalizePanel } from '../dist/core/layout.js';
 import { createLocalRepository } from '../dist/platform/storage.js';
-import { DOCK_EDGES, tabOffsets } from '../dist/core/docking.js';
+import { DOCK_EDGES, tabOffsets, tabPositions } from '../dist/core/docking.js';
 
 test('one channel supplies consistent snapshots, patches preserve unrelated fields', () => {
   const channel = new DataChannel({ sales: 10, orders: 2 });
@@ -114,4 +114,10 @@ test('end-aligned bar panel stays at the top right while earlier panels wrap', (
   assert.throws(() => barPositions([10], 200, { endIndex: 1 }), TypeError);
   assert.equal(normalizePanel({ id: 'personal', barAlign: 'end' }).barAlign, 'end');
   assert.equal(normalizePanel({ id: 'personal', barAlign: 'bogus' }).barAlign, null);
+});
+
+test('bounded edge tabs wrap lanes without reordering or changing unbounded offsets',()=>{
+ assert.deepEqual(tabPositions([80,100,70],{available:220,start:10,gap:5,laneSize:28}),[{offset:10,laneOffset:0},{offset:95,laneOffset:0},{offset:10,laneOffset:33}]);
+ assert.deepEqual(tabPositions([80,100],{available:1000,start:10,gap:5}).map(p=>p.offset),tabOffsets([80,100],{start:10,gap:5}));
+ assert.throws(()=>tabPositions([10],{available:NaN}),TypeError);
 });

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="graphite">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PanelBase / Capability Explorer</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="library.css"><link rel="stylesheet" href="capability-explorer.css">
+<script type="module" src="capability-explorer.js"></script>
+</head>
+<body>
+<header class="capability-topbar"><a href="./">▧ PanelBase</a><nav aria-label="Explore"><a href="library.html">Atom library</a><a href="feature-host-demo.html">Feature Host</a><a href="layers.html">Layers</a><a href="forms.html">Forms</a></nav></header>
+<main class="capability-page">
+<section class="capability-intro">
+<span class="capability-eyebrow">PANELBASE / CAPABILITY EXPLORER</span>
+<h1>Everything PanelBase can build with.</h1>
+<p>Browse the real component inventory and inspect source ownership. Components being implemented, locally controllable, and remotely available through MCP are different things.</p>
+<div id="capability-stats" role="status"></div>
+</section>
+<section class="capability-bridge" aria-labelledby="bridge-heading">
+<h2 id="bridge-heading">Control bridge status</h2>
+<p>PanelBase currently has an opt-in, local capability registry. Merchant’s Square demonstrates three registered instances. No Guild or remote MCP connection is exposed here.</p>
+<div id="bridge-examples"></div>
+</section>
+<section aria-labelledby="catalog-heading">
+<div class="capability-section-title"><h2 id="catalog-heading">Component catalog</h2><p>Browse existing implementations; selecting one shows its source and control status.</p></div>
+<div class="capability-filters">
+<label>Search components <input id="capability-search" type="search" placeholder="Name, type, source…" autocomplete="off"></label>
+<label>Layer <select id="capability-layer"><option value="all">All layers</option></select></label>
+<output id="capability-count" aria-live="polite"></output>
+</div>
+<div class="capability-browser">
+<div id="capability-results" role="list" aria-label="Available component types"></div>
+<aside class="capability-inspect" aria-labelledby="inspect-heading">
+<h3 id="inspect-heading">Select a component</h3>
+<div id="capability-details"><p>Choose an entry to inspect its implementation and connection status.</p></div>
+</aside>
+</div>
+</section>
+<footer><p>Catalog coverage does not imply MCP permission, remote access, or that an item is active in the current workspace.</p></footer>
+</main></body></html>

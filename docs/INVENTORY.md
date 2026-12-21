@@ -1,5 +1,7 @@
 # Merchant inventory
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 Product SEO now follows the checked public description. New-product creation supplies native Shopify SEO and title-based image alt text; existing linked/channel approvals preserve their SEO. Full review has a version-bound read-only search preview. Existing Shopify listings expose native SEO and a dedicated timestamp-checked `seo` edit with `variantId`, `productUpdatedAt`, `variantUpdatedAt`, `seoTitle`, `seoDescription`; it changes only the product's seo object. Suggestions require saved description text and remain local until explicit Apply. Existing custom drafts and failed/stale saves are retained; ordinary product/price/stock edits do not rewrite SEO. Older connector responses cannot offer blank SEO writes. [SEO contract and deployment status](SEO.md#product-checker-workflow-integration).
 
 Accepted next architecture: [Universal marketplace system](MARKETPLACE-ARCHITECTURE.md). Stock must agree across central inventory and live listings; review-pending products may remain unpublished. The Shopify stock-ownership behavior below is the current migration baseline, not the target for new connectors. Central reservations/background synchronization are not implemented by that architectural correction.
@@ -50,7 +52,7 @@ The publication Edge handler and service-only database claim/completion accept t
 
 ## Live configuration and verification boundary
 
-Destination: Merchant's Corner (`yvhrbqtvvhjraetboawr`). The original MayFaire project remains unchanged. `shopify-inventory` source v4 and `create-shopify-draft` source v16 are deployed as destination v1, with the explicit workspace/preview/version adaptations above. Their deployed entrypoints were read back and matched local files. Both reject anonymous live POSTs with 401.
+Destination: Merchant's Corner. The original MayFaire project remains unchanged. `shopify-inventory` source v4 and `create-shopify-draft` source v16 are deployed as destination v1, with the explicit workspace/preview/version adaptations above. Their deployed entrypoints were read back and matched local files. Both reject anonymous live POSTs with 401.
 
 The owner’s existing Shopify connection was verified and migrated into encrypted workspace storage. The deployed handlers now use per-workspace connections, and the old Shopify globals were removed. Owners/admins enter credentials in **API & connectors**; members cannot manage or read credentials. `OPENAI_API_KEY` remains a platform research-service key. Read [workspace connections](WORKSPACE-CONNECTIONS.md) for the database/RLS, encryption recovery, supported custom-app/token flows, Whatnot token entry and OAuth/multi-location limits.
 

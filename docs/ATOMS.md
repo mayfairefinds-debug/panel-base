@@ -1,6 +1,8 @@
 # Atom system: contract and implementation process
 
-Read this before changing an atom. Follow AGENTS.md: inspect usage → state behavior/invariants → implement in owning layer → test actual behavior → update registry/docs/status. Original code only. Do not add wrappers just to rename native HTML.
+Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
+Follow [AGENTS.md](../AGENTS.md) and [CREATING-ATOMS.md](CREATING-ATOMS.md). Do not add wrappers just to rename native HTML.
 
 ## Audit decisions
 
@@ -39,6 +41,8 @@ The complete supplied sheet is now implemented through the seven-layer kit. The 
 | Scroll region | `[data-atom=scroll]` | Internal overflow without visible bars; caller supplies a name and tabindex when keyboard scrolling is needed. |
 | Key hint | `kbd[data-atom=key]` | Static shortcut hint, not a keyboard handler. |
 | Metric / tooltip | existing components | Their documented attributes/events remain the contract. |
+
+The existing `stepper()` factory applies the native input/button skin markers when constructing its controls; `divider()` applies its divider marker. Values, native events, validation and step behavior are unchanged. Draw consumes those atoms and passes the existing skin markers to its other atom helpers at construction.
 
 ## Theme and update policy
 

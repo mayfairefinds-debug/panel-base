@@ -1,5 +1,7 @@
 # Panel Base Shopify listing
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 Created 2026-11-17 in the connected **MayFaire Fire** store. This is the downloadable software product, not an embedded Shopify app or subscription.
 
 - [Edit the saved product](https://admin.shopify.com/store/0jtvzy-41/products/8424922153029)

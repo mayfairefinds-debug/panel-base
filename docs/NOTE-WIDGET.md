@@ -1,5 +1,7 @@
 # Versatile note program / widget
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 Open `/notes.html`. The program composes the existing UI, three new input atoms, platform device/recognition adapters, a pure Notebook model and a panel. It can run without a panel. It is a small application composition, not a new all-purpose atom.
 
 The Notes program now also offers **Notes & sheets**: source-bound in-depth boxes, saved note trees, drawn logical links, identity-preserving sheets and recoverable cut-outs. **Capture tools** returns to this capture widget. Read [Program Notes](PROGRAM-NOTES.md) for the owner's choices and boundaries. These features compose the same Notebook through separate portable `createNoteView` and `createNoteBoard` components; they do not turn the capture widget into a workspace.
@@ -102,3 +104,8 @@ Text boxes retain their saved revision. A current box can Apply through the pare
 Cuts create independent notes with recoverable lineage and no visible backlink. Text cuts append a parent revision. Ink cuts transfer entire touching strokes, including crossing segments, while retaining all original points. Image cuts share the original Blob, crop the child view and mask the removed parent area; overlapping later cuts reject. Creating a cut note and changing the parent is one validated update and the repository saves the entire notebook/assets atomically. A database failure keeps both the earlier complete stored state and the newer complete in-memory state for backup. Existing optimistic conflicts remain authoritative.
 
 The schema-1 notebook gains a version-1 `structure` and `draft.views` with defaults for older notebooks; original attachment IDs remain notebook-scoped. Existing backups preserve the extra metadata and original bytes. Sheet membership is a set of existing note IDs, so sheet Apply edits the same source; Separate sheet does not delete notes. Board geometry/close state and active zoom are session presentation. Selection spans one canonical source at a time; combining mixed-media notes does not introduce a single cross-source drag. Recognition availability and one-conversion online consent are unchanged; no local OCR or image painting engine is added.
+
+
+## Shared storage primitive — artwork continuation candidate
+
+`NotebookRepository` now delegates its existing schema-1 transactions to `platform/blob-records.js:BlobRecordRepository`. Database/store names and historical compound-key columns remain byte-compatible; notebook APIs, original captures, optimistic conflicts and full notebook backup format stay unchanged. `book` metadata remains notebook-owned; independently owned `asset` records use the same transaction engine and are excluded from notebook lists/loads. Assets do not belong to notebooks. [Artwork ownership and admission](ASSET-EDITING.md). Legacy version-1 envelopes and bytes, stale notebook saves and backup compatibility are exercised in the native asset storage scenario alongside existing Notes contracts.

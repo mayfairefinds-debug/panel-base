@@ -1,10 +1,24 @@
 # Universal marketplace architecture
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). Owns Merchant domain service and marketplace migration direction; does not impose inventory or commerce on the reusable kit.
+
 Accepted direction, 2026-11-16. This supersedes Etsy-specific architectural assumptions in earlier integration plans. It describes the target and migration, not completed functionality. Current behavior remains documented in [INVENTORY.md](INVENTORY.md), [CONNECTORS.md](CONNECTORS.md), [WORKSPACE-CONNECTIONS.md](WORKSPACE-CONNECTIONS.md) and [SHOWS.md](SHOWS.md).
 
 First local implementation: explicit intake/review classification, pure destination rules, per-product destination overrides, a trusted marketplace publication manager and personal rule controls in API & connectors now exist. The manager retains the current Shopify publisher and direct read-only Whatnot show adapter. Etsy is not yet registered as a working adapter. Approved multi-provider work fails before any provider dispatch until durable coordination exists. See [Etsy/hosting setup](ETSY-SETUP.md) for the external prerequisites and next implementation steps.
 
 Merchants Square is the application. Marketplaces are capability-based connectors. Etsy is the next connector, not a separate inventory, approval, pricing or auction subsystem.
+
+## Owner direction — Merchant Base cross-listing, 2026-12-02
+
+Merchant Base is a $0.99 one-time-purchase Android configuration of Panel-Base and the existing Merchant capabilities, not a new commerce runtime. Its first commercial differentiator is transferring existing Shopify products to Etsy without re-entering product information or purchasing a recurring cross-listing subscription. Shopify and Etsy are independent external systems; Shopify-to-Etsy is a workflow over two separately authorized capability-based connectors, not a pair-specific connector. Neither storefront themes nor an embedded Shopify Admin UI are required for the standalone APK. Provider app registration, authorization and distribution approval are separate from UI placement.
+
+Reuse the existing trusted ConnectorService, marketplace manager, workspace connection ownership, product records and explicit context bindings. Preserve source identity and connection-specific listing/variant IDs; normalize transferable facts within the existing Merchant domain model, not a new universal data schema. Each adapter owns its own provider translation. Read/write capability is determined by implemented operations and granted permissions, not by the direction of the first workflow. Reverse transfers and other marketplaces are potential compositions, not release commitments.
+
+Initial bounded workflow: connect Shopify and Etsy, read/select existing Shopify products, preview mapped titles, descriptions, photos, prices, quantities, SKUs, variations and supported attributes, request only missing Etsy-required facts (taxonomy, maker/eligibility, shipping/processing profiles and other required fields), explicitly approve creation of Etsy drafts, attach images, retain provider references and report per-item success/failure/uncertainty. Publishing live is a separate explicit action. Do not silently duplicate listings or overwrite existing products; reconcile uncertain writes before retrying. Preserve current Shopify stock authority until the separately specified central inventory migration is accepted.
+
+On-demand cross-listing is distinct from continuous inventory synchronization. The initial commercial scope does not promise background sync, cross-marketplace stock protection or simultaneous fan-out; preserve the existing durable-worker and central-stock requirements below for those capabilities. Use existing secure host services for provider secrets and OAuth; never bundle private secrets in the APK. Verify provider app registration, current API scopes, independent merchant distribution approval and sustainable hosting costs before commercial release. Existing prepaid AI economics remain separate from the APK price; no new charging policy is authorized. Normal marketplace fees still apply.
+
+First prove the workflow with owner-authorized MayFaire products, then test independent merchant isolation, revocation, mapping validation, duplicate/uncertain-write recovery and Android lifecycle. No live provider action or approval is implied by this direction. Audit actual recovery-branch implementation before coding; preserve existing working features and avoid parallel systems.
 
 ## Trigger, result and invariants
 

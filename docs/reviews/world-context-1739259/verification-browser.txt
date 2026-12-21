@@ -1,0 +1,29 @@
+
+> base-panel-workspace@0.7.0 test:browser
+> node scripts/browser-check.mjs
+
+PASS 242/242 / Base library checks
+Base atom checks: 16 passed, 0 failed
+Base verification: 14 passed, 0 failed
+PASS 19/19 / Notes contracts
+PASS 13/13 / Information input contracts
+PASS scenario: contract-pages
+PASS scenario: library-workspace-exports-presets
+PASS notes: original/revision/draft persistence, output snapshots, local ink, synthetic camera/mic, opt-in provider fixture, backup/import and mobile.
+PASS scenario: notes
+PASS information input: hover/double-click, real native Apply/validation, F2, captured code text, separate annotations, settings and mobile.
+PASS scenario: information-input
+PASS inventory hover/edit/draft/validation/reset/keyboard/mobile scenarios
+PASS scenario: inventory
+PASS scenario: mobile-library
+PASS startup recovery: stale module failure preserves draft, recovery and warm reload preserve panel identities.
+PASS scenario: startup-recovery
+PASS game designer: cell inspector/drafts, grid zoom, structured recipe/notebook, isolated preview, full backup/import/reload and independent scopes.
+PASS scenario: game-designer
+PASS combined CTX/WD: shared synthetic A, independent B/inventory/finance, real game preservation, drafts, config switching and remove/reopen.
+PASS scenario: scoped-context-integration
+PASS scenario: panel-bars
+PASS scenario: personal-panels
+PASS scenario: monetization-preview
+Browser scenario summary: [{"name":"contract-pages","status":"PASS"},{"name":"library-workspace-exports-presets","status":"PASS"},{"name":"notes","status":"PASS"},{"name":"information-input","status":"PASS"},{"name":"inventory","status":"PASS"},{"name":"mobile-library","status":"PASS"},{"name":"startup-recovery","status":"PASS"},{"name":"game-designer","status":"PASS"},{"name":"scoped-context-integration","status":"PASS"},{"name":"panel-bars","status":"PASS"},{"name":"personal-panels","status":"PASS"},{"name":"monetization-preview","status":"PASS"}]
+PASS complete browser scenarios

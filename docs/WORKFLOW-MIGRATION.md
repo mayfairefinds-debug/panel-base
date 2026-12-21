@@ -1,5 +1,7 @@
 # Existing intake → GPT → review workflow
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 SEO handoff (2026-11-19): retain the existing AI research/description process. Derive new-product search metadata after final review and public evidence filtering, through the shared core generator; this adds no AI call. The full review's search preview is read-only, exact-version/workspace bound and rejects late draft responses. Existing-product suggestions use saved Shopify content and require explicit metadata-only Apply with provider timestamps. Detailed contracts and activation limits: [SEO.md](SEO.md#product-checker-workflow-integration).
 
 Current composition: Cameras and Input inventory are independent panels using the same original intake source. Queue contains the list and publication progress; its review/identification form lives in the shared Item viewer. Hover overlays read-only information; clicking another item offers Save changes / Keep draft / Stay. Existing Send/retry/return/review/approval semantics below remain. Read [ITEM-VIEWER.md](ITEM-VIEWER.md).
@@ -54,7 +56,7 @@ The user's 846 research results, 335 sources and one personal setting row are re
 
 ## Remaining live connection and acceptance
 
-The owner added the destination's `OPENAI_API_KEY` on 2026-11-13 and its presence is confirmed without reading the value. The earlier missing-key blocker is resolved; live GPT acceptance remains unverified. The existing key remains server-side in the source project; the connected tools do not return its value for transfer. Manage it securely in [Merchant's Corner function secrets](https://supabase.com/dashboard/project/yvhrbqtvvhjraetboawr/functions/secrets). Do not place it in chat, browser configuration, Git or the public `dist` tree. Retain `OPENAI_MODEL` if the source installation deliberately overrides the code's existing default. No model/provider redesign or paid acceptance call was performed.
+The owner added the destination's `OPENAI_API_KEY` on 2026-11-13 and its presence is confirmed without reading the value. The earlier missing-key blocker is resolved; live GPT acceptance remains unverified. The existing key remains server-side in the source project; the connected tools do not return its value for transfer. Manage it securely in the Merchant's Corner Supabase dashboard under function secrets. Do not place it in chat, browser configuration, Git or the public `dist` tree. Retain `OPENAI_MODEL` if the source installation deliberately overrides the code's existing default. No model/provider redesign or paid acceptance call was performed.
 
 Then use the real owner account to capture one item, Send to AI, inspect the output and exercise review/return/retry and connect the Shopify credentials for inventory/publication acceptance. Shows, Studio/social and other existing application groups remain separate work. This increment is not a full Right2Inv parity or production certification. Fixtures verify selected behavior; physical cameras, actual GPT completion and external publication need separate acceptance.
 

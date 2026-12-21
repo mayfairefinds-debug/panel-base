@@ -1,3 +1,4 @@
+import { DOCK_EDGES } from '../core/docking.js';
 import {RESIZE_EDGES,resizePanelRect} from '../core/panel-geometry.js';
 import { PANEL_PLACEMENTS, clampPosition } from '../core/layout.js';
 import '../atoms/tab.js';
@@ -11,7 +12,7 @@ let layer = 10;
 
 /** A content container. Docking changes geometry, never its slotted content. */
 export class BasePanel extends HTMLElement {
-  static observedAttributes = ['edge', 'open', 'title', 'tab', 'icon', 'minimized', 'minimize-presentation', 'summary-detail', 'tab-detail', 'hidden', 'placement', 'layout', 'data-panel-tab-inactive'];
+  static observedAttributes = ['edge', 'open', 'title', 'tab', 'icon', 'minimized', 'minimize-presentation', 'summary-detail', 'tab-detail', 'hidden', 'placement', 'layout', 'data-panel-tab-inactive', 'data-panel-owner-suspended', 'data-panel-owner-no-space', 'data-panel-owned-direction'];
   #controller;
   #drag;
   #returnFocus;
@@ -71,6 +72,10 @@ export class BasePanel extends HTMLElement {
     on(root.querySelector('.mini-open'), 'click', () => this.restore());
     on(root.querySelector('select'), 'change', event => this.dock(event.target.value));
     on(this, 'pointerdown', () => { this.#formAnimation?.cancel(); this.raise(); });
+    // Compact bar actions extend outside the header: keep them reachable above floating panels.
+    const raiseBarHeader = () => { if (this.getAttribute('placement') === 'bar') this.raise(); };
+    on(root.querySelector('header'), 'focusin', raiseBarHeader);
+    on(root.querySelector('header'), 'pointerenter', raiseBarHeader);
     for (const handle of root.querySelectorAll('.handle,.mini-handle')) {
       on(handle, 'pointerdown', event => {
         if (this.isPinned || event.button !== 0) return;
@@ -144,11 +149,11 @@ export class BasePanel extends HTMLElement {
       on(trigger, 'focusout', () => preview.scheduleHide());
     }
     on(window, 'resize', () => {
-      if (!this.hidden && !this.hasAttribute('edge')) this.move(this.offsetLeft, this.offsetTop);
+      if (!this.hidden && !this.hasAttribute('edge')) this.fitPosition();
     });
     this.sync();
     requestAnimationFrame(() => {
-      if (this.isConnected && !this.hidden && !this.hasAttribute('edge')) this.move(this.offsetLeft, this.offsetTop);
+      if (this.isConnected && !this.hidden && !this.hasAttribute('edge')) this.fitPosition();
     });
   }
   disconnectedCallback() { this.#bodyObserver?.disconnect();this.#controller?.abort(); this.#drag = undefined; this.#formAnimation?.cancel(); this.shadowRoot.querySelector('base-preview').hide(); }
@@ -164,15 +169,16 @@ export class BasePanel extends HTMLElement {
     root.querySelector('.title').textContent = title;
     const tab = root.querySelector('.tab');
     tab.setAttribute('label', this.getAttribute('tab') || title);
-    tab.setAttribute('edge', edge || 'left');
+    tab.setAttribute('edge', this.getAttribute('data-panel-owned-direction')==='outward' ? DOCK_EDGES[edge]?.opposite || 'left' : edge || 'left');
     tab.setAttribute('accessible-label', `${title} flyout`);
     tab.setAttribute('icon', this.#summary?.icon || this.getAttribute('icon') || 'grid');
     tab.setAttribute('summary-detail', this.getAttribute('tab-detail') || 'auto');
     tab.summary = this.#summary || null;
     tab.expanded = opened;
-    tab.inert=minimized;
+    const suspended=this.hasAttribute('data-panel-owner-suspended'),noSpace=this.hasAttribute('data-panel-owner-no-space');
+    tab.inert=minimized||suspended;
     const shell = root.querySelector('.shell');
-    shell.inert = (Boolean(edge) && !opened) || minimized;
+    shell.inert = (Boolean(edge) && !opened) || minimized || suspended || noSpace;
     shell.setAttribute('aria-label', title);
     const bar = this.getAttribute('placement') === 'bar';
     root.querySelector('.handle').setAttribute('aria-label', bar ? `${title}: drag to move; Left/Right reorder; Down floats` : `Move ${title} with arrow keys`);
@@ -180,7 +186,7 @@ export class BasePanel extends HTMLElement {
     barOption.disabled = !this.parentElement?.hasAttribute('data-panel-bars');
     root.querySelector('select').value = bar ? 'bar' : edge || 'floating';
     const mini = root.querySelector('.mini');
-    mini.hidden = !minimized;
+    mini.hidden = !minimized;mini.inert=suspended;
     root.querySelector('.mini-label').textContent = title;
     root.querySelector('.mini-summary').data = this.summary;
     root.querySelector('.mini-icon').setAttribute('name',this.summary.icon||'grid');
@@ -188,27 +194,39 @@ export class BasePanel extends HTMLElement {
     root.querySelector('.preview-summary').data = this.summary;
     root.querySelector('.mini-open').setAttribute('aria-label', `Restore ${summaryDescription(this.summary)}`);
     if (opened&&!minimized || (!edge && !minimized) || this.hidden) root.querySelector('base-preview').hide();
-    if(this.hidden||minimized||edge&&!opened)this.closePreviews();
+    if(this.hidden||suspended||noSpace||minimized||edge&&!opened)this.closePreviews();
   }
   get summary() { return this.#summary || normalizeSummary({ label: this.getAttribute('title') || 'Untitled', icon: this.getAttribute('icon') || 'grid' }); }
   set summary(value) { this.#summary = value === null ? undefined : normalizeSummary(value); this.sync(); }
   raise() { this.style.zIndex = String(++layer); }
   get tabElement() { return this.shadowRoot.querySelector('.tab'); }
-  focusTitle() { this.shadowRoot.querySelector('.handle').focus({ preventScroll: true }); }
+  focusTitle() { if(this.hasAttribute('data-panel-owner-suspended')||this.hasAttribute('data-panel-owner-no-space'))return;this.shadowRoot.querySelector('.handle').focus({ preventScroll: true }); }
+  // Passive owner layout constrains presentation without committing a user move.
+  fitPosition() {
+    const parent=this.parentElement;
+    if(!parent || this.hasAttribute('edge') || this.getAttribute('placement')==='bar' || this.getAttribute('layout')==='stack' || this.hidden)return;
+    const limit=clampPosition(Number.MAX_SAFE_INTEGER,Number.MAX_SAFE_INTEGER,this.offsetWidth,this.offsetHeight,parent.clientWidth,parent.clientHeight);
+    const top=Number.parseFloat(parent.style.getPropertyValue('--panel-bar-height'))||0;
+    this.style.setProperty('--fit-max-x',`${limit.x}px`);
+    this.style.setProperty('--fit-max-y',`${Math.max(top,limit.y)}px`);
+    this.style.setProperty('--fit-min-y',`${top}px`);
+    this.setAttribute('data-panel-fit','');
+  }
   move(x, y) {
     const parent = this.parentElement;
     if (!parent || this.hasAttribute('minimized')&&this.getAttribute('minimize-presentation')==='icon' || this.getAttribute('placement') === 'bar' || this.getAttribute('layout') === 'stack') return;
     const position = clampPosition(x, y, this.offsetWidth, this.offsetHeight, parent.clientWidth, parent.clientHeight);
     this.style.setProperty('--x', `${position.x}px`);
     this.style.setProperty('--y', `${Math.max(position.y, Number.parseFloat(parent.style.getPropertyValue('--panel-bar-height')) || 0)}px`);
+    this.fitPosition();
   }
   closePreviews(){for(const preview of this.querySelectorAll('base-preview'))preview.hide();this.shadowRoot.querySelector('base-preview').hide();}
   get isPinned(){return this.hasAttribute('pinned')||this.hasAttribute('data-panel-group-pinned');}
-  get canResize(){return !!this.parentElement&&this.getAttribute('resizable')!=='false'&&!this.hasAttribute('minimized')&&!this.isPinned;}
+  get canResize(){return !this.hasAttribute('data-panel-owner-suspended')&&!this.hasAttribute('data-panel-owner-no-space')&&!!this.parentElement&&this.getAttribute('resizable')!=='false'&&!this.hasAttribute('minimized')&&!this.isPinned;}
   get layoutContext(){return this.#context;}
   updateContext(){
     const body=this.shadowRoot.querySelector('.body'),width=body.clientWidth,height=body.clientHeight;
-    const value={width,height,placement:this.getAttribute('edge')||this.getAttribute('placement')||'floating',visible:!this.hidden&&!this.hasAttribute('data-panel-tab-inactive')&&!this.hasAttribute('minimized')&&(!this.hasAttribute('edge')||this.hasAttribute('open')),size:width<480?'compact':width<800?'regular':'wide'};
+    const value={width,height,placement:this.getAttribute('edge')||this.getAttribute('placement')||'floating',visible:!this.hasAttribute('data-panel-owner-suspended')&&!this.hasAttribute('data-panel-owner-no-space')&&!this.hidden&&!this.hasAttribute('data-panel-tab-inactive')&&!this.hasAttribute('minimized')&&(!this.hasAttribute('edge')||this.hasAttribute('open')),size:width<480?'compact':width<800?'regular':'wide'};
     if(JSON.stringify(value)===JSON.stringify(this.#context))return;
     this.#context=Object.freeze(value);this.dataset.panelSize=value.size;
     this.dispatchEvent(new CustomEvent('panel-layout',{detail:this.#context,bubbles:true,composed:true}));
@@ -216,13 +234,16 @@ export class BasePanel extends HTMLElement {
   detach(){
     this.closePreviews();
     const rect=this.getBoundingClientRect(),owner=this.parentElement.getBoundingClientRect(),scale=Number(this.parentElement.dataset.canvasScale)||1;
+    const wasBar=this.getAttribute('placement')==='bar';
     this.setAttribute('free-layout','');this.removeAttribute('layout');this.removeAttribute('edge');this.removeAttribute('open');this.removeAttribute('placement');
-    this.style.setProperty('--w',`${rect.width/scale}px`);this.style.setProperty('--h',`${rect.height/scale}px`);
+    // Bar dimensions are temporary packing geometry, not the stored floating size.
+    if(!wasBar){this.style.setProperty('--w',`${rect.width/scale}px`);this.style.setProperty('--h',`${rect.height/scale}px`);}
     this.move((rect.left-owner.left)/scale,(rect.top-owner.top)/scale);this.changed('Detached');
   }
   resizeEdge(edge,dx,dy,rect={x:this.offsetLeft,y:this.offsetTop,width:this.offsetWidth,height:this.offsetHeight}){
     if(!this.canResize)return;this.closePreviews();
     const parent=this.parentElement,top=Number.parseFloat(parent.style.getPropertyValue('--panel-bar-height'))||0;
+    if(this.hasAttribute('data-panel-owned')){this.resize(Math.max(160,rect.width+(edge.includes('e')?dx:edge.includes('w')?-dx:0)),Math.max(80,rect.height+(edge.includes('s')?dy:edge.includes('n')?-dy:0)));return;}
     if(this.hasAttribute('edge')){
       const width=Math.max(160,Math.min(rect.width+(edge.includes('e')?dx:edge.includes('w')?-dx:0),parent.clientWidth-72));
       const height=Math.max(80,Math.min(rect.height+(edge.includes('s')?dy:edge.includes('n')?-dy:0),parent.clientHeight-top-40));
@@ -235,6 +256,7 @@ export class BasePanel extends HTMLElement {
   resize(width,height){
     if(!this.canResize)return;
     if(![width,height].every(Number.isFinite))throw new TypeError('Finite panel size required');
+    if(this.hasAttribute('data-panel-owned')&&!this.dispatchEvent(new CustomEvent('panel-owned-resize-request',{bubbles:true,composed:true,cancelable:true,detail:{width:Math.max(160,width),height:Math.max(80,height)}})))return;
     if(this.getAttribute('placement')==='bar'||this.getAttribute('layout')==='stack'&&!this.hasAttribute('edge'))this.detach();
     if(this.hasAttribute('edge')){
       this.style.setProperty('--flyout-width',`${Math.max(160,width)}px`);
@@ -246,6 +268,7 @@ export class BasePanel extends HTMLElement {
     if (!PANEL_PLACEMENTS.includes(edge) || (edge === 'bar' && !this.parentElement?.hasAttribute('data-panel-bars'))) return;
     this.#formAnimation?.cancel();
     this.closePreviews();
+    const wasVisible = !this.hidden && (!this.hasAttribute('edge') || this.hasAttribute('open')) && !this.hasAttribute('minimized');
     const rect = this.getBoundingClientRect();
     const parentRect = this.parentElement.getBoundingClientRect();
     this.hidden = false;
@@ -266,8 +289,11 @@ export class BasePanel extends HTMLElement {
     }
     this.raise();
     this.changed('Docked');
+    if (edge !== 'bar' && wasVisible) this.animateTransition(rect);
   }
   toggle() {
+    if(this.hasAttribute('data-panel-owner-suspended'))return;
+    if(this.hasAttribute('data-panel-owner-no-space')){this.tabElement.focus({preventScroll:true});return;}
     if (!this.hasAttribute('edge')) return this.restore();
     this.shadowRoot.querySelector('base-preview').hide();
     if (this.hasAttribute('open')) return this.close();
@@ -318,9 +344,10 @@ export class BasePanel extends HTMLElement {
     this.removeAttribute('minimized');
     this.removeAttribute('minimize-presentation');
     if (this.hasAttribute('edge')) this.setAttribute('open', '');
-    else if(!this.hasAttribute('data-panel-tab-inactive'))this.move(this.offsetLeft, this.offsetTop);
+    else if(!this.hasAttribute('data-panel-tab-inactive'))this.fitPosition();
     this.raise(); this.focusTitle(); this.changed('Restored');
-    if (wasMinimized && !icon && !this.hasAttribute('edge')) this.animateForm(previous);
+    if (wasMinimized && icon) this.animateTransition(previous);
+    else if (wasMinimized && !icon && !this.hasAttribute('edge')) this.animateForm(previous);
   }
   animateForm(previous) {
     this.#formAnimation?.cancel();
@@ -328,6 +355,19 @@ export class BasePanel extends HTMLElement {
     const current = this.getBoundingClientRect();
     if (!previous.width || !current.width || !previous.height || !current.height) return;
     this.#formAnimation = this.animate([{ transform: `scale(${previous.width / current.width},${previous.height / current.height})`, opacity: .65, transformOrigin: '0 0' }, { transform: 'scale(1)', opacity: 1, transformOrigin: '0 0' }], { duration: 180, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  }
+  animateTransition(previous) {
+    this.#formAnimation?.cancel();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || this.closest('[data-reduced-motion=true]')) return;
+    const current = this.getBoundingClientRect();
+    if (!previous.width || !current.width || !previous.height || !current.height) return;
+    const dx = previous.left - current.left, dy = previous.top - current.top;
+    const sx = previous.width / current.width, sy = previous.height / current.height;
+    if (Math.abs(dx) < 2 && Math.abs(dy) < 2 && Math.abs(1 - sx) < 0.02 && Math.abs(1 - sy) < 0.02) return;
+    this.#formAnimation = this.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})`, transformOrigin: '0 0' },
+      { transform: 'translate(0,0) scale(1)', transformOrigin: '0 0' }
+    ], { duration: 280, easing: 'cubic-bezier(.22,.8,.25,1)' });
   }
   changed(action) {
     this.dispatchEvent(new CustomEvent('panel-change', { bubbles: true, composed: true, detail: { action, title: this.getAttribute('title'), id: this.id } }));

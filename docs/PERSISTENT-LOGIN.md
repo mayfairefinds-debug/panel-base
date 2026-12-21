@@ -1,5 +1,7 @@
 # Persistent sign-in
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [CACHE-AND-SESSION-SECURITY.md](CACHE-AND-SESSION-SECURITY.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 The Merchant host now restores password sign-in across reloads and browser/host restarts for up to **30 days**, subject to Supabase's own session/revocation policies. This deliberately replaces the earlier memory-only account lifecycle. Signup still requires confirmation, never signs in automatically and grants no workspace membership. Current workspace RLS and server permissions remain authoritative.
 
 ## Storage and transport

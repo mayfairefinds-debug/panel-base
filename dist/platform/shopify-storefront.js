@@ -1,6 +1,6 @@
 // Public commerce adapter. No Admin credentials, buyer records or browser storage.
 export const STOREFRONT_PRODUCT_QUERY = `query PanelBaseProduct($id: ID!) {
-  product(id: $id) { id title description images(first: 12) { nodes { url altText } } variants(first: 20) {
+  product(id: $id) { id title description onlineStoreUrl images(first: 12) { nodes { url altText } } variants(first: 20) {
     nodes { id title availableForSale requiresShipping price { amount currencyCode } }
     pageInfo { hasNextPage }
   } }

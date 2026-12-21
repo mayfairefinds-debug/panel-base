@@ -1,5 +1,7 @@
 # Program Notes: review and requested extension
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [NOTE-WIDGET.md](NOTE-WIDGET.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 Implemented 2026-11-15 after the initial review. This document records the requested behavior, the owner's answers and the resulting extension. The running widget/embedding contract is [NOTE-WIDGET.md](NOTE-WIDGET.md). Open **Notes & sheets** in the Notes program; **Capture tools** returns to the existing capture/output widget.
 
 ## Program behavior

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="graphite">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PanelBase / Feature Host</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="feature-host-demo.css">
+<script type="module" src="feature-host-demo.js"></script></head>
+<body>
+<header class="feature-demo-header"><a href="library.html">▧ PanelBase</a><nav><a href="capability-explorer.html">Capability Explorer</a><a href="library.html">Atom library</a></nav></header>
+<main class="feature-demo">
+<h1>Feature Host / trusted extension example</h1>
+<p>PanelBase mounts a separately provided feature factory in its existing panel system. Both the feature's own button and the external controls use the same instance state. Capability access is declared and independently authorized.</p>
+<section class="feature-demo-controls" aria-label="Demo controls">
+<button id="feature-demo-mount">Mount</button><button id="feature-demo-unmount">Unmount</button>
+<button id="feature-demo-discover">Discover</button><button id="feature-demo-read">Read</button>
+<button id="feature-demo-increment">Increment</button><button id="feature-demo-open">Open panel</button>
+<button id="feature-demo-close">Close panel</button>
+</section>
+<output id="feature-demo-status" role="status" aria-live="polite"></output>
+<div id="feature-demo-workspace" aria-label="Demo panel workspace"></div>
+<aside><strong>Scope:</strong> This example explicitly installs a reviewed factory. It never executes the manifest entry string. It is not a third-party sandbox, an installable arrangement bundle, or a remote MCP/Guild connection.</aside>
+</main>
+</body></html>

@@ -1,5 +1,7 @@
 # Portable SEO and context suggestions
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PROGRAMS.md](PROGRAMS.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 Trigger: an owner configures search/sharing information now or later, requests drafts from an explicitly chosen public store, or applies reviewed settings. This is a new packaging feature. Original tools outside the browser kit own metadata/file I/O; page content, atoms, customer data, stock, prices and purchase readiness remain unchanged.
 
 ## Static settings

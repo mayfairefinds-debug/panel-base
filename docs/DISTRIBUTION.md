@@ -1,5 +1,7 @@
 # Standalone Panel Base distribution
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PROGRAMS.md](PROGRAMS.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Trigger: run `npm run package:base`. Expected result: a deterministic Base-only installation directory, complete starter ZIP, and upload-only website ZIP under ignored `releases/`. Building is local and performs no provider/account/payment operation. This implements the first portable package in PLATFORM-SITES.md, not its hosted editor, customer platform, independent backend or update service.
 
 ## Contents and ownership
@@ -32,7 +34,7 @@ Private R2 storage is the intended origin for the archives. Immutable release ob
 
 Provider check on 2026-11-17: listing R2 buckets returned **HTTP 403 / Cloudflare code 10042**, “Please enable R2 through the Cloudflare Dashboard.” Cloudflare's [R2 setup instructions](https://developers.cloudflare.com/r2/get-started/) require completing the R2 subscription checkout in Storage & databases → R2 → Overview. No subscription, billing change, bucket or object was created. Resume with private storage creation/upload/readback after the owner enables R2, then implement and verify paid delivery before advertising a working download.
 
-**Resolved 2026-11-17 20:19 UTC:** after the owner enabled R2, created private bucket `panel-base-releases` in account `d7fb2173684a6cab80b63254d5ce258a` (default jurisdiction, Standard storage, provider-selected ENAM location). Uploaded release `b01c65de326f19bf102165b0ae2a11409f959cea39126358363b721811cc7ca4` as:
+**Resolved 2026-11-17 20:19 UTC:** after the owner enabled R2, created private bucket `panel-base-releases` in the owner's Cloudflare account (default jurisdiction, Standard storage, provider-selected ENAM location). Uploaded release `b01c65de326f19bf102165b0ae2a11409f959cea39126358363b721811cc7ca4` as:
 
 | Object beneath `releases/<contentHash>/` | Bytes | SHA-256 |
 |---|---:|---|
@@ -51,8 +53,18 @@ The owner's own program is now hosted at https://panel-base.site through a separ
 
 ## Verification
 
+After source updates, run `npm run package:update` to refresh the customer starter/website ZIPs and the separate Shopify theme ZIP using the existing deterministic builders. Read the current archive paths from `releases/latest.json` and `releases/shopify/latest.json`; previously shared hash-addressed paths continue to identify their older release. The existing `npm run prepare:deploy` and `npm run deploy:base` commands run this local refresh first and stop if it fails. Editing source or committing Git alone does not run packaging. This refresh does not upload Shopify attachments, advance private hosted downloads, publish a theme or update customer installations; those remain explicit owner-authorized delivery operations.
+
 `npm run package:base` creates/validates the payload and archives; `node <release>/verify.mjs` verifies the extracted full starter. `node <release>/serve.mjs` previews public/ on loopback (default 4180), including optional `BASE_PREFIX=/example` for subdirectory verification. The preview refuses paths outside public/, symlinks, unsupported methods and unavailable API endpoints. It is a development tool, not a production application server.
 
 Distribution tests verify real package exclusions, original-byte hashes, dependency closure, deterministic ZIPs, extraction/integrity, corruption/extra-file/symlink rejection, root/subdirectory serving and missing-file 404s. Existing browser contracts run against the extracted package at desktop/phone sizes. A second independent static server verifies ordinary-host compatibility. Local checks do not establish a deployed Cloudflare installation; live acceptance is recorded separately in STATUS.md.
 
 Sources checked 2026-11-17: [Cloudflare Drop](https://developers.cloudflare.com/changelog/post/2026-07-08-cloudflare-drag-and-drop/), [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/), [Deploy buttons](https://developers.cloudflare.com/workers/platform/deploy-buttons/).
+
+## Separate public embed artifact
+
+`npm run package:embed` prepares a separate deterministic, versioned public dependency-closure ZIP and checksum sidecar under `releases/embed/`. It does not include or unlock the paid starter, ship Merchant/backend code, publish assets or change Shopify packages. Self-host the relative module/CSS tree and a public site-owned JSON manifest; MIME, CORS, CSP and rollback requirements are in [UNIVERSAL-EMBED.md](UNIVERSAL-EMBED.md). The Base library links to the local installer, so new starter builds include that installer subtree and its public example JSON to retain a closed dependency graph. Previously prepared archives stay unchanged.
+
+Phase 1 additive record recipe: the same embed closure builder now follows required display/chart/preset dependencies and derives `embed/record.css` from canonical library styles inside a record-only CSS scope. No alternative packager or paid-delivery change. The original completed-addon ZIP is preserved in `releases/embed/` and `.local/hobby-baseline/`; current local preparation uses `releases/embed-hobby-preview/`. These are local development artifacts with the existing package version, not different bytes published to an immutable release URL. Choose a new release identity before any eventual publication. [Current receipt](SPINE.md).
+
+UC-19 optional [public item sharing](PUBLIC-SHARING.md) uses explicit host-supplied public canonical URL/title/text/image, fixed configured visitor destinations, native device share and copy/manual fallback. `createPublicShare` composes existing controls; `record.sharing` flows through the existing addon preview/export/runtime/package. Existing collection actions can mount the same disposable component. Native Shopify blocks/cards use aligned Liquid markup with canonical generated validation/device/action modules; this repository’s Mayfaire shop requires provider `onlineStoreUrl`. No provider post, private record serialization, third-party script, commerce write or publication. Checks: `public-share.test.mjs`, library/addon/package runners, local Theme Check/Shopify fixture and extracted Mayfaire runner. Observed receipts: SPINE.md.

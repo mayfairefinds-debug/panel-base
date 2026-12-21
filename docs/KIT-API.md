@@ -1,5 +1,7 @@
 # Portable kit API
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Load `tokens.css` and `library.css` for general light-DOM kit styles. Import only the module you use. Existing shadow components retain their own style imports/fallbacks. Root `library.js`, `layers.js`, `app.js` and sample presets are optional application code.
 
 ```html
@@ -89,3 +91,87 @@ Read LAYERED-KIT.md for input/failure/lifecycle contracts, INFORMATION.md for ad
 `itemCollection` can report deferred hover/focus intent through `onInspect(id,{reason})` and `onInspectEnd(id|null,{reason})`, independently of explicit `onActivate` and optional popup rendering. These callbacks perform no I/O. Merchant's application-owned Item viewer is one consumer; see COLLECTIONS.md and ITEM-VIEWER.md.
 
 Panel tabs: `PanelWorkspace.tabGroup(id, enabled)` and `selectGroupTab(id, panelId, focus)` compose existing group settings and geometry. `panelHeaderTabs(panel, views)` is exported from components.js or its individual module, and returns an explicit dispose method. [Setup, persistence and limits](PANEL-GROUPS.md#tabbed-groups-and-compact-section-tabs-2026-11-17).
+
+
+## Atom capability registry
+
+Explicitly registered native fields, app-backed display sources and BasePanel instances may expose controlled, discoverable operations through `AtomCapabilityRegistry` (`dist/core/atom-capabilities.js`) and `dist/platform/atom-capability-adapters.js`. This is an opt-in in-process bridge, **not yet MCP transport**. See [ATOM-CAPABILITIES.md](ATOM-CAPABILITIES.md) for permissions, adapters, lifecycle and integration boundaries.
+
+
+## Trusted feature contract (new)
+
+`core/feature-contract.js` exports `featureManifest`; `components/feature-host.js` exports `FeatureHost`. A namespaced, versioned feature manifest declares permissions, preferred panel size/placement, and existing connector operation schemas. Host-installed **trusted** factories provide content, handlers and disposal. The host mounts a real BasePanel and registers `features/<id>/actions` plus `features/<id>/panel` in the existing `AtomCapabilityRegistry`. All data access remains subject to the owner's registry policy. See [FEATURE-CONTRACT.md](FEATURE-CONTRACT.md) and `/feature-host-demo.html` for a runnable local demonstration.
+
+This is separate from PanelWorkspace's current group geometry, layout snapshots and saved layout features. Full named arrangement/bundle packaging, dependency installation, untrusted-code sandboxing and remote MCP execution have not yet been implemented.
+
+## Public website addon
+
+`embed/loader.js` exports async `mount({target,manifest,signal?})` → `{update(manifest),dispose(),get manifest()}` plus `install(script)` → `{ready,dispose}`. It is public, data-only composition around the existing panel/workspace, separate from the trusted feature/agent bridge above. Manifest v1 permits only panel/flyout plain text and safe HTTPS links, bound to canonical catalog IDs. No storage, visitor collection or private-data transport. See [UNIVERSAL-EMBED.md](UNIVERSAL-EMBED.md) for validation, lifecycle, isolation, packaging and Square pilot gates.
+
+`BasePreview.eventTarget` optionally scopes Escape handling to an explicit EventTarget. Set it before showing the preview; omitted preserves document-level standalone behavior. Embed panel previews bind this to their owned workspace, so host keyboard input is unaffected.
+
+## Supplied record recipe (Phase 1)
+
+`core/reference-comparison.js:compareReference(observed,reference)` returns a frozen signed-difference/fractional-ratio result for explicit matching currency/unit values, or an unavailable result without coercion. It is the only new capability registered by the hobby audit. `components/record-details.js:createRecordDetails(record)` composes existing displays and returns a native section with `.dispose()`. `core/record-details.js:recordDetails(record)` validates/copies its bounded public data. The existing addon’s panel/flyout feature accepts optional `record` without changing prior manifests, placement, preview/export or instance methods. [Contract/schema/recipes](RECORD-DETAILS.md); [current workstreams and receipts](SPINE.md).
+
+## Exact target completion (UC-08)
+
+`core/collection-completion.js:collectionCompletion({targets=[],present=[],mode='unique'})` calculates exact membership, or count quantities using explicit `{id,quantity}` entries in quantity mode. Its deeply frozen snapshot has capped `ratio` (null without a target), counts and matched/missing/unrelated/surplus/duplicate diagnostics. No identity normalization, inference, I/O or source mutation. The existing `feature.record.completion` recipe renders through the existing progress/list controls, preview/export and runtime. [Approved contract](COLLECTION-COMPLETION.md).
+
+## Read-only image inspection (UC-06)
+
+`core/image-inspection.js:imageInspection(config)` validates/freezes public image references and initial single/compare view. `components/image-inspector.js:createImageInspector(config)` returns a native section with copied `.snapshot()` and idempotent `.dispose()`, composing existing image/native controls and scrolling. The existing record/addon accepts optional `inspection`; the same editor/preview/export/package flow applies. [Schema, audit, lifecycle and CORS/CSP contract](IMAGE-INSPECTION.md).
+
+`core/list-matching.js:listMatching(config)` validates/freezes supplied items, explicitly mapped fields and text or structured entries. `matchList(config)` resolves only exact IDs or unique exact configured-field matches, with separate ambiguity/unmatched/invalid lists, partial suggestions and confirmed quantity totals. `components/list-matcher.js:createListMatcher(config)` composes native local review with independent `.snapshot()` and idempotent `.dispose()`. Optional `record.matching` reuses the existing addon preview/export/update/package flow. [Schema, limits and resolution semantics](LIST-MATCHING.md).
+
+`PanelWorkspace.attachFlyout(child,owner,{edge,direction,span,align,offset,depth})` extends existing housing for nested panel-owned flyouts. `flyoutOwner(child)` returns the explicit owner/frozen placement; `releaseFlyout(child)` floats the same panel. `core/panel-geometry.js:flyoutPlacement/ownedFlyoutRect` own pure bounded geometry. Existing addon manifest v1 optionally accepts `feature.owner` with an exact same-manifest `featureId`, using `feature.placement` as the edge. [Approved geometry/lifecycle/ownership schema](PANEL-OWNERSHIP.md).
+
+`core/collection-builder.js:collectionBuilder(config)` validates/freezes the supplied catalog, mapped numeric measures, initial ordered quantities and declarative constraints. `evaluateCollection(config,entries)` returns independent counts/totals/constraint eligibility; `editCollection(config,entries,action)` handles exact-ID Add/quantity/Remove/move. `components/collection-builder.js:createCollectionBuilder(config,{onApply}={})` reuses existing catalog/native controls/History and exposes copied `.snapshot()`, validated `.update()` and idempotent `.dispose()`. Optional `record.builder` reuses the same addon. [Approved schema, Apply acknowledgment, source revision and lifecycle contract](COLLECTION-BUILDER.md).
+
+UC-11: `components/collection-manager.js:createCollectionManager(template,{collections,selectedId,onApply}={})` composes independent mounted builders with explicit session Create/Select/Rename/Duplicate/Remove and stable identities. `.refreshSource(id,{items,sourceRevision})` retains exact unavailable references, draft controls and History through the existing builder; unavailable references block Apply. No durable storage or required panel arrangement. [API, snapshots, confirmation and lifecycle](SESSION-COLLECTIONS.md).
+
+UC-14: `components/collection-builder.js:createCollectionActionPreview(action,{getSelection,prepare,onApply,reconcile?})` independently mounts a read-only action review beside an existing builder/session collection. `.review()`, `.confirm(previewId)`, `.retry(ids)`, `.reconcile()`, `.cancel()`, `.refresh()`, `.updateAction(nextAction)`, copied `.snapshot()` and `.dispose()` bind exact identities/quantities/configuration/source revisions, retain per-item outcomes and exclude successful/uncertain rows from retries. The host owns current authorization, validation, actual atomic/independent execution guarantees and reconciliation. Notify `.refresh()` on relevant source/selection changes and dispose on scope teardown. No execution occurs from review or retry preparation; confirmation is separate. Original builder boolean Apply/event meanings are unchanged. [Exact schemas, bounds, failure and lifecycle contract](MULTI-ITEM-ACTIONS.md).
+
+`core/record-comparison.js:recordComparison(config)` validates/freezes explicit typed source projections and field maps; `compareRecords(config,selectedIds)` classifies equal/different/missing/incompatible fields and reuses existing numeric reference math. `components/record-comparison.js:createRecordComparison(config)` composes existing table/native selects/filter and image inspector, with copied `.snapshot()` and idempotent `.dispose()`. Optional `record.recordComparison` reuses existing addon APIs. `recordDate` remains exported from core/record-details.js and is now shared unchanged through core/record-date.js. [Approved schema/views/date/dimension/lifecycle contract](RECORD-COMPARISON.md).
+
+UC-17 supplied related records: [contract and lifecycle](RELATED-RECORDS.md). `core/related-records.js:relatedRecords/projectRelated` supplies exact-ID directed one-hop projections with first-appearance order, retained reasons/ranks and separate unknown/self/duplicate diagnostics. `components/related-records.js:createRelatedRecords` reuses itemCollection/native controls, copied event or guarded host activation, source selection/reset and disposal. Optional `record.related` uses the same record/addon preview/export/runtime/package path. Examples share fictional card/jewelry/equipment configuration; no provider, persistence or commerce write. Checks: `tests/related-records.test.mjs`, existing library and extracted-addon/package browser runners; observed results in SPINE.md.
+
+UC-19 optional [public item sharing](PUBLIC-SHARING.md) uses explicit host-supplied public canonical URL/title/text/image, fixed configured visitor destinations, native device share and copy/manual fallback. `createPublicShare` composes existing controls; `record.sharing` flows through the existing addon preview/export/runtime/package. Existing collection actions can mount the same disposable component. Native Shopify blocks/cards use aligned Liquid markup with canonical generated validation/device/action modules; this repository’s Mayfaire shop requires provider `onlineStoreUrl`. No provider post, private record serialization, third-party script, commerce write or publication. Checks: `public-share.test.mjs`, library/addon/package runners, local Theme Check/Shopify fixture and extracted Mayfaire runner. Observed receipts: SPINE.md.
+
+## Declarative conditional calculation — UC-05
+
+`core/conditional-calculation.js` exports `conditionalCalculation(config)` (validate/copy/freeze), independently callable `evaluateConditionalCalculation(config, suppliedValues={})`, and frozen `CONDITIONAL_CALCULATION_LIMITS`. One fixed operator set supports typed exact decimal/boolean/choice inputs, named acyclic definitions, bounded rational arithmetic, compatible dimensions, conditional execution, explicit eligibility/reasons and canonical decimal-string results. Per-output rounding overrides affect final places/mode only; intermediate/eligibility policy and per-invocation caching remain shared. Missing, invalid, ineligible and valid states are distinct; no eval, implicit conversion, I/O or auction policy. [Full schema, bounds and semantics](CONDITIONAL-CALCULATION.md).
+
+Optional `components/conditional-calculation.js:createConditionalCalculation(config,{values={},automatic=false}={})` composes existing native controls/displays with Calculate and automatic mode, copied `.snapshot()` and idempotent `.dispose()`. Interaction/placement remains outside core. Existing extension `conditional-calculation` demo uses the same implementation for fictional retail, manufacturing and education configurations.
+
+UC-13: optional `components/conditional-calculation.js:createConditionalSubscriptions({owner},{sources,authorize,deliver})` observes explicitly supplied DataChannels in the current session. Explicit `.subscribe(config)`, `.enable(id)`, `.disable(id)`, `.unsubscribe(id)`, copied `.snapshot()` and idempotent `.dispose()` own bounded identity/transition/revision-deduplication and delivery receipts. The same UC-05 evaluator supplies typed predicates; native controls/status/toast supply presentation. Trusted hosts authorize source/destination access and actual dispatch. No background monitoring, polling, external delivery service, storage or automatic retry. Source changes/cancellation retain dispatch uncertainty and cannot revive replaced lifetimes. [Exact schema, bounds and lifecycle](CONDITIONAL-SUBSCRIPTIONS.md).
+
+
+### Bounded grid geometry — recovered-workstream candidate
+
+`core/geometry.js:gridCells(width,height,{tool,start,end,cells})` extends the existing pure owner: up to 4,096 row-major cells; `start`/`end` are in-bounds integer `{x,y}`; tool `line` includes both endpoints with reverse-stable ties, `rectangle` fills inclusive bounds, `fill` returns the four-connected equal-value region from a supplied complete array. Returns unique flat indices without mutating inputs; invalid dimensions/endpoints/tool/array reject. Chart/panel/ink geometry contracts unchanged. Current world frames consume it; unrelated seating-grid tests prove domain independence. No new catalog identity, automatic admission or raster/frame editor claim; [candidate and gates](RECOVERED-CAPABILITY-REUSE.md).
+
+
+### Independent artwork and sprite tools — recovery candidate
+
+See [ASSET-EDITING.md](ASSET-EDITING.md) for ownership, bounds and admission. `AssetRepository` in `platform/assets.js` supplies independent list/load/importOriginal/createDocument/document/saveDocument/rename/backup/importBackup/dispose. References are `{assetId,versionId:null|string}`; null pins original bytes, not “latest.” Saved versions are immutable; Save appends a new version. BlobRecordRepository is the extracted existing transaction primitive, not another storage backend or notebook requirement.
+
+`newSprite/validateSprite/editSprite/renderSprite/spriteSheet` in `core/sprites.js` operate on portable RGBA frame/part documents. `createSpriteDraft({document,reference,save,scopeId})` composes existing History/context and exposes snapshot/subscribe/edit/replace/undo/redo/save/dispose; host Save confirms `{reference}`. No save adapter means no fabricated persistent Save. `createSpriteEditor({session})` and `createAssetBrowser({repository,onEdit,onReference})` return portable content with dispose; ordinary panels remain the host. Existing export gains `rgbaPNG({width,height,pixels})` with exact byte-preserving RGBA encoding through native deflate. Library catalog examples mount independent World-tile/interface-cursor drafts and a non-writing asset preview.
+
+```js
+const opened = await repository.document(reference);
+let expectedRevision = opened.loaded.revision;
+const draft = createSpriteDraft({
+  document: opened.document, reference,
+  save: async (document, {reference, signal}) => {
+    const receipt = await repository.saveDocument(document, {reference, expectedRevision, signal});
+    expectedRevision = receipt.storageRevision;
+    return receipt;
+  }
+});
+const view = createSpriteEditor({session: draft});
+// Host mounts view in an existing panel; closeSurfaces stops playback.
+// On unmount: view.dispose(); draft.dispose();
+```
+
+Both new catalog identities (`extension-asset-browser`, `extension-sprite-editor`) are candidates, not independent admission or remote authorization. No baseline identity changed. Unsaved drafts/History remain session-only; explicit Save persists derived data. JSON document export retains an unsaved draft; PNG/sheets are rendered outputs, not a complete asset backup. Transfer artwork backup and project JSON through their existing independent owners, with art imported first.

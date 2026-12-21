@@ -15,3 +15,11 @@ Confirmed website assemblies should feed deliberate Panel Base updates with a pr
 Current increment adds the requested shared tabbed group presentation and compact section-header helper. Other queued assemblies are not promoted by this increment. The MayFaire site copy, its custom header/branding, its release ZIP and live sites remain unchanged. Each promotion needs its own working example, configuration instructions, observed checks and explicit publication.
 
 Shared tabs verification: panel tools 17/17 at desktop and phone, both registered examples mounted, and native tab clicks/keyboard selection passed. Setup is in PANEL-GROUPS.md. This makes the shared feature available for a later explicit MayFaire site promotion; it does not update that separate copy automatically.
+
+## Universal capability queue — 2026-11-27
+
+[CAPABILITY-QUEUE.md](CAPABILITY-QUEUE.md) adds owner-requested **UC-15 collection builder**, **UC-16 mapped record comparison**, **UC-17 supplied related records**, and **UC-18 generalized panel-owned flyouts**. It records the source audit of docking/grouping/geometry/ownership before UC-18 implementation. UC-18 extends existing housing, supports nested owners and all four edges, preserves mounted content and bounds children to available workspace space. Queue entries are not implementation claims or registry placeholders.
+
+UC-18 has now completed the source audit, owner decisions and existing-housing implementation. Approved contract: PANEL-OWNERSHIP.md; observed verification: SPINE.md. UC-15 is now implemented under COLLECTION-BUILDER.md; UC-16 is implemented under RECORD-COMPARISON.md; UC-17 is implemented under RELATED-RECORDS.md after CAPABILITY-AUDIT-COLLECTION-TOOLS.md. Builder and housing are distinct shared capabilities with their own observed receipts.
+
+Updated PR #4 UC-19 public item sharing is implemented/verified locally under PUBLIC-SHARING.md. UC-20 remains a separate read-only-first access/reuse audit, preserving newer MARKETING-DISCOVERY.md findings and current connectors. See SPINE.md for current receipts; no publication or ad-spend authorization.

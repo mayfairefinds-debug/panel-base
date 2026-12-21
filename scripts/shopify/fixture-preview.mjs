@@ -13,7 +13,7 @@ export async function fixturePreview({liquidModule = process.env.PANEL_LIQUID_MO
   const files = providedFiles || await themeFiles(), root = await mkdtemp(join(tmpdir(), 'panel-liquid-fixture-'));
   function prepare(source) {
     return source.replace(/{%\s*(schema|doc)\s*%}[\s\S]*?{%\s*end\1\s*%}/g, '')
-      .replace(/{%\s*style\s*%}/g, '<style>').replace(/{%\s*endstyle\s*%}/g, '</style>')
+      .replace(/{%\s*(?:style|stylesheet)\s*%}/g, '<style>').replace(/{%\s*end(?:style|stylesheet)\s*%}/g, '</style>')
       .replace(/{%\s*layout false\s*%}/g, '')
       .replace(/{%\s*render block\s*%}/g, '<div data-app-fixture>App block fixture</div>')
       .replace(/{%\s*form '([^']+)'([^%]*)%}/g, (_, type, args) => {
@@ -99,6 +99,7 @@ export async function fixturePreview({liquidModule = process.env.PANEL_LIQUID_MO
     let html = '';
     for (const [index, id] of spec.order.entries()) {
       const section = spec.sections[id];
+      if(section.type==='main-product'&&context.fixtureSharing){section.blocks.sharing={type:'sharing',settings:{}};section.block_order.push('sharing');}
       const fixtureSettings = section.type === 'panel-featured-collection' ? {collection} : {};
       if (section.type === 'main-product' && context.fixtureReorder) section.block_order.reverse();
       if (section.type === 'panel-layout') {
@@ -226,6 +227,8 @@ export async function fixturePreview({liquidModule = process.env.PANEL_LIQUID_MO
       else if (url.pathname !== '/') {template = '404';title = 'Page not found';}
       context.request.page_type = template.split('.')[0]; context.page_title = title; context.page_description = 'Local demonstration of the Panel Base Shopify theme, using fictional products.';
       context.fixturePanelMode = url.searchParams.get('panels');
+      context.fixtureSharing=url.searchParams.has('sharing');
+      if(context.fixtureSharing)Object.assign(context.settings,{enable_product_sharing:true,share_pinterest:true,share_email:true,share_facebook_app_id:'123456'});
       context.collections = {all: collection};
       context.fixtureBarMode = url.searchParams.get('bars');
       context.fixtureMenuMode = url.searchParams.get('nav');

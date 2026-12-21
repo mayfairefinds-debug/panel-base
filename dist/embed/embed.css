@@ -1,0 +1,10 @@
+/* Composition styles; loaded only inside the owned shadow root. */
+@import './record.css';
+@import './tokens.css';
+:host{all:initial!important;display:block!important;position:fixed!important;inset:0!important;z-index:1000!important;pointer-events:none!important;contain:layout style!important;isolation:isolate!important;font:14px system-ui,sans-serif!important;color:var(--text)!important;direction:ltr!important}
+*{box-sizing:border-box}
+.owner{position:absolute;inset:0;overflow:clip;pointer-events:none}
+base-panel{pointer-events:auto;--dock-gutter:8px;--dock-inset:8px;--dock-clearance:16px;--flyout-size:320px;--flyout-span:420px}
+p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;margin:0 0 12px}
+a{color:var(--accent);display:block;overflow-wrap:anywhere;margin-block:8px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}

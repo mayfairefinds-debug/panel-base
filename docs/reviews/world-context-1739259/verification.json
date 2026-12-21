@@ -1,0 +1,31 @@
+{
+  "runtimeCandidate": "038081b31f076c0778127ba93bfc6169c5befec6",
+  "mergeCandidate": "59ccc096a76431fbd6134bd249541f4b162c08ec",
+  "WD": "a46786a0991ba35a79633b13f10db0f5474f4a9f",
+  "CTX": "050afadbe93703daa211b85bb0f7d49bc94128ac",
+  "branch": "integration/world-development-scoped-context",
+  "checks": {
+    "syntaxFiles": 444,
+    "node": {
+      "total": 504,
+      "passed": 502,
+      "failed": 1,
+      "skipped": 1,
+      "failure": "Protected architecture baseline: 16 unlisted root game modules"
+    },
+    "browserScenarios": {
+      "passed": 12,
+      "failed": 0
+    },
+    "extractedPackage": "pass; root/subdirectory and independent Python server, desktop/phone"
+  },
+  "architecture": {
+    "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+    "exit": 1,
+    "reuseIssues": [],
+    "admissionPending": 16,
+    "approval": false
+  },
+  "limits": "docs/WORLD-DEVELOPMENT-IMPLEMENTATION.md",
+  "orchestrationCorrection": "Parallel package/Node builds collided in shared releases directory. Original failure retained; final Node suite rerun sequentially after packaging."
+}

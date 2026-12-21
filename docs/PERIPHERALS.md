@@ -1,5 +1,7 @@
 # Peripheral layer
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). The specialized behavior below applies to this capability, not to every host or composition.
+
 The trigger is a user's explicit capture action. The expected result is an owned stream or an immutable original; permission denial, missing hardware and unsupported recognition remain visible. No input opens when a page, gallery card or widget is merely mounted.
 
 ## Owners and APIs

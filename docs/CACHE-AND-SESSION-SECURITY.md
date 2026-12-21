@@ -1,5 +1,7 @@
 # Scoped caching, notifications and browser-bound restoration
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). Host-specific rules and dated evidence below do not impose a universal account, service or commerce requirement, or authorize provider operations.
+
 Trigger: an authorized user selects a workspace, opens a view, changes an item, returns to the app or receives a version notification. Existing snapshots render immediately; only missing/stale/invalidated reads fetch again. Drafts, selection, native controls and source-version checks survive unrelated updates. The cache does not authorize any operation.
 
 ## Read cache and freshness

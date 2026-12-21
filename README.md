@@ -1,6 +1,12 @@
 # Panel Base
 
-**Development:** start at [the canonical current development spine](https://github.com/mayfairefinds-debug/panel-base/blob/development/consolidated/docs/SPINE.md). This release checkout is not the current development candidate. Follow the spine's branch and work routing before searching source or adding requirements.
+Start development at [SPINE](docs/SPINE.md), the single current-work and terminology entry point. [PANELBASE.md](PANELBASE.md) remains the universal contract. This README describes local use and distribution.
+
+[Public item sharing](docs/PUBLIC-SHARING.md): optional public canonical-link actions for existing collections/panels, addon preview/export and local Shopify/Mayfaire compositions. Explicit native share, copy/manual fallback and configured visitor destinations; no automatic posting or publication.
+
+[Development spine](docs/SPINE.md): current work, terminology, branch ledger and next gates.
+
+[Website addon](docs/UNIVERSAL-EMBED.md): install individual panels/flyouts on an existing website with isolated styles and site-owned public configuration. Open the library’s **Install / export** page locally; `npm run package:embed` prepares a self-hostable ZIP. No backend, durable visitor data or live publication. Square pilot acceptance is pending.
 
 [Shopify theme prototype](docs/SHOPIFY-THEME.md): original editable panel sections with native Shopify commerce and SEO. `npm run package:shopify` creates a separate uploadable ZIP locally; it never publishes or replaces a store theme. Real unpublished-store acceptance is still required.
 

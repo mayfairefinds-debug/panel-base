@@ -1,6 +1,6 @@
 # Working rules
 
-For any Panel-Base development or project question, first open [the canonical current development spine](https://github.com/mayfairefinds-debug/panel-base/blob/development/consolidated/docs/SPINE.md), not this release checkout's historical files. Follow its target branch, owning contracts and current next gates. Main is a release checkout, not the current development source. Do not merge or deploy the candidate without acceptance.
+Start at [docs/SPINE.md](docs/SPINE.md) for every Panel-Base session, including read-only questions and new ideas. Resolve the requested term/work ID there, then read [PANELBASE.md](PANELBASE.md), the inherited universal contract, and only the mapped owning contracts/source/tests. Use STATUS only for relevant evidence. Check the current shared development and candidate refs before work; a stale checkout is not authority for current tracking. Keep original implementation code; do not copy application code or introduce dependencies without a concrete need.
 
 ## Required system process
 
@@ -8,31 +8,25 @@ For any Panel-Base development or project question, first open [the canonical cu
    For atoms, read docs/ATOMS.md. Prefer native semantic controls; add/update the catalog registry and example states with every atom change.
 2. State the trigger, expected result, invariants, and affected layers. Inspect existing callers and tests. Distinguish a bug from a new requirement.
 3. If a behavior is unspecified and affects user data, permissions, lifecycle, public APIs, or interaction semantics, ask the user. Do not turn assumptions into requirements. Routine styling choices may use judgment within the requested direction; record material choices.
-4. Implement the smallest coherent change in the owning layer. Original code; standard platform APIs; preserve public contracts unless the change explicitly requires otherwise.
-5. Verify the contract: run relevant tests, syntax checks, and browser scenarios for changed UI. A syntax check is not interaction verification. Record unavailable checks and blockers honestly.
-6. Update contracts, examples, and docs/STATUS.md in the same change. Report what changed, why, verification, and limitations.
+4. Discover and reuse existing capability contracts first. For new reusable source or registry changes, supply the revision-bound reuse evidence described in docs/USE-CASE-DEVELOPMENT.md for independent architecture review. Do not self-approve a gap or alter enforcement to pass.
+   Implement the smallest coherent change in the owning layer. Original code; standard platform APIs; preserve public contracts unless the change explicitly requires otherwise.
+5. Verify the contract: run relevant tests, syntax checks, and browser scenarios for changed UI. Collect independent scenario failures together; fix shared causes in the owning implementation and rerun the affected/full regression as appropriate. A syntax check is not interaction verification. Record unavailable checks and blockers honestly.
+6. Update the existing spine work row (or register a new stable work ID), owning contracts, examples, and docs/STATUS.md in the same coherent change. Capture ideas even if not approved for implementation; preserve unresolved decisions. Record exact revision, branch, evidence and next gate; never append historical receipts to the spine. Do not create another work index. Report what changed, why, verification, and limitations.
 
-## Layer boundaries
+## Read only the relevant contracts
 
-- core/: browser-independent rules/data. No DOM, storage, account, or application selectors.
-- components/: reusable Web Components. No demo IDs, application state, credentials, or backend assumptions. Clean up listeners/resources on disconnect.
-- atoms/: scoped native-control styles and small behavioral elements (field, icon, tab). No workspace positions, network or storage. Register examples and meaningful behavior checks.
-- platform/: storage/network adapters. Own I/O and failure handling. Future account adapters belong here or in a separate service layer, not inside visual components.
-- app.js: composition, demo feed, routing events, settings and persistence. Components must work without importing it.
-- tokens.css: public theme tokens. style.css: workspace presentation only.
+- Implementation structure: [ARCHITECTURE](docs/ARCHITECTURE.md) and [LAYERED-KIT](docs/LAYERED-KIT.md).
+- New atom or changed atom API: [CREATING-ATOMS](docs/CREATING-ATOMS.md), [ATOMS](docs/ATOMS.md), applicable registry/demo and tests. Preserve the 194 baseline IDs; additions use dist/extensions.js and extension-demos.js. Regenerate the master sheet with `node scripts/sync-checklist.mjs` when applicable.
+- Device or note tools: [PERIPHERALS](docs/PERIPHERALS.md) and [NOTE-WIDGET](docs/NOTE-WIDGET.md).
+- Hover/form editing: [INPUT-INFORMATION](docs/INPUT-INFORMATION.md).
+- Account/service changes: [ARCHITECTURE](docs/ARCHITECTURE.md), [CONNECTORS](docs/CONNECTORS.md) and owning service contract. No placeholder auth, fake access controls or browser secrets; define anonymous/user/workspace ownership before implementation.
 
-## Full-sheet extensions
-
-Read docs/START-HERE.md and docs/LAYERED-KIT.md for the complete 194-entry kit. Dependency order is Foundation (core/platform/tokens), atoms, display, charts, components/workspace, effects, business presets. Root page modules are composition outside the reusable kit. Never import a later layer into an earlier one. `tests/layers.test.mjs` checks imports and cycles.
-
-The canonical full registry is dist/checklist.js with working examples in library-demos.js. dist/atoms/catalog.js remains the focused earlier custom-element bench. Update the applicable registry, browser checks and docs together; regenerate the master document with `node scripts/sync-checklist.mjs`. Implementation coverage and observed verification are separate facts. Optional browser automation uses `node scripts/browser-check.mjs`; see docs/VERIFICATION.md for its development-tool environment.
-
-For additions beyond the original 194 entries, use dist/extensions.js and extension-demos.js; preserve the baseline IDs/counts. Read docs/CREATING-ATOMS.md before making a new atom. For devices or note tools, read docs/PERIPHERALS.md and docs/NOTE-WIDGET.md. UI atoms never request hardware merely on mount. Recognition stays local by default; optional online conversion requires explicit opt-in and never overwrites original captures.
-
-For hover information or form/program input, read docs/INPUT-INFORMATION.md. Interactive information uses a non-modal dialog/popover, not a text-only tooltip role. Editing must change the actual source only through explicit Apply, with validation/history and stale-editor checks. Annotations are separate. Bind explicit targets and adapters; never guess business meaning or automatically expose private/non-settable fields. The host owns durable field/capture persistence and closes surfaces when hiding their scope.
-
-Do not add placeholder authentication, fake access controls, or secrets to browser code. An account layer must enforce authorization on its server and define anonymous/user/workspace data ownership before implementation.
+Use SYSTEMS and discovery references for further routing. Do not load all historical receipts, plans, generated tables or unrelated contracts by default. Consult STATUS for the affected system's evidence, not the entire history.
 
 ## Check commands
 
-`npm run check` and `npm test`. Without npm, use `node scripts/check.mjs` and `node --test`. See docs/VERIFICATION.md for browser scenarios.
+Route owner terminology using `npm run spine:find -- "term"` (or `node scripts/spine-check.mjs --find "term"`); read the returned owning contract/source, not a broad repository scan. Remote agents may read the same SPINE term table and SYSTEMS index directly. Run `npm run spine:check` or `node scripts/spine-check.mjs` to validate the work index.
+
+Discover with `node scripts/capabilities.mjs search "requirement" --limit 5`; inspect canonical IDs and references using `inspect` / `refs`. See [discovery contract](docs/ATOM-CAPABILITIES.md#local-developer-interface-phase-5-candidate) and [independent architecture review](docs/ARCHITECTURE.md#development-architecture-enforcement-candidate). These checks do not grant approval.
+
+`npm run check` and `npm test`. Without npm, use `node scripts/check.mjs`, `node scripts/spine-check.mjs` and `node --test`. See docs/VERIFICATION.md for browser scenarios.

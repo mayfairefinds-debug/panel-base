@@ -1,0 +1,164 @@
+{
+  "runtimeCandidate": "afbd26c5011249c1bbe3fa926856baffe18e32ef",
+  "base": "ece4833",
+  "acceptance": "candidate only; independent admission pending; no deployment",
+  "checks": {
+    "syntax": {
+      "log": ".local/recovery/check-final.log",
+      "sha256": "cee1a34171071e64c5c83ed65b7b43ea5dbc727ee52166a990202842af9a21ba",
+      "files": 453,
+      "exitCode": 0
+    },
+    "node": {
+      "log": ".local/recovery/tests-final.log",
+      "sha256": "42e34995debce284c32a0e78734c0e58c0069834dcd4da799019216795ff7c38",
+      "passed": 525,
+      "failed": 1,
+      "skipped": 1,
+      "failure": "Unchanged protected architecture admission: 17 root game modules",
+      "exitCode": 1
+    },
+    "focusedNode": {
+      "log": ".local/recovery/focused-final.log",
+      "sha256": "02fe68ec8440eec76ec1e2f90b80e7302f521566621f299cdb8df53e320fcfce",
+      "passed": 35,
+      "failed": 0,
+      "exitCode": 0
+    },
+    "fullBrowser": {
+      "log": ".local/recovery/browser.log",
+      "sha256": "23b8b0ab766486954680abb2369013e7f536263d6da7a2e686f407e3d6f674ee",
+      "passed": 19,
+      "failed": 0,
+      "exitCode": 0,
+      "scope": "Before final wording-only UI edit and expanded keyboard assertions; final affected desktop/phone scenarios reran."
+    },
+    "focusedFinalBrowser": {
+      "log": ".local/recovery/focused-browser-final.log",
+      "sha256": "95e0da27f3358011f748287ed387165dda42b45eb15f663ff7e8adaf21266f87",
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "scope": "Final runtime: native line/rectangle/fill, undo/redo, staging/export/promotion and reload on desktop/phone"
+    },
+    "trustedStructuralReview": {
+      "trusted": "4b249b6cb38f3d08bfaa90ef8e3810ab6c70dadb",
+      "candidate": "afbd26c5011249c1bbe3fa926856baffe18e32ef",
+      "exitCode": 1,
+      "violations": 17,
+      "protectedReviewPaths": 7,
+      "reuseIssues": [],
+      "semanticAdmission": "pending; structural receipt is not independent semantic approval"
+    },
+    "extractedRecovery": {
+      "passed": 2,
+      "failed": 0,
+      "exitCode": 0,
+      "scope": "Final actual extracted starter ZIP: desktop/phone stage/export/promote, native line/rectangle/fill, undo/redo and exact backup reload",
+      "logSha256": "f61cb9c945ce6557264bbd2bd9589dcbd1752a4e5e33bb03af633a132c579b1d"
+    }
+  },
+  "actualRecoveredData": [
+    {
+      "width": 1440,
+      "mapCells": 3600,
+      "mapNotes": 10,
+      "seedNotes": 168,
+      "backupBytes": 95767,
+      "reload": "exact",
+      "errors": []
+    },
+    {
+      "width": 390,
+      "mapCells": 3600,
+      "mapNotes": 10,
+      "seedNotes": 168,
+      "backupBytes": 95767,
+      "reload": "exact",
+      "errors": []
+    }
+  ],
+  "actualSourceCaveat": "Initial locator.fill attempts timed out on the partially scrolled large textarea; explicit scrolling/native focus and paste passed at both widths. One correction attempt also had an invalid fixture descendant locator. Failure logs retained. No runtime bypass or direct project writes used.",
+  "legacyProbes": {
+    "rotation": {
+      "input": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "width": 3,
+      "height": 2,
+      "actual": [
+        4,
+        1,
+        0,
+        5,
+        2,
+        0
+      ],
+      "expectedSwappedDimensions": {
+        "width": 2,
+        "height": 3,
+        "pixels": [
+          4,
+          1,
+          5,
+          2,
+          6,
+          3
+        ]
+      },
+      "adopt": false,
+      "reason": "Legacy fixed dimensions clip non-square rotation"
+    },
+    "tween": {
+      "midpoint": {
+        "x": 1,
+        "y": 2,
+        "rotation": 45,
+        "frame": 1
+      },
+      "endpoints": [
+        {
+          "frame": 0,
+          "x": 0,
+          "y": 0,
+          "rotation": 0
+        },
+        {
+          "frame": 2,
+          "x": 2,
+          "y": 4,
+          "rotation": 90
+        }
+      ],
+      "adopt": false,
+      "reason": "Useful linear interpolation reference; no existing admitted pixel timeline/blob tool contract. Keyframe duplicate policy, pivots and animation scheme remain unadmitted."
+    }
+  },
+  "remaining": {
+    "RR-04": "blob/art ownership, complete byte backup and asset license gates",
+    "RR-07/08": "independent gap admission for pixel/frame/blob document contract before coherent editor/timeline",
+    "RR-05/06/10": "reference-only pending owner mechanics notes",
+    "RR-11": "deferred"
+  },
+  "standalonePackage": {
+    "exitCode": 0,
+    "verifiedFiles": 240,
+    "contentHash": "f92fb3487573689da87e58605b97854f5c6c8c7d527f4a14282a28eb676744b9",
+    "websiteArchive": "panel-base-0.7.0-f92fb3487573-website.zip",
+    "sha256": "df00aeaf0b67db00591afec6c570b2ff5679e572bc2d01bb803a83f844bbc9c1",
+    "logSha256": "ee4a34e4c97da6b98bd02bd3fb5511ba2da625d66177bc3e6783be3cc4c92742",
+    "scope": "Extracted starter integrity, desktop/phone library and prior capability interactions, product/root/subdirectory/independent-server acceptance"
+  },
+  "runtimeFiles": {
+    "dist/core/geometry.js": "bd51e2d495183cd9aa1d3c3a2e74dc5ecd46c4f0cd9530f6dbffe993343a6760",
+    "dist/game-project.js": "902c908232e64ef63a3b425d594c2d581ce6f1feb57bb924b4b4f08ba5896876",
+    "dist/game-source.js": "37d9395c33445957d89e1e067cd8e59ccb99c8e0b0ec447909aca0196eac47e7",
+    "dist/game-project-panel.js": "d8a01731110be9e419e62f6e5b0b09027f32aedece35d5e7fae8980fcb0099f8",
+    "dist/game-scene-panel.js": "707d0064505b304440f20b4a58bb63dfdd3ff2ec438b1f06a022199f1b6a4b0b"
+  }
+}

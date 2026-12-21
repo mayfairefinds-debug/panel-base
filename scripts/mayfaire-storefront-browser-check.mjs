@@ -16,7 +16,7 @@ async function capture(name){const folder=new URL('../.local/browser/',import.me
 const fixture=`(()=>{
  const real=window.fetch.bind(window);
  window.shopFixture={calls:[],sold:false,slow:null,fail:false};
- const node=id=>({id:'gid://shopify/Product/'+id,title:id==='1001'?'Fixture gemstone necklace':'Fixture copper bracelet',description:'Explicit test piece for browser verification, not a live listing.',availableForSale:true,featuredImage:null,priceRange:{minVariantPrice:{amount:'24.00',currencyCode:'USD'}}});
+ const node=id=>({id:'gid://shopify/Product/'+id,onlineStoreUrl:id==='1001'?'https://public-fixture.example/products/necklace':null,title:id==='1001'?'Fixture gemstone necklace':'Fixture copper bracelet',description:'Explicit test piece for browser verification, not a live listing.',availableForSale:true,featuredImage:null,priceRange:{minVariantPrice:{amount:'24.00',currencyCode:'USD'}}});
  window.fetch=async(url,options)=>{
   if(!String(url).startsWith('https://0jtvzy-41.myshopify.com/api/'))return real(url,options);
   const {query,variables}=JSON.parse(options.body);shopFixture.calls.push({query,variables});
@@ -63,12 +63,15 @@ try{
   await check('document.querySelectorAll("[data-product-id]").length===1&&document.querySelector("[data-product-id]").textContent.includes("copper")',`${width}: list search filters loaded pieces`);
   await evaluate('document.querySelector("[data-search]").value="";document.querySelector("[data-search]").dispatchEvent(new Event("input",{bubbles:true}));document.querySelectorAll("[data-product-id]")[0].click()');await wait('document.querySelector("[data-add-piece]")');
   await evaluate('document.querySelectorAll(".piece-thumbnails button")[1].click()');
+  await check('document.querySelector("[data-public-share]").snapshot().url==="https://public-fixture.example/products/necklace"&&document.querySelector("[data-public-share] [data-share-url]").readOnly',`${width}: explicit provider public URL enables sharing without guessed product paths`);
+  await evaluate('window.keptPublicSharing=document.querySelector("[data-public-share]");keptPublicSharing.open=true');
   await check('document.querySelector(".piece-gallery").getAttribute("aria-label")==="Photograph 2 of 2"&&document.querySelectorAll(".piece-thumbnails button")[1].getAttribute("aria-pressed")==="true"',`${width}: native gallery buttons select the explicit photograph`);
   await evaluate('document.querySelector("[data-add-piece]").click();document.querySelector("[data-add-piece]").click()');
   await check('document.querySelector("[data-cart-count]").textContent==="1"&&document.querySelector("[data-add-piece]").disabled',`${width}: unique piece enters bag only once`);
   await evaluate('document.querySelector("[data-close-cart]").click();document.querySelector("[data-browse]").click();document.querySelectorAll("[data-product-id]")[1].click()');await wait('document.querySelector(".piece-page h1")?.textContent.includes("copper")');
   await evaluate('document.querySelector("[data-add-piece]").click()');
   await check('document.querySelectorAll("[data-cart-product]").length===2&&document.querySelector("[data-subtotal]").textContent.includes("48.00")',`${width}: two distinct pieces share the bag with a subtotal`);
+  await check('!document.querySelector("[data-public-share]")&&!keptPublicSharing.childNodes.length',`${width}: changing to a piece without a public URL disposes sharing and never fabricates a link`);
   await evaluate('document.querySelector("[data-checkout]").click();document.querySelector("[data-checkout]").click()');await wait('!document.querySelector("[data-checkout-link]").hidden');
   await check('shopFixture.calls.filter(c=>c.query.includes("mutation")).length===1&&shopFixture.calls.find(c=>c.query.includes("mutation")).variables.input.lines.every(l=>l.quantity===1)&&document.querySelector("[data-checkout-link]").target==="_blank"',`${width}: exact multi-piece fixture cart and explicit Shopify handoff`);
   await delay(350);await check('(()=>{const r=document.querySelector("#fire-cart").getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;})()',`${width}: settled checkout flyout stays in the viewport`);await capture(`mayfaire-fire-cart-${width}.png`);

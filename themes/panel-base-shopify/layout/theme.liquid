@@ -13,6 +13,7 @@
   {{ 'theme.css' | asset_url | stylesheet_tag }}
   {% render 'theme-style' %}
   {{ content_for_header }}
+<script type="module" src="{{ 'public-share.js' | asset_url }}"></script>
 </head>
 <body>
   <a class="skip-link" href="#MainContent">{{ 'general.skip' | t }}</a>

@@ -1,0 +1,194 @@
+
+> base-panel-workspace@0.7.0 verify:package
+> node scripts/distribution-browser-check.mjs
+
+Extracted ZIP verified: 236 files.
+Standalone Node preview /: http://127.0.0.1:40765
+PASS 1440: Layout retains default hidden extension panel
+PASS 1440: priced capability and real atom panels
+PASS 1440: starter offer visible before sample sales
+PASS 1440: real purchase panel opens and refuses checkout before delivery is ready
+PASS 1440: fixture unpublished product stays unavailable
+PASS 1440: fixture sold-out variant cannot create checkout
+PASS 1440: availability loading disables duplicate actions
+PASS 1440: fixture published product shows provider price and enables preparation
+PASS 1440: duplicate click creates one fixture cart and explicit checkout link keeps workspace open
+PASS 1440: refresh clears previous cart link immediately
+PASS 1440: fixture failure stays on page with explicit retry and no stale link
+PASS 1440: purchase content fits the panel
+PASS 1440: disposal prevents late shop response from changing panel
+PASS 1440: no horizontal overflow
+PASS 1440: draft waits for Apply
+PASS 1440: Apply updates shared displays
+PASS 1440: native invalid form preserves display
+PASS 1440: whitespace validation preserves display
+PASS 1440: minimize and docking retain exact form and draft
+PASS 1440: reload resets sample and preserves scratchpad
+PASS 1440: light theme
+PASS 1440: midnight theme
+PASS 1440: graphite theme
+PASS 1440: full atom library navigation and mounting
+PASS 390: Layout retains default hidden extension panel
+PASS 390: priced capability and real atom panels
+PASS 390: starter offer visible before sample sales
+PASS 390: real purchase panel opens and refuses checkout before delivery is ready
+PASS 390: fixture unpublished product stays unavailable
+PASS 390: fixture sold-out variant cannot create checkout
+PASS 390: availability loading disables duplicate actions
+PASS 390: fixture published product shows provider price and enables preparation
+PASS 390: duplicate click creates one fixture cart and explicit checkout link keeps workspace open
+PASS 390: refresh clears previous cart link immediately
+PASS 390: fixture failure stays on page with explicit retry and no stale link
+PASS 390: purchase content fits the panel
+PASS 390: disposal prevents late shop response from changing panel
+PASS 390: no horizontal overflow
+PASS 390: draft waits for Apply
+PASS 390: Apply updates shared displays
+PASS 390: native invalid form preserves display
+PASS 390: whitespace validation preserves display
+PASS 390: minimize and docking retain exact form and draft
+PASS 390: reload resets sample and preserves scratchpad
+PASS 390: light theme
+PASS 390: midnight theme
+PASS 390: graphite theme
+PASS 390: full atom library navigation and mounting
+Product composition review passed at desktop and phone sizes; no runtime exceptions.
+1440px PASS 242/242 / Base library checks
+1440px PASS UC-11 native pointer/keyboard operations, removal/cancel focus, Create/Duplicate capacity, failed Apply and source refresh
+1440px PASS UC-05 retail: native pointer/keyboard Calculate, automatic mode, canonical result, unknown/invalid/ineligible and control retention
+1440px PASS UC-05 manufacturing: native pointer/keyboard Calculate, automatic mode, canonical result, unknown/invalid/ineligible and control retention
+1440px PASS UC-05 education: native pointer/keyboard Calculate, automatic mode, canonical result, unknown/invalid/ineligible and control retention
+1440px PASS UC-13 domain 0: native keyboard/pointer consent, source events, revision dedupe, delivery status, disable/enable/unsubscribe
+1440px PASS UC-13 domain 1: native keyboard/pointer consent, source events, revision dedupe, delivery status, disable/enable/unsubscribe
+1440px PASS UC-13 domain 2: native keyboard/pointer consent, source events, revision dedupe, delivery status, disable/enable/unsubscribe
+1440px PASS UC-14 domain 0: native keyboard/pointer review, stale guard, explicit confirmation, outcomes and success/retry isolation
+1440px PASS UC-14 domain 1: native keyboard/pointer review, stale guard, explicit confirmation, outcomes and success/retry isolation
+1440px PASS UC-14 domain 2: native keyboard/pointer review, stale guard, explicit confirmation, outcomes and success/retry isolation
+1440px PASS UC-14 native cancellation: dispatched effects remain unknown, no retry/reversal, disposal ignores late callbacks
+1440px Base atom checks: 16 passed, 0 failed
+1440px Base verification: 14 passed, 0 failed
+1440px PASS 20/20 / Notes contracts
+1440px PASS 13/13 / Information input contracts
+1440px PASS Panel layout: 12 passed, 0 failed
+1440px PASS Panel tools: 34 passed, 0 failed
+1440px PASS Notes app capture, board, reload and overflow
+390px PASS 242/242 / Base library checks
+390px PASS UC-11 native touch/keyboard operations, removal/cancel focus, Create/Duplicate capacity, failed Apply and source refresh
+390px PASS UC-05 retail: native touch/keyboard Calculate, automatic mode, canonical result, unknown/invalid/ineligible and control retention
+390px PASS UC-05 manufacturing: native touch/keyboard Calculate, automatic mode, canonical result, unknown/invalid/ineligible and control retention
+390px PASS UC-05 education: native touch/keyboard Calculate, automatic mode, canonical result, unknown/invalid/ineligible and control retention
+390px PASS UC-13 domain 0: native touch consent, source events, revision dedupe, delivery status, disable/enable/unsubscribe
+390px PASS UC-13 domain 1: native touch consent, source events, revision dedupe, delivery status, disable/enable/unsubscribe
+390px PASS UC-13 domain 2: native touch consent, source events, revision dedupe, delivery status, disable/enable/unsubscribe
+390px PASS UC-14 domain 0: native touch review, stale guard, explicit confirmation, outcomes and success/retry isolation
+390px PASS UC-14 domain 1: native touch review, stale guard, explicit confirmation, outcomes and success/retry isolation
+390px PASS UC-14 domain 2: native touch review, stale guard, explicit confirmation, outcomes and success/retry isolation
+390px PASS UC-14 native cancellation: dispatched effects remain unknown, no retry/reversal, disposal ignores late callbacks
+390px Base atom checks: 16 passed, 0 failed
+390px Base verification: 14 passed, 0 failed
+390px PASS 20/20 / Notes contracts
+390px PASS 13/13 / Information input contracts
+390px PASS Panel layout: 12 passed, 0 failed
+390px PASS Panel tools: 34 passed, 0 failed
+390px PASS Notes app capture, board, reload and overflow
+Standalone Node preview /example: http://127.0.0.1:36935/example
+PASS 1440: Layout retains default hidden extension panel
+PASS 1440: priced capability and real atom panels
+PASS 1440: starter offer visible before sample sales
+PASS 1440: real purchase panel opens and refuses checkout before delivery is ready
+PASS 1440: fixture unpublished product stays unavailable
+PASS 1440: fixture sold-out variant cannot create checkout
+PASS 1440: availability loading disables duplicate actions
+PASS 1440: fixture published product shows provider price and enables preparation
+PASS 1440: duplicate click creates one fixture cart and explicit checkout link keeps workspace open
+PASS 1440: refresh clears previous cart link immediately
+PASS 1440: fixture failure stays on page with explicit retry and no stale link
+PASS 1440: purchase content fits the panel
+PASS 1440: disposal prevents late shop response from changing panel
+PASS 1440: no horizontal overflow
+PASS 1440: draft waits for Apply
+PASS 1440: Apply updates shared displays
+PASS 1440: native invalid form preserves display
+PASS 1440: whitespace validation preserves display
+PASS 1440: minimize and docking retain exact form and draft
+PASS 1440: reload resets sample and preserves scratchpad
+PASS 1440: light theme
+PASS 1440: midnight theme
+PASS 1440: graphite theme
+PASS 1440: full atom library navigation and mounting
+PASS 390: Layout retains default hidden extension panel
+PASS 390: priced capability and real atom panels
+PASS 390: starter offer visible before sample sales
+PASS 390: real purchase panel opens and refuses checkout before delivery is ready
+PASS 390: fixture unpublished product stays unavailable
+PASS 390: fixture sold-out variant cannot create checkout
+PASS 390: availability loading disables duplicate actions
+PASS 390: fixture published product shows provider price and enables preparation
+PASS 390: duplicate click creates one fixture cart and explicit checkout link keeps workspace open
+PASS 390: refresh clears previous cart link immediately
+PASS 390: fixture failure stays on page with explicit retry and no stale link
+PASS 390: purchase content fits the panel
+PASS 390: disposal prevents late shop response from changing panel
+PASS 390: no horizontal overflow
+PASS 390: draft waits for Apply
+PASS 390: Apply updates shared displays
+PASS 390: native invalid form preserves display
+PASS 390: whitespace validation preserves display
+PASS 390: minimize and docking retain exact form and draft
+PASS 390: reload resets sample and preserves scratchpad
+PASS 390: light theme
+PASS 390: midnight theme
+PASS 390: graphite theme
+PASS 390: full atom library navigation and mounting
+Product composition review passed at desktop and phone sizes; no runtime exceptions.
+Independent Python static server: http://127.0.0.1:35609
+PASS 1440: Layout retains default hidden extension panel
+PASS 1440: priced capability and real atom panels
+PASS 1440: starter offer visible before sample sales
+PASS 1440: real purchase panel opens and refuses checkout before delivery is ready
+PASS 1440: fixture unpublished product stays unavailable
+PASS 1440: fixture sold-out variant cannot create checkout
+PASS 1440: availability loading disables duplicate actions
+PASS 1440: fixture published product shows provider price and enables preparation
+PASS 1440: duplicate click creates one fixture cart and explicit checkout link keeps workspace open
+PASS 1440: refresh clears previous cart link immediately
+PASS 1440: fixture failure stays on page with explicit retry and no stale link
+PASS 1440: purchase content fits the panel
+PASS 1440: disposal prevents late shop response from changing panel
+PASS 1440: no horizontal overflow
+PASS 1440: draft waits for Apply
+PASS 1440: Apply updates shared displays
+PASS 1440: native invalid form preserves display
+PASS 1440: whitespace validation preserves display
+PASS 1440: minimize and docking retain exact form and draft
+PASS 1440: reload resets sample and preserves scratchpad
+PASS 1440: light theme
+PASS 1440: midnight theme
+PASS 1440: graphite theme
+PASS 1440: full atom library navigation and mounting
+PASS 390: Layout retains default hidden extension panel
+PASS 390: priced capability and real atom panels
+PASS 390: starter offer visible before sample sales
+PASS 390: real purchase panel opens and refuses checkout before delivery is ready
+PASS 390: fixture unpublished product stays unavailable
+PASS 390: fixture sold-out variant cannot create checkout
+PASS 390: availability loading disables duplicate actions
+PASS 390: fixture published product shows provider price and enables preparation
+PASS 390: duplicate click creates one fixture cart and explicit checkout link keeps workspace open
+PASS 390: refresh clears previous cart link immediately
+PASS 390: fixture failure stays on page with explicit retry and no stale link
+PASS 390: purchase content fits the panel
+PASS 390: disposal prevents late shop response from changing panel
+PASS 390: no horizontal overflow
+PASS 390: draft waits for Apply
+PASS 390: Apply updates shared displays
+PASS 390: native invalid form preserves display
+PASS 390: whitespace validation preserves display
+PASS 390: minimize and docking retain exact form and draft
+PASS 390: reload resets sample and preserves scratchpad
+PASS 390: light theme
+PASS 390: midnight theme
+PASS 390: graphite theme
+PASS 390: full atom library navigation and mounting
+Product composition review passed at desktop and phone sizes; no runtime exceptions.
+Distribution browser verification passed: /tmp/panel-base-world-context-integration/releases/panel-base-0.7.0-9575ebdf30d8-website.zip

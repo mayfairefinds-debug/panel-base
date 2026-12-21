@@ -1,5 +1,7 @@
 # Programs sharing one kit
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [ARCHITECTURE.md](ARCHITECTURE.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 Mayfaire Fire is an additional public storefront composition on this same kit. `npm run start:mayfaire` serves it independently on 4176 through `apps/mayfaire-fire/serve.mjs`. Its page/provider adapter imports no private Merchant app or backend; its public asset boundary also excludes Base root demo pages. `start:all` retains its existing Base/Merchant behavior. See [MAYFAIRE-FIRE.md](MAYFAIRE-FIRE.md) for the shop and deployment contract.
 
 Trigger: start Panel Base or Merchant’s Square. Each program gets its own entry/server/application composition. Shared panel/control behavior comes from one implementation; Merchant’s backend and business data are owned by Merchant.
@@ -27,3 +29,5 @@ Browser origin is part of local storage and browser-key identity. Merchant keeps
 Dependency checks follow Base/kit imports transitively and reject Merchant application/backend dependencies. HTTP checks verify separate entries, blocked cross-program assets/routes, CSP, anonymous session behavior and identical shared implementation bytes. The Chrome runner routes Base pages to `BASE_URL` (4174) and Merchant pages to `MERCHANT_URL` (4173); fixtures stay with their owning application. The optional broad Base runner no longer requires Merchant to run.
 
 General grouping and the function placeholder are implemented. Merchant shared item context and separate Cameras/Input/Queue/Item viewer panels are now implemented; the function builder remains deferred. See PANEL-GROUPS.md and STATUS.md.
+
+Game Developer is a configuration of the existing Base program. The explicit Base asset allowlist includes its root `game-*.js` modules; these are application-owned, not shared kit or Merchant assets. The normal standalone packager selects the same allowlist and validates its dependency closure. See [World Development implementation](WORLD-DEVELOPMENT-IMPLEMENTATION.md).

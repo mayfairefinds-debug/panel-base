@@ -29,3 +29,8 @@ export {panelGroupControls} from './components/panel-groups.js';
 export {userFunctionArea} from './components/user-functions.js';
 
 export {panelHeaderTabs} from './components/panel-header-tabs.js';
+
+// Opt-in trusted feature host; composition, layout and grouping stay PanelBase-owned.
+export { FeatureHost } from './components/feature-host.js';
+export { featureManifest } from './core/feature-contract.js';
+export { AtomCapabilityRegistry } from './core/atom-capabilities.js';

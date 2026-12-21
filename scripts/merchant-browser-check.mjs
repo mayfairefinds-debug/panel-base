@@ -1,4 +1,8 @@
 import { exerciseNotePointers, exerciseNoteBoardApp } from './note-structure-scenarios.mjs';
+import { exerciseSessionCollections } from './session-collection-scenarios.mjs';
+import { exerciseConditionalCalculations } from './conditional-calculation-scenarios.mjs';
+import { exerciseConditionalSubscriptions } from './conditional-subscription-scenarios.mjs';
+import { exerciseCollectionActions } from './collection-action-scenarios.mjs';
 // Optional development check: installed Chrome + Node's native WebSocket, no packages.
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, mkdir, writeFile, rm } from 'node:fs/promises';
@@ -114,6 +118,22 @@ try {
           await evaluate('window.groupTabsNativeCleanup()');
           await evaluate('window.groupPointerSetup()');await delay(200);const point=await evaluate('window.groupPointerPoint()'),before=await evaluate('window.groupPointerState()');await command('Input.dispatchMouseEvent',{type:'mouseMoved',...point});await command('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:point.x+20,y:point.y+10,button:'left',buttons:1});await delay(100);await command('Input.dispatchMouseEvent',{type:'mouseReleased',x:point.x+20,y:point.y+10,button:'left',clickCount:1});await delay(100);const after=await evaluate('window.groupPointerState()');if(after.first-before.first!==20||after.second-before.second!==20||after.y-before.y!==10)throw Error('Locked pointer movement changed relative positions');await evaluate('document.documentElement.dataset.groupPointerDone="pass"');}catch(error){await evaluate(`document.documentElement.dataset.groupPointerDone="fail";document.documentElement.dataset.groupPointerError=${JSON.stringify(error.message)}`);}
         }
+        if(path==='panel-tools-checks.html'&&await evaluate('document.documentElement.dataset.ownedPointerReady === "true" && !document.documentElement.dataset.ownedPointerDone')){
+          try{
+            const dragOwned=async(kind,dx,dy)=>{const point=await evaluate(`window.ownedNativePoint('${kind}')`);await command('Input.dispatchMouseEvent',{type:'mouseMoved',...point});await command('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await command('Input.dispatchMouseEvent',{type:'mouseMoved',x:point.x+dx,y:point.y+dy,button:'left',buttons:1});await delay(120);await command('Input.dispatchMouseEvent',{type:'mouseReleased',x:point.x+dx,y:point.y+dy,button:'left',clickCount:1});await delay(200);};
+            let before=await evaluate('window.ownedNativeState()');await dragOwned('move',20,10);let after=await evaluate('window.ownedNativeState()');
+            if(after.x-before.x!==20||after.y-before.y!==10||after.childY-before.childY!==10||after.nestedY-before.nestedY!==10)throw Error('Native owner movement lost descendants: '+JSON.stringify({before,after}));
+            before=after;await dragOwned('resize',10,0);after=await evaluate('window.ownedNativeState()');if(after.width-before.width!==10)throw Error('Native owner resize failed');
+            const clickOwnedTab=async()=>{const point=await evaluate("window.ownedNativePoint('tab')");if(width===390){await command('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});await command('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}else{await command('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await command('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1});}await delay(250);};
+            await clickOwnedTab();after=await evaluate('window.ownedNativeState()');if(after.childOpen||!after.suspended||!after.nestedOpen)throw Error('Native tab close lost suspended child state: '+JSON.stringify(after));
+            await clickOwnedTab();after=await evaluate('window.ownedNativeState()');if(!after.childOpen||after.suspended||!after.nestedOpen)throw Error('Native tab reopening did not restore descendants');
+            const shot=await command('Page.captureScreenshot',{format:'png'});await writeFile(new URL(`../.local/browser/panel-owned-${width}.png`,import.meta.url),Buffer.from(shot.data,'base64'));
+            await evaluate('window.ownedNativeFocus()');await command('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await command('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await delay(150);
+            after=await evaluate('window.ownedNativeState()');if(after.nestedOpen||!after.childOpen)throw Error('Native Escape closed owner before active child');
+            await dragOwned('detach',20,10);after=await evaluate('window.ownedNativeState()');if(after.attached||after.draft!=='Keep this draft')throw Error('Native tear-off lost ownership cleanup or draft');
+            await evaluate('document.documentElement.dataset.ownedPointerDone="pass"');
+          }catch(error){await evaluate(`document.documentElement.dataset.ownedPointerDone="fail";document.documentElement.dataset.ownedPointerError=${JSON.stringify(error.message)}`);}
+        }
         if(path==='panel-layout-checks.html'&&!photoCaptured&&await evaluate('document.documentElement.dataset.panelPointerReady === "true"')){
           photoCaptured=true;
           try{
@@ -198,6 +218,12 @@ try {
         failures.push(`${path}: ${title}\n${details.join('\n')}\n${browserErrors.join('\n')}`);
       }
       console.log(`${width}px ${title}`);
+      if(path==='library-checks.html'&&/^PASS/.test(title)){
+        try{await exerciseSessionCollections({command,evaluate,delay,width});}catch(error){failures.push(error.stack||error.message);}
+        try{await exerciseConditionalCalculations({command,evaluate,delay,width});}catch(error){failures.push(error.stack||error.message);}
+        try{await exerciseConditionalSubscriptions({command,evaluate,delay,width});}catch(error){failures.push(error.stack||error.message);}
+        try{await exerciseCollectionActions({command,evaluate,delay,width});}catch(error){failures.push(error.stack||error.message);}
+      }
     }
     if(paths.includes('notes-checks.html')) {
       await exerciseNoteBoardApp({command,evaluate,delay,base});

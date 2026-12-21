@@ -1,5 +1,7 @@
 # Information and universal field input
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [ATOMS.md](ATOMS.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 For a picture/item that opens one panel containing multiple editable fields, use [Hover panels](HOVER-PANELS.md) and `/inventory.html`. This page documents the optional per-field input enhancement; it is not required for that item-level composition.
 
 Trigger: hover/focus an opted-in atom to inspect its information; double-click an editable value, choose Edit, or press F2 on the field. Expected result: a separate proposed value that changes the underlying source only after Apply. Cancel does not change it. Native forms keep their controls, labels, validation and submission behavior.

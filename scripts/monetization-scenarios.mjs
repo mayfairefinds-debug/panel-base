@@ -19,6 +19,7 @@ export async function exerciseMonetizationPreview(page, baseURL, artifact) {
   await page.waitForFunction(() => { const bounds = document.querySelector('#monetization-panel').getBoundingClientRect(); return bounds.left >= -1 && bounds.right <= innerWidth + 1; });
   if (artifact) await page.screenshot({ path: artifact('token-packs-default.png') });
   await page.evaluate(() => { window.tokenPreviewNode = document.querySelector('[data-token-packs]'); document.querySelector('#monetization-panel').dock('left'); });
+  await page.locator('#layout-save').click();
   await page.reload(); await page.waitForFunction(() => document.querySelector('#startup-status').hidden);
   assert(await toggle.isChecked(), 'Preview preference did not survive reload');
   assert(await panel.getAttribute('edge') === 'left', 'Preview panel placement did not survive reload');

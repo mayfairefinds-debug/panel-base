@@ -1,9 +1,9 @@
 {
-  "accountId": "d7fb2173684a6cab80b63254d5ce258a",
-  "zoneId": "395cf145e628d6e08968231f8597bca5",
+  "accountId": "00000000000000000000000000000000",
+  "zoneId": "00000000000000000000000000000000",
   "hostname": "panel-base.site",
   "workerName": "panel-base-download",
-  "databaseId": "e68815e4-14f6-40c6-9675-73cc09cc4c0a",
+  "databaseId": "00000000-0000-0000-0000-000000000000",
   "bucketName": "panel-base-releases",
   "deliveryEnabled": false
 }

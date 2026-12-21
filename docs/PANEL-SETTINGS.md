@@ -1,5 +1,7 @@
 # Panel layout settings
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [PANELS-FLYOUTS.md](PANELS-FLYOUTS.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
+
 A signed-in host supplies a user/workspace scope to the shared settings adapter. It restores application defaults, then that scope's saved geometry. Explicit panel changes save placement, floating/flyout dimensions, bar order/alignment, visibility/open/minimized flags and explicit free-layout preference. Reopening the app must retain a moved panel without hardcoding its width or changing its content.
 
 `core/panel-settings.js` validates the versioned, bounded geometry-only snapshot. Stable unique panel IDs are required; duplicate/invalid IDs reject the snapshot, unsafe dimensions/placements are excluded, and unknown panels never create content. Titles, notes, item data, credentials and account sessions are not part of this format.
@@ -21,3 +23,9 @@ Group metadata is now included as `groups: [{id,label,members,locked,attachment}
 Merchant also exposes explicit Compact workspace in Tools and Panel settings. It applies application geometry through the existing snapshot contract, preserves mounted content/unrelated panels and refuses to move pinned or spatially locked work panels. Saved arrangements are never reset automatically. See ITEM-VIEWER.md and merchant-layout-checks.html.
 
 Tabbed groups add optional presentation/active fields to existing group metadata. Earlier snapshots retain separate panels. Active member and shared member geometry save through the existing layout adapters; no panel content is stored. See PANEL-GROUPS.md.
+
+UC-18 ownership bindings are host-owned in-memory composition, excluded from the existing persisted layout schema. Apply geometry first, then reapply explicit host ownership configuration; it stores no source records. Competing spatial/tabbed groups reject before `applyLayout` mutates the workspace. [Lifecycle/API](PANEL-OWNERSHIP.md).
+
+Passive responsive fitting and stack transitions do not replace requested saved geometry; transient fit tokens are not persisted. See PANELS-FLYOUTS.md.
+
+Base program configuration layouts (2026-12-20) do not autosave. Each configuration runs a default derived from shipped panel attributes and its tool membership; the top bar reports Default, Changed or Saved, and only **Save layout** writes geometry (`savedLayouts` in the Base settings record). Unsaved changes last for the session. See [CONFIGURATION-DEVELOPMENT.md](CONFIGURATION-DEVELOPMENT.md#default-changed-and-saved-layouts--2026-12-20). The scoped Merchant adapter above is unchanged.

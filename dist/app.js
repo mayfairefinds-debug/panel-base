@@ -1,8 +1,15 @@
-﻿import { PanelWorkspace } from './components/workspace.js';
+import {AssetRepository} from './platform/assets.js';
+import {validateAssetReference} from './core/assets.js';
+import {mountAssetTools} from './tools/assets/asset-browser.js';
+import { PanelWorkspace } from './components/workspace.js';
 import './components/panels.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {workspaceSettings} from './components/workspace-settings.js';
-import {workspacePreferences} from './core/panel-settings.js';
+import {panelLayout,workspacePreferences} from './core/panel-settings.js';
+import {defaultConfigurationLayout,applyMembership,withMissingPanels,layoutChanged,layoutStatus,applyLayoutPreset} from './core/configuration-layouts.js';
+import {TOOL_ENTRIES} from './registry/tools/index.js';
+import {SPACE_ENTRIES} from './registry/spaces/index.js';
+import {Registry} from './registry/loader.js';
 import './components/metric.js';
 import './components/display.js';
 import './components/content.js';
@@ -19,19 +26,13 @@ import { element } from './atoms/ui.js';
 import { stat } from './display/values.js';
 import { measure } from './display/measures.js';
 import { sparkline } from './display/series.js';
-import { createShopifyStorefront } from './platform/shopify-storefront.js';
-import { STOREFRONT_CONFIG } from './storefront-config.js';
-import { mountPurchasePanel } from './purchase.js';
+// Purchase panel retired — project is free and open source.
+// import { createShopifyStorefront } from './platform/shopify-storefront.js';
+// import { STOREFRONT_CONFIG } from './storefront-config.js';
+// import { mountPurchasePanel } from './purchase.js';
 
 const $ = selector => document.querySelector(selector);
 const workspace = $('#workspace');
-const purchasePanel = mountPurchasePanel($('#purchase-panel'), {
-  storefront: createShopifyStorefront(STOREFRONT_CONFIG), ...STOREFRONT_CONFIG,
-});
-// Public shop reads happen only after an explicit request, never on workspace load.
-document.addEventListener('click', event => {
-  if (event.target.closest('[data-open="purchase-panel"]')) purchasePanel.load();
-});
 // Application-owned sample data; never reads or writes Merchant records.
 const sampleForm = $('#atom-sample-form');
 function renderAtomSample(label, progress) {
@@ -72,6 +73,131 @@ profileEditor.addEventListener('profile-change', event => {
   initials.hidden = !name; $('#account-launcher base-icon').hidden = Boolean(name);
 });
 const workspaceController = new PanelWorkspace(workspace);
+// Feature discovery and its optional demos must never block the PanelBase shell.
+let featureWorkspace;
+function featureLoadError(error){
+  console.error('PanelBase Library/Feature integration failed:',error);
+  for(const id of ['feature-library','feature-capabilities','feature-host']){
+    const panel=$('#'+id);
+    const message=document.createElement('p');
+    message.setAttribute('role','alert');
+    message.style.padding='12px';
+    message.style.whiteSpace='pre-wrap';
+    message.textContent='This panel could not load: '+(error?.message||String(error))+'. The rest of PanelBase is still available.';
+    panel.replaceChildren(message);
+  }
+}
+// Load as a bounded extension after the core workspace has initialized.
+import('./feature-workspace.js?v=config-merge-1').then(({mountFeatureWorkspace})=>{
+  featureWorkspace=mountFeatureWorkspace({
+    workspace,configurationSource,libraryPanel:$('#feature-library'),capabilityPanel:$('#feature-capabilities'),
+    featuresPanel:$('#feature-host'),
+    onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}
+  });
+}).catch(featureLoadError);
+let gameWorkspace=null,stopResearch=null,gameDisposed=false;
+const artworkRepository=new AssetRepository();
+const assetTools=mountAssetTools({browserPanel:$('#asset-browser-panel'),editorPanel:$('#sprite-editor-panel'),repository:artworkRepository,onReference:(reference,asset)=>{
+ const source=gameWorkspace?.source,target=source?.snapshot;
+ if(!target?.project)throw Error('Open a game project to link this asset. Copyable stable reference: '+JSON.stringify(reference));
+ const record={id:source.newId(),kind:'asset',name:asset.name.slice(0,120),description:asset.original.provenance,references:[],properties:{assetRef:reference,mediaType:asset.original.mime}};
+ if(!source.edit(target,{type:'record',record}))throw Error(source.snapshot.message);
+ return 'Pinned asset reference saved in project '+target.project.name+'. Later asset edits will not retarget it.';
+}});
+
+workspace.addEventListener('asset-reference-open',event=>{assetTools.openReference(event.detail.reference).catch(error=>{$('#announcement').textContent='Artwork could not open: '+error.message;});});
+// Draw config tools — split sprite editor panels, same repository.
+let drawTools=null,drawReference=null,drawCanvases=[],drawRestoring=false,drawCanvasLayoutVersion=0;
+const savedDrawCanvasLayouts=new Map();
+import('./tools/draw/draw-tools.js').then(async({mountDrawTools})=>{
+  drawTools=mountDrawTools({canvasPanel:$('#draw-canvas-panel'),toolsPanel:$('#draw-tools-panel'),colorPanel:$('#draw-color-panel'),layersPanel:$('#draw-layers-panel'),animationPanel:$('#draw-animation-panel'),previewPanel:$('#draw-preview-panel'),assetsPanel:$('#draw-assets-panel'),canvasesPanel:$('#draw-canvases-panel'),selectionPanel:$('#draw-selection-panel'),repository:artworkRepository,createCanvasPanel:createDrawCanvasPanel,onCanvasResize:resizeDrawCanvasPanel,onCanvasesChange:rows=>{if(!drawRestoring){drawCanvases=rows;save();}},onOpen:reference=>{if(drawRestoring)return;drawReference=reference;save();},onReference:(reference,asset)=>{
+    const source=gameWorkspace?.source,target=source?.snapshot;
+    if(!target?.project)throw Error('Open a game project to link this asset. Copyable stable reference: '+JSON.stringify(reference));
+    const record={id:source.newId(),kind:'asset',name:asset.name.slice(0,120),description:asset.original.provenance,references:[],properties:{assetRef:reference,mediaType:asset.original.mime}};
+    if(!source.edit(target,{type:'record',record}))throw Error(source.snapshot.message);
+    return 'Pinned asset reference saved in project '+target.project.name+'.';
+  }});
+  const selected=drawReference,windows=drawCanvases.length?[...drawCanvases]:selected?[{panelId:'draw-canvas-panel',reference:selected}]:[];
+  drawRestoring=true;
+  try{for(const row of windows)try{await drawTools.openReference(row.reference,{reveal:false});}catch(error){$('#announcement').textContent='Saved artwork could not reopen: '+error.message;}}
+  finally{drawRestoring=false;drawCanvasLayoutVersion=1;}
+  if(selected)try{await drawTools.openReference(selected,{reveal:false});}catch{}
+  try{workspaceController.attachFlyout($('#draw-animation-panel'),$('#draw-canvas-panel'),{edge:'bottom',direction:'outward',depth:140,span:{unit:'px',value:500}});}catch(e){console.warn('Animation flyout attach:',e);}
+  refreshPanelList();refreshLaunchers();
+
+}).catch(error=>{
+  console.error('Draw tools failed:',error);
+  for(const id of['draw-canvas-panel','draw-tools-panel','draw-color-panel','draw-layers-panel','draw-animation-panel','draw-preview-panel','draw-assets-panel','draw-canvases-panel','draw-selection-panel']){
+    const p=$('#'+id);if(p)p.replaceChildren(element('p',{role:'alert'},'Draw tools unavailable: '+error.message));
+  }
+});
+function resizeDrawCanvasPanel(panel,artwork){
+  const availableWidth=Math.max(1,workspace.clientWidth-72),bar=Number.parseFloat(workspace.style.getPropertyValue('--panel-bar-height'))||40;
+  const header=Math.max(26,panel.clientHeight-(panel.layoutContext?.height??panel.clientHeight-26));
+  const scale=Math.max(.1,Math.min(20,360/artwork.width,360/artwork.height,availableWidth/artwork.width,Math.max(1,workspace.clientHeight-bar-72-header)/artwork.height));
+  panel.style.setProperty('--w',Math.round(artwork.width*scale)+'px');panel.style.setProperty('--h',(Math.round(artwork.height*scale)+header)+'px');
+  defaults.set(panel.id,defaultPanelState(panel));workspaceController.layout();adoptBaselinePanel(panel.id);save();
+}
+// Application housing only; each document retains its own existing draft/editor.
+function createDrawCanvasPanel({reference,document:artwork,index}){
+  const saved=drawCanvases.find(row=>row.reference.assetId===reference.assetId&&row.reference.versionId===reference.versionId);
+  let panel=index===0?$('#draw-canvas-panel'):null;
+  if(!panel){panel=document.createElement('base-panel');panel.id=saved?.panelId&&saved.panelId!=='draw-canvas-panel'?saved.panelId:'draw-canvas-'+crypto.randomUUID();workspace.insertBefore(panel,workspace.querySelector('.canvas-footer'));}
+  panel.dataset.drawCanvas='';panel.removeAttribute('data-draw-fit');panel.setAttribute('free-layout','');panel.setAttribute('title',artwork.name+' · '+artwork.width+'×'+artwork.height);
+  const wsWidth=workspace.clientWidth,wsHeight=workspace.clientHeight;
+  const availableWidth=Math.max(1,wsWidth-72),bar=Number.parseFloat(workspace.style.getPropertyValue('--panel-bar-height'))||40;
+  const availableHeight=Math.max(1,wsHeight-bar-72),header=26;
+  const maxDim=Math.min(availableWidth*0.44,availableHeight*0.82);
+  const scale=Math.max(.1,Math.min(28,maxDim/artwork.width,maxDim/artwork.height,availableWidth/artwork.width,Math.max(1,availableHeight-header)/artwork.height));
+  const width=Math.round(artwork.width*scale),height=Math.round(artwork.height*scale)+header;
+  const startX=Math.round(wsWidth*0.15);
+  const across=Math.max(1,Math.floor(availableWidth/(width+24)));
+  const x=Math.min(startX+(index%across)*(width+24),Math.max(0,wsWidth-width-36));
+  const y=Math.min(bar+24+Math.floor(index/across)*32,Math.max(bar,wsHeight-height-28));
+  for(const [token,value]of Object.entries({'--x':x,'--y':y,'--w':width,'--h':height}))panel.style.setProperty(token,value+'px');
+  defaults.set(panel.id,defaultPanelState(panel));
+  configurationToolIds.add(panel.id);const draw=configurations.get('draw');if(!draw.tools.includes(panel.id))draw.tools.push(panel.id);
+  const current=configurations.get(activeConfiguration);if(activeConfiguration.startsWith('custom-')&&current.sourceId==='draw-studio'&&!current.tools.includes(panel.id)){current.tools.push(panel.id);customConfigurations.get(activeConfiguration).tools=[...current.tools];}
+  panel.hidden=!current.tools.includes(panel.id);
+  const stored=savedDrawCanvasLayouts.get(panel.id);
+  if(drawCanvasLayoutVersion===1&&stored&&saved)try{
+    const restoredWidth=Math.min(Number.parseFloat(stored.w)||width,availableWidth,Math.max(1,availableHeight-header)*artwork.width/artwork.height);
+    workspaceController.applyLayout({...workspaceController.snapshot(),panels:[{...stored,hidden:panel.hidden,w:restoredWidth+'px',h:(restoredWidth*artwork.height/artwork.width+header)+'px'}]});
+  }catch{}
+  adoptBaselinePanel(panel.id);
+  return panel;
+}
+// Optional game tools use the existing workspace and do not block shell startup.
+import('./tools/game/game-workspace.js').then(({mountGameWorkspace})=>{
+  if(gameDisposed)return;
+  const game=gameWorkspace=mountGameWorkspace({assetRepository:artworkRepository,projectPanel:$('#game-project-panel'),bankPanel:$('#game-bank-panel'),scenePanel:$('#game-scene-panel'),hierarchyPanel:$('#game-hierarchy-panel'),inspectorPanel:$('#game-inspector-panel'),definitionsPanel:$('#game-definitions-panel'),notebookPanel:$('#game-notebook-panel'),previewPanel:$('#game-preview-panel')});
+  // Optional research tools must not disable an already mounted game workspace.
+  return import('./tools/game/game-research-panels.js').then(({mountGameResearchPanels})=>{
+    if(gameDisposed)return;
+    stopResearch=mountGameResearchPanels({datasetPanel:$('#game-dataset-panel'),flowchartPanel:$('#game-flowchart-panel'),source:game.source});
+  }).catch(error=>{
+    console.error('Research tools failed:',error);
+    for(const id of ['game-dataset-panel','game-flowchart-panel'])
+      $('#'+id).replaceChildren(element('p',{role:'alert'},'Research tools unavailable: '+error.message));
+  });
+}).catch(error=>{
+  console.error('Game workspace failed:',error);
+  for(const id of ['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel'])
+    $('#'+id).replaceChildren(element('p',{role:'alert'},'Game tools unavailable: '+error.message));
+});
+import('./tools/music/studio.js').then(({createStudio})=>{
+  const studio=createStudio();
+  const mounts={audio:'music-audio-panel',midi:'music-midi-panel',transport:'music-transport-panel',timeline:'music-timeline-panel',tracks:'music-tracks-panel',samples:'music-samples-panel',pads:'music-pads-panel',clips:'music-clips-panel',bindings:'music-bindings-panel'};
+  for(const[key,panelId]of Object.entries(mounts)){
+    const panel=$('#'+panelId);
+    if(panel&&studio.sections[key])panel.append(studio.sections[key]);
+  }
+}).catch(error=>{
+  console.error('Music studio failed:',error);
+  for(const id of['music-audio-panel','music-midi-panel','music-transport-panel','music-timeline-panel','music-tracks-panel','music-samples-panel','music-pads-panel','music-clips-panel','music-bindings-panel']){
+    const p=$('#'+id);if(p)p.replaceChildren(element('p',{role:'alert'},'Music tools unavailable: '+error.message));
+  }
+});
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
 $('#inspector .section-content').prepend(panelSettingsView);
 workspace.addEventListener('workspace-settings-change',()=>save());
@@ -79,7 +205,7 @@ const functionView=userFunctionArea();$('#user-functions-host').append(functionV
 const panels = () => workspaceController.panels;
 const repository = createLocalRepository();
 function defaultPanelState(panel) {
-  return { hidden:panel.hidden, w:panel.style.getPropertyValue('--w'),h:panel.style.getPropertyValue('--h'),flyoutWidth:panel.style.getPropertyValue('--flyout-width'),flyoutHeight:panel.style.getPropertyValue('--flyout-height'), x: panel.style.getPropertyValue('--x'), y: panel.style.getPropertyValue('--y'), edge: panel.getAttribute('edge'), placement: panel.getAttribute('placement'), barAlign: panel.getAttribute('bar-align'), barOrder: panel.getAttribute('bar-order') };
+  return { hidden:panel.hidden, w:panel.style.getPropertyValue('--w'),h:panel.style.getPropertyValue('--h'),flyoutWidth:panel.style.getPropertyValue('--flyout-width'),flyoutHeight:panel.style.getPropertyValue('--flyout-height'), x: panel.style.getPropertyValue('--x'), y: panel.style.getPropertyValue('--y'), edge: panel.getAttribute('edge'), placement: panel.getAttribute('placement'), barAlign: panel.getAttribute('bar-align'), barOrder: panel.getAttribute('bar-order'), freeLayout: panel.hasAttribute('free-layout') };
 }
 const defaults = new Map(panels().map(panel => [panel.id, defaultPanelState(panel)]));
 let monetizationPanel, tokenPacks;
@@ -98,6 +224,9 @@ function ensureMonetizationPanel() {
   content.append(tokenPacks); monetizationPanel.append(content);
   workspace.insertBefore(monetizationPanel, workspace.querySelector('.canvas-footer'));
   defaults.set(monetizationPanel.id, defaultPanelState(monetizationPanel));
+  // Created on demand, after the configuration layout was applied: take its saved placement now.
+  const stored = savedLayouts.get(activeConfiguration)?.panels.find(panel => panel.id === monetizationPanel.id);
+  if (stored) try { workspaceController.applyLayout({...workspaceController.snapshot(), panels: [{...stored, hidden: true, open: false}]}); } catch {}
   return monetizationPanel;
 }
 function configureMonetizationPreview(enabled) {
@@ -107,11 +236,134 @@ function configureMonetizationPreview(enabled) {
   $('#wallet-launcher').hidden = !enabled;
   $('#bar-personal').style.setProperty('--bar-preferred-width', enabled ? '144px' : '104px');
   workspaceController.layout(); refreshPanelList(); refreshLaunchers();
+  // A global opt-in, not a layout edit.
+  if (monetizationPanel) adoptBaselinePanel(monetizationPanel.id);
 }
 const data = new DataChannel({ sales: 2840, orders: 24, visitors: 128 });
 const revenueHistory = [];
 let counter = 0;
 let restoring = true;
+// Base-host arrangement preferences; not a second workspace or feature registry.
+const configurationSelect = $('#workspace-configuration');
+// Host-owned references to existing tools; presentation is not authorization.
+// Configurations (spaces) and tools are driven by the registry.
+const toolRegistry = new Registry(TOOL_ENTRIES);
+const spaceRegistry = new Registry(SPACE_ENTRIES);
+for (const space of spaceRegistry.list().sort((a, b) => a.order - b.order)) {
+  const option = document.createElement('option');
+  option.value = space.id;
+  option.textContent = space.name;
+  configurationSelect.append(option);
+}
+// Bars are workspace-global; per-space bars are a future capability.
+const TOOL_CONFIGURATION_BARS = Object.freeze(['bar-brand', 'bar-clock', 'bar-personal', 'bar-controls']);
+const CONFIGURATION_LAYOUTS = Object.freeze(Object.fromEntries(
+  spaceRegistry.list().map(space => [space.id, space.layout])
+));
+const configurations = new Map(
+  spaceRegistry.list().map(space => [space.id, {tools: [...space.tools], sourceId: space.sourceId}])
+);
+const configurationIds = new Set(configurations.keys());
+const customConfigurations = new Map();
+const configurationName = $('#configuration-name');
+const configurationFeedback = $('#configuration-feedback');
+const configurationToolIds = new Set(toolRegistry.ids());
+// Layouts: each configuration runs its shipped default until the user explicitly saves one.
+// Unsaved changes last for this session only, so updated defaults are never shadowed by an autosave.
+const savedLayouts = new Map();
+const workingLayouts = new Map();
+let layoutBaseline = null;
+const SHELL_PANEL_IDS = new Set(['inspector','activity','help','tray','account-panel','communications-panel','user-functions','monetization-panel']);
+const isShellPanel = id => id.startsWith('bar-') || SHELL_PANEL_IDS.has(id);
+const ignoredForLayout = id => document.getElementById(id)?.dataset.custom === 'true';
+let activeConfiguration = 'default';
+const configurationSource = new DataChannel({id:'default',sourceId:'base-demo'});
+function publishConfigurationContext(){
+  drawTools?.closeSurfaces();
+  configurationSource.update({id:activeConfiguration,sourceId:configurations.get(activeConfiguration).sourceId});
+}
+function addConfiguration(id,label,sourceId,tools){
+  if(!/^custom-[a-f0-9-]{36}$/.test(id)||configurationIds.has(id)||typeof label!=='string'||!label.trim()||label.length>60||customConfigurations.size>=20||!['base-demo','kit-catalog','local-features','game-project','music-studio','draw-studio'].includes(sourceId))throw new TypeError('Invalid configuration reference');
+  const toolList=Array.isArray(tools)?tools.filter(t=>configurationToolIds.has(t)):[...configurations.get(activeConfiguration).tools];
+  const record={label:label.trim(),sourceId,tools:toolList};
+  customConfigurations.set(id,record); configurations.set(id,{tools:toolList,sourceId});configurationIds.add(id);
+  const option=document.createElement('option');option.value=id;option.textContent=record.label;configurationSelect.append(option);
+}
+const configurationToolsHost=$('#configuration-tools');
+function refreshToolMembership(){
+  const isCustom=customConfigurations.has(activeConfiguration);
+  configurationToolsHost.hidden=!isCustom&&!configurationToolIds.size;
+  const config=configurations.get(activeConfiguration);
+  const tools=new Set(config?config.tools:[]);
+  configurationToolsHost.querySelectorAll('.tool-toggle').forEach(el=>el.remove());
+  for(const toolId of configurationToolIds){
+    const panel=document.getElementById(toolId);
+    if(!panel)continue;
+    const label=document.createElement('label');label.className='setting tool-toggle';
+    label.textContent=panel.getAttribute('title')||toolId;
+    const toggle=document.createElement('input');toggle.type='checkbox';toggle.dataset.atom='toggle';
+    toggle.dataset.toolId=toolId;toggle.checked=tools.has(toolId);toggle.disabled=!isCustom;
+    toggle.addEventListener('change',()=>{
+      if(!customConfigurations.has(activeConfiguration))return;
+      const cfg=configurations.get(activeConfiguration);
+      const record=customConfigurations.get(activeConfiguration);
+      if(toggle.checked){if(!cfg.tools.includes(toolId)){cfg.tools.push(toolId);record.tools=cfg.tools.slice();}}
+      else{cfg.tools=cfg.tools.filter(t=>t!==toolId);record.tools=cfg.tools.slice();}
+      const p=document.getElementById(toolId);
+      if(p){p.hidden=!toggle.checked;if(toggle.checked){p.removeAttribute('minimized');if(!p.getAttribute('edge'))p.setAttribute('open','');}}
+      // Membership is its own setting; it does not count as an unsaved layout change.
+      const stored=savedLayouts.get(activeConfiguration),state=stored?.panels.find(panel=>panel.id===toolId);if(state)state.hidden=!toggle.checked;
+      adoptBaselinePanel(toolId);
+      refreshPanelList();refreshLaunchers();save();
+    });
+    label.prepend(toggle);configurationToolsHost.append(label);
+  }
+}
+configurationSource.subscribe(context=>{$('#configuration-source').textContent=context.sourceId;});
+function membershipFor(id){return {tools:configurations.get(id).tools,toolIds:configurationToolIds,isShell:isShellPanel};}
+function defaultLayoutFor(id){
+  const current=workspaceController.snapshot(),notes=current.panels.filter(state=>document.getElementById(state.id)?.dataset.custom==='true');
+  let layout=defaultConfigurationLayout({defaults,...membershipFor(id),workspace:workspacePreferences(workspaceController.options),extraPanels:notes});
+  const preset=CONFIGURATION_LAYOUTS[id];
+  if(preset){
+    layout=applyLayoutPreset(layout,preset,{bars:TOOL_CONFIGURATION_BARS,hasTools:configurations.get(id).tools.length>0});
+  }
+  return layout;
+}
+function referenceLayoutFor(id){
+  const fallback=defaultLayoutFor(id),saved=savedLayouts.get(id);
+  const layout=saved?withMissingPanels({...saved,workspace:fallback.workspace},fallback):fallback;
+  const target=applyMembership(layout,membershipFor(id));
+  // The preview is a global opt-in, not a configuration-owned permission.
+  for(const panel of target.panels)if(panel.id==='monetization-panel'&&!$('#monetization-preview').checked)panel.hidden=true;
+  return target;
+}
+/** Apply a configuration's saved layout, or its default, and make it the comparison baseline. */
+function applyReferenceLayout(id){
+  workspaceController.applyLayout(referenceLayoutFor(id));
+  layoutBaseline=workspaceController.snapshot();
+}
+function adoptBaselinePanel(id){
+  if(!layoutBaseline)return;
+  const state=workspaceController.snapshot().panels.find(panel=>panel.id===id);if(!state)return;
+  layoutBaseline={...layoutBaseline,panels:[...layoutBaseline.panels.filter(panel=>panel.id!==id),state]};
+  refreshLayoutStatus();
+}
+let resetArmed=false;
+workspace.addEventListener('workspace-settings-change',()=>{if(layoutBaseline)refreshLayoutStatus();});
+function currentLayoutStatus(){
+  return layoutStatus({changed:layoutChanged(workspaceController.snapshot(),layoutBaseline,ignoredForLayout),saved:savedLayouts.has(activeConfiguration)});
+}
+function refreshLayoutStatus(){
+  const status=currentLayoutStatus(),label={default:'Default',saved:'Saved',changed:'Changed'}[status];
+  const output=$('#layout-state');output.textContent=label;output.dataset.state=status;
+  output.title={default:'Running this configuration\'s default layout',saved:'Running your saved layout',changed:'Layout has unsaved changes'}[status];
+  $('#layout-save').disabled=status!=='changed';
+  if(resetArmed&&status==='default'){resetArmed=false;}
+  $('#reset').textContent=resetArmed?'Confirm reset':'↺';
+  $('#reset').disabled=status==='default';
+  return status;
+}
 let customAccent = null;
 let demoPaused = false;
 let demoTimer;
@@ -121,6 +373,13 @@ function snapshot() {
   return {
     version: 2,
     workspaceRevision: 1,
+    configuration: activeConfiguration,
+    drawReference,
+    drawCanvases:drawTools?.canvases??drawCanvases,
+    drawCanvasLayoutVersion,
+    layoutRevision: 1,
+    savedLayouts: Object.fromEntries(savedLayouts),
+    customConfigurations: Array.from(customConfigurations,([id,record])=>({id,label:record.label,sourceId:record.sourceId,tools:record.tools||[]})),
     note: $('#note').value,
     theme: $('#theme').value,
     density: $('#density').value,
@@ -132,9 +391,9 @@ function snapshot() {
     demoPaused,
     tileSize: $('#tile-size').value,
     workspace:workspacePreferences(workspaceController.options),
-    groups:workspaceController.groups,
     monetizationPreview: $('#monetization-preview').checked,
-    panels: panels().map(panel => ({
+    // Only notes autosave their panels; configuration layouts persist through explicit Save layout.
+    panels: panels().filter(panel => panel.dataset.custom === 'true').map(panel => ({
       id: panel.id, title: panel.getAttribute('title'), edge: panel.getAttribute('edge'),
       placement: panel.getAttribute('placement'), barAlign: panel.getAttribute('bar-align'), barOrder: Number(panel.getAttribute('bar-order')) || 0,
       open: panel.hasAttribute('open'), hidden: panel.hidden,
@@ -147,10 +406,64 @@ function snapshot() {
   };
 }
 function save() {
-  if (restoring) return;
+  if (restoring || drawRestoring) return;
   const { error } = repository.write(snapshot());
   $('#save-status').textContent = error ? 'Storage unavailable — not saved' : 'Saved on this device';
 }
+// Only arrangement state changes. Mounted content and existing source ownership stay intact.
+function switchConfiguration(next) {
+  if (!configurationIds.has(next) || next === activeConfiguration || restoring) {
+    configurationSelect.value = activeConfiguration; return;
+  }
+  let previous, previousBaseline = layoutBaseline, applying = false;
+  restoring = true;
+  try {
+    previous = workspaceController.snapshot();
+    const working = workingLayouts.get(next);
+    applying = true;
+    applyReferenceLayout(next);
+    // This session's arrangement (unsaved changes, open flyouts) comes back on top of the reference baseline.
+    if (working) workspaceController.applyLayout(applyMembership(withMissingPanels(working, layoutBaseline), membershipFor(next)));
+    workingLayouts.set(activeConfiguration, previous);
+    workingLayouts.delete(next);
+    activeConfiguration = next;
+  } catch (error) {
+    let rollbackFailed = false;
+    if (applying && previous) try { workspaceController.applyLayout(previous); layoutBaseline = previousBaseline; } catch (rollbackError) {
+      rollbackFailed = true;
+      console.error('Configuration layout rollback failed:', rollbackError);
+    }
+    console.error('Configuration switch failed:', error);
+    $('#announcement').textContent = rollbackFailed
+      ? 'Unable to restore the previous layout. Reload before editing the arrangement.'
+      : 'Unable to switch configuration. Previous selection retained.';
+    configurationSelect.value = activeConfiguration;
+    return;
+  } finally { restoring = false; }
+  resetArmed = false;
+  configurationSelect.value = activeConfiguration;
+  publishConfigurationContext();
+  refreshPanelList(); refreshLaunchers(); refreshToolMembership(); refreshLayoutStatus(); save();
+  $('#announcement').textContent = 'Configuration: ' + configurationSelect.selectedOptions[0].textContent;
+}
+configurationSelect.addEventListener('change', () => switchConfiguration(configurationSelect.value));
+$('#configuration-create').addEventListener('click',()=>{
+  if(restoring)return;
+  try{
+    const id='custom-'+crypto.randomUUID();
+    addConfiguration(id,configurationName.value,configurations.get(activeConfiguration).sourceId);
+    switchConfiguration(id);
+    if(activeConfiguration!==id){customConfigurations.delete(id);configurations.delete(id);configurationIds.delete(id);[...configurationSelect.options].find(option=>option.value===id)?.remove();throw Error('Configuration could not be applied.');}
+    configurationName.value='';configurationFeedback.textContent='Configuration created with the default layout. Arrange it, then Save layout.';
+  }catch(error){configurationFeedback.textContent=error.message;}
+});
+$('#configuration-rename').addEventListener('click',()=>{
+  const record=customConfigurations.get(activeConfiguration),label=configurationName.value.trim();
+  if(!record||!label||label.length>60){configurationFeedback.textContent='Select a custom configuration and enter a name.';return;}
+  record.label=label;configurationSelect.selectedOptions[0].textContent=label;
+  configurationName.value='';save();configurationFeedback.textContent='Configuration renamed.';
+});
+
 function refreshLaunchers() {
   for (const button of workspace.querySelectorAll('[aria-controls][data-open]')) {
     const target = document.getElementById(button.dataset.open);
@@ -205,7 +518,7 @@ function openPanel(id) {
   else {
     panel.raise();
     panel.focusTitle();
-    if (!panel.hasAttribute('edge')) panel.move(panel.offsetLeft, panel.offsetTop);
+    if (!panel.hasAttribute('edge')) panel.fitPosition();
     save();
   }
 }
@@ -302,7 +615,7 @@ workspace.addEventListener('panel-closed', () => {
   else $('#tray').tabElement.focus({ preventScroll: true });
 });
 workspace.addEventListener('panel-change', event => {
-  workspaceController.layout(); refreshLaunchers(); save();
+  workspaceController.layout(); refreshLaunchers(); refreshLayoutStatus(); save();
   const message = `${event.detail.action} ${event.detail.title}`;
   $('#announcement').textContent = message;
   const item = document.createElement('li');
@@ -311,25 +624,29 @@ workspace.addEventListener('panel-change', event => {
   while ($('#events').children.length > 30) $('#events').lastElementChild.remove();
 });
 
+$('#layout-save').addEventListener('click', () => {
+  if (restoring || currentLayoutStatus() !== 'changed') return;
+  const layout = workspaceController.snapshot();
+  // Notes keep their own autosaved placement; they are not part of a configuration layout.
+  savedLayouts.set(activeConfiguration, {...layout, panels: layout.panels.filter(panel => !ignoredForLayout(panel.id))});
+  workingLayouts.delete(activeConfiguration);
+  layoutBaseline = layout; resetArmed = false;
+  refreshLayoutStatus(); save();
+  $('#announcement').textContent = configurationSelect.selectedOptions[0].textContent + ' layout saved.';
+});
 $('#reset').addEventListener('click', () => {
-  for (const panel of panels()) {
-    if (panel.id === 'monetization-panel' && !$('#monetization-preview').checked) { panel.hidden = true; continue; }
-    const initial = defaults.get(panel.id);
-    if (!initial) continue; // Keep custom notes and their positions.
-    panel.hidden = initial.hidden;
-    panel.removeAttribute('open');
-    panel.removeAttribute('minimized');panel.removeAttribute('free-layout');
-    for(const [key,token]of [['w','--w'],['h','--h'],['flyoutWidth','--flyout-width'],['flyoutHeight','--flyout-height']]){if(initial[key])panel.style.setProperty(token,initial[key]);else panel.style.removeProperty(token);}
-    if (initial.placement) panel.setAttribute('placement', initial.placement); else panel.removeAttribute('placement');
-    if (initial.barAlign) panel.setAttribute('bar-align', initial.barAlign); else panel.removeAttribute('bar-align');
-    if (initial.barOrder !== null) panel.setAttribute('bar-order', initial.barOrder);
-    if (initial.edge) panel.setAttribute('edge', initial.edge); else panel.removeAttribute('edge');
-    panel.style.setProperty('--x', initial.x);
-    panel.style.setProperty('--y', initial.y);
-    if (!initial.edge) panel.move(panel.offsetLeft, panel.offsetTop);
-  }
-  workspaceController.layout(); save();
-  $('#announcement').textContent = 'Default layout restored. Notes preserved.';
+  if (restoring) return;
+  // Replacing a saved layout is a second, deliberate click.
+  if (savedLayouts.has(activeConfiguration) && !resetArmed) { resetArmed = true; refreshLayoutStatus(); return; }
+  resetArmed = false;
+  restoring = true;
+  try {
+    savedLayouts.delete(activeConfiguration);
+    workingLayouts.delete(activeConfiguration);
+    applyReferenceLayout(activeConfiguration);
+  } finally { restoring = false; }
+  refreshPanelList(); refreshLaunchers(); refreshLayoutStatus(); save();
+  $('#announcement').textContent = configurationSelect.selectedOptions[0].textContent + ' default layout restored. Notes and artwork preserved.';
 });
 $('#embed-form').addEventListener('submit', event => {
   event.preventDefault();
@@ -352,6 +669,25 @@ const stored = repository.read();
 try {
   const saved = stored.value;
   if (saved && typeof saved === 'object' && !Array.isArray(saved)) {
+    drawCanvasLayoutVersion=saved.drawCanvasLayoutVersion===1?1:0;
+    for(const row of Array.isArray(saved.drawCanvases)?saved.drawCanvases.slice(0,50):[])try{
+      if(!/^draw-canvas-(?:panel|[a-f0-9-]{36})$/.test(row?.panelId))continue;
+      if(drawCanvases.some(item=>item.panelId===row.panelId))continue;
+      drawCanvases.push({panelId:row.panelId,reference:validateAssetReference(row.reference)});configurationToolIds.add(row.panelId);
+    }catch{}
+
+    for(const record of Array.isArray(saved.customConfigurations)?saved.customConfigurations.slice(0,20):[]){
+      try{addConfiguration(record.id,record.label,record.sourceId,record.tools);}catch{configurationFeedback.textContent='An invalid saved configuration was skipped.';}
+    }
+    if (configurationIds.has(saved.configuration)) activeConfiguration = saved.configuration;
+    if(saved.drawReference)try{drawReference=validateAssetReference(saved.drawReference);}catch{configurationFeedback.textContent='The saved artwork reference was invalid; artwork is still available in Assets.';}
+    if (saved.layoutRevision === 1) for (const id of configurationIds) {
+      if (!saved.savedLayouts?.[id]) continue;
+      try { savedLayouts.set(id, panelLayout(saved.savedLayouts[id])); }
+      catch { $('#announcement').textContent = 'A saved configuration layout was invalid; its default will be used.'; }
+    }
+    for (const state of savedLayouts.get(activeConfiguration)?.panels || []) if (state.id === 'draw-canvas-panel' || drawCanvases.some(row => row.panelId === state.id)) savedDrawCanvasLayouts.set(state.id, state);
+    configurationSelect.value = activeConfiguration;
     workspaceController.configure(workspacePreferences(saved.workspace));
     if (typeof saved.note === 'string') $('#note').value = saved.note;
     if (['light', 'graphite', 'midnight'].includes(saved.theme)) $('#theme').value = saved.theme;
@@ -368,14 +704,13 @@ try {
     const seen = new Set();
     for (const raw of Array.isArray(saved.panels) ? saved.panels.slice(0, 200) : []) {
       const state = normalizePanel(raw);
-      if (!state || seen.has(state.id)) continue;
+      if (!state || !state.custom || seen.has(state.id)) continue;
       seen.add(state.id);
       let panel = document.getElementById(state.id);
       if (panel && panel.localName !== 'base-panel') continue;
       if (!panel && state.custom) { panel = createPanel(state.id, state.title); counter++; }
       if (!panel) continue;
       if (state.custom && panel.dataset.custom === 'true') panel.querySelector('textarea').value = state.text;
-      if (saved.version !== 2 && !state.custom) continue;
       if (state.placement && !state.edge) panel.setAttribute('placement', state.placement); else panel.removeAttribute('placement');
       if (state.barAlign) panel.setAttribute('bar-align', state.barAlign); else panel.removeAttribute('bar-align');
       panel.setAttribute('bar-order', String(state.barOrder));
@@ -387,17 +722,20 @@ try {
       if (state.x) panel.style.setProperty('--x', state.x);
       if (state.y) panel.style.setProperty('--y', saved.workspaceRevision === 1 ? state.y : `${Number.parseFloat(state.y) + 40}px`);
     }
-    try{workspaceController.setGroups((saved.groups||[]).map(group=>({...group,members:group.members.filter(id=>panels().some(panel=>panel.id===id))})).filter(group=>group.members.length));}catch{}
     if (['48', '104', '192'].includes(saved.tileSize)) $('#tile-size').value = saved.tileSize;
   }
 } finally {
+  try { applyReferenceLayout(activeConfiguration); }
+  catch (error) { console.error('Configuration layout failed:', error); $('#announcement').textContent = 'The saved layout could not be applied; showing the default.'; savedLayouts.delete(activeConfiguration); try { applyReferenceLayout(activeConfiguration); } catch {} }
   restoring = false;
-  applySettings(); updatePauseButton(); workspaceController.layout(); refreshPanelList(); refreshLaunchers(); startTimers();
+  refreshLayoutStatus();
+  publishConfigurationContext();
+  applySettings(); updatePauseButton(); workspaceController.layout(); refreshPanelList(); refreshLaunchers(); refreshToolMembership(); startTimers();
   setNoteSummary($('#notes'), $('#note'));
   for (const panel of panels().filter(panel => panel.dataset.custom === 'true')) setNoteSummary(panel, panel.querySelector('textarea'));
   if (stored.error) $('#save-status').textContent = 'Saved workspace unavailable';
 }
 window.addEventListener('pagehide', stopTimers);
-window.addEventListener('pagehide', event => { if (!event.persisted) { functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
+window.addEventListener('pagehide', event => { if (!event.persisted) { drawTools?.dispose();assetTools.dispose();artworkRepository.dispose().catch(()=>{});gameDisposed=true;stopResearch?.();gameWorkspace?.dispose();featureWorkspace?.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
 window.addEventListener('pageshow', startTimers);
 document.addEventListener('visibilitychange', startTimers);

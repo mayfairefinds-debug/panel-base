@@ -1,0 +1,8 @@
+{
+  "path": "verification-check.txt",
+  "sha256": "766cb8958fba1972eb7cb3520132d6085821215ebf1e9ca42561eacfe4b06cfe",
+  "size": 99,
+  "executionRuntime": "038081b31f076c0778127ba93bfc6169c5befec6",
+  "candidate": "173925905fe609329635046e35c773ab85f3e2ff",
+  "candidateDifference": "SPINE/STATUS receipts only; executable source unchanged"
+}

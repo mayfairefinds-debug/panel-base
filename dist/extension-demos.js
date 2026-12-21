@@ -1,3 +1,20 @@
+import { createStudio } from './tools/music/studio.js';
+import {createAssetBrowser} from './tools/assets/asset-browser.js';
+import {createSpriteEditor} from './tools/assets/sprite-editor.js';
+import {createSpriteDraft} from './tools/assets/sprite-draft.js';
+import {newSprite} from './core/sprites.js';
+import { createPublicShare } from './components/public-share.js';
+import { createConditionalCalculation, createConditionalSubscriptions } from './components/conditional-calculation.js';
+import { CONDITIONAL_SUBSCRIPTION_EXAMPLES, createSyntheticSubscriptionHost } from './presets/conditional-subscription-examples.js';
+import { CONDITIONAL_CALCULATION_EXAMPLES } from './presets/conditional-calculation-examples.js';
+import { createCollectionManager } from './components/collection-manager.js';
+import { createCollectionActionPreview } from './components/collection-builder.js';
+import { COLLECTION_ACTION_EXAMPLES, createSyntheticCollectionAction } from './presets/collection-action-examples.js';
+import { COLLECTION_BUILDER_EXAMPLES } from './presets/collection-builder-examples.js';
+import { PUBLIC_SHARE_EXAMPLES } from './presets/public-share-examples.js';
+import { createImageInspector } from './components/image-inspector.js';
+import { createRecordDetails } from './components/record-details.js';
+import { RECORD_EXAMPLES } from './presets/record-examples.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {panelHeaderTabs} from './components/panel-header-tabs.js';
 import {tabs} from './atoms/layout.js';
@@ -13,7 +30,7 @@ import { PanelWorkspace } from './components/workspace.js';
 import {workspaceSettings} from './components/workspace-settings.js';
 import './components/panels.js';
 import { element, text, link } from './atoms/ui.js';
-import { button } from './atoms/inputs.js';
+import { button, input, select, field, toggle } from './atoms/inputs.js';
 import { stack } from './atoms/layout.js';
 import { devicePicker, captureStatus } from './atoms/peripherals.js';
 import './atoms/ink.js';
@@ -24,7 +41,95 @@ import { createNoteView } from './components/note-view.js';
 import { createNoteBoard } from './components/note-board.js';
 import { attachInputInformation } from './components/input-information.js';
 import { inputInformationSettings } from './components/input-settings.js';
+
+/** One native fixture composition across supplied domains; no external delivery. */
+export function createConditionalSubscriptionDemo(example=CONDITIONAL_SUBSCRIPTION_EXAMPLES[0]){
+ const host=createSyntheticSubscriptionHost(example),view=createConditionalSubscriptions({owner:host.owner},host.adapters),controller=new AbortController(),controls=new Map();let disposed=false,pending=false;
+ const node=element('section',{'data-subscription-demo':example.id,style:{minWidth:'0'}}),notice=element('p',{role:'status'}),consent=toggle('I consent to this session subscription and its configured repeats.'),checkbox=consent.querySelector('input');
+ const subscribe=button('Subscribe'),publish=button('Publish current source'),repeat=button('Repeat identical revision');
+ function refresh(){if(!disposed)subscribe.disabled=!checkbox.checked||pending||view.snapshot().subscriptions.some(row=>row.id===example.config.id);}
+ function values(){return Object.fromEntries(example.inputs.map(item=>{const control=controls.get(item.id);return [item.id,control.value===''?null:item.type==='boolean'?control.value==='true':control.validity.badInput?'invalid-native-number':control.value];}));}
+ function update(){host.publish(values());notice.textContent='Synthetic source event published; no background monitoring.';}
+ const on=(target,event,fn)=>target.addEventListener(event,fn,{signal:controller.signal});
+ for(const item of example.inputs){
+  const control=item.type==='boolean'?select([{value:'',label:'Unknown'},{value:'true',label:'True'},{value:'false',label:'False'}],{value:String(example.values[item.id]),label:item.label}):input({type:'number',step:0.01,value:example.values[item.id],'aria-label':item.label});
+  controls.set(item.id,control);on(control,item.type==='boolean'?'change':'input',update);node.append(field(item.label,control));
+ }
+ on(checkbox,'change',refresh);on(subscribe,'click',async()=>{if(!checkbox.checked||pending)return;pending=true;refresh();try{await view.subscribe(example.config);notice.textContent='Subscribed after explicit consent and synthetic host authorization.';}catch{notice.textContent='Subscription rejected.';}finally{pending=false;refresh();}});
+ on(publish,'click',update);on(repeat,'click',()=>{host.publish(values(),{revision:host.source.snapshot.revision});notice.textContent='Repeated revision; no duplicate notification request.';});
+ on(view,'click',()=>queueMicrotask(refresh));
+ node.prepend(element('h4',{},example.label),element('p',{},`Synthetic data and responses only. ${example.config.trigger.mode}; initial ${example.config.trigger.initial}; gap ${example.config.trigger.minimumSequenceGap}; max ${example.config.trigger.maxPerEpisode} per episode. Owner/source/destination: session / ${example.id} / synthetic-local.`));
+ node.append(consent,stack([subscribe,publish,repeat],{direction:'row',style:{flexWrap:'wrap'}}),notice,view);refresh();
+ return {node,view,host,dispose(){if(disposed)return;disposed=true;controller.abort();view.dispose();controls.clear();}};
+}
 export function extensionDemo(entry) {
+  if(entry.id==='asset-browser'){
+    const view=createAssetBrowser({repository:{list:async()=>[]},readOnly:true});
+    return {node:stack([text('Catalog preview: no repository is opened and asset writes are disabled. Open Assets in the main workspace for actual browser storage; Library remains the capability catalog.'),view]),dispose:()=>view.dispose()};
+  }
+  if(entry.id==='sprite-editor'){
+    const sessions=['World tile','Interface cursor'].map(name=>createSpriteDraft({document:newSprite(name,8,8)})),views=sessions.map(session=>createSpriteEditor({session}));
+    return {node:stack([text('Two independent memory-only editing examples. No save adapter is attached; JSON/PNG export works. Open Assets in the main workspace for durable versions.'),...views]),dispose(){views.forEach(v=>v.dispose());sessions.forEach(s=>s.dispose());}};
+  }
+
+  if(entry.id==='conditional-calculation'){
+    const selector=element('select',{'aria-label':'Conditional calculation example'},CONDITIONAL_CALCULATION_EXAMPLES.map(example=>element('option',{value:example.id},example.label)));
+    let view=createConditionalCalculation(CONDITIONAL_CALCULATION_EXAMPLES[0].config,{values:CONDITIONAL_CALCULATION_EXAMPLES[0].values});const host=element('div',{},view);
+    selector.onchange=()=>{view.dispose();const example=CONDITIONAL_CALCULATION_EXAMPLES.find(example=>example.id===selector.value);view=createConditionalCalculation(example.config,{values:example.values});host.replaceChildren(view);};
+    const subscriptionSelector=element('select',{'aria-label':'Subscription example'},CONDITIONAL_SUBSCRIPTION_EXAMPLES.map(example=>element('option',{value:example.id},example.label)));
+    let demo=createConditionalSubscriptionDemo();const subscriptionHost=element('div',{},demo.node);
+    subscriptionSelector.onchange=()=>{demo.dispose();demo=createConditionalSubscriptionDemo(CONDITIONAL_SUBSCRIPTION_EXAMPLES.find(example=>example.id===subscriptionSelector.value));subscriptionHost.replaceChildren(demo.node);};
+    return {node:stack([text('Fictional estimates. One pure evaluator; controls select explicit Calculate or automatic recalculation.'),selector,host,text('Optional session-only condition subscriptions; synthetic local responses, no external delivery.'),subscriptionSelector,subscriptionHost]),dispose:()=>{selector.onchange=subscriptionSelector.onchange=null;demo.dispose();view.dispose();}};
+  }
+  if(entry.id==='collection-builder'){
+    const manager=createCollectionManager(COLLECTION_BUILDER_EXAMPLES.equipment,{collections:Object.entries(COLLECTION_BUILDER_EXAMPLES).map(([id,config])=>({id,name:config.label,config}))});
+    const synthetic=createCollectionManager(COLLECTION_ACTION_EXAMPLES[0].config,{collections:COLLECTION_ACTION_EXAMPLES.map(example=>({id:example.id,name:example.label,config:example.config}))});
+    const views=new Map(),content=element('div');
+    for(const example of COLLECTION_ACTION_EXAMPLES){
+      const host=createSyntheticCollectionAction(example,()=>{const row=synthetic.snapshot().collections.find(row=>row.id===example.id);if(!row)throw Error('Collection removed');const state=row.state;return {scopeId:'synthetic-demo',collectionId:row.id,revision:state.revision,sourceRevision:state.sourceRevision,entries:state.draft.entries,inputValid:state.inputValid,canApply:state.draft.canApply&&!state.stale};});
+      const view=createCollectionActionPreview(host.action,host.adapters);views.set(example.id,view);content.append(view);
+    }
+    const controller=new AbortController();
+    const refresh=()=>{const snapshot=synthetic.snapshot();for(const [id,view]of views){if(!snapshot.collections.some(row=>row.id===id)){view.dispose();view.remove();views.delete(id);continue;}view.hidden=id!==snapshot.selectedId;view.inert=view.hidden;view.refresh();}};
+    synthetic.addEventListener('collection-state',refresh,{signal:controller.signal});synthetic.addEventListener('change',refresh,{signal:controller.signal});synthetic.addEventListener('click',refresh,{signal:controller.signal});refresh();
+    return {node:stack([manager,text('Synthetic action fixtures — memory only; no provider writes.'),synthetic,content]),dispose:()=>{controller.abort();for(const view of views.values())view.dispose();views.clear();synthetic.dispose();manager.dispose();}};
+  }
+  if(entry.id==='public-item-sharing'){
+    const selector=element('select',{'aria-label':'Public sharing example'},PUBLIC_SHARE_EXAMPLES.map(example=>element('option',{value:example.id},example.label)));
+    const config=example=>{const {id,label,...source}=example;return source;};
+    let view=createPublicShare(config(PUBLIC_SHARE_EXAMPLES[0]));const host=element('div',{},view);
+    const catalog=itemCollection({label:'Public sharing actions',fields:[{key:'label',label:'Public item',type:'text'}],rows:PUBLIC_SHARE_EXAMPLES.map(({id,label})=>({id,label})),renderActions:id=>createPublicShare(config(PUBLIC_SHARE_EXAMPLES.find(example=>example.id===id)))});
+    selector.onchange=()=>{view.dispose();view=createPublicShare(config(PUBLIC_SHARE_EXAMPLES.find(example=>example.id===selector.value)));host.replaceChildren(view);};
+    return {node:stack([text('Fictional public URLs. Destination links leave this example only when clicked.'),selector,host,catalog]),dispose:()=>{selector.onchange=null;view.dispose();catalog.dispose();}};
+  }
+  if(entry.id==='panel-owned-flyouts'){
+    const draft=element('textarea',{'aria-label':'Collection draft',value:'Choose a supplied collection; source data stays with its owner.'});
+    const parent=element('base-panel',{title:'Collection builder',style:{'--x':'12px','--y':'30px','--w':'220px','--h':'180px'}},draft);
+    const related=element('base-panel',{title:'Supplied related records'},text('Relationships and recommendations are supplied by the host.'));
+    const detail=element('base-panel',{title:'Record comparison'},text('Mapped record details use the same housing.'));
+    const stage=element('div',{tabIndex:-1,style:{position:'relative',height:'560px',width:'100%',overflow:'hidden'}},[parent,related,detail]);
+    const workspace=new PanelWorkspace(stage,{stackBelow:0});
+    workspace.attachFlyout(related,parent,{edge:'bottom',depth:120,span:'full'});workspace.attachFlyout(detail,related,{edge:'bottom',depth:100,span:{unit:'ratio',value:.8},align:'center'});
+    const edges=element('select',{'aria-label':'Owned flyout edge'},['left','right','top','bottom'].map(edge=>element('option',{value:edge,selected:edge==='bottom'},edge)));
+    const direction=element('select',{'aria-label':'Owned flyout direction'},['outward','inward'].map(value=>element('option',{value},value)));
+    const configure=()=>workspace.attachFlyout(related,parent,{edge:edges.value,direction:direction.value,depth:120,span:'full'});edges.onchange=direction.onchange=configure;
+    return {node:stack([text('Generic housing: open the attached tabs. Drag/resize the owner; drafts remain mounted. Tight edges retain a reachable tab.'),edges,direction,stage]),dispose:()=>{edges.onchange=direction.onchange=null;workspace.dispose();}};
+  }
+
+  if(entry.id==='image-inspector') {
+    let inspector=createImageInspector({images:[],view:'compare'});
+    const host=element('div',{},inspector),selector=element('select',{'aria-label':'Image inspection example'},RECORD_EXAMPLES.map(example=>element('option',{value:example.id},example.title)));
+    const load=button('Load fixture references',{onClick:()=>{inspector.dispose();inspector=createImageInspector(RECORD_EXAMPLES.find(example=>example.id===selector.value).inspection);host.replaceChildren(inspector);}});
+    return {node:stack([text('Empty by default. Fixture URLs are fulfilled only by browser tests; use your own public HTTPS images in the installer.'),selector,load,host,link('Configure images / preview / export','embed/index.html')]),dispose:()=>inspector.dispose()};
+  }
+
+  if (['reference-comparison', 'collection-completion', 'list-matching', 'collection-builder', 'record-comparison', 'related-records'].includes(entry.id)) {
+    const selector = element('select', {'aria-label':'Supplied record example'}, RECORD_EXAMPLES.map(example => element('option', {value:example.id}, example.title)));
+    let view = createRecordDetails(RECORD_EXAMPLES[0].record);
+    const host = element('div', {}, view);
+    selector.onchange = () => { view.dispose(); view = createRecordDetails(RECORD_EXAMPLES.find(example => example.id === selector.value).record); host.replaceChildren(view); };
+    return {node:stack([text('Fictional data: one recipe, independent domains.'), selector, host, link('Preview / export using addon', 'embed/index.html')]), dispose:() => { selector.onchange = null; view.dispose(); }};
+  }
   if (['note-structure', 'note-view', 'note-board'].includes(entry.id)) {
     const notebook = new Notebook(), first = notebook.capture('text', { text: 'Select a thought and open its in-depth box.' }), second = notebook.capture('text', { text: 'Connect another note, or combine both into a sheet.' });
     notebook.box(first, { kind: 'text', start: 9, end: 16, revisionId: null }, { label: 'A thought' });
@@ -93,5 +198,9 @@ export function extensionDemo(entry) {
   if (entry.id === 'ink-pad') { const pad = element('base-ink-pad'); const output = element('output', {}, '0 strokes'); pad.addEventListener('ink-change', event => output.value = `${event.detail.strokes.length} strokes retained in this draft`); return { node: stack([pad, button('Undo', { onClick: () => pad.undo() }), output]), dispose() {} }; }
   if (entry.id === 'device-picker') return { node: devicePicker({ kind: 'audioinput', devices: [{ kind: 'audioinput', deviceId: 'example', label: 'Example device (fixture)' }] }), dispose() {} };
   if (entry.id === 'capture-status') { const status = captureStatus(), states = ['idle', 'requesting', 'recording', 'preview', 'processing']; let i = 0; return { node: stack([status, button('Next example state', { onClick: () => status.update({ state: states[++i % states.length], detail: 'UI fixture; no hardware active' }) })]), dispose() {} }; }
+  if (entry.id === 'music-studio') {
+    const studio = createStudio();
+    return { node: studio, dispose: () => studio.dispose() };
+  }
   return { node: stack([text(entry.description), link(entry.id === 'note-widget' ? 'Open the note program →' : entry.demoPage ? 'Try information & input →' : 'Try in the input lab →', entry.demoPage || (entry.id === 'note-widget' ? 'notes.html' : 'peripherals.html'))]), dispose() {} };
 }

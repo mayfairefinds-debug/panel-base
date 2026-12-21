@@ -1,6 +1,8 @@
 # How to create an atom properly
 
-Start with AGENTS.md, SYSTEMS.md and the owning contract. An atom is a small general UI responsibility, not an application, hardware driver, account service or storage layer. Original implementation code; prefer standard platform semantics.
+Inherits [PANELBASE.md](../PANELBASE.md), [AGENTS.md](../AGENTS.md) and [USE-CASE-DEVELOPMENT.md](USE-CASE-DEVELOPMENT.md). Owns atom-specific API, native semantics, styling and lifecycle guidance.
+
+An atom is a small general UI responsibility, not an application, hardware driver, account service or storage layer. Original implementation code; prefer standard platform semantics.
 
 ## Decide the owner before writing code
 
@@ -18,11 +20,11 @@ Reuse a native input, button, select, audio or video element when it already pro
 
 ## Required implementation process
 
-1. **Inspect first.** Search the kit, callers, registry and tests. Identify an actual missing responsibility instead of duplicating a similar atom.
+1. **Establish the gap.** Follow inherited discovery and revision-bound reuse review before creating a new atom.
 2. **Write the contract.** State the trigger, expected result, states, units, ownership, events, invalid inputs, cancellation and disposal. List invariants. Ask about materially missing data/permission/lifecycle behavior; do not guess it.
 3. **Choose semantics.** Keep native forms/labels/validity. Supply names for icon-only controls. Decide focus and keyboard behavior before styling. Do not claim ARIA roles unless implementing the complete interaction pattern.
 4. **Define the API.** Prefer properties for structured data and callbacks/events for intent. Attributes suit short declarative values. Copy incoming mutable data; do not mutate the caller's object. Describe event payloads and whether they bubble/cross a shadow boundary.
-5. **Respect the layer direction.** Atom imports may consume core/platform and other earlier/same-layer atoms without cycles. Atoms must not import widgets, pages, business presets, repositories or application IDs. Hardware permission requests belong to an explicitly called platform adapter.
+5. **Respect the owning layer.** Follow ARCHITECTURE; hardware permission requests belong to an explicitly called platform adapter.
 6. **Theme the visual contract.** Inherit semantic color/type/space/radius/motion tokens. Add a component token only for a real independent setting. No page geometry in atom CSS. Scope styles; do not restyle unrelated native elements. Respect reduced motion.
 7. **Own resources.** Subscribe on connection/start, unsubscribe on disconnect/stop. Dispose observers, pointer captures, animation frames, timers and listeners. Stop late asynchronous resources after cancellation. A native media preview does not own its stream; its adapter does.
 8. **Register a working example.** Preserve the original 194 sheet IDs/counts. New additive work goes in `dist/extensions.js`, rendered through `extension-demos.js` in `/library.html` and the relevant focused bench. Use real implementation exports. Never activate a camera/mic merely because a gallery card mounts.
@@ -68,3 +70,8 @@ Known limits and material choices:
 ```
 
 The three input atoms are worked examples. The ink pad owns pointer capture and a logical drawing draft; the device picker only renders supplied device records; capture status only renders an explicit state. Their adapters and the note widget remain separately reusable.
+
+
+## Optional AI/UI capability exposure
+
+An atom is never automatically remotely controllable. Application owners may explicitly register an instance with the [Atom Capability Bridge](ATOM-CAPABILITIES.md), describing only meaningful read/write operations. Preserve native behavior, application state ownership, permissions and disposal; do not add a second component implementation for AI callers.

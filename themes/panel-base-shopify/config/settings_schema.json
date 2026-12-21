@@ -147,5 +147,34 @@
         "label": "TikTok"
       }
     ]
+  },
+  {
+    "name": "Public item sharing",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "enable_product_sharing",
+        "label": "Show sharing on product cards",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "share_pinterest",
+        "label": "Pinterest Save with product image",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "share_email",
+        "label": "Email sharing",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "share_facebook_app_id",
+        "label": "Facebook public app ID",
+        "info": "Optional. Required by Facebook\u2019s share dialog; configure the app\u2019s allowed redirect URLs. No secret or access token."
+      }
+    ]
   }
 ]

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "theme": "light",
+  "features": [
+    {
+      "id": "information",
+      "type": "flyout",
+      "catalogId": "workspace-panels-3",
+      "title": "Information",
+      "text": "Your information, on your existing website.",
+      "links": [],
+      "placement": "right"
+    }
+  ]
+}

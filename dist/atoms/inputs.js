@@ -24,9 +24,9 @@ export function range({ min = 0, max = 100, low = min, high = max, label = 'Rang
   start.addEventListener('input', update); end.addEventListener('input', update); return element('div', {}, [start, end, output]);
 }
 export function stepper({ value = 0, min, max, step = 1, label = 'Amount', ...attributes } = {}) {
-  const control = input({ ...attributes, type: 'number', value, min, max, step, 'aria-label': label });
+  const control = input({ 'data-atom': 'input', ...attributes, type: 'number', value, min, max, step, 'aria-label': label });
   const change = direction => { try { direction > 0 ? control.stepUp() : control.stepDown(); control.dispatchEvent(new Event('input', { bubbles: true })); control.dispatchEvent(new Event('change', { bubbles: true })); } catch { control.reportValidity(); } };
-  return element('div', { 'data-ui': 'stepper' }, [button('−', { 'aria-label': `Decrease ${label}`, onClick: () => change(-1) }), control, button('+', { 'aria-label': `Increase ${label}`, onClick: () => change(1) })]);
+  return element('div', { 'data-ui': 'stepper' }, [button('−', { 'data-atom': 'button', 'aria-label': `Decrease ${label}`, onClick: () => change(-1) }), control, button('+', { 'data-atom': 'button', 'aria-label': `Increase ${label}`, onClick: () => change(1) })]);
 }
 export const colorPicker = ({ value = '#8bd9b2', label = 'Accent color', ...attributes } = {}) => input({ ...attributes, type: 'color', value, 'aria-label': label });
 export const datePicker = attributes => input({ type: 'date', ...attributes });

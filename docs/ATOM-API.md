@@ -1,5 +1,7 @@
 ﻿# Atom usage and gallery maintenance
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [ATOMS.md](ATOMS.md). The specialized behavior below applies to this capability, not to every host or composition.
+
 Start with ATOMS.md for the earlier contracts and KIT-API.md / LAYERED-KIT.md for the complete kit. The full interactive reference is `/library.html`; `/atoms.html` remains the focused earlier bench with regressions at `/atom-checks.html`. The latter does not read/write the demo workspace's saved state.
 
 For information-bearing icons, adaptive summary data, minimized panels and small preview surfaces, read [INFORMATION.md](INFORMATION.md). The lab's continuous-size bench uses one explicit data source across all representations.

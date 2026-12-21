@@ -9,6 +9,7 @@ const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=
 export async function prepareCloudflare({receipt,config}={}){
  receipt||=await buildRelease();
  config||=JSON.parse(await readFile(join(root,'deployment/panel-base.json'),'utf8'));
+ if(process.env.CF_ACCOUNT_ID)config.accountId=process.env.CF_ACCOUNT_ID;if(process.env.CF_ZONE_ID)config.zoneId=process.env.CF_ZONE_ID;
  if(!/^[a-f0-9]{32}$/.test(config.accountId)||!/^[a-z0-9-]+$/.test(config.workerName))throw Error('Invalid deployment target');
  const manifest=await verifyRelease(receipt.directory),files={};
  for(const file of manifest.files.filter(file=>file.path.startsWith('public/'))){

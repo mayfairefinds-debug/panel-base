@@ -1,5 +1,7 @@
 # Shows planning
 
+Inherits [PANELBASE.md](../PANELBASE.md) and [MERCHANTS-SQUARE.md](MERCHANTS-SQUARE.md). The specialized behavior below applies to this capability or host, not to every PanelBase installation.
+
 Next architecture: [Universal Auction Hold](MARKETPLACE-ARCHITECTURE.md) belongs to central inventory across selling events, with required competing-channel confirmations. This is accepted direction; the existing planning/read-only connector behavior below does not yet reserve stock or confirm cross-marketplace readiness.
 
 Shows is real account-scoped planning capability in `/merchant.html`, opened from the Shows navigation button. It migrates Right2Inv's show board into existing Base panels, native controls and lists. Studio is deliberately later; there is no simulated broadcasting, Whatnot event creation or platform reservation here.

@@ -19,6 +19,8 @@ test('Shopify release is deterministic, independently installable and exports ex
     for (const path of names) assert.match(path, /^(assets|config|layout|locales|sections|snippets|templates)\//);
     assert(!names.some(path => /merchant|supabase|storefront-config|README|\.local|manifest/.test(path)));
     assert.deepEqual(await readFile(join(first.theme, 'assets/panel-tokens.css')), await readFile(join(projectRoot, 'dist/tokens.css')));
+    assert.deepEqual(await readFile(join(first.theme,'assets/public-share-core.js')),await readFile(join(projectRoot,'dist/core/public-share.js')));
+    assert.equal((await readFile(join(first.theme,'assets/public-share-actions.js'),'utf8')).includes("from './public-sharing-platform.js'"),true);
     const extract = join(root, 'extract');
     await mkdir(extract);
     execFileSync('unzip', ['-q', first.archive, '-d', extract]);

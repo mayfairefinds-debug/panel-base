@@ -1,12 +1,32 @@
 # Architecture
 
+Inherits [PANELBASE.md](../PANELBASE.md). This document owns implementation dependencies and architecture enforcement; system-specific contracts add detail.
+
+**Current target direction (2026-11-23):** Read [User-owned composition direction](COMPOSABLE-WORKSPACE-DIRECTION.md) before planning structural changes. The separate Base and Merchant programs described below are the current implementation baseline, not the long-term product boundary. Merchant's Square is intended to become a composed PanelBase workspace; direct human capability discovery and optional Planner/Guild delegation share underlying operations. Preserve service ownership and security boundaries during migration.
+
 Merchant marketplace direction is recorded in [MARKETPLACE-ARCHITECTURE.md](MARKETPLACE-ARCHITECTURE.md): central application services own inventory, approval, rules, reservations and durable synchronization; marketplaces are capability-based adapters on the existing connector boundary. Etsy is the next adapter. Current Shopify stock ownership and browser-owned publication work are migration baselines, not the target architecture.
 
 Panel Base and Merchant’s Square are separate programs sharing one kit implementation. Base starts independently on port 4174; Merchant keeps its existing 4173 origin and owns all account/business services. See [PROGRAMS.md](PROGRAMS.md) for entry points, dependency guards and delivery behavior.
 
-Read this first when changing structure. The full seven-layer kit extends this original map: see [START-HERE.md](START-HERE.md), [LAYERED-KIT.md](LAYERED-KIT.md) and [KIT-API.md](KIT-API.md). For individual behaviors, read [SYSTEMS.md](SYSTEMS.md). Earlier custom-element APIs remain in [COMPONENTS.md](COMPONENTS.md).
+Read this when changing structure, after the root contract. The full seven-layer kit extends this original map: see [START-HERE.md](START-HERE.md), [LAYERED-KIT.md](LAYERED-KIT.md) and [KIT-API.md](KIT-API.md). For individual behaviors, read [SYSTEMS.md](SYSTEMS.md). Earlier custom-element APIs remain in [COMPONENTS.md](COMPONENTS.md).
 
-## Layers
+## Organizational layers: Core, Tools and Spaces
+
+The codebase is organized into three layers on top of the seven-layer dependency kit:
+
+| Layer | Location | Responsibility |
+|---|---|---|
+| **Core** | `dist/core/`, `dist/platform/`, `dist/atoms/`, `dist/display/`, `dist/charts/`, `dist/effects/`, `dist/presets/`, `dist/components/`, `dist/registry/` | Stable platform: atoms, panels, display, settings, registry system, themes, effects. Pure data models (`sprites.js`, `pixel-tools.js`) stay in `core/`; platform adapters (`sprite-images.js`) stay in `platform/`. Rarely touched. |
+| **Tools** | `dist/tools/{music,draw,assets,game}/` | Independent registered pieces of composition/UI code. Each tool is one or more files in a domain subfolder. Tools compose Core atoms and components into usable interfaces. Not tied to any space. |
+| **Spaces** | `dist/registry/spaces/` | Named collections of tool IDs with layouts. Each space references tool panel IDs; it does not contain implementation. Spaces replace the previous "configurations" terminology. |
+
+The generic `Registry` class (`dist/registry/loader.js`) drives both tool and space registries. `dist/app.js` builds its `configurations` Map and tool ID set from the registries instead of a hardcoded Map. See [REGISTRY.md](REGISTRY.md) for the system contract.
+
+This Core/Tools/Spaces split is an organizational layer. The existing seven-layer dependency kit ([LAYERED-KIT.md](LAYERED-KIT.md)) still governs import direction and dependency order.
+
+Within `dist/tools/`, cross-domain imports allow Draw → Assets and Game → Assets only; Assets and Music remain independent of other tool domains. Music's `audio-engine.js` and `midi.js` adapters may be imported only from `tools/music/`. The layer tests enforce these boundaries for static imports/re-exports and literal dynamic imports.
+
+## Dependency layers (kit)
 
 | Order | Layer | Owners / responsibility |
 |---|---|---|
@@ -18,8 +38,9 @@ Read this first when changing structure. The full seven-layer kit extends this o
 | 6 | Alive and fun | effects/* optional motion, ambient/reward/personality, reduced motion and cleanup |
 | 7 | Business presets | presets/* data-only labels, priorities, simulations and general-atom configurations |
 | Outside kit | Application composition | Root page modules connect sources, state, settings and persistence; no server authorization here |
+| Outside kit | Tools | `dist/tools/` composition/UI code imports kit modules; never imported by them |
 
-Imports flow from composition into reusable components and adapters, then into core. Components never import app.js or storage. Content's optional JSON method uses the small anonymous JSON adapter. It can be replaced with an application-owned service that passes a Node to `mount()`.
+Imports flow from composition into reusable components and adapters, then into core. Components never import app.js or storage. Tool files in `dist/tools/` import from Core; Core never imports from `dist/tools/`. Content's optional JSON method uses the small anonymous JSON adapter. It can be replaced with an application-owned service that passes a Node to `mount()`.
 
 No build step, dependencies, framework, global application singleton, generated templates, or third-party copied component code. Custom elements use shadow DOM for their chrome and slots for application-owned content. `components.js` is a convenience barrel; individual modules can be imported directly.
 
@@ -110,3 +131,13 @@ Merchant prepaid access is application/service code, separate from Base's disabl
 ## Native Shopify theme composition
 
 `themes/panel-base-shopify/` is an independent Liquid/JSON composition outside the kit. `scripts/build-shopify-theme.mjs` exports the canonical token CSS and packages only Shopify theme directories; it does not import the application workspace, Merchant services or storefront adapter. Shopify owns all commerce data and form processing. The local LiquidJS fixture is optional development tooling and is excluded from runtime/distribution. [Theme contract and acceptance boundaries](SHOPIFY-THEME.md).
+
+UC-18 logical panel ownership extends the same direct-child BasePanel/PanelWorkspace housing. Pure placement/clamping stays in core/panel-geometry.js; internal components/panel-ownership.js tracks explicit DOM-owner references, visibility/focus and cleanup through the existing workspace controller. No DOM reparenting, second panel/runtime or data store. Public contract: PANEL-OWNERSHIP.md.
+
+## Development architecture enforcement (candidate)
+
+**Baseline.** `tests/architecture-baseline.json` is development evidence derived from checkpoint `d2d0865f27fa6c45e3e374b6091a2bd1471f11b1`: 115 conservative entry-path candidates and 229 existing ID/name identities (194 master, 35 extension). It is not a second runtime registry or blanket approval of grandfathered roots. New/removed roots and identity changes require explicit review; ordinary reusable additions are not banned. Run `node scripts/check-architecture.mjs` (also covered by `npm test`) for path, identity, unique-ID and source checks.
+
+**Independent review.** Run `node scripts/review-architecture.mjs TRUSTED_SHA CANDIDATE_SHA [REUSE_EVIDENCE_JSON]` from a separate, independently controlled clean checkout at the exact reviewer-selected trusted commit. Keep receipt files outside that checkout; fetch candidate Git objects without checking out or executing their code. The reviewer compares committed paths/modes, baseline provenance, frozen identities, guardrail modifications and conservative changed mount/registration/admission lines. Git replacement objects and external diff/text conversion are disabled. Nonzero indicates review or violations, not automatic rejection of legitimate changes. See [reuse evidence](USE-CASE-DEVELOPMENT.md#reuse-evidence-at-architecture-review-candidate) for compose/extend/new decisions and [shared discovery](ATOM-CAPABILITIES.md#local-developer-interface-phase-5-candidate) for the CLI. No self-approval or automatic baseline regeneration.
+
+**Limits.** Path and line heuristics may flag helpers and miss computed/multiline mounts, arbitrary routes, semantic duplication, unregistered exports or new behavior inside existing files. Receipts establish structural coverage, not actual audit quality. Existing layer/program/distribution/embed tests retain their contracts. Independent repository protection and a trusted reviewer remain necessary; no CI, policy activation or authorization is implied. Candidate runtime checks must run separately. At `dc58edc141955978dd9786ccc5de46f4c1c94d01`, 32 isolated JavaScript checks passed against the actual remote tree and source (imports adapted, JSON equality substitute); full Node/Git integration, packaging and browser verification are outstanding. No provider operations, release changes or UC-20 continuation.

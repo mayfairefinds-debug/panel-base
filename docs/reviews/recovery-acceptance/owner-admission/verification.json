@@ -1,0 +1,189 @@
+{
+  "runtime": "11f7338047c2918eb4d48cb289c2c3ac8b8724bb",
+  "branch": "review/recovery-architecture-acceptance",
+  "recoveredOn": "2026-12-02",
+  "status": "Runtime verified; owner admission pending; baseline patch unapplied",
+  "checks": {
+    "syntaxFiles": 462,
+    "spine": "pass",
+    "node": {
+      "tests": 538,
+      "passed": 536,
+      "failed": 1,
+      "skipped": 1,
+      "failure": "Exactly 16 unlisted application entries; no other architecture issues"
+    },
+    "native": {
+      "scenarios": 27,
+      "passed": 27
+    },
+    "package": "Completed pass recovered from final log"
+  },
+  "logs": {
+    "check-final": {
+      "path": ".local/architecture-acceptance/check-final.log",
+      "sha256": "d1a1335bfd6f5393e750019b4b87a7346ba50dc50b16b01bf1a1204a82d81d70",
+      "bytes": 278,
+      "origin": "Recovered interrupted-session receipt; not rerun during handoff"
+    },
+    "node-final": {
+      "path": ".local/architecture-acceptance/node-final.log",
+      "sha256": "dd589c6312fa716f477c6ce90ddc17febaeee64c7a71ea95a4d2c8ce69c83166",
+      "bytes": 56295,
+      "origin": "Recovered interrupted-session receipt; not rerun during handoff"
+    },
+    "browser-final": {
+      "path": ".local/architecture-acceptance/browser-final.log",
+      "sha256": "6c447892c00a1f45e45d19d8460eade6542ab9d6f6e68c03720742d000b9d720",
+      "bytes": 3604,
+      "origin": "Recovered interrupted-session receipt; not rerun during handoff"
+    },
+    "package-final": {
+      "path": ".local/architecture-acceptance/package-final.log",
+      "sha256": "99e1f7edf04d53992c5732b380e03120ae6b505c23884b811b4b20d41635d0a4",
+      "bytes": 12078,
+      "origin": "Recovered interrupted-session receipt; not rerun during handoff"
+    }
+  },
+  "package": {
+    "version": "0.7.0",
+    "contentHash": "fb611a003055545ec2e5c2087738d419cfbce9ece434d0edcebb7e6c40893a28",
+    "directory": "/tmp/panel-base-architecture-acceptance/releases/panel-base-0.7.0-fb611a003055",
+    "publicFiles": 234,
+    "files": 247,
+    "archives": {
+      "starter": {
+        "path": "/tmp/panel-base-architecture-acceptance/releases/panel-base-0.7.0-fb611a003055-starter.zip",
+        "sha256": "77c0e39fc6b0b412b08829a010cea17d10acc9c16bb2be3c3a888af951d550b4",
+        "bytes": 530874,
+        "crcAndCurrentPublicSourceEquality": true,
+        "publicFilesCompared": 234
+      },
+      "website": {
+        "path": "/tmp/panel-base-architecture-acceptance/releases/panel-base-0.7.0-fb611a003055-website.zip",
+        "sha256": "1ca1fe896c1de4db7050d69b260266af8d2fe721ff9f4ce22cb2a00319b9279f",
+        "bytes": 495450,
+        "crcAndCurrentPublicSourceEquality": true,
+        "publicFilesCompared": 234
+      }
+    }
+  },
+  "currentRecoveryChecks": {
+    "all16ReviewedHashesMatch": [
+      {
+        "path": "dist/game-bank-panel.js",
+        "sha256": "1d977da70c4d31da5a06e55f1ab29fa3d0436d2367e91b40e60267a4f212bf8a",
+        "gitBlob": "88fdae96cd29890ded75eeefb94d4bac2ca14b87",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-definitions-panel.js",
+        "sha256": "25d6ca8e578069ca73d2bcb22563d504809aec6863171bab2d29e8c4e23ec54d",
+        "gitBlob": "0e1bfad08dd6aad90abd14cbe533ae26c663468e",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-definitions.js",
+        "sha256": "72daebd0bd6f55243ed4eab1670909d3c0e5defc95e209b2f964227c4fc71d8c",
+        "gitBlob": "a7fa7bcc59a4718ea622556946bfef2c2eff1783",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-fields.js",
+        "sha256": "a647fb62fdbc8f69fdce367bb8ee27d6a967fc14481031105879e3b1daed303f",
+        "gitBlob": "3b5001ef20678ea67e97ff02b265d4406bbb7aa9",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-hierarchy-panel.js",
+        "sha256": "f58bebcae45432cc27a490700348cb0c780cc7eb811f35376eae41f5f15fecdf",
+        "gitBlob": "a80482cd9f7ba00f2ca087db00ce178184a1c89b",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-inspector-panel.js",
+        "sha256": "f66f83d392d2a5c6f5933bd0db15a499950da44a6067626e793fdc730b844b0e",
+        "gitBlob": "bbdf0283d5767baf474fe0bf55c64745d5fee968",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-preview-panel.js",
+        "sha256": "f69d87301ba763c35c1eed84b483856011120d04a453fe412f1400a129b54c2b",
+        "gitBlob": "e3dc0904a825b4c66c6cf2c02739b5fdd825ca77",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-preview.js",
+        "sha256": "bfbe84d9cc587c5aa74d163604777afdfff2908ab25941a9de020f94dcef11fb",
+        "gitBlob": "949f3f94fc44bd6ed46097b3acf1a02960475b04",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-project-panel.js",
+        "sha256": "b833f05d85b8c8e3d4b4a63eca2d99724ddd9809e69d40de4a7ca1ef881b6d51",
+        "gitBlob": "b3a499106ab6bde4dbd39d0ac8ba789530e9cca4",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-project.js",
+        "sha256": "902c908232e64ef63a3b425d594c2d581ce6f1feb57bb924b4b4f08ba5896876",
+        "gitBlob": "de19c56fb2c7243eeeb35e223e1113bdc274ba45",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-research-panels.js",
+        "sha256": "06c3461d5530a352ff0f8c4589bb521ee40ba802e0a5cfd31d370155fddcf5a6",
+        "gitBlob": "416a1a63154a74b202720a6fd7b2878466b8688c",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-rule.js",
+        "sha256": "55526efd74e6006b4d4efb9a660c94a82f79fe3b6d2fbc25c6da129d4014ab48",
+        "gitBlob": "f6a068e7cfebb3ed5dbd2f6ab1fa662c93ea0787",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-scene-panel.js",
+        "sha256": "707d0064505b304440f20b4a58bb63dfdd3ff2ec438b1f06a022199f1b6a4b0b",
+        "gitBlob": "8fe8eaa6c7e61eb74e4a2088cf94dde260c91d09",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-source.js",
+        "sha256": "37d9395c33445957d89e1e067cd8e59ccb99c8e0b0ec447909aca0196eac47e7",
+        "gitBlob": "c7f866e6a665f346cfcd2d2b9d146c177fb4f159",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-workspace.js",
+        "sha256": "085b7a0d88f98a8b50abc27e5ab1f6e047e3c52745f6364b6d2d0ebac7b10cd5",
+        "gitBlob": "8ec1c50436412c50499b843b7f14b53dae87978a",
+        "matchesReviewedEntry": true
+      },
+      {
+        "path": "dist/game-world-map.js",
+        "sha256": "a92f9c8f5e63b0736f6bb5fbb30126f7db9949366161326831b1e2687ea2edfd",
+        "gitBlob": "0f0029256107283140817bfec380642159fd8ae3",
+        "matchesReviewedEntry": true
+      }
+    ],
+    "protectedProofMatches": true,
+    "patchSha256": "06374cd275079489e0b3ef8ff4a52c0234d8ca45b71b786142d33f613f99b569",
+    "patchAppliesCleanlyWithoutApplying": true,
+    "releaseManifest": "verified separately using scripts/release/verify.mjs",
+    "syntaxAndSpine": {
+      "command": "npm run check",
+      "exitCode": 0,
+      "syntaxFiles": 462,
+      "log": ".local/architecture-acceptance/recovery-check.log",
+      "sha256": "d1a1335bfd6f5393e750019b4b87a7346ba50dc50b16b01bf1a1204a82d81d70"
+    },
+    "spineFindAPK": "pass",
+    "diffCheck": "pass"
+  },
+  "limits": [
+    "No owner approval or accepted development promotion",
+    "Recovered logs show completion markers; original process exit status was not separately preserved",
+    "No APK implementation or physical Android acceptance in this recovery task"
+  ]
+}

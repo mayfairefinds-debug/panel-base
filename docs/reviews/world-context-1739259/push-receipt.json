@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "repository": "mayfairefinds-debug/panel-base",
+  "remote": "origin",
+  "branch": "integration/world-development-scoped-context",
+  "commit": "173925905fe609329635046e35c773ab85f3e2ff",
+  "operation": "non-force explicit-SHA push; no other refs in refspec",
+  "verifiedRemoteRefs": {
+    "integration/world-development-scoped-context": "173925905fe609329635046e35c773ab85f3e2ff",
+    "feature/workspace-configuration-switch": "e603731cfa5b8295315e8059fa56be108f71a6d6",
+    "feature/scoped-panel-context": "050afadbe93703daa211b85bb0f7d49bc94128ac",
+    "development/consolidated": "0c37e547c5cd5d668aa85bf6a306958f59005bfa"
+  },
+  "originalRemoteRefsUnchanged": true,
+  "integrationLocalHeadUnchanged": true,
+  "trustedReviewerClean": true,
+  "admissionApproved": false,
+  "deployed": false,
+  "spineEvidenceDestination": "Separate local review/world-development-context-admission-1739259 branch; not pushed, preserving requested integration SHA"
+}
