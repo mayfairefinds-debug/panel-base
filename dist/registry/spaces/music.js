@@ -9,8 +9,8 @@ export default Object.freeze({
     'music-pads-panel', 'music-clips-panel', 'music-bindings-panel',
   ],
   layout: {panels: {
-    'music-audio-panel':     {x: 1, y: 7, w: 28, h: 32, edge: null, open: true},
-    'music-midi-panel':      {x: 1, y: 41, w: 28, h: 28, edge: null, open: true},
+    'music-audio-panel':     {x: 4, y: 7, w: 28, h: 32, edge: null, open: true},
+    'music-midi-panel':      {x: 4, y: 41, w: 28, h: 28, edge: null, open: true},
     'music-transport-panel': {x: 31, y: 7, w: 30, h: 34, edge: null, open: true},
     'music-timeline-panel':  {x: 31, y: 43, w: 46, h: 38, edge: null, open: true},
     'music-tracks-panel':    {x: 1, y: 72, w: 28, h: 40, edge: 'left', open: false},

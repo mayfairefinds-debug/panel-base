@@ -2,7 +2,7 @@
 
 ## Core/Tools/Spaces registry restructuring — 2026-12-21
 
-Uncommitted candidate on branch `development/consolidated`, based on `040cd395253fba8162821cd043aa8be8d8d1957b`. Shared development was checked with `git ls-remote` and matches that revision; the branch's configured upstream points at the older architecture-baseline branch and is not current tracking authority. Existing restructuring work is preserved. New unified registry system replaces the hardcoded configurations Map in app.js with a generic Registry class and one-file-per-entry registries for tools and spaces.
+Committed candidate on branch `development/consolidated`. Commits `aa77965` (registry system, tool relocation, query API) and `9885c13` (draw scrollbar fix) are pushed. Corrective pass applied: restored saved-layout reload, added workspace controls to tool spaces, fixed query default limit, adjusted game/music layout positions to clear edge-tab overlap, added query input validation. New unified registry system replaces the hardcoded configurations Map in app.js with a generic Registry class and one-file-per-entry registries for tools and spaces.
 
 **Created:**
 - `dist/registry/loader.js` — generic `Registry` class with `get`/`has`/`list`/`search`/`filter`/`byTag`; frozen entries, duplicate rejection
@@ -61,7 +61,7 @@ Actual Chrome native-select scenario against an isolated local Base preview: Def
 
 Classification: **extend/compose the existing owners**, with no new capability ID or dependency. Discovery queries `registry immutable metadata workspace configuration` and `configuration` returned no catalog match; routing resolved CREG through the existing spine/registry contract. Inspected owners: `Registry`, `SPACE_ENTRIES`, `TOOL_ENTRIES`, `app.js:defaultLayoutFor`/custom-option handling and `core/configuration-layouts.js`; tests are the existing registry/tool/space/layer suites. The only space-entry schema change is removal of unused `bars` duplication under the explicit owner-approved global approach.
 
-Base revision: `040cd395253fba8162821cd043aa8be8d8d1957b`; branch: `development/consolidated`. Correction content fingerprint (SHA-256, **not a Git candidate revision**): `c6c915d75bfe93b0073f8222c49dab156bebb570aa760c1adcecf83fe7d212b3`. It covers sorted paths and bytes, NUL-delimited, for the loader, app, HTML, four changed tests, all space-entry/barrel files, followed by `deleted:dist/presets/configuration-layouts.js` and NUL. The pre-existing restructuring is still uncommitted. Next gate: assign a committed candidate revision and supply the revision-bound review receipt per USE-CASE-DEVELOPMENT before independent architecture/owner admission. Passing checks do not self-approve the broader restructuring.
+Branch: `development/consolidated`; committed candidates `aa77965` and `9885c13` (pushed). Corrective pass addresses review findings P1 (saved layouts, layout controls) and P2 (query completeness, tab overlap). Next gate: merge to main after corrective commit and final verification. Passing checks do not self-approve the broader restructuring.
 
 ## Responsive configuration layouts — 2026-12-20
 

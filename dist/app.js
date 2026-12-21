@@ -256,7 +256,7 @@ for (const space of spaceRegistry.list().sort((a, b) => a.order - b.order)) {
   configurationSelect.append(option);
 }
 // Bars are workspace-global; per-space bars are a future capability.
-const TOOL_CONFIGURATION_BARS = Object.freeze(['bar-brand', 'bar-clock', 'bar-personal']);
+const TOOL_CONFIGURATION_BARS = Object.freeze(['bar-brand', 'bar-clock', 'bar-personal', 'bar-controls']);
 const CONFIGURATION_LAYOUTS = Object.freeze(Object.fromEntries(
   spaceRegistry.list().map(space => [space.id, space.layout])
 ));
@@ -681,12 +681,11 @@ try {
     }
     if (configurationIds.has(saved.configuration)) activeConfiguration = saved.configuration;
     if(saved.drawReference)try{drawReference=validateAssetReference(saved.drawReference);}catch{configurationFeedback.textContent='The saved artwork reference was invalid; artwork is still available in Assets.';}
-    // Saved layout restore disabled during development; presets always apply.
-    // if (saved.layoutRevision === 1) for (const id of configurationIds) {
-    //   if (!saved.savedLayouts?.[id]) continue;
-    //   try { savedLayouts.set(id, panelLayout(saved.savedLayouts[id])); }
-    //   catch { $('#announcement').textContent = 'A saved configuration layout was invalid; its default will be used.'; }
-    // }
+    if (saved.layoutRevision === 1) for (const id of configurationIds) {
+      if (!saved.savedLayouts?.[id]) continue;
+      try { savedLayouts.set(id, panelLayout(saved.savedLayouts[id])); }
+      catch { $('#announcement').textContent = 'A saved configuration layout was invalid; its default will be used.'; }
+    }
     for (const state of savedLayouts.get(activeConfiguration)?.panels || []) if (state.id === 'draw-canvas-panel' || drawCanvases.some(row => row.panelId === state.id)) savedDrawCanvasLayouts.set(state.id, state);
     configurationSelect.value = activeConfiguration;
     workspaceController.configure(workspacePreferences(saved.workspace));

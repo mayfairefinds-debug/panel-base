@@ -10,8 +10,8 @@ export default Object.freeze({
     'game-flowchart-panel', 'asset-browser-panel', 'sprite-editor-panel',
   ],
   layout: {panels: {
-    'game-project-panel':     {x: 1, y: 7, w: 22, h: 30, edge: null, open: true},
-    'game-bank-panel':        {x: 1, y: 39, w: 22, h: 52, edge: null, open: true},
+    'game-project-panel':     {x: 4, y: 7, w: 22, h: 30, edge: null, open: true},
+    'game-bank-panel':        {x: 4, y: 39, w: 22, h: 52, edge: null, open: true},
     'game-scene-panel':       {x: 24, y: 7, w: 50, h: 82, edge: null, open: true},
     'game-hierarchy-panel':   {x: 76, y: 7, w: 23, h: 52, edge: null, open: true},
     'game-inspector-panel':   {x: 76, y: 7, w: 24, h: 82, edge: 'right', open: false},

@@ -4,7 +4,7 @@ import {queryTools, querySpaces, toolDetail, spaceDetail} from '../dist/registry
 
 test('queryTools returns all tools with no filters', () => {
   const all = queryTools();
-  assert.ok(all.length > 0, 'should return tools');
+  assert.ok(all.length >= 33, 'should return all tools without truncation');
   assert.ok(all.every(t => typeof t.id === 'string'));
 });
 
@@ -114,4 +114,20 @@ test('CLI tool detail works', async () => {
 test('CLI unknown command throws', async () => {
   const {registryCommand} = await import('../scripts/registry-query.mjs');
   assert.throws(() => registryCommand(['bogus']), /Unknown command/);
+});
+
+test('queryTools rejects invalid search type', () => {
+  assert.throws(() => queryTools({search: 42}), /search must be text/);
+});
+
+test('queryTools rejects invalid limit', () => {
+  assert.throws(() => queryTools({limit: -1}), /limit must be a positive number/);
+});
+
+test('toolDetail rejects non-string id', () => {
+  assert.throws(() => toolDetail(42), /id must be text/);
+});
+
+test('spaceDetail rejects non-string id', () => {
+  assert.throws(() => spaceDetail(null), /id must be text/);
 });
