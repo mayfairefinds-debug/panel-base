@@ -52,7 +52,6 @@ Merged `integration/recovery-accepted` into `development/consolidated`. Project 
 ## Resume
 Current development line: **`development/consolidated`** in the primary checkout, inspected 2026-12-22 at **`d67adaacd55668ff2f08e124cc96dd79cf01abe8`**. Start new work here. It contains the owner-admitted recovery baseline, workspace Spaces, Draw, the registry restructuring, connector discovery and WAPI commands. At that revision: 790 Node passes / 0 failures / 1 Windows skip, 539-file syntax and spine checks pass; browser scenarios were not rerun.
 
-- **Not yet pushed:** `6caf578` (connector discovery) and `d67adaa` (WAPI). `origin/development/consolidated` is at `e0aad13`.
 - **Released line:** `main` at `62e77b2` merges development through `e0aad13` and holds two documents development lacks: `docs/LAYERED-WORLD-AND-CHARACTER-IDENTITY.md` and `docs/use-cases/collection-progression-tracker.md`. Bring them back at the next main/development merge.
 - **Admission:** the last independent review and owner admission is `c238a99` ([approval](reviews/recovery-acceptance/owner-admission/owner-approval.json), [evidence](reviews/recovery-acceptance/owner-admission/accepted-verification.json)). Later work is candidate, not independently admitted; passing tests or merging to `main` does not change that.
 - **Unmerged code:** Android host on `feature/reusable-android-host`, AI Chat Builder on `ai-chat-builder`, efficiency workflow on `feature/development-efficiency`, plus older prototypes. See the branch ledger.
@@ -111,8 +110,7 @@ Inspected 2026-12-22 after fetching. Revisions are branch tips; "Merged" means t
 
 | Track | Branch | Inspected revision | State |
 |---|---|---|---|
-| Development | development/consolidated | d67adaacd55668ff2f08e124cc96dd79cf01abe8 | Current line; two commits ahead of its remote |
-| Development remote | origin/development/consolidated | e0aad132bbac3984f9a7d0efd8ec9d939977bc8b | Contained in development |
+| Development | development/consolidated | d67adaacd55668ff2f08e124cc96dd79cf01abe8 | Current line, shared through `origin/development/consolidated`; compare both tips after fetching, since later commits are expected |
 | Release | main | 62e77b24c91c58981fddb16b792afa26ce95b582 | Local and remote equal; merges development through e0aad13; two documents not in development |
 | APK candidate | feature/reusable-android-host | 923e45f32f1787e90bccaf35cfb410d51d72ae48 | **Unmerged**, local only, 2 commits from 4331428; candidate source 55ad6d1; two debug previews built; independent review and device gates open |
 | MCP placeholder | feature/panel-base-mcp | 923e45f32f1787e90bccaf35cfb410d51d72ae48 | Same commit as APK candidate; no MCP work of its own |
