@@ -11,8 +11,8 @@ const spaces = new Registry(SPACE_ENTRIES);
 export function queryTools({search, tags, space, limit} = {}) {
   if (search !== undefined && typeof search !== 'string') throw new TypeError('search must be text');
   if (space !== undefined && typeof space !== 'string') throw new TypeError('space must be a space ID');
-  if (limit !== undefined && (typeof limit !== 'number' || limit < 1)) throw new TypeError('limit must be a positive number');
-  const cap = limit ? Math.min(limit, 500) : 500;
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) throw new TypeError('limit must be a positive integer');
+  const cap = Math.min(limit || 20, 100);
   let results;
   if (search) results = tools.search(search);
   else results = tools.list();
@@ -34,8 +34,8 @@ export function queryTools({search, tags, space, limit} = {}) {
 export function querySpaces({search, tags, tool, limit} = {}) {
   if (search !== undefined && typeof search !== 'string') throw new TypeError('search must be text');
   if (tool !== undefined && typeof tool !== 'string') throw new TypeError('tool must be a tool ID');
-  if (limit !== undefined && (typeof limit !== 'number' || limit < 1)) throw new TypeError('limit must be a positive number');
-  const cap = limit ? Math.min(limit, 500) : 500;
+  if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) throw new TypeError('limit must be a positive integer');
+  const cap = Math.min(limit || 20, 100);
   let results;
   if (search) results = spaces.search(search);
   else results = spaces.list();

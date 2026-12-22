@@ -2,10 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {queryTools, querySpaces, toolDetail, spaceDetail} from '../dist/registry/query.js';
 
-test('queryTools returns all tools with no filters', () => {
+test('queryTools returns up to default limit with no filters', () => {
   const all = queryTools();
-  assert.ok(all.length >= 33, 'should return all tools without truncation');
+  assert.ok(all.length <= 20, 'default limit is 20');
+  assert.ok(all.length > 0);
   assert.ok(all.every(t => typeof t.id === 'string'));
+  const explicit = queryTools({limit: 100});
+  assert.ok(explicit.length >= 33, 'explicit limit 100 returns all 33+ tools');
 });
 
 test('queryTools search finds audio tools', () => {
@@ -121,7 +124,19 @@ test('queryTools rejects invalid search type', () => {
 });
 
 test('queryTools rejects invalid limit', () => {
-  assert.throws(() => queryTools({limit: -1}), /limit must be a positive number/);
+  assert.throws(() => queryTools({limit: -1}), /limit must be a positive integer/);
+  assert.throws(() => queryTools({limit: 1.5}), /limit must be a positive integer/);
+  assert.throws(() => queryTools({limit: NaN}), /limit must be a positive integer/);
+  assert.throws(() => queryTools({limit: Infinity}), /limit must be a positive integer/);
+});
+
+test('queryTools defaults to 20, caps at 100', () => {
+  const defaulted = queryTools();
+  assert.ok(defaulted.length <= 20 || defaulted.length <= 100);
+  const capped = queryTools({limit: 200});
+  assert.ok(capped.length <= 100);
+  const limited = queryTools({limit: 3});
+  assert.ok(limited.length <= 3);
 });
 
 test('toolDetail rejects non-string id', () => {

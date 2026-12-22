@@ -161,6 +161,8 @@ The exported `registryCommand(args)` function is importable by other scripts.
 
 ## Rules
 
+Related proposals: the [connector/WAPI design review](REGISTRY-CONNECTOR-DESIGN-REVIEW.md) distinguishes this shipped-entry catalog from live workspace state and external operation eligibility. It documents query limit/validation discrepancies and recommends scoped discovery projections and host-owned commands. It adds no registry type, command API or execution behavior to this contract.
+
 - One file per entry. No combined multi-entry files.
 - Entries are shallow-frozen at export. The registry deeply freezes them at construction.
 - The registry is read-only. Runtime changes to configurations (custom user spaces) happen in app.js, not in the registry.

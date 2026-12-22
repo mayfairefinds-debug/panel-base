@@ -1,5 +1,57 @@
 # Current status
 
+## Connector discovery projection (Step 0–1) — 2026-12-21
+
+Delivery steps 0 and 1 from the [design review](REGISTRY-CONNECTOR-DESIGN-REVIEW.md). Step 0 reconciles the four owning contracts (REGISTRY, CONNECTORS, MARKETPLACE-ARCHITECTURE, WAPI work row) and records decisions. Step 1 proves a read-only discovery projection over existing Shopify/Whatnot connector definitions.
+
+### Step 0 decisions
+
+1. **One definition owner per executable operation:** `connectorDefinition()` in `dist/core/connectors.js` and the existing adapter definitions (`server/merchant/shopify-connector.mjs`, `server/merchant/whatnot-connector.mjs`) remain authoritative. Discovery derives from them; no duplicate definitions.
+2. **Explicit status/target/outcome semantics:** discovery joins static definitions with live host state (connection, enablement, last-checked). Operations carry honest availability facts (`implemented`, `connected`, `enabled`); consumers decide readiness in their context.
+3. **No conflicting public contracts:** resolved the query limit discrepancy (Hole B) — REGISTRY.md specified default 20/cap 100 but `query.js` defaulted/capped at 500 and accepted NaN/fractional limits. Fixed to match the contract: `Number.isInteger` validation, default 20, cap 100.
+4. **WAPI is independently scoped:** not a prerequisite for connector discovery. Each has its own delivery track.
+5. **Developer-maintained definitions initially:** not user-editable. Owner decision preserved from design review.
+6. **One-account-per-provider-per-workspace baseline:** existing behavior unchanged. Multi-account is a distinct future scope.
+7. **Existing execution owners unchanged:** ConnectorService, marketplace manager and workspace connections retain their ownership.
+
+### Step 1 implementation
+
+Created `dist/core/connector-discovery.js` — pure read-only projection module:
+- `projectConnectors(definitions, statusMap)` — takes authoritative definitions and optional host status, returns a frozen discovery view with per-operation availability facts
+- `searchOperations(projected, query)` — text search across projected connectors with term scoring
+- `projectedTools(definition, projected)` — derives AI tool descriptors from projected view using the same `connectorTools` path the executor uses, ensuring UI/descriptor agreement
+
+The module imports only `connectorTools` from `dist/core/connectors.js`. No DOM, no credentials, no provider calls, no side effects. Usable by application code, server endpoints and future MCP.
+
+### Verification
+
+- `tests/connector-discovery.test.mjs`: **24 passed** — covers unknown/connected/disconnected states, host-disabled connector, per-operation disablement, lastChecked handling, deep freeze, input validation, real Shopify (10 operations) and Whatnot (1 operation) definitions, combined projection, operation search, and UI/descriptor agreement (projectedTools matches connectorTools output).
+- `tests/registry-query.test.mjs`: **24 passed** — includes new tests for integer limit validation, default 20/cap 100 behavior.
+- Full suite: **761 passed / 0 failed / 1 Windows-only skip**. `npm run check`: 537 syntax files, spine pass.
+- No account access, provider calls, credential use or browser scenarios — this is pure data projection.
+
+### Reuse evidence
+
+Classification: **compose existing owners**. Discovery imports `connectorTools` from the existing `dist/core/connectors.js`; definitions come from the existing adapter modules. No new capability ID, registry type, execution path or dependency. Capability search "connector operation discovery" and "workspace command" returned no catalog match (consistent with design review finding). The projection does not replace or duplicate the connector executor, marketplace manager or workspace connection owner.
+
+## Connector, registry and WAPI design review — 2026-12-21
+
+Owner requested a review from multiple angles of the supplied Claude notes, original connector idea and current implementation, followed by established solutions and a better proposal. Saved [REGISTRY-CONNECTOR-DESIGN-REVIEW.md](REGISTRY-CONNECTOR-DESIGN-REVIEW.md), preserved the supplied substantive review, and linked revised direction from the original idea without changing its verbatim conversation. Existing PROVIDER/WAPI rows and owning connector/registry docs route the proposal; no new work index or runtime registry.
+
+Inspected `development/consolidated` at `e0aad132bbac3984f9a7d0efd8ec9d939977bc8b`, matching local `origin/development/consolidated`. Fresh targeted verification: **46 passed / 0 failed** across connectors, registry-query, atom-capabilities and marketplace suites. **Ten local probes** and source hashes are saved in [probes.json](reviews/registry-connectors-2026-12-21/probes.json), with [reproduction source](reviews/registry-connectors-2026-12-21/probes.mjs.txt). Findings distinguish current query contract/input weaknesses, intentional layer boundaries and future aggregation/workflow gaps. Workspace UI findings are source-inspected, not fresh browser reproductions.
+
+Recommendation: derive scoped discovery from existing definitions and host state, retain separate execution owners, independently scope WAPI, and prove account/read access plus publication recovery for a bounded eBay workflow. Research references cover query/command separation, OpenAPI, conditional writes, retry identity/reconciliation and MCP result/name mapping. Editing, permission and lifecycle choices remain proposed; no implementation, new account access, publication or independent architecture approval is claimed.
+
+Documentation verification: spine validation and diff whitespace checks pass; all local links in the six touched documents resolve; both original conversation blocks remain verbatim. All eight recorded runtime source hashes remain unchanged after the review.
+
+## Registry-driven connector idea — 2026-12-21
+
+Owner requested a document preserving the original prompt and assistant response at the top, followed by the idea. Saved [REGISTRY-DRIVEN-CONNECTORS.md](REGISTRY-DRIVEN-CONNECTORS.md) with verbatim conversation, proposed experience, operation metadata, reuse mapping, eBay example, success criteria and open decisions. Routed through existing PROVIDER work and CONNECTORS; no additional work index.
+
+Documentation baseline inspected: `development/consolidated` at `e0aad132bbac3984f9a7d0efd8ec9d939977bc8b`, matching the local `origin/development/consolidated` ref. Existing registry/query and connector contracts informed the proposal. This is idea capture only: no source, registry entry, account, credential, runtime permission or provider operation changed. Next gate is the bounded design/reuse review recorded in the proposal; no implementation or live-provider acceptance is claimed.
+
+Verification: both quoted messages match the original conversation verbatim; all six local document links and the three documentation entry points resolve. `node scripts/spine-check.mjs` and `git diff --check` pass. Runtime tests and browser scenarios are not applicable to this documentation-only change.
+
 ## Core/Tools/Spaces registry restructuring — 2026-12-21
 
 Committed candidate on branch `development/consolidated`. Commits `aa77965` (registry system, tool relocation, query API) and `9885c13` (draw scrollbar fix) are pushed. Corrective pass applied: restored saved-layout reload, added workspace controls to tool spaces, fixed query default limit, adjusted game/music layout positions to clear edge-tab overlap, added query input validation. New unified registry system replaces the hardcoded configurations Map in app.js with a generic Registry class and one-file-per-entry registries for tools and spaces.
