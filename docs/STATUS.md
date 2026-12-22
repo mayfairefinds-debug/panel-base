@@ -34,6 +34,36 @@ The module imports only `connectorTools` from `dist/core/connectors.js`. No DOM,
 
 Classification: **compose existing owners**. Discovery imports `connectorTools` from the existing `dist/core/connectors.js`; definitions come from the existing adapter modules. No new capability ID, registry type, execution path or dependency. Capability search "connector operation discovery" and "workspace command" returned no catalog match (consistent with design review finding). The projection does not replace or duplicate the connector executor, marketplace manager or workspace connection owner.
 
+## WAPI workspace commands — 2026-12-21
+
+WAPI track from the [design review](REGISTRY-CONNECTOR-DESIGN-REVIEW.md), independently scoped from connector discovery. Proves scoped live state plus three commands with typed outcomes.
+
+Created `dist/core/workspace-commands.js` — pure command module with host interface:
+- `switchSpace(host, targetId, {expectedRevision?})` — switch the active space; rejects unknown/active/restoring/stale
+- `saveLayout(host, {expectedRevision?})` — save the current layout; rejects restoring/unchanged/stale; reports "applied but not persisted" when storage fails
+- `resetLayout(host, {confirmed?, expectedRevision?})` — reset to default; requires confirmation when a saved layout exists; rejects restoring/default/stale
+- `workspaceState(host)` — scoped read-only projection: activeSpace, layoutStatus, revision, spaces (id/name/isCustom/toolCount); no note text, theme, artwork or private content
+- `OUTCOMES` — frozen enum: applied, unchanged, rejected, failed
+
+Design decisions from review stress tests #2/#3/#10:
+- Commands take an explicit host interface, not DOM globals — testable without a browser
+- Typed outcomes replace silent no-ops: `{status, reason, space?, revision?}`
+- Stale-revision rejection prevents commands from acting on outdated state
+- State projection returns safe metadata only; private content excluded
+- Reset requires explicit `confirmed: true` to replace a saved layout (matches the existing two-click UI contract)
+
+### Verification
+
+`tests/workspace-commands.test.mjs`: **29 passed** — covers all three commands across valid/unchanged/rejected/stale/failed paths, state projection, host validation, revision flow (increment on success, stable on failure), and private-content exclusion. Full suite: **790 passed / 0 failed / 1 skip**. `npm run check`: 539 syntax files, spine pass.
+
+### Reuse evidence
+
+Classification: **new pure module**, no dependency on existing owners. Imports nothing from app.js, registry, connectors or DOM. The host interface is the bridge: app.js will implement it to wire existing click handlers through these commands. No capability ID, registry type or execution path affected.
+
+### Next gate
+
+Wire the host interface into app.js click handlers to prove browser parity — same typed outcomes from both UI and command callers. Storage failures, stale target/revision, disposal and private-state boundaries need browser verification. Additional commands (addConfiguration, removeConfiguration) as needed. MCP projection is optional and independent.
+
 ## Connector, registry and WAPI design review — 2026-12-21
 
 Owner requested a review from multiple angles of the supplied Claude notes, original connector idea and current implementation, followed by established solutions and a better proposal. Saved [REGISTRY-CONNECTOR-DESIGN-REVIEW.md](REGISTRY-CONNECTOR-DESIGN-REVIEW.md), preserved the supplied substantive review, and linked revised direction from the original idea without changing its verbatim conversation. Existing PROVIDER/WAPI rows and owning connector/registry docs route the proposal; no new work index or runtime registry.
