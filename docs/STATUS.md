@@ -1,5 +1,11 @@
 # Current status
 
+## Spine Resume and branch ledger reconciliation — 2026-12-22
+
+Documentation only. Fetched refs and compared every ledger revision and branch tip with `development/consolidated` at `d67adaacd55668ff2f08e124cc96dd79cf01abe8`. Resume had pointed to a deleted `/tmp` worktree on the since-merged `integration/recovery-accepted`; it now names the current line, release state, admission boundary and checkout hazards. The ledger records branch tips and separates merged from unmerged work. Corrected the APK and CREG rows and the Android start instruction to match committed work.
+
+Verification at that revision: **790 passed / 0 failed / 1 Windows skip**, 539-file syntax and spine checks pass. Merge state was established by Git ancestry, not content review. Android evidence is taken from its branch receipt and was not rerun; browser scenarios were not run. No branch, upstream setting or remote was changed. Unmerged documentation branches still need content reconciliation.
+
 ## Connector discovery projection (Step 0–1) — 2026-12-21
 
 Delivery steps 0 and 1 from the [design review](REGISTRY-CONNECTOR-DESIGN-REVIEW.md). Step 0 reconciles the four owning contracts (REGISTRY, CONNECTORS, MARKETPLACE-ARCHITECTURE, WAPI work row) and records decisions. Step 1 proves a read-only discovery projection over existing Shopify/Whatnot connector definitions.
