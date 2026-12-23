@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {readFile, mkdir, writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+const root='/home/finds/Projects/merchants-square/panel-base';
+const load=path=>import(pathToFileURL(`${root}/${path}`).href);
+const {queryTools,querySpaces,spaceDetail}=await load('dist/registry/query.js');
+const {connectorDefinition,connectorTools}=await load('dist/core/connectors.js');
+const {ConnectorService}=await load('server/connectors.mjs');
+const {createShopifyConnector}=await load('server/merchant/shopify-connector.mjs');
+const definition=id=>({id,title:id,operations:[{id:'list',title:'List fixture',description:'Local in-memory review fixture only',effect:'read',inputSchema:{type:'object'},outputSchema:{type:'object'}}]});
+const results=[];
+for(const [label,limit] of [['NaN',NaN],['Infinity',Infinity],['fraction',1.5]]) {
+ let rejected=false, count;
+ try { count=queryTools({limit}).length; } catch { rejected=true; }
+ assert.equal(rejected,false);
+ results.push({id:`query-limit-${label}`,classification:'current input-contract weakness',input:label,observed:{rejected,count}});
+}
+const source=await readFile(`${root}/dist/registry/query.js`,'utf8');
+assert.ok(source.includes("import {SPACE_ENTRIES}"));
+assert.equal(spaceDetail('custom-00000000-0000-0000-0000-000000000000'),null);
+results.push({id:'static-space-discovery',classification:'static observation; no live custom space created',observed:{spaceCount:querySpaces().length,unknownCustomSpace:null},note:'Query owns only imported shipped entries; app.js separately owns customConfigurations.'});
+const extended=connectorDefinition({...definition('alpha'),providerVersion:'fixture-v1',operations:definition('alpha').operations.map(op=>({...op,requiredScopes:['fixture.read']}))});
+assert.equal(extended.providerVersion,undefined);
+assert.equal(extended.operations[0].requiredScopes,undefined);
+results.push({id:'definition-extension-metadata',classification:'intentional current schema boundary',observed:{providerKeys:Object.keys(extended),operationKeys:Object.keys(extended.operations[0])},note:'New metadata fields are discarded; a future extension must be explicit.'});
+const names=['alpha','beta'].flatMap(id=>connectorTools(connectorDefinition(definition(id)),['list']).map(t=>t.name));
+assert.deepEqual(names,['list','list']);
+results.push({id:'aggregate-tool-names',classification:'future aggregation gap, not a current per-connection failure',observed:{names,uniqueCount:new Set(names).size}});
+assert.throws(()=>new ConnectorService({authorize:async()=>null,registrations:[{definition:definition('alpha'),operations:{}}]}),/Each operation requires/);
+results.push({id:'unimplemented-executable-entry',classification:'existing invariant to preserve',observed:'Constructor rejects an operation without validators and executor.'});
+let requestCalls=0;
+const shopify=createShopifyConnector({authorize:async()=>true});
+const descriptors=await shopify.tools({workspaceId:'fixture-workspace',request:async()=>{requestCalls++;throw Error('No provider is connected in this fixture');}});
+assert.ok(descriptors.length>0); assert.equal(requestCalls,0);
+results.push({id:'discovery-not-connectivity',classification:'intentional layer boundary',observed:{descriptorCount:descriptors.length,providerRequests:requestCalls},note:'Fixture host membership authorization is enough for descriptors; downstream provider eligibility is separate.'});
+const request={connectionId:'fixture-connection',operation:'list',input:{}};
+let grants=0;
+const revisionService=new ConnectorService({enabled:['alpha'],authorize:async()=>({connectorId:'alpha',allowedOperations:['list'],revision:++grants}),registrations:[{definition:definition('alpha'),operations:{list:{validateInput:()=>true,validateOutput:()=>true,execute:async()=>({fixture:true})}}}]});
+await revisionService.invoke(request,'fixture-principal');
+assert.equal(grants,3);
+results.push({id:'generic-grant-revision',classification:'generic boundary only; existing provider guards remain separate',observed:{authorizationCalls:grants,changedRevisionDenied:false},note:'ConnectorService compares connector identity and operation grants, not arbitrary revision fields.'});
+let effects=0,release;
+const pending=new Promise(resolve=>{release=resolve;});
+const writeDefinition=definition('alpha');writeDefinition.operations[0].effect='write';
+const timeoutService=new ConnectorService({enabled:['alpha'],allowWrites:true,timeoutMs:10,authorize:async()=>({connectorId:'alpha',allowedOperations:['list']}),registrations:[{definition:writeDefinition,operations:{list:{validateInput:()=>true,validateOutput:()=>true,execute:async()=>{effects++;await pending;return {fixture:true};}}}}]});
+let timeoutCode;
+try { await timeoutService.invoke(request,'fixture-principal'); } catch(error) { timeoutCode=error.code; }
+release();assert.equal(timeoutCode,'TIMEOUT');assert.equal(effects,1);
+results.push({id:'write-timeout-uncertainty',classification:'existing documented limitation; no remote action',observed:{timeoutCode,simulatedAcceptedEffects:effects},note:'Cancellation settles the caller; it cannot retract an accepted side effect.'});
+const paths=['dist/registry/query.js','dist/core/connectors.js','dist/core/atom-capabilities.js','server/connectors.mjs','server/merchant/shopify-connector.mjs','server/merchant/whatnot-connector.mjs','server/merchant/marketplace-manager.mjs','dist/app.js'];
+const hashes=Object.fromEntries(await Promise.all(paths.map(async path=>[path,createHash('sha256').update(await readFile(`${root}/${path}`)).digest('hex')])));
+const report={date:'2026-12-21',branch:'development/consolidated',baseRevision:'e0aad132bbac3984f9a7d0efd8ec9d939977bc8b',scope:'Read-only source review and in-memory local fixtures. No provider access, credentials, UI control or runtime edits.',sourceHashes:hashes,results};
+const directory=`${root}/docs/reviews/registry-connectors-2026-12-21`;
+await mkdir(directory,{recursive:true});
+await writeFile(`${directory}/probes.json`,JSON.stringify(report,null,2)+'\n');
+console.log(JSON.stringify({probeCount:results.length,results},null,2));

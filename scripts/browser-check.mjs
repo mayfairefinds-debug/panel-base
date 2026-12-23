@@ -5,13 +5,13 @@ import { exerciseMonetizationPreview } from './monetization-scenarios.mjs';
 import { spawn } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { CHECKLIST } from '../dist/checklist.js';
 import { EXTENSIONS } from '../dist/extensions.js';
 import { exerciseNotes } from './notes-scenarios.mjs';
 import { exerciseInformationInput } from './input-scenarios.mjs';
 import { exercisePersonalPanels } from './personal-scenarios.mjs';
-import { exerciseStartupRecovery } from './startup-scenarios.mjs';
+import { exerciseStartupRecovery, measureStartup, exerciseStartupDemand, exerciseStartupDemandMixed, exerciseStartupDemandFailure, exerciseStartupDemandDemo } from './startup-scenarios.mjs';
 import { exercisePanelBars } from './bar-scenarios.mjs';
 import { exerciseInventory } from './inventory-scenarios.mjs';
 const modulePath = process.env.BASE_PLAYWRIGHT_MODULE;
@@ -25,6 +25,9 @@ const artifact = name => fileURLToPath(new URL(`../.local/browser/${name}`, impo
 try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.BASE_BROWSER_EXECUTABLE || undefined, args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] });
   await mkdir(new URL('../.local/browser/', import.meta.url), { recursive: true });
+  if (process.argv.includes('--startup-performance')) {
+    await measureStartup(browser,baseURL,report=>writeFile(artifact('startup-performance.json'),JSON.stringify(report,null,2)+'\n'));
+  } else {
   const failures=[],results=[];
   async function scenario(name,run,{mobile=false}={}){
     let context,page;const errors=[];
@@ -40,6 +43,11 @@ try {
       if(page)try{await page.screenshot({path:artifact('failure-'+name+'.png'),timeout:5000});}catch{}
     }finally{await context?.close();}
   }
+  await scenario('startup-demand',page=>exerciseStartupDemand(page,baseURL));
+  await scenario('startup-demand-mixed',page=>exerciseStartupDemandMixed(page,baseURL));
+  await scenario('startup-demand-failure',page=>exerciseStartupDemandFailure(page,baseURL));
+  await scenario('startup-demand-demo',page=>exerciseStartupDemandDemo(page,baseURL));
+  if (!process.argv.includes('--startup-demand')) {
   await scenario('contract-pages',async(page,errors)=>{
   for (const path of ['library-checks.html', 'atom-checks.html', 'verify.html', 'notes-checks.html', 'input-checks.html']) {
     await page.goto(`${baseURL}/${path}`); await page.waitForFunction(() => document.title.startsWith('PASS') || document.title.startsWith('FAIL') || document.title.includes(' passed, ') && document.title.includes(' failed'), {}, { timeout: 60000 });
@@ -146,7 +154,9 @@ try {
   await scenario('panel-bars',page=>exercisePanelBars(page,baseURL));
   await scenario('personal-panels',page=>exercisePersonalPanels(page,baseURL,artifact));
   await scenario('monetization-preview',page=>exerciseMonetizationPreview(page,baseURL,artifact));
+  }
   console.log('Browser scenario summary: '+JSON.stringify(results));
   if(failures.length){console.error('Browser failures: '+JSON.stringify(failures,null,2));process.exitCode=1;}
   else console.log('PASS complete browser scenarios');
+  }
 } finally { await browser?.close(); server?.kill(); }

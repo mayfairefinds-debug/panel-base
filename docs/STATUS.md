@@ -1,5 +1,165 @@
 # Current status
 
+## Local model trial harness — 2026-12-23
+
+Per-task test harness built for the independent Space workflow acceptance. Tests each of the 11 workflow tasks individually against local models via Ollama API before attempting a full end-to-end run. Six models available: qwen2.5-coder:1.5b, gemma3:1b, phi4-mini, qwen2.5-coder:3b, ministral-3:3b, gemma4:12b (reference). Runner at `scripts/local-model-trial/runner.mjs`; golden fixtures for tasks 1–7; automated heuristic scoring with manual review gate. First live test: qwen2.5-coder:1.5b task 1 produced structured JSON output retaining original wants (50% auto-score, 2/4 — format difference, not content failure). Three phases: prompt-only reasoning (tasks 1–4, 6, 8), tool-dependent discovery/assembly (tasks 5, 7, 9–11 via opencode), full cold end-to-end. Owner selects unseen pilot brief and reviews results. No acceptance claimed; Phase 1 prompt-only runs next.
+
+## Independent Space workflow acceptance requirement — 2026-12-23
+
+Owner approved a trial but explicitly excluded the authoring AI and Panel-Base self-assessment as acceptance evidence; a fresh independently run AI, including a small freely obtainable local model without paid inference or a stronger-model fallback, must succeed. Recorded [protocol and acceptance criteria](CONFIGURATION-DEVELOPMENT.md#independent-fresh-ai-acceptance--owner-requirement-2026-12-23), isolated uncoached session inputs, independent evaluation, failure handling and required execution evidence. Pilot/model/resource limits remain owner decisions; 1.5–3B-class initially suggested, not mandated. No independent trial started or passed. Development/consolidated HEAD `400d561a99ef7c0527a1d19b5a78dada1b1db2e9` with existing working-tree changes; cached shared ref `aa8ab70c46afdcedaa785dcfbc3b98546b18dc77`, MCP candidate `923e45f32f1787e90bccaf35cfb410d51d72ae48`, efficiency candidate `7ac7d99aea7b2cc8f5f45073d5f52804c92456c6`; live ref lookup failed DNS. Documentation only; no source edits, browser run, admission or independent acceptance. Spine and diff checks passed.
+
+## Space planning workflow review — 2026-12-23
+
+Owner's handwritten new-config notes expanded in [Configuration development](CONFIGURATION-DEVELOPMENT.md#from-idea-to-assembled-space--proposed-repeatable-workflow-2026-12-23): retain user-derived and research-derived tool lists, owner scope/future decisions, discover/reuse existing tools before auditing atoms, plan housing/context, create bounded tasks only for evidenced gaps, assemble and verify. Individual task handoffs distinguish owner, AI, current CLI and future MCP; no new ticket owner, registry or workflow engine. Proposed manual/AI pilot before automation; choice of pilot, in-workspace planning storage and MCP operations remain open. Reviewed development/consolidated HEAD `400d561a99ef7c0527a1d19b5a78dada1b1db2e9` with pre-existing uncommitted changes; cached named shared ref `aa8ab70c46afdcedaa785dcfbc3b98546b18dc77` (one commit behind HEAD), MCP candidate `923e45f32f1787e90bccaf35cfb410d51d72ae48`; live remote lookup failed DNS. Registry CLI returned existing Dataset Explorer and its source/Space membership; capability search returned existing collection candidates, not proof of compatibility. Spine structural checks and diff whitespace check passed. Documentation-only; no runtime/source changes by this task, no browser execution or new independent admission. Existing PERF/PROJ work preserved.
+
+## Workspace startup Step 2a correction — 2026-12-23
+
+Owner-run initial Step 2a performance: cold shell median 9586 ms (9446–9706), 447529 decoded B and 480829 transfer B through shell, 855842 decoded B / 905342 transfer B through idle, 165 resources (−52); idle raw down 29.68% from baseline, shell median down 12.14%. Seven timed visits passed native shell interactions. Targeted demand scenarios: mixed configuration passed, direct Library independence failed (unexpected Music import), Library retry timed out. Shared cause verified from screenshots and graph: catalog extension-demo static Studio dependency, held by the retry fixture. Corrected in `dist/extension-demos.js` using explicit activation of the original Music demo, retained synchronous example contract, actual studio section nodes and guarded disposal; no changes to app-level owners or existing assertions. Added fourth demand scenario for the example. Eight targeted Node files pass; corrected 539-file syntax/spine checks pass; restricted Node suite retains identical 87 pass / 21 fail file-level result. Owner reran all four corrected demand scenarios: 4/4 passed. Corrected performance rerun, unrestricted Node/full browser/package regression remain pending. Exact source/report hashes, detailed figures and next gate in [PERF plan](WORKSPACE-STARTUP.md#step-2a-measured-result-and-shared-demo-dependency-correction--2026-12-23). No deployment, no admission, no Step 2b yet.
+
+## Workspace startup Step 2a — 2026-12-23
+
+Owner-run unchanged runtime baseline over `400d561a99ef7c0527a1d19b5a78dada1b1db2e9` (development/consolidated; cached shared development `aa8ab70`, network DNS still blocked): five cold visits all 494772 decoded bytes through shell / 1217036 idle, 113 / 217 resources, shell 10910 ms median (10179–12526), 528672 / 1282136 actual resource transfer bytes. Warm shell 10537 ms, returning Music shell 10471 ms and selected ready 13503 ms. All seven verified native shell interactions; no page errors or failed/pending requests. Full report preserved privately under .local/browser, exact hash and profile in [PERF plan](WORKSPACE-STARTUP.md#measured-unchanged-runtime-baseline-and-first-bounded-cut--2026-12-23).
+
+First bounded runtime cut in existing app host only: demand mount Library/Capabilities/Features and Music, loading/error/retry, same nodes and lifecycle, direct/tray/member/restore triggers. No changes to panel definitions, configuration selection/storage, assets or registry; no new dependency. Potential idle saving 363158 raw bytes exclusive to these optional owners, not candidate measurement. Eight targeted Node test files passed; 539-file syntax/spine check passed. Restricted full Node run again reported 87 passing / 21 failing file-level subtests with the identical failed-file set as baseline; no unrestricted regression claim. Three new browser scenarios and same-profile candidate measurement await normal local execution (agent preview bind EPERM). Draw/Game/Research/Assets remain eager to preserve their shared restoration until next bounded cut. Full untimed baseline browser run unavailable; do not claim full regression, budget, independent admission or publication. CFG and PROJ unchanged.
+
+## Workspace startup baseline checkpoint — 2026-12-23
+
+PERF resumed over `400d561a99ef7c0527a1d19b5a78dada1b1db2e9` on development/consolidated. Named cached development ref is `aa8ab70c46afdcedaa785dcfbc3b98546b18dc77`; live ref query failed DNS. Preserved existing owner documentation edits. Opt-in measurement mode in `scripts/browser-check.mjs` and `scripts/startup-scenarios.mjs` captures five fresh-context cold waterfalls, no-demand idle, warm and restored Music visits plus native shell interaction verification. No runtime changes; syntax checked, browser execution blocked before navigation (preview bind EPERM). Baseline syntax/spine passed (539 files); full Node run reported 87 pass / 21 fail at file level, with program HTTP tests independently reproducing permission-denied loopback binds. Targeted six files (architecture baseline/layers/tool registry/configuration layouts/panel settings/workspace commands) passed. Actual browser performance and full regression results remain unknown. [Measurement protocol and next gate](WORKSPACE-STARTUP.md#baseline-checkpoint--2026-12-23). CFG Welcome remains documented but not implemented; PROJ durable file/database work remains deferred. No admission or deployment.
+
+## Workspace startup plan review — 2026-12-23
+
+Owner proposed splitting the eager Base startup for a sub-140 KB first cold load. PERF routes the revised plan in [WORKSPACE-STARTUP.md](WORKSPACE-STARTUP.md). Source inspected at `400d561a99ef7c0527a1d19b5a78dada1b1db2e9` on development/consolidated, one commit ahead of locally cached origin/development/consolidated; remote lookup blocked by DNS. Static module graph evidence: 17 files / 121269 raw bytes for panel/workspace only; app static 100 files / 371337 bytes; full reachable literal dynamic graph 207 files / 1143180 bytes (upper bound, not observed traffic). Current HTML and CSS closure 49373 bytes. Highest-value first step is on-demand composition mounts, including eager Assets, before DOM or entry refactoring. Restore is one complete localStorage snapshot; direct opens and custom mixed-space membership are demand paths. Budget and scope require actual cold measurements; Owner follow-up confirmed Welcome first, optional Demo, centered ordinary non-modal panel when leaving Welcome and explicit opt-out; remaining recurrence/legacy details require confirmation. Public cold budget includes lightweight Welcome. PROJ owner follow-up confirms local persistence unless users opt into their own Supabase and proposes local/offline database setup. Source audit confirms localStorage shell/game records, shared IndexedDB notebooks/assets; no remote database writes, no general offline launch claim. See [workspace direction](COMPOSABLE-WORKSPACE-DIRECTION.md). Documentation-only; no runtime edit, browser run, performance claim, independent admission or deployment.
+
+
+## PROJ durable project storage refinement — 2026-12-23
+
+Owner clarified that real artwork/sprite work must not depend on browser-only storage: propose explicit first-create/save browser warning vs user-selected files/folder with OS Documents suggestion; reserve offline database choice as a visible planned option, and support reselecting moved project files or lost remembered references. Recorded in [workspace direction](COMPOSABLE-WORKSPACE-DIRECTION.md#proj-refinement--choose-durable-project-storage-before-creating-real-assets-owner-direction-2026-12-23), PROJ spine row and asset contract. Keep existing browser data/backups intact; portable format, database engine, host support and migration remain open. Current source inspected at `400d561a99ef7c0527a1d19b5a78dada1b1db2e9` on development/consolidated; local shared ref `aa8ab70`; live ref lookup blocked by DNS. Official browser picker references consulted; no runtime, file permissions, local database, or deployment changes.
+
+## Live release with Draw canvas flicker fix — 2026-12-22
+
+Owner reported the Draw canvas glitching on panel-base.site and asked for the site to be updated. The live release was `040cd39` (package `bfa891a700c1`), before the scrollbar fix `9885c13`. Published the working tree on `development/consolidated`: `aa8ab70` plus the Draw fixes below, committed afterwards with identical application code. Package `a74cb2379e6c`, Worker version `e3037ed8-a32c-4b1e-8b4d-3327e022b211`, deployment `818f8ac2-f72b-4191-84c8-0ef75931c3d1`, 100% traffic.
+
+- **Reproduced:** on the old release at 1.75 display scale, one of 60 window sizes flashed scrollbars and redrew the canvas at 385px, then 400px. The continuous loop described in `9885c13` was not reproduced. The new release shows neither in 60 sizes each at 1.25 and 1.75.
+- **Live:** 297/297 files match the prepared release; library checks 248/248.
+- **Regression:** `node --test` 791 pass / 0 fail / 1 skip. Full `browser-check.mjs`: 19 scenarios pass, 8 fail. Seven also fail on the old release: contract-pages (music-studio example; the old release stopped earlier, but the notes page fails there too), artwork-desktop, artwork-fresh-import, artwork-phone, game-assets-combined, scoped-context-integration and panel-bars. `game-research-persistence` imports pre-move `/game-*.js` paths and passes with them corrected.
+- **Also failing before and after:** panel-layout check "Docked width did not resize"; `product-browser-check.mjs` still expects the "Only $19" headline.
+
+## Draw control, rename and canvas placement fixes — 2026-12-22
+
+On `development/consolidated` over `aa8ab70`. Owner asked for the three defects from the browser check below to be fixed.
+
+- **Controls:** remounted what `040cd39` dropped: frame Move earlier/later (Animation), moving parts (Preview · Advanced) and keyboard drawing (Canvases). Their disabled states and pixel limits are restored too.
+- **Rename:** clicking the active layer no longer re-renders its row, so double-click rename works on single, active and inactive layers.
+- **Placement:** new canvases stay inside the Canvas area of Draw's shipped layout (`placeInRegion` in `core/panel-geometry.js`): full size, then down to half size to avoid other canvases, then a cascade within that area. An open first canvas keeps its artwork-shaped size on layout reset and space switches instead of filling the area.
+
+Verification: `node --test` 791 pass / 0 fail / 1 skip; 539-file syntax and spine checks pass; library browser checks 248/248, now asserting every Draw control is mounted. Real-input Chrome at 1440×1000: controls and rename 10/10; placement 13/13 across 1–4 canvases, reload, space switch and layout reset. Placement at 1024×600: 11/11 for tool panels staying clear.
+
+Limitations: canvases overlap each other from the fourth at 1440×1000 and from the second at 1024×600. Explicitly saved layouts keep their saved positions. The full `browser-check.mjs` run, phone widths and independent review were not done.
+
+Found and not changed, both identical on `aa8ab70`: `scripts/bar-scenarios.mjs` fails because it still expects a docked "Canvases flyout" tab, while Draw's shipped layout now floats that panel; and the Animation fps menu sits on a second row that needs scrolling to reach.
+
+## Draw browser check — 2026-12-22
+
+Branch `development/consolidated` at `aa8ab70`; documentation change only, no application code changed. Real pointer/keyboard input in headless Chrome, 1440×1000, isolated profiles against the local Base preview.
+
+Passed: pixel and stroke drawing, undo/redo, brush size 1 and 4, erase, rectangle, circle, line, triangle, fill, text, pattern, select, copy/paste, wand, delete, nudge, pick; layer add/paint/hide, right-click rename/duplicate/merge/delete; frames and playback; zoomed canvas has no resize flicker and still wheel-scrolls; Tools float/redock; save and reload restores 2 layers × 3 frames; Duplicate opens a second canvas. No page errors. 22/22 Draw-related Node tests pass.
+
+Defects found (all three fixed the same day, see above):
+
+1. `040cd39` stopped mounting controls that `draw-workspace.js` still creates: moving parts (Configure, Use selection as part, Add/Remove part, Set keyframe), frame Move earlier/later, and the keyboard drawing alternative. The commit message and its receipt do not mention removing them. The separate Sprite & animation editor still has part animation.
+2. Double-clicking a layer name does not start renaming: the first click re-renders the rows, so the double-click reaches a detached node (`addRange(): The given range isn't in document`). Right-click Rename works.
+3. In the default 1440×1000 layout a second canvas opens over the Color panel.
+
+Not checked: onion skin, exports, transforms, resize form, folders, map tile art, phone widths. Owner hands-on review remains open.
+
+## Spine Resume and branch ledger reconciliation — 2026-12-22
+
+Documentation only. Fetched refs and compared every ledger revision and branch tip with `development/consolidated` at `d67adaacd55668ff2f08e124cc96dd79cf01abe8`. Resume had pointed to a deleted `/tmp` worktree on the since-merged `integration/recovery-accepted`; it now names the current line, release state, admission boundary and checkout hazards. The ledger records branch tips and separates merged from unmerged work. Corrected the APK and CREG rows and the Android start instruction to match committed work.
+
+Verification at that revision: **790 passed / 0 failed / 1 Windows skip**, 539-file syntax and spine checks pass. Merge state was established by Git ancestry, not content review. Android evidence is taken from its branch receipt and was not rerun; browser scenarios were not run. No branch, upstream setting or remote was changed. Unmerged documentation branches still need content reconciliation.
+
+## Connector discovery projection (Step 0–1) — 2026-12-21
+
+Delivery steps 0 and 1 from the [design review](REGISTRY-CONNECTOR-DESIGN-REVIEW.md). Step 0 reconciles the four owning contracts (REGISTRY, CONNECTORS, MARKETPLACE-ARCHITECTURE, WAPI work row) and records decisions. Step 1 proves a read-only discovery projection over existing Shopify/Whatnot connector definitions.
+
+### Step 0 decisions
+
+1. **One definition owner per executable operation:** `connectorDefinition()` in `dist/core/connectors.js` and the existing adapter definitions (`server/merchant/shopify-connector.mjs`, `server/merchant/whatnot-connector.mjs`) remain authoritative. Discovery derives from them; no duplicate definitions.
+2. **Explicit status/target/outcome semantics:** discovery joins static definitions with live host state (connection, enablement, last-checked). Operations carry honest availability facts (`implemented`, `connected`, `enabled`); consumers decide readiness in their context.
+3. **No conflicting public contracts:** resolved the query limit discrepancy (Hole B) — REGISTRY.md specified default 20/cap 100 but `query.js` defaulted/capped at 500 and accepted NaN/fractional limits. Fixed to match the contract: `Number.isInteger` validation, default 20, cap 100.
+4. **WAPI is independently scoped:** not a prerequisite for connector discovery. Each has its own delivery track.
+5. **Developer-maintained definitions initially:** not user-editable. Owner decision preserved from design review.
+6. **One-account-per-provider-per-workspace baseline:** existing behavior unchanged. Multi-account is a distinct future scope.
+7. **Existing execution owners unchanged:** ConnectorService, marketplace manager and workspace connections retain their ownership.
+
+### Step 1 implementation
+
+Created `dist/core/connector-discovery.js` — pure read-only projection module:
+- `projectConnectors(definitions, statusMap)` — takes authoritative definitions and optional host status, returns a frozen discovery view with per-operation availability facts
+- `searchOperations(projected, query)` — text search across projected connectors with term scoring
+- `projectedTools(definition, projected)` — derives AI tool descriptors from projected view using the same `connectorTools` path the executor uses, ensuring UI/descriptor agreement
+
+The module imports only `connectorTools` from `dist/core/connectors.js`. No DOM, no credentials, no provider calls, no side effects. Usable by application code, server endpoints and future MCP.
+
+### Verification
+
+- `tests/connector-discovery.test.mjs`: **24 passed** — covers unknown/connected/disconnected states, host-disabled connector, per-operation disablement, lastChecked handling, deep freeze, input validation, real Shopify (10 operations) and Whatnot (1 operation) definitions, combined projection, operation search, and UI/descriptor agreement (projectedTools matches connectorTools output).
+- `tests/registry-query.test.mjs`: **24 passed** — includes new tests for integer limit validation, default 20/cap 100 behavior.
+- Full suite: **761 passed / 0 failed / 1 Windows-only skip**. `npm run check`: 537 syntax files, spine pass.
+- No account access, provider calls, credential use or browser scenarios — this is pure data projection.
+
+### Reuse evidence
+
+Classification: **compose existing owners**. Discovery imports `connectorTools` from the existing `dist/core/connectors.js`; definitions come from the existing adapter modules. No new capability ID, registry type, execution path or dependency. Capability search "connector operation discovery" and "workspace command" returned no catalog match (consistent with design review finding). The projection does not replace or duplicate the connector executor, marketplace manager or workspace connection owner.
+
+## WAPI workspace commands — 2026-12-21
+
+WAPI track from the [design review](REGISTRY-CONNECTOR-DESIGN-REVIEW.md), independently scoped from connector discovery. Proves scoped live state plus three commands with typed outcomes.
+
+Created `dist/core/workspace-commands.js` — pure command module with host interface:
+- `switchSpace(host, targetId, {expectedRevision?})` — switch the active space; rejects unknown/active/restoring/stale
+- `saveLayout(host, {expectedRevision?})` — save the current layout; rejects restoring/unchanged/stale; reports "applied but not persisted" when storage fails
+- `resetLayout(host, {confirmed?, expectedRevision?})` — reset to default; requires confirmation when a saved layout exists; rejects restoring/default/stale
+- `workspaceState(host)` — scoped read-only projection: activeSpace, layoutStatus, revision, spaces (id/name/isCustom/toolCount); no note text, theme, artwork or private content
+- `OUTCOMES` — frozen enum: applied, unchanged, rejected, failed
+
+Design decisions from review stress tests #2/#3/#10:
+- Commands take an explicit host interface, not DOM globals — testable without a browser
+- Typed outcomes replace silent no-ops: `{status, reason, space?, revision?}`
+- Stale-revision rejection prevents commands from acting on outdated state
+- State projection returns safe metadata only; private content excluded
+- Reset requires explicit `confirmed: true` to replace a saved layout (matches the existing two-click UI contract)
+
+### Verification
+
+`tests/workspace-commands.test.mjs`: **29 passed** — covers all three commands across valid/unchanged/rejected/stale/failed paths, state projection, host validation, revision flow (increment on success, stable on failure), and private-content exclusion. Full suite: **790 passed / 0 failed / 1 skip**. `npm run check`: 539 syntax files, spine pass.
+
+### Reuse evidence
+
+Classification: **new pure module**, no dependency on existing owners. Imports nothing from app.js, registry, connectors or DOM. The host interface is the bridge: app.js will implement it to wire existing click handlers through these commands. No capability ID, registry type or execution path affected.
+
+### Next gate
+
+Wire the host interface into app.js click handlers to prove browser parity — same typed outcomes from both UI and command callers. Storage failures, stale target/revision, disposal and private-state boundaries need browser verification. Additional commands (addConfiguration, removeConfiguration) as needed. MCP projection is optional and independent.
+
+## Connector, registry and WAPI design review — 2026-12-21
+
+Owner requested a review from multiple angles of the supplied Claude notes, original connector idea and current implementation, followed by established solutions and a better proposal. Saved [REGISTRY-CONNECTOR-DESIGN-REVIEW.md](REGISTRY-CONNECTOR-DESIGN-REVIEW.md), preserved the supplied substantive review, and linked revised direction from the original idea without changing its verbatim conversation. Existing PROVIDER/WAPI rows and owning connector/registry docs route the proposal; no new work index or runtime registry.
+
+Inspected `development/consolidated` at `e0aad132bbac3984f9a7d0efd8ec9d939977bc8b`, matching local `origin/development/consolidated`. Fresh targeted verification: **46 passed / 0 failed** across connectors, registry-query, atom-capabilities and marketplace suites. **Ten local probes** and source hashes are saved in [probes.json](reviews/registry-connectors-2026-12-21/probes.json), with [reproduction source](reviews/registry-connectors-2026-12-21/probes.mjs.txt). Findings distinguish current query contract/input weaknesses, intentional layer boundaries and future aggregation/workflow gaps. Workspace UI findings are source-inspected, not fresh browser reproductions.
+
+Recommendation: derive scoped discovery from existing definitions and host state, retain separate execution owners, independently scope WAPI, and prove account/read access plus publication recovery for a bounded eBay workflow. Research references cover query/command separation, OpenAPI, conditional writes, retry identity/reconciliation and MCP result/name mapping. Editing, permission and lifecycle choices remain proposed; no implementation, new account access, publication or independent architecture approval is claimed.
+
+Documentation verification: spine validation and diff whitespace checks pass; all local links in the six touched documents resolve; both original conversation blocks remain verbatim. All eight recorded runtime source hashes remain unchanged after the review.
+
+## Registry-driven connector idea — 2026-12-21
+
+Owner requested a document preserving the original prompt and assistant response at the top, followed by the idea. Saved [REGISTRY-DRIVEN-CONNECTORS.md](REGISTRY-DRIVEN-CONNECTORS.md) with verbatim conversation, proposed experience, operation metadata, reuse mapping, eBay example, success criteria and open decisions. Routed through existing PROVIDER work and CONNECTORS; no additional work index.
+
+Documentation baseline inspected: `development/consolidated` at `e0aad132bbac3984f9a7d0efd8ec9d939977bc8b`, matching the local `origin/development/consolidated` ref. Existing registry/query and connector contracts informed the proposal. This is idea capture only: no source, registry entry, account, credential, runtime permission or provider operation changed. Next gate is the bounded design/reuse review recorded in the proposal; no implementation or live-provider acceptance is claimed.
+
+Verification: both quoted messages match the original conversation verbatim; all six local document links and the three documentation entry points resolve. `node scripts/spine-check.mjs` and `git diff --check` pass. Runtime tests and browser scenarios are not applicable to this documentation-only change.
+
 ## Core/Tools/Spaces registry restructuring — 2026-12-21
 
 Committed candidate on branch `development/consolidated`. Commits `aa77965` (registry system, tool relocation, query API) and `9885c13` (draw scrollbar fix) are pushed. Corrective pass applied: restored saved-layout reload, added workspace controls to tool spaces, fixed query default limit, adjusted game/music layout positions to clear edge-tab overlap, added query input validation. New unified registry system replaces the hardcoded configurations Map in app.js with a generic Registry class and one-file-per-entry registries for tools and spaces.

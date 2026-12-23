@@ -26,6 +26,8 @@ This Core/Tools/Spaces split is an organizational layer. The existing seven-laye
 
 Within `dist/tools/`, cross-domain imports allow Draw → Assets and Game → Assets only; Assets and Music remain independent of other tool domains. Music's `audio-engine.js` and `midi.js` adapters may be imported only from `tools/music/`. The layer tests enforce these boundaries for static imports/re-exports and literal dynamic imports.
 
+The proposed [workspace startup work (PERF)](WORKSPACE-STARTUP.md) would defer optional host compositions without changing the kit dependency order, registry authority or persistence owner. Step 2a is a candidate host-only demand boundary for Library/Capabilities/Features and Music; the original metadata, housing, composition owners and storage remain intact. The rest of the loading contract is still proposed.
+
 ## Dependency layers (kit)
 
 | Order | Layer | Owners / responsibility |

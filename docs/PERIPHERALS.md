@@ -2,7 +2,7 @@
 
 Inherits [PANELBASE.md](../PANELBASE.md) and [LAYERED-KIT.md](LAYERED-KIT.md). The specialized behavior below applies to this capability, not to every host or composition.
 
-The trigger is a user's explicit capture action. The expected result is an owned stream or an immutable original; permission denial, missing hardware and unsupported recognition remain visible. No input opens when a page, gallery card or widget is merely mounted.
+The trigger is a user's explicit capture action. The expected result is an owned stream or an immutable original; permission denial, missing hardware and unsupported recognition remain visible. No input opens when a page, gallery card or widget is merely mounted. The PERF Step 2a candidate defers the Music studio catalog example module and device enumeration until its explicit Open Music studio example action; connecting audio or MIDI still requires its existing separate user action. This changes no device permission contract.
 
 ## Owners and APIs
 

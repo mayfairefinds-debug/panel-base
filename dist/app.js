@@ -6,6 +6,7 @@ import './components/panels.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {workspaceSettings} from './components/workspace-settings.js';
 import {panelLayout,workspacePreferences} from './core/panel-settings.js';
+import {placeInRegion} from './core/panel-geometry.js';
 import {defaultConfigurationLayout,applyMembership,withMissingPanels,layoutChanged,layoutStatus,applyLayoutPreset} from './core/configuration-layouts.js';
 import {TOOL_ENTRIES} from './registry/tools/index.js';
 import {SPACE_ENTRIES} from './registry/spaces/index.js';
@@ -73,28 +74,63 @@ profileEditor.addEventListener('profile-change', event => {
   initials.hidden = !name; $('#account-launcher base-icon').hidden = Boolean(name);
 });
 const workspaceController = new PanelWorkspace(workspace);
-// Feature discovery and its optional demos must never block the PanelBase shell.
-let featureWorkspace;
-function featureLoadError(error){
-  console.error('PanelBase Library/Feature integration failed:',error);
-  for(const id of ['feature-library','feature-capabilities','feature-host']){
-    const panel=$('#'+id);
-    const message=document.createElement('p');
-    message.setAttribute('role','alert');
-    message.style.padding='12px';
-    message.style.whiteSpace='pre-wrap';
-    message.textContent='This panel could not load: '+(error?.message||String(error))+'. The rest of PanelBase is still available.';
-    panel.replaceChildren(message);
+// Host-local demand boundaries. Existing registered panels and content owners stay intact.
+let optionalDisposed=false;
+function demandMount(ids, label, load, retryLoad, mount) {
+  let state='idle', pending=null, owner=null, retried=false;
+  const hosts=ids.map(id=>$('#'+id));
+  function status(next, error, canRetry=false) {
+    state=next;
+    for(const panel of hosts){
+      panel.dataset.compositionState=next;
+      if(next==='pending')panel.setAttribute('aria-busy','true');else panel.removeAttribute('aria-busy');
+      if(next==='ready')continue;
+      const message=element('p',{role:next==='pending'?'status':'alert'},next==='pending'
+        ? 'Loading '+label+'…' : label+' unavailable: '+(error?.message||String(error)));
+      const content=element('div',{className:'section-content'},[message]);
+      if(next==='error'){
+        const action=element('button',{type:'button','data-atom':'button'},canRetry?'Retry loading':'Reload workspace');
+        action.addEventListener('click',()=>canRetry?request(true):location.reload());
+        content.append(action);
+      }
+      panel.replaceChildren(content);
+    }
   }
+  function request(retry=false){
+    if(optionalDisposed||state==='ready')return pending;
+    if(state==='pending')return pending;
+    if(state==='error'&&!retry)return pending;
+    if(retry&&retried)return pending;
+    if(retry)retried=true;
+    status('pending');
+    pending=(retry?retryLoad:load)().then(module=>{
+      if(optionalDisposed)return;
+      for(const panel of hosts)panel.replaceChildren();
+      try{
+        owner=mount(module);
+        status('ready');
+      }catch(error){
+        // A partial synchronous mount cannot safely be repeated in this host.
+        console.error(label+' mount failed:',error);
+        status('error',error,false);
+      }
+    },error=>{
+      if(optionalDisposed)return;
+      console.error(label+' import failed:',error);
+      status('error',error,!retried);
+    });
+    return pending;
+  }
+  return {ids,request,dispose(){owner?.dispose();owner=null;}};
 }
-// Load as a bounded extension after the core workspace has initialized.
-import('./feature-workspace.js?v=config-merge-1').then(({mountFeatureWorkspace})=>{
-  featureWorkspace=mountFeatureWorkspace({
+const featureDemand=demandMount(['feature-library','feature-capabilities','feature-host'],'Library / Features',
+  ()=>import('./feature-workspace.js?v=config-merge-1'),
+  ()=>import('./feature-workspace.js?v=config-merge-1-retry'),
+  ({mountFeatureWorkspace})=>mountFeatureWorkspace({
     workspace,configurationSource,libraryPanel:$('#feature-library'),capabilityPanel:$('#feature-capabilities'),
     featuresPanel:$('#feature-host'),
     onPanelsChanged:()=>{workspaceController.layout();refreshPanelList();refreshLaunchers();save();}
-  });
-}).catch(featureLoadError);
+  }));
 let gameWorkspace=null,stopResearch=null,gameDisposed=false;
 const artworkRepository=new AssetRepository();
 const assetTools=mountAssetTools({browserPanel:$('#asset-browser-panel'),editorPanel:$('#sprite-editor-panel'),repository:artworkRepository,onReference:(reference,asset)=>{
@@ -138,6 +174,13 @@ function resizeDrawCanvasPanel(panel,artwork){
   panel.style.setProperty('--w',Math.round(artwork.width*scale)+'px');panel.style.setProperty('--h',(Math.round(artwork.height*scale)+header)+'px');
   defaults.set(panel.id,defaultPanelState(panel));workspaceController.layout();adoptBaselinePanel(panel.id);save();
 }
+// Other sprite windows in workspace pixels. Skips windows the user closed; other configurations only hide them.
+function otherDrawCanvasRects(panel){
+  const shown=configurations.get(activeConfiguration).tools,size={'--x':workspace.clientWidth,'--w':workspace.clientWidth,'--y':workspace.clientHeight,'--h':workspace.clientHeight};
+  const px=(node,token)=>{const value=node.style.getPropertyValue(token),number=Number.parseFloat(value)||0;return value.trim().endsWith('%')?number*size[token]/100:number;};
+  return [...workspace.querySelectorAll('base-panel[data-draw-canvas]')].filter(node=>node!==panel&&node.querySelector('.draw-surface')&&!(node.hidden&&shown.includes(node.id)))
+    .map(node=>({x:px(node,'--x'),y:px(node,'--y'),width:px(node,'--w'),height:px(node,'--h')}));
+}
 // Application housing only; each document retains its own existing draft/editor.
 function createDrawCanvasPanel({reference,document:artwork,index}){
   const saved=drawCanvases.find(row=>row.reference.assetId===reference.assetId&&row.reference.versionId===reference.versionId);
@@ -149,11 +192,10 @@ function createDrawCanvasPanel({reference,document:artwork,index}){
   const availableHeight=Math.max(1,wsHeight-bar-72),header=26;
   const maxDim=Math.min(availableWidth*0.44,availableHeight*0.82);
   const scale=Math.max(.1,Math.min(28,maxDim/artwork.width,maxDim/artwork.height,availableWidth/artwork.width,Math.max(1,availableHeight-header)/artwork.height));
-  const width=Math.round(artwork.width*scale),height=Math.round(artwork.height*scale)+header;
-  const startX=Math.round(wsWidth*0.15);
-  const across=Math.max(1,Math.floor(availableWidth/(width+24)));
-  const x=Math.min(startX+(index%across)*(width+24),Math.max(0,wsWidth-width-36));
-  const y=Math.min(bar+24+Math.floor(index/across)*32,Math.max(bar,wsHeight-height-28));
+  // Canvases share the Canvas area of Draw's shipped layout, so they never open over the tool panels.
+  const area=CONFIGURATION_LAYOUTS.draw.panels['draw-canvas-panel'],top=bar+24;
+  const region={x:Math.round(wsWidth*area.x/100),y:top,width:Math.round(wsWidth*area.w/100),height:Math.max(1,Math.round(wsHeight*(area.y+area.h)/100)-top)};
+  const {x,y,width,height}=placeInRegion(region,{width:artwork.width*scale,height:artwork.height*scale,chrome:header},otherDrawCanvasRects(panel),{gap:40});
   for(const [token,value]of Object.entries({'--x':x,'--y':y,'--w':width,'--h':height}))panel.style.setProperty(token,value+'px');
   defaults.set(panel.id,defaultPanelState(panel));
   configurationToolIds.add(panel.id);const draw=configurations.get('draw');if(!draw.tools.includes(panel.id))draw.tools.push(panel.id);
@@ -185,19 +227,25 @@ import('./tools/game/game-workspace.js').then(({mountGameWorkspace})=>{
   for(const id of ['game-project-panel','game-bank-panel','game-scene-panel','game-hierarchy-panel','game-inspector-panel','game-definitions-panel','game-notebook-panel','game-preview-panel'])
     $('#'+id).replaceChildren(element('p',{role:'alert'},'Game tools unavailable: '+error.message));
 });
-import('./tools/music/studio.js').then(({createStudio})=>{
-  const studio=createStudio();
-  const mounts={audio:'music-audio-panel',midi:'music-midi-panel',transport:'music-transport-panel',timeline:'music-timeline-panel',tracks:'music-tracks-panel',samples:'music-samples-panel',pads:'music-pads-panel',clips:'music-clips-panel',bindings:'music-bindings-panel'};
-  for(const[key,panelId]of Object.entries(mounts)){
-    const panel=$('#'+panelId);
-    if(panel&&studio.sections[key])panel.append(studio.sections[key]);
+const musicMounts={audio:'music-audio-panel',midi:'music-midi-panel',transport:'music-transport-panel',timeline:'music-timeline-panel',tracks:'music-tracks-panel',samples:'music-samples-panel',pads:'music-pads-panel',clips:'music-clips-panel',bindings:'music-bindings-panel'};
+const musicDemand=demandMount(Object.values(musicMounts),'Music',
+  ()=>import('./tools/music/studio.js'),
+  ()=>import('./tools/music/studio.js?v=mount-retry'),
+  ({createStudio})=>{
+    const studio=createStudio();
+    for(const [key,id] of Object.entries(musicMounts))$('#'+id).append(studio.sections[key]);
+    return studio;
+  });
+const optionalMounts=[featureDemand,musicDemand];
+function requestOptionalPanel(id){
+  optionalMounts.find(mount=>mount.ids.includes(id))?.request();
+}
+function requestOptionalConfiguration(){
+  const tools=configurations.get(activeConfiguration).tools;
+  for(const mount of optionalMounts){
+    if(mount.ids.some(id=>tools.includes(id)||!$('#'+id).hidden))mount.request();
   }
-}).catch(error=>{
-  console.error('Music studio failed:',error);
-  for(const id of['music-audio-panel','music-midi-panel','music-transport-panel','music-timeline-panel','music-tracks-panel','music-samples-panel','music-pads-panel','music-clips-panel','music-bindings-panel']){
-    const p=$('#'+id);if(p)p.replaceChildren(element('p',{role:'alert'},'Music tools unavailable: '+error.message));
-  }
-});
+}
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
 $('#inspector .section-content').prepend(panelSettingsView);
 workspace.addEventListener('workspace-settings-change',()=>save());
@@ -256,7 +304,7 @@ for (const space of spaceRegistry.list().sort((a, b) => a.order - b.order)) {
   configurationSelect.append(option);
 }
 // Bars are workspace-global; per-space bars are a future capability.
-const TOOL_CONFIGURATION_BARS = Object.freeze(['bar-brand', 'bar-clock', 'bar-personal', 'bar-controls']);
+const TOOL_CONFIGURATION_BARS = Object.freeze(['bar-brand', 'bar-live', 'bar-clock', 'bar-navigation', 'bar-personal', 'bar-controls']);
 const CONFIGURATION_LAYOUTS = Object.freeze(Object.fromEntries(
   spaceRegistry.list().map(space => [space.id, space.layout])
 ));
@@ -311,6 +359,7 @@ function refreshToolMembership(){
       else{cfg.tools=cfg.tools.filter(t=>t!==toolId);record.tools=cfg.tools.slice();}
       const p=document.getElementById(toolId);
       if(p){p.hidden=!toggle.checked;if(toggle.checked){p.removeAttribute('minimized');if(!p.getAttribute('edge'))p.setAttribute('open','');}}
+      if(toggle.checked)requestOptionalPanel(toolId);
       // Membership is its own setting; it does not count as an unsaved layout change.
       const stored=savedLayouts.get(activeConfiguration),state=stored?.panels.find(panel=>panel.id===toolId);if(state)state.hidden=!toggle.checked;
       adoptBaselinePanel(toolId);
@@ -327,6 +376,9 @@ function defaultLayoutFor(id){
   const preset=CONFIGURATION_LAYOUTS[id];
   if(preset){
     layout=applyLayoutPreset(layout,preset,{bars:TOOL_CONFIGURATION_BARS,hasTools:configurations.get(id).tools.length>0});
+    // The preset's Canvas area is for the empty state; an open sprite keeps its artwork-shaped window.
+    const own=$('#draw-canvas-panel').querySelector('.draw-surface')?defaults.get('draw-canvas-panel'):null;
+    if(own)layout={...layout,panels:layout.panels.map(panel=>panel.id==='draw-canvas-panel'?{...panel,x:own.x,y:own.y,w:own.w,h:own.h}:panel)};
   }
   return layout;
 }
@@ -443,6 +495,7 @@ function switchConfiguration(next) {
   resetArmed = false;
   configurationSelect.value = activeConfiguration;
   publishConfigurationContext();
+  requestOptionalConfiguration();
   refreshPanelList(); refreshLaunchers(); refreshToolMembership(); refreshLayoutStatus(); save();
   $('#announcement').textContent = 'Configuration: ' + configurationSelect.selectedOptions[0].textContent;
 }
@@ -513,6 +566,7 @@ function openPanel(id) {
   const panel = document.getElementById(id);
   if (!panel || panel.localName !== 'base-panel') return;
   panel.hidden = false;
+  requestOptionalPanel(id);
   if (panel.hasAttribute('minimized')) panel.restore();
   else if (panel.hasAttribute('edge') && !panel.hasAttribute('open')) panel.toggle();
   else {
@@ -615,6 +669,8 @@ workspace.addEventListener('panel-closed', () => {
   else $('#tray').tabElement.focus({ preventScroll: true });
 });
 workspace.addEventListener('panel-change', event => {
+  const panel=document.getElementById(event.detail.id);
+  if(!restoring&&panel&&!panel.hidden&&!panel.hasAttribute('minimized')&&(!panel.hasAttribute('edge')||panel.hasAttribute('open')))requestOptionalPanel(panel.id);
   workspaceController.layout(); refreshLaunchers(); refreshLayoutStatus(); save();
   const message = `${event.detail.action} ${event.detail.title}`;
   $('#announcement').textContent = message;
@@ -645,6 +701,7 @@ $('#reset').addEventListener('click', () => {
     workingLayouts.delete(activeConfiguration);
     applyReferenceLayout(activeConfiguration);
   } finally { restoring = false; }
+  requestOptionalConfiguration();
   refreshPanelList(); refreshLaunchers(); refreshLayoutStatus(); save();
   $('#announcement').textContent = configurationSelect.selectedOptions[0].textContent + ' default layout restored. Notes and artwork preserved.';
 });
@@ -730,12 +787,13 @@ try {
   restoring = false;
   refreshLayoutStatus();
   publishConfigurationContext();
+  requestOptionalConfiguration();
   applySettings(); updatePauseButton(); workspaceController.layout(); refreshPanelList(); refreshLaunchers(); refreshToolMembership(); startTimers();
   setNoteSummary($('#notes'), $('#note'));
   for (const panel of panels().filter(panel => panel.dataset.custom === 'true')) setNoteSummary(panel, panel.querySelector('textarea'));
   if (stored.error) $('#save-status').textContent = 'Saved workspace unavailable';
 }
 window.addEventListener('pagehide', stopTimers);
-window.addEventListener('pagehide', event => { if (!event.persisted) { drawTools?.dispose();assetTools.dispose();artworkRepository.dispose().catch(()=>{});gameDisposed=true;stopResearch?.();gameWorkspace?.dispose();featureWorkspace?.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
+window.addEventListener('pagehide', event => { if (!event.persisted) { drawTools?.dispose();assetTools.dispose();artworkRepository.dispose().catch(()=>{});gameDisposed=true;stopResearch?.();gameWorkspace?.dispose();optionalDisposed=true;for(const mount of optionalMounts)mount.dispose(); functionView.dispose();panelSettingsView.dispose(); workspaceController.dispose(); profileEditor.dispose(); communicationMethods.dispose(); tokenPacks?.dispose(); } });
 window.addEventListener('pageshow', startTimers);
 document.addEventListener('visibilitychange', startTimers);

@@ -4,6 +4,8 @@ Inherits PANELBASE, ARCHITECTURE, NOTE-WIDGET, PANEL-TOOL-DEVELOPMENT and USE-CA
 
 Trigger: explicitly import a local PNG/JPEG/WebP or create a sprite; open a saved original/version in the portable editor; edit and Save a new derived version. Result: stable asset ID, retained original bytes/hash/provenance, immutable version lineage and explicit source-bound save. Game records carry `{assetId,versionId}` references; selections/configuration changes never retarget an editor. No automatic network access, AI or gameplay.
 
+**Future storage direction (PROJ, owner 2026-12-23):** real artwork and sprites should have user-owned durable files/project storage, not browser-only authoritative bytes; browser storage remains an explicitly chosen website/trial mode. See [local storage refinement](COMPOSABLE-WORKSPACE-DIRECTION.md#proj-refinement--choose-durable-project-storage-before-creating-real-assets-owner-direction-2026-12-23). The current admitted browser repository remains intact until an independently reviewed adapter/migration proves complete version/byte preservation.
+
 ## Owning systems and reuse
 
 - Storage: extract the existing `platform/notebooks.js` transaction implementation into `platform/blob-records.js`. Same `base-notes-v1` database, schema version and `books`/`assets` stores. Historical compound-key column `bookId` is a private compatibility detail, not an asset ownership requirement. NotebookRepository delegates with its unchanged book/asset/backups API. Independently owned asset records use a distinct envelope field; ownership collisions and stale revisions reject. Metadata and all referenced blobs commit together. Multi-asset backup import is one transaction.

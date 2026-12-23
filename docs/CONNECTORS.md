@@ -2,6 +2,12 @@
 
 Inherits [PANELBASE.md](../PANELBASE.md) and [ARCHITECTURE.md](ARCHITECTURE.md). This contract adds system-specific behavior within that scope; it does not redefine universal rules or authorize new work.
 
+Registry-driven connector idea (December 21, 2026): [original conversation and idea brief](REGISTRY-DRIVEN-CONNECTORS.md) records the owner's proposal to discover, select and reuse API operations through registry-backed tables, queries, UI and AI. This is a documentation-only proposal under PROVIDER, reusing the existing registry and connector boundaries; operation editing, persistence and enable/disable semantics remain open. It adds no runtime operation or account access.
+
+The [code-grounded design review](REGISTRY-CONNECTOR-DESIGN-REVIEW.md) refines that proposal: derive scoped discovery from authoritative definitions and host state, retain existing execution/domain owners, keep WAPI independently scoped, and prove write recovery before publication. It records findings and proposed gates, not a changed connector contract or architecture admission.
+
+Connector discovery projection (Step 1 implemented): [`dist/core/connector-discovery.js`](../dist/core/connector-discovery.js) provides `projectConnectors`, `searchOperations` and `projectedTools` — pure read-only functions that join authoritative definitions with host status. `projectedTools` derives AI descriptors through the same `connectorTools` path the executor uses, ensuring UI/descriptor agreement. No credentials, provider probing or writes. See [verification](STATUS.md#connector-discovery-projection-step-01--2026-12-21).
+
 Business-first discovery (initial 2026-11-24, refreshed UC-20 audit 2026-11-28): [Pinterest access, baseline and experiment](MARKETING-DISCOVERY.md) and [capability findings](marketing-capabilities.json) record existing connected-tool observations and untested provider documentation. They add no runtime operations or permissions to this connector registry. Explore actual accounts before implementing marketing adapters; no paid connector or new MCP server is authorized.
 
 Merchant marketplace direction: [Universal marketplace architecture](MARKETPLACE-ARCHITECTURE.md) supersedes Etsy-specific plans. Build capability-based adapters on this boundary; central application services own inventory, approval, pricing, reservations and durable synchronization. This target is not yet implemented; current behavior below remains the migration baseline.

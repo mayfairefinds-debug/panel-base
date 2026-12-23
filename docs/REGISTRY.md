@@ -43,6 +43,8 @@ The barrel `dist/registry/tools/index.js` imports every tool file and exports `T
 
 The path is relative to `dist/` and resolves to a served ES module. This field is discovery metadata; `app.js` retains its own mounting logic. An entry does not automatically import, mount or grant access to a tool.
 
+The [PERF startup proposal](WORKSPACE-STARTUP.md) evaluates demand-driven host mounts and moving panel housing out of initial HTML. Step 2a candidate requests the existing Library/Capabilities/Features and Music composition owners on demand from the host; implementation paths remain discovery metadata, not import or mount instructions. The current metadata-only semantics and addition workflow below remain authoritative; see PERF for verification and remaining owners. The existing Music catalog demonstration also requests its own original studio only through explicit example activation; browsing or creating the Library preview does not load it.
+
 ### Input/output vocabulary
 
 `tests/tool-registry.test.mjs` validates every declared input/output against the following vocabulary. Empty arrays mean no declared data interface; they do not establish that a tool has no internal state. These discovery labels do not define automatic wiring, runtime schemas or permissions.
@@ -160,6 +162,8 @@ node scripts/registry-query.mjs space <id>
 The exported `registryCommand(args)` function is importable by other scripts.
 
 ## Rules
+
+Related proposals: the [connector/WAPI design review](REGISTRY-CONNECTOR-DESIGN-REVIEW.md) distinguishes this shipped-entry catalog from live workspace state and external operation eligibility. It documents query limit/validation discrepancies and recommends scoped discovery projections and host-owned commands. It adds no registry type, command API or execution behavior to this contract.
 
 - One file per entry. No combined multi-entry files.
 - Entries are shallow-frozen at export. The registry deeply freezes them at construction.

@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-21",
+  "branch": "development/consolidated",
+  "baseRevision": "e0aad132bbac3984f9a7d0efd8ec9d939977bc8b",
+  "scope": "Read-only source review and in-memory local fixtures. No provider access, credentials, UI control or runtime edits.",
+  "sourceHashes": {
+    "dist/registry/query.js": "023e5fec50796d39c1228139683355f31a304ac2fc52b4388b5099ff4ba0362a",
+    "dist/core/connectors.js": "ca360d3d5cd194e3b78c4e095edbdb538e23dcdac2e18e6752218750fd4b437b",
+    "dist/core/atom-capabilities.js": "3558878e53daed30b0f2e1fb3f6cb158dea7f1c6d1499fbefe3d1bceb27cb25f",
+    "server/connectors.mjs": "46e3b32da93ad189f1dd43f869559a6489f64ada14f668b4237bf6e4fe3444a1",
+    "server/merchant/shopify-connector.mjs": "0ac91f884925b44c5dec06339b2ac47e9f62efcc5a85d5a044b59ef557ad39a6",
+    "server/merchant/whatnot-connector.mjs": "f19fef5eba6b93974bda361dd24b03960395e9e8c9b6115af0819d72e0100ab8",
+    "server/merchant/marketplace-manager.mjs": "c0b0362ad7834e4f0df20423fd1997acf48dedb957e3445d7da7622e213a7d95",
+    "dist/app.js": "dbfb8b6723264ceab2eba158578670e205d8bc87d66157c451d2e3f6620ecf15"
+  },
+  "results": [
+    {
+      "id": "query-limit-NaN",
+      "classification": "current input-contract weakness",
+      "input": "NaN",
+      "observed": {
+        "rejected": false,
+        "count": 33
+      }
+    },
+    {
+      "id": "query-limit-Infinity",
+      "classification": "current input-contract weakness",
+      "input": "Infinity",
+      "observed": {
+        "rejected": false,
+        "count": 33
+      }
+    },
+    {
+      "id": "query-limit-fraction",
+      "classification": "current input-contract weakness",
+      "input": "fraction",
+      "observed": {
+        "rejected": false,
+        "count": 1
+      }
+    },
+    {
+      "id": "static-space-discovery",
+      "classification": "static observation; no live custom space created",
+      "observed": {
+        "spaceCount": 6,
+        "unknownCustomSpace": null
+      },
+      "note": "Query owns only imported shipped entries; app.js separately owns customConfigurations."
+    },
+    {
+      "id": "definition-extension-metadata",
+      "classification": "intentional current schema boundary",
+      "observed": {
+        "providerKeys": [
+          "id",
+          "title",
+          "operations"
+        ],
+        "operationKeys": [
+          "id",
+          "title",
+          "description",
+          "effect",
+          "inputSchema",
+          "outputSchema"
+        ]
+      },
+      "note": "New metadata fields are discarded; a future extension must be explicit."
+    },
+    {
+      "id": "aggregate-tool-names",
+      "classification": "future aggregation gap, not a current per-connection failure",
+      "observed": {
+        "names": [
+          "list",
+          "list"
+        ],
+        "uniqueCount": 1
+      }
+    },
+    {
+      "id": "unimplemented-executable-entry",
+      "classification": "existing invariant to preserve",
+      "observed": "Constructor rejects an operation without validators and executor."
+    },
+    {
+      "id": "discovery-not-connectivity",
+      "classification": "intentional layer boundary",
+      "observed": {
+        "descriptorCount": 10,
+        "providerRequests": 0
+      },
+      "note": "Fixture host membership authorization is enough for descriptors; downstream provider eligibility is separate."
+    },
+    {
+      "id": "generic-grant-revision",
+      "classification": "generic boundary only; existing provider guards remain separate",
+      "observed": {
+        "authorizationCalls": 3,
+        "changedRevisionDenied": false
+      },
+      "note": "ConnectorService compares connector identity and operation grants, not arbitrary revision fields."
+    },
+    {
+      "id": "write-timeout-uncertainty",
+      "classification": "existing documented limitation; no remote action",
+      "observed": {
+        "timeoutCode": "TIMEOUT",
+        "simulatedAcceptedEffects": 1
+      },
+      "note": "Cancellation settles the caller; it cannot retract an accepted side effect."
+    }
+  ]
+}

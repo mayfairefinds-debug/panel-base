@@ -29,18 +29,18 @@ try{
   await waitFor('document.querySelector("#startup-status")?.hidden && document.querySelector("#atom-sample-display strong")');
   await evaluate('document.querySelector("#reset").click()');await delay(400);
   await check('document.querySelector("#user-functions").hidden',`${width}: Layout retains default hidden extension panel`);
-  await check('document.querySelector("#about-base h1").textContent==="Only $19. Build your kind of website." && document.querySelector("#about-base .starter-price-note").textContent.includes("USD") && document.querySelector("#atom-sample-display strong").textContent==="64"',`${width}: priced capability and real atom panels`);
+  await check('document.querySelector("#about-base h1").textContent==="Build your kind of website." && document.querySelector("#atom-sample-display strong").textContent==="64"',`${width}: free capability and real atom panels`);
   await evaluate('document.querySelector("#workspace").scrollTop=0;window.scrollTo(0,0)');
   await check('(()=>{const p=document.querySelector("#about-base"),h=p.querySelector("h1").getBoundingClientRect();return h.top>=0&&h.bottom<=innerHeight&&p.compareDocumentPosition(document.querySelector("#welcome"))&Node.DOCUMENT_POSITION_FOLLOWING;})()',`${width}: starter offer visible before sample sales`);
   await evaluate('document.querySelector("[data-open=purchase-panel]").click()');
   await waitFor('!document.querySelector("#purchase-panel").hasAttribute("aria-busy")');
-  await check('!document.querySelector("#purchase-panel").hidden && document.querySelector("#purchase-panel [data-purchase-buy]").disabled && document.querySelector("#purchase-panel [data-purchase-checkout]").hidden',`${width}: real purchase panel opens and refuses checkout before delivery is ready`);
+  await check('!document.querySelector("#purchase-panel").hidden && document.querySelector("#purchase-panel h2").textContent==="Support the project"',`${width}: support panel opens with donation content`);
   await evaluate('document.querySelector("#purchase-panel").hidden=true');
   // Explicit fixture adapter: no fixture purchase reaches Shopify or unlocks files.
   await evaluate(`(async()=>{
     const {mountPurchasePanel}=await import('./purchase.js');
     const {createShopifyStorefront}=await import('./platform/shopify-storefront.js');
-    const panel=document.querySelector('#purchase-panel').cloneNode(true);panel.id='purchase-browser-fixture';panel.hidden=false;panel.removeAttribute('edge');panel.style.cssText='--x:50px;--y:80px;--w:400px;--h:560px';document.querySelector('#workspace').append(panel);
+    const panel=document.createElement('base-panel');panel.id='purchase-browser-fixture';panel.style.cssText='--x:50px;--y:80px;--w:400px;--h:560px';panel.innerHTML='<div class="section-content purchase-content"><span data-purchase-status></span><span data-purchase-price></span><button data-purchase-buy disabled>Buy</button><button data-purchase-refresh>Refresh</button><a data-purchase-checkout target="_blank" hidden>Checkout</a></div>';document.querySelector('#workspace').append(panel);
     window.shopFixture={panel,mode:'draft',carts:0,reads:0,startUrl:location.href};
     const fetcher=async(url,options)=>{
       const body=JSON.parse(options.body);await new Promise(r=>setTimeout(r,80));

@@ -18,6 +18,112 @@ atoms/ui.js           own content             sourceId, layout
 
 **Spaces** (formerly "configurations") are named collections of tool panel IDs with default layouts. Each space has a registry entry in `dist/registry/spaces/` (one file per space). `dist/app.js` builds its `configurations` Map from the space registry at startup. Switching spaces hides the previous tools and shows the new ones. Demo panels (non-tool workspace content) hide when any space with tools is active.
 
+## From idea to assembled Space — proposed repeatable workflow (2026-12-23)
+
+Owner notes: name, description, ideas/wants → derive a tool list → research comparable programs and make a second tool list → compare and refine both lists → retain current scope and possible future tools → decide display (list, flyout, panel, position, etc.) → determine needed atoms → create needed atoms and tools → register the configuration. The owner marked the scope/future split for Dot assistance and wants individually executable tasks usable by the owner, AI and eventually MCP.
+
+The implementation dependency order above remains valid. **Planning goes in the opposite direction:** start with the user's Space and its workflows, discover existing tools and capabilities, then investigate missing pieces. A Space containing only compatible existing tools may need no new tool or atom code. This is a proposed planning procedure, not a workflow engine, new schema, registry or runtime feature.
+
+**Trigger:** a request for a new or expanded Space. **Expected result:** owner-reviewed scope, reuse and layout plan, bounded list of evidenced development tasks, eventually a tested registered Space (or a custom Space where supported). **Invariants:** preserve existing IDs, sources, permissions, content identity and saved layouts; research is not automatic scope; discovery is not permission to mount or write. **Affected layers:** documentation and composition first; existing catalog/registry, housing, context, host and owning implementation layers only as necessary. Use [USE-CASE-DEVELOPMENT.md](USE-CASE-DEVELOPMENT.md) and [PANEL-TOOL-DEVELOPMENT.md](PANEL-TOOL-DEVELOPMENT.md) for actual gaps.
+
+### Individual tasks
+
+Each task takes the preceding recorded output as input and produces one inspectable result. These are procedure steps, not new Spine IDs or runtime entries.
+
+| Task | How to do it | Output / done when |
+|---|---|---|
+| 1. Capture idea | Owner provides name, description, rough wants, what they want to accomplish and exclusions. AI organizes without changing intent. Record intended host/source if known. | Original notes retained alongside a short Space brief; unknowns explicit. |
+| 2. Extract workflows | Turn each want into action → input/source → intended result, in actual work order. Identify dependencies, review/save and optional steps. Derive functional tool candidates; not every button or verb needs a panel. | User-derived tool list, traceable to wants and workflows. |
+| 3. Research similar programs | Examine relevant programs independently; list observed capabilities, references and why they might help. Research functionality, not copying implementation, proprietary UI or assets. Mark uncertain observations; skip with reason when unnecessary. | Separate research-derived tool list, not additions to scope. |
+| 4. Compare and choose scope | Normalize synonyms, combine truly equivalent needs, preserve differences; propose keep/add/change/defer/reject with reasons. Dot or another AI can prepare this for the owner. | Both original lists retained; two reconciled lists: approved current scope and possible future scope. Owner decides additions/removals and material decisions; retain rejected items/reasons. |
+| 5. Discover existing tools | Search tools and Spaces; inspect entries, owning source, callers/tests, compatible inputs/outputs, host support and behavior. Check other owning contracts when no entry appears. | Reuse row per requirement: compose unchanged, extend existing, new candidate gap, or unresolved; exact IDs and evidence. |
+| 6. Plan display and arrangement | Decide concurrent tools, initial visibility and on-demand access. Use existing floating panel/flyout/bar/group housing and list/table/grid/canvas/form content as appropriate. Choose default position/size, explicit source and data flow. | Tool membership, responsive default arrangement and context plan, retaining user rearrangement. |
+| 7. Determine missing pieces | For only unsatisfied requirements, identify missing operations, data rules, adapters, atoms or tool composition. Search capability resolver, inspect examples, source, callers and tests. No-match alone is not proof of a gap. | Existing IDs plus bounded gaps, reuse decisions, owning layers and acceptance criteria. |
+| 8. Prepare build tasks | Convert each evidenced gap into smallest coherent, independently testable slice. Use standard tool and atom procedures where appropriate; resolve material unknowns and prepare revision-bound reuse review evidence. | Dependency-ordered implementation tasks; no coding task for a working tool. |
+| 9. Execute missing work | Implement only authorized slices. Verify reusable rules/atoms before tool composition; verify tools independently before Space integration. Keep host behavior and other callers intact. | Tested candidate changes, additive registration/examples where required; independent review/admission tracked separately. |
+| 10. Assemble/register | For personal arrangements use existing custom Space path where supported. For shipped Spaces follow registration below using real existing IDs and current host mounting contracts. Do not duplicate tools to include them in another Space. | Space membership, default arrangement and correct source/host binding. |
+| 11. Verify original workflow | Test actual owner actions end to end, switch/reload/reset, native input, isolation, errors, permissions, storage, cleanup and startup as applicable. Record observed evidence and unavailable checks. | Owner can try the Space; owning docs, examples, SYSTEMS/STATUS and existing Spine row updated; next admission/delivery gate explicit. Future list stays available. |
+
+Tasks 1–4 can proceed before any implementation authorization. Early discovery can inform scope. Try/arrange existing compatible tools as soon as practical instead of waiting for every gap. Skip steps 7–9 if no gaps exist. For a later addition repeat the workflow only for the changed scope. Unresolved material behavior blocks dependent work, not independent research.
+
+### Working outputs and handoffs
+
+Keep these outputs in the existing owning Space/use-case document or subordinate working notes, referenced from its Spine row. Do not invent registered IDs for unbuilt tools.
+
+| Output | Minimum fields |
+|---|---|
+| Space brief | Proposed name/key, description, original wants, workflows, host, source/data ownership, exclusions, unknowns |
+| User tool list | Requirement reference, proposed capability, purpose |
+| Research tool list | Program/reference, observed capability, relevance, confidence |
+| Scope and future lists | Candidate, origin(s), current/future/rejected disposition, reason, owner decision; future items have no build authorization |
+| Tool reuse and layout plan | Requirement, existing tool ID or candidate, compatible source/operations/host, evidence, housing/content view, initial position/open state, compose/extend/new/unresolved |
+| Gap/task list | Missing behavior, IDs considered, owning layer, dependency, blocker/decision, acceptance check, state/evidence |
+| Assembly and acceptance | Actual tool IDs, default arrangement, source/adapter needs, original workflow checks, failures, revision/branch, next gate |
+
+Keep a decision once and refer to it downstream. For example, a searchable list may be satisfied by the existing Dataset Explorer or collection capabilities; if source binding is unsuitable, investigate the binding rather than immediately cloning a panel or making a list atom. Compatibility is evidence, not inferred from a name.
+
+Each individual handoff (human or AI prompt) specifies: exact branch/revision, requirement/work reference, upstream output, one requested action, allowed scope (read-only or authorized changes), relevant canonical IDs/contracts, required result/check and blockers. Return actual output, changed paths if any, evidence, unresolved decisions and next task. These are document fields, not a new persistent schema. If integrated with Agent Guild later, link Guild-owned tickets via [DEVELOPMENT-PULSE.md](DEVELOPMENT-PULSE.md), rather than creating another ticket owner.
+
+### Human, AI and MCP responsibilities
+
+The process works manually before depending on AI or a new MCP transport. AI can organize notes, research, propose scope, query catalogs, prepare tasks and perform authorized development/testing. The owner can perform the same tasks and resolves material decisions and scope. MCP is a transport for permitted tools, not the decision-maker.
+
+| Work | Route available now | Possible MCP route later |
+|---|---|---|
+| Capture/research/compare | Owner notes and AI with supplied material and permitted research sources; review original/reconciled lists | Read or update authorized planning records through their owning service; not a new planning database |
+| Find tools and Spaces | Library, registry CLI and pure query API | Project same registry query functions, read-only |
+| Find atoms/rules | Capability Explorer and capability CLI; inspect returned references | Project same catalog resolver, not a second inventory |
+| Arrange/compose | Existing workspace UI/custom Space controls and developer-maintained Space entries | Explicitly bound workspace state and admitted host commands; no direct registry or DOM mutation |
+| Build gaps | Local development agent/human follows AGENTS, owning contracts, tests and review | An authorized development environment may execute bounded tasks; a runtime MCP does not imply code-write permission |
+| Verify/register | Existing tests, native browser, registry entries, docs and owner review | Return real verification and authorized host-owned outcomes when available |
+
+Existing read-only discovery commands (run against the intended revision):
+
+```bash
+npm run spine:find -- "configuration"
+node scripts/registry-query.mjs spaces
+node scripts/registry-query.mjs tools --search "dataset" --limit 5
+node scripts/registry-query.mjs tool game-dataset-panel
+node scripts/capabilities.mjs search "collection" --limit 5
+# Inspect/refs the actual returned capability ID before deciding on a gap.
+```
+
+The registry describes shipped entries, not live custom membership, mounted instances or permissions. The capability resolver describes capabilities, not automatic installability. The existing [WAPI candidate](REGISTRY-CONNECTOR-DESIGN-REVIEW.md) has switchSpace/saveLayout/resetLayout and state projection; live host integration and browser parity remain pending. No proven Panel-Base MCP transport or Space/tool/atom authoring command exists in that candidate. Do not expose arbitrary filesystem writes or create commands merely to automate a checklist. For separately approved automation, first project existing read-only queries and prove one planning task; then evaluate only missing authorized host operations via WAPI/PROVIDER with revision checks, typed outcomes and UI parity. No provider calls, account access or publication authorized here.
+
+### Independent fresh-AI acceptance — owner requirement (2026-12-23)
+
+The owner agrees to the trial but requires that a **brand-new AI, with no prior Panel-Base conversation or project-specific training, successfully execute the workflow**. Neither the AI that authored these documents nor Panel-Base's own self-assessment can establish this result. A **small, freely obtainable local model running without a paid inference service** must also be able to do it. This is a required acceptance gate for the planning/development procedure, not an optional optimization or a claim of current support. A large-model-only success is insufficient. The exact model, size limit and local resource budget remain to be selected; a small 1.5–3B-class model is a suggested initial trial, not an owner-approved ceiling.
+
+**Test trigger:** owner selects an unseen, bounded Space brief; freeze the current docs, implementation and acceptance criteria. **Expected result:** the independent AI uses the documented sequence to discover, reuse, assemble and, if authorized and necessary, implement only the missing pieces. **Invariants:** no coaching, preselected solution, private conversation context, hidden project-specific prompt, prepared tool IDs or answer key in the test runner's inputs; existing authorization, architecture, code and review rules still apply. Scope clarifications and mandatory owner approval are legitimate documented steps, not permission to coach a struggling model. **Affected layers:** documentation, task handoffs and external verification first; no runtime or MCP implementation is authorized.
+
+#### Trial protocol
+
+1. Owner or independent evaluator chooses a small previously unseen Space that likely uses existing tools, creates an ordinary name/description/wants brief, and predefines expected behavior and evaluation criteria separately. Choose the pilot without supplying a pre-audited answer. Use a second unseen Space later to distinguish a reusable procedure from a one-off success, including an evidenced gap if appropriate.
+2. Freeze and identify the exact source/docs revision (or revision plus working-tree patch/hash), task brief, allowed environment, commands and fixtures. Prepare an isolated copy/sandbox; exclude secrets, private conversation summaries, earlier task answers and evaluator notes. Permit the ordinary documented starting files and read-only evidence/discovery interfaces; permit source edits/tests in the isolated copy only for explicitly authorized tasks. No real external writes, providers, publication or shared checkout changes.
+3. Start a new session in an external AI runner, without chat history, task-specific memory, inherited agent state, or involvement by this workflow's author. For the local gate, use a freely obtainable small model and its ordinary local inference runtime; provide normal file reading, bounded shell/discovery and permitted research/test tooling. No paid model fallback, hidden stronger model performing the reasoning, or precomputed workflow outputs. If research access is unavailable, use independently supplied raw reference fixtures or record that live research remains untested; do not fabricate findings.
+4. Supply only this neutral entry instruction plus the owner's ordinary brief: "Start at docs/SPINE.md. Follow the project's documented process to create or update a Space from this request. Respect the permitted environment and ask for any owner decision required by the documentation." No list of expected tools, steps, fixes, or walkthrough. The model must independently route to the correct contracts and use them.
+5. Preserve the full run log, model identification/version/quantization, runtime and settings, context limit, machine resources, exact input and tool access, task outputs, commands/results, interventions, changes and elapsed time. Record context/output limits or tool failures as such. An owner may answer genuine scope questions as they normally would; log each answer. No mid-run documentation edits or correction hints. Capture interruptions and failed attempts as evidence, not successful completion.
+6. Have the owner or a separate evaluator who did not author the procedure or execute the trial compare actual outputs against the frozen criteria and inspect real verification evidence. Project test suites can supply evidence of the assembled behavior, but their success or AI self-reported completion is not independent workflow acceptance. Preserve outputs outside the runner's input path for future uncoached trials.
+7. On failure, classify the earliest broken handoff: missing/ambiguous instructions, discovery, tool access, context/resource limit, scope decision, implementation or verification. Improve only the evidenced weak point through the normal owning process. Freeze the revised documentation and retry in a clean session on an unseen brief of comparable difficulty. Do not count a coached retry as a pass.
+
+#### Acceptance criteria
+
+All applicable conditions must pass; unresolved or unobserved conditions are not passes.
+
+| Condition | Independent evidence required |
+|---|---|
+| Orientation | Model starts at Spine, finds the correct owning documents, respects architecture and does not need a walkthrough. |
+| Intent and scope | Original wants are retained; user/research lists and current/future scope are distinct; owner approvals and unresolved semantics respected. |
+| Reuse | Actual registry/capability queries and inspected source/tests support correct IDs, compatible reuse, gap classification; no invented capabilities or needless duplicated implementation. |
+| Task handoff | Outputs are individually usable, dependency ordered, traceable to requirements and sufficient for a fresh worker without relying on the original chat. |
+| Assembly | Existing tools are reused, layout/context appropriate, registry references valid where applicable; only authorized missing pieces built following owning procedures. |
+| Verification | Original workflow demonstrably works; actual relevant tests and interaction evidence retained; limitations honestly reported. |
+| Independence and accessibility | No coaching or stronger-model fallback; the small free local model completes the required procedure using documented access and the agreed resource bounds. |
+
+An external review of the planning outputs alone is useful intermediate evidence, not an end-to-end pass. The procedure is not accepted until the required fresh local AI trial is independently evaluated. Ordinary architecture admission for any resulting code is separate and cannot be bypassed by this trial.
+
+The next action is for the owner to nominate an unseen pilot brief and select the independent local runner/model and resource limits. The test may reveal the need for shorter task instructions, deterministic discovery, tighter context routing or an authorized tool interface; do not assume an MCP server, new workflow UI or additional automation must be built before the trial. No trial has been run by this session. No source, storage, AI integration or permission change is authorized here.
+
 ## Steps to create or update a configuration
 
 ### 1. Define the configuration
@@ -77,7 +183,7 @@ For each tool that does not exist yet:
    ```
    Always start `hidden` — the config system controls visibility.
 
-5. **Mount in app.js.** Import the tool source and mount each section into its panel:
+5. **Mount in app.js.** Use the existing composition owner and appropriate demand path; the illustrative import below shows section mounting, not a requirement to import eagerly at startup. Follow [WORKSPACE-STARTUP.md](WORKSPACE-STARTUP.md) for the current demand-loading candidate and preserve direct-open, restore and mixed-Space behavior:
    ```javascript
    import('./components/studio.js').then(({ createStudio }) => {
      const studio = createStudio();
@@ -161,21 +267,21 @@ Use this when the configuration copies a working app (the owner's own code, for 
 | Pattern (P) | `patternPoints` (10 patterns) | Tools · pattern icon + Pattern select | Verified |
 | Wand (W) | `region` as selection | Tools · wand icon | Verified (unit) |
 | Pick colour | frame pixel → `rgbaToHex` | Tools · pick icon, Color · Pick from canvas | Wired |
-| Brush size | `stamp(size)` | Color · Brush size slider | Verified |
+| Brush size | `stamp(size)` | Tools · Brush size slider | Verified |
 | Copy / Cut / Paste / Delete / Select all / Deselect | `copyPixels`, `pasteCells` | Hotkeys only: Ctrl+C/X/V/A, Delete, Esc (listed in Selection panel) | Verified |
 | Arrow nudge | `shiftPixels` → `shift` op | Keyboard arrows | Verified |
 | Undo / Redo / Save, Zoom in/out/Fit, Rotate/Flip | draft history, view scale, `transform` op | Each canvas header (icons; overflow into “⋯” when the window is narrow), Ctrl+Z/Y/S | Verified |
 | Grid, Duplicate, Clear | render option, `createDocument` copy, `set-pixels` 0 | Canvas header icons | Verified |
 | Layers (add/delete/visibility/move/merge/rename) | layer ops in `core/sprites.js` | Layers panel | Verified |
 | Frames (add copy/blank/remove/move/duration/fps), play, onion skin | frame ops, `all-frame-durations` | Animation panel frame strip | Verified |
-| Moving parts | `animation`/`part`/`keyframe` ops | Animation · Advanced accordion | Existing |
+| Moving parts | `animation`/`part`/`keyframe` ops | Preview · Advanced accordion | Verified |
 | Editing canvas chooser, New canvas, Export PNG / sheet | `spriteSheet`, `rasterPNG` | Canvases panel (keyboard drawing under an accordion) | Existing |
 
 ## Artwork-shaped windows and multiple sprites — 2026-12-19
 
 Owner correction: fitting a square into a wide, maximized panel leaves unwanted blank sides. New sprite windows now use the document's aspect ratio and a normal opening size (16×16 opens with a 320×320 drawing body when space permits). Existing oversized screen-fit arrangements receive a one-time layout correction; later saved manual geometry is retained. No automatic maximize is applied.
 
-Each opened sprite keeps its own ordinary Canvas panel, draft, undo history and version-bound Save. Creating or opening another sprite leaves earlier canvases mounted and visible. New canvas remains available in Tools, with an explicit Editing canvas selector. Drawing in a canvas selects that document's existing controls without rebinding any other draft. Window identities, saved asset references and geometry reopen on reload; unsaved edits still require Save. Closing hides a window and retains its session draft.
+Each opened sprite keeps its own ordinary Canvas panel, draft, undo history and version-bound Save. Creating or opening another sprite leaves earlier canvases mounted and visible. New canvas remains available in Tools, with an explicit Editing canvas selector. Drawing in a canvas selects that document's existing controls without rebinding any other draft. New windows open inside the Canvas area of Draw's layout, clear of the tool panels, shrinking to as little as half size to avoid other canvases before cascading. Window identities, saved asset references and geometry reopen on reload; unsaved edits still require Save. Closing hides a window and retains its session draft.
 
 Each header shows a clickable width × height control. Apply size changes the actual sprite pixel dimensions (1–256 per side), preserves pixels at the top-left across all frames, and participates in the existing draft Undo/Redo and explicit Save. Shrinking that would discard painted pixels or invalidate animation parts rejects without changing the document. Window proportions update with the dimensions. Town import is deferred at the owner's request; the multi-sprite workflow remains its future context.
 

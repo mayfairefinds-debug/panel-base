@@ -384,7 +384,7 @@ export function createDrawWorkspace({session, onDuplicate}) {
       const active = l.id === current;
       const nameEl = element('span', {className: 'draw-layer-name', style: {flex: '1', minWidth: '0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'default', fontSize: '12px', lineHeight: '20px', padding: '0 4px', borderRadius: '3px', outline: 'none'}}, l.name);
       const row = element('div', {role: 'listitem', className: 'draw-layer-row' + (active ? ' active' : ''), style: {display: 'flex', gap: '4px', alignItems: 'center', padding: '2px 6px', cursor: 'pointer', borderRadius: '3px', background: active ? 'var(--surface-active, rgba(68,170,255,.15))' : 'transparent', borderLeft: active ? '2px solid var(--accent, #44aaff)' : '2px solid transparent'}}, [show, nameEl]);
-      row.addEventListener('click', e => { if (e.target === show || nameEl.isContentEditable) return; activeLayer = l.id; renderAll(state); });
+      row.addEventListener('click', e => { if (e.target === show || nameEl.isContentEditable || l.id === (layerId() ?? null)) return; /* re-rendering the active row would detach it mid double-click */ activeLayer = l.id; renderAll(state); });
       nameEl.addEventListener('dblclick', () => startRename(row, l));
       const cm = contextMenu(row, [
         {label: 'Rename', action: () => startRename(row, l)},
@@ -415,8 +415,8 @@ export function createDrawWorkspace({session, onDuplicate}) {
   const addFrame = button('Add frame', {'data-atom': 'button', title: 'Copy this frame after it', onClick: () => { const id = crypto.randomUUID(); if (run(() => edit({type: 'add-frame', id, copyFrom: active, duration: Number(durationInput.value), index: frameIndex() + 1}))) { active = id; renderAll(state); } }});
   const blankFrame = button('Blank frame', {'data-atom': 'button', onClick: () => { const id = crypto.randomUUID(); if (run(() => edit({type: 'add-frame', id, duration: Number(durationInput.value), index: frameIndex() + 1}))) { active = id; renderAll(state); } }});
   const removeFrame = button('Remove frame', {'data-atom': 'button', onClick: () => run(() => edit({type: 'delete-frame', frameId: active}))});
-  const moveEarlier = button('Move earlier', {'data-atom': 'button', onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.max(0, frameIndex() - 1)}))});
-  const moveLater = button('Move later', {'data-atom': 'button', onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.min(doc().frames.length - 1, frameIndex() + 1)}))});
+  const moveEarlier = button('←', {'data-atom': 'button', 'aria-label': 'Move earlier', title: 'Move earlier in the animation', onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.max(0, frameIndex() - 1)}))});
+  const moveLater = button('→', {'data-atom': 'button', 'aria-label': 'Move later', title: 'Move later in the animation', onClick: () => run(() => edit({type: 'move-frame', frameId: active, index: Math.min(doc().frames.length - 1, frameIndex() + 1)}))});
   const setDuration = button('Set duration', {'data-atom': 'button', onClick: () => run(() => edit({type: 'frame-duration', frameId: active, duration: Number(durationInput.value)}))});
   const applyFps = button('Apply fps to all frames', {'data-atom': 'button', onClick: () => run(() => { const ms = Math.round(1000 / Number(fps.value)); edit({type: 'all-frame-durations', duration: ms}); say('Every frame now lasts ' + ms + ' ms.'); })});
   function renderStrip(d) {
@@ -515,9 +515,10 @@ export function createDrawWorkspace({session, onDuplicate}) {
     part.value = d.animation?.parts.some(p => p.id === selected) ? selected : d.animation?.parts[0]?.id || '';
     timeline.max = Math.max(0, (playback.value === 'parts' ? d.animation?.length ?? 1 : d.frames.length) - 1);
     time = Math.min(time, Number(timeline.max)); timeline.value = time; keyTimeInput.max = timeline.max;
-    for (const b of [undo, redo, save, addFrame, blankFrame, removeFrame, setDuration, applyFps, ...transforms, exportSprite, exportSheet, exportParts, configAnimation, addPart, removePart, setKeyframe, playBtn, stopBtn, clearButton, duplicateButton, gridButton, zoomIn, zoomOut, fitButton, ...toolButtons]) b.disabled = s.saving;
+    for (const b of [undo, redo, save, addFrame, blankFrame, removeFrame, moveEarlier, moveLater, setDuration, applyFps, ...transforms, exportSprite, exportSheet, exportParts, configAnimation, addPart, removePart, setKeyframe, playBtn, stopBtn, clearButton, duplicateButton, gridButton, zoomIn, zoomOut, fitButton, ...toolButtons]) b.disabled = s.saving;
     undo.disabled = s.saving || !s.canUndo; redo.disabled = s.saving || !s.canRedo; save.disabled = s.saving || !s.saveAvailable;
-    removeFrame.disabled = s.saving || d.frames.length < 2;
+    removeFrame.disabled = s.saving || d.frames.length < 2; moveEarlier.disabled = s.saving || frameIndex() === 0; moveLater.disabled = s.saving || frameIndex() === d.frames.length - 1;
+    xInput.max = d.width - 1; yInput.max = d.height - 1;
     selectionChanged();
     if (documentChanged || !playTimer) drawPreview();
   }
@@ -543,7 +544,8 @@ export function createDrawWorkspace({session, onDuplicate}) {
       canvases: stack([
         canvasTitle,
         stack([exportSprite, exportSheet], {direction: 'row', gap: '4px'}),
-        status
+        status,
+        accordion([{label: 'Keyboard drawing', content: stack([field('Pixel X', xStepper), field('Pixel Y', yStepper), button('Apply tool', {'data-atom': 'button', onClick: applyAtCursor})], {gap: '6px'})}])
       ], {gap: '6px', style: {padding: '8px 12px 12px'}}),
       selection: stack([selectionInfo, selectionPreview, selectionHint], {gap: '6px', style: {padding: '12px'}}),
       color: stack([
@@ -558,7 +560,7 @@ export function createDrawWorkspace({session, onDuplicate}) {
       animation: stack([
         strip,
         element('div', {className: 'draw-anim-controls', style: {display: 'flex', gap: '6px', alignItems: 'center', flexWrap: 'wrap', padding: '0 4px'}}, [
-          addFrame, blankFrame, removeFrame,
+          addFrame, blankFrame, removeFrame, moveEarlier, moveLater,
           element('span', {style: {flex: '1'}}),
           fps
         ])
@@ -570,6 +572,16 @@ export function createDrawWorkspace({session, onDuplicate}) {
         field('Playback', playback),
         stack([field('Duration (ms)', durationStepper), setDuration], {gap: '4px'}),
         stack([applyFps], {gap: '4px'}),
+        accordion([{label: 'Advanced · moving parts', content: stack([
+          field('Source frame', baseFrame), field('Timeline frames', lengthStepper), field('Step (ms)', stepStepper), configAnimation,
+          divider(),
+          field('Part', part), field('Name', partName), partFromSelection,
+          field('Rect X', rxStepper), field('Rect Y', ryStepper), field('Width', rwStepper), field('Height', rhStepper),
+          field('Pivot X', pivotX), field('Pivot Y', pivotY),
+          addPart, removePart,
+          divider(),
+          field('Keyframe', keyTimeStepper), field('X', dx), field('Y', dy), field('Rotation', angle), setKeyframe
+        ], {gap: '6px'})}]),
         exportParts
       ], {gap: '6px', style: {padding: '12px'}})
     },
