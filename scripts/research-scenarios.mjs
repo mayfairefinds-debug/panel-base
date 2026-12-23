@@ -54,7 +54,7 @@ export async function exerciseGameResearchPersistence(page,baseURL,assert){
  await page.goto(baseURL+'/');await page.getByLabel('Workspace configuration',{exact:true}).waitFor();
  // Use the existing live source through independently mounted project/research tools.
  await page.evaluate(async()=>{
-  const [{createGameSource},{gameProjectRepository},{mountGameResearchPanels}]=await Promise.all([import('/game-source.js'),import('/game-project.js'),import('/game-research-panels.js')]);
+  const [{createGameSource},{gameProjectRepository},{mountGameResearchPanels}]=await Promise.all([import('/tools/game/game-source.js'),import('/tools/game/game-project.js'),import('/tools/game/game-research-panels.js')]);
   const source=createGameSource(gameProjectRepository());source.create('Research persistence');
   const host=document.createElement('main');host.id='game-research-fixture';Object.assign(host.style,{position:'fixed',inset:0,zIndex:999999,overflow:'auto',background:'var(--bg,#20232b)',padding:'12px'});const datasetPanel=document.createElement('section'),flowchartPanel=document.createElement('section');host.append(datasetPanel,flowchartPanel);document.body.append(host);
   const dispose=mountGameResearchPanels({datasetPanel,flowchartPanel,source});window.gameResearch={source,dispose};
@@ -70,7 +70,7 @@ export async function exerciseGameResearchPersistence(page,baseURL,assert){
  await page.evaluate(()=>{window.gameResearch.dispose();window.gameResearch.source.dispose();});
  await page.reload();
  const reopened=await page.evaluate(async backup=>{
-  const {gameProjectRepository}=await import('/game-project.js');const parsed=JSON.parse(backup);const data=new Map();const repo=gameProjectRepository({getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)});repo.importBackup(backup);return repo.load().graphs;
+  const {gameProjectRepository}=await import('/tools/game/game-project.js');const parsed=JSON.parse(backup);const data=new Map();const repo=gameProjectRepository({getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)});repo.importBackup(backup);return repo.load().graphs;
  },backup);assert(reopened[0].nodes[0].label==='Backed up','Graph import/reload lost document');
 }
 
