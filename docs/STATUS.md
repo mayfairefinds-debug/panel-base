@@ -1,5 +1,42 @@
 # Current status
 
+## Live release with Draw canvas flicker fix — 2026-12-22
+
+Owner reported the Draw canvas glitching on panel-base.site and asked for the site to be updated. The live release was `040cd39` (package `bfa891a700c1`), before the scrollbar fix `9885c13`. Published the working tree on `development/consolidated`: `aa8ab70` plus the Draw fixes below, committed afterwards with identical application code. Package `a74cb2379e6c`, Worker version `e3037ed8-a32c-4b1e-8b4d-3327e022b211`, deployment `818f8ac2-f72b-4191-84c8-0ef75931c3d1`, 100% traffic.
+
+- **Reproduced:** on the old release at 1.75 display scale, one of 60 window sizes flashed scrollbars and redrew the canvas at 385px, then 400px. The continuous loop described in `9885c13` was not reproduced. The new release shows neither in 60 sizes each at 1.25 and 1.75.
+- **Live:** 297/297 files match the prepared release; library checks 248/248.
+- **Regression:** `node --test` 791 pass / 0 fail / 1 skip. Full `browser-check.mjs`: 19 scenarios pass, 8 fail. Seven also fail on the old release: contract-pages (music-studio example; the old release stopped earlier, but the notes page fails there too), artwork-desktop, artwork-fresh-import, artwork-phone, game-assets-combined, scoped-context-integration and panel-bars. `game-research-persistence` imports pre-move `/game-*.js` paths and passes with them corrected.
+- **Also failing before and after:** panel-layout check "Docked width did not resize"; `product-browser-check.mjs` still expects the "Only $19" headline.
+
+## Draw control, rename and canvas placement fixes — 2026-12-22
+
+On `development/consolidated` over `aa8ab70`. Owner asked for the three defects from the browser check below to be fixed.
+
+- **Controls:** remounted what `040cd39` dropped: frame Move earlier/later (Animation), moving parts (Preview · Advanced) and keyboard drawing (Canvases). Their disabled states and pixel limits are restored too.
+- **Rename:** clicking the active layer no longer re-renders its row, so double-click rename works on single, active and inactive layers.
+- **Placement:** new canvases stay inside the Canvas area of Draw's shipped layout (`placeInRegion` in `core/panel-geometry.js`): full size, then down to half size to avoid other canvases, then a cascade within that area. An open first canvas keeps its artwork-shaped size on layout reset and space switches instead of filling the area.
+
+Verification: `node --test` 791 pass / 0 fail / 1 skip; 539-file syntax and spine checks pass; library browser checks 248/248, now asserting every Draw control is mounted. Real-input Chrome at 1440×1000: controls and rename 10/10; placement 13/13 across 1–4 canvases, reload, space switch and layout reset. Placement at 1024×600: 11/11 for tool panels staying clear.
+
+Limitations: canvases overlap each other from the fourth at 1440×1000 and from the second at 1024×600. Explicitly saved layouts keep their saved positions. The full `browser-check.mjs` run, phone widths and independent review were not done.
+
+Found and not changed, both identical on `aa8ab70`: `scripts/bar-scenarios.mjs` fails because it still expects a docked "Canvases flyout" tab, while Draw's shipped layout now floats that panel; and the Animation fps menu sits on a second row that needs scrolling to reach.
+
+## Draw browser check — 2026-12-22
+
+Branch `development/consolidated` at `aa8ab70`; documentation change only, no application code changed. Real pointer/keyboard input in headless Chrome, 1440×1000, isolated profiles against the local Base preview.
+
+Passed: pixel and stroke drawing, undo/redo, brush size 1 and 4, erase, rectangle, circle, line, triangle, fill, text, pattern, select, copy/paste, wand, delete, nudge, pick; layer add/paint/hide, right-click rename/duplicate/merge/delete; frames and playback; zoomed canvas has no resize flicker and still wheel-scrolls; Tools float/redock; save and reload restores 2 layers × 3 frames; Duplicate opens a second canvas. No page errors. 22/22 Draw-related Node tests pass.
+
+Defects found (all three fixed the same day, see above):
+
+1. `040cd39` stopped mounting controls that `draw-workspace.js` still creates: moving parts (Configure, Use selection as part, Add/Remove part, Set keyframe), frame Move earlier/later, and the keyboard drawing alternative. The commit message and its receipt do not mention removing them. The separate Sprite & animation editor still has part animation.
+2. Double-clicking a layer name does not start renaming: the first click re-renders the rows, so the double-click reaches a detached node (`addRange(): The given range isn't in document`). Right-click Rename works.
+3. In the default 1440×1000 layout a second canvas opens over the Color panel.
+
+Not checked: onion skin, exports, transforms, resize form, folders, map tile art, phone widths. Owner hands-on review remains open.
+
 ## Spine Resume and branch ledger reconciliation — 2026-12-22
 
 Documentation only. Fetched refs and compared every ledger revision and branch tip with `development/consolidated` at `d67adaacd55668ff2f08e124cc96dd79cf01abe8`. Resume had pointed to a deleted `/tmp` worktree on the since-merged `integration/recovery-accepted`; it now names the current line, release state, admission boundary and checkout hazards. The ledger records branch tips and separates merged from unmerged work. Corrected the APK and CREG rows and the Android start instruction to match committed work.

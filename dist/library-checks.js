@@ -85,7 +85,7 @@ await test('Draw fills its surface, projects pointer coordinates and preserves d
 });
 await test('Draw tool buttons run the ported pixel functions: brush size, shapes, select/copy/paste, fill, layers and frames',async()=>{
   const session=createSpriteDraft({document:newSprite('Tools fixture',16,16)}),view=createDrawWorkspace({session});
-  const stage=element('div',{style:{width:'320px',height:'320px'}}),panels=element('div',{},[view.header,view.sections.tools,view.sections.color,view.sections.layers,view.sections.animation,view.sections.canvases,view.sections.selection]);
+  const stage=element('div',{style:{width:'320px',height:'320px'}}),panels=element('div',{},[view.header,view.sections.tools,view.sections.color,view.sections.layers,view.sections.animation,view.sections.canvases,view.sections.selection,view.sections.preview]);
   stage.append(view.sections.canvas);fixture.append(stage,panels);await frame();await frame();
   const canvas=stage.querySelector('canvas'),rect=canvas.getBoundingClientRect(),cell=rect.width/16;
   const at=(x,y,extra={})=>({clientX:rect.left+(x+.5)*cell,clientY:rect.top+(y+.5)*cell,button:0,bubbles:true,pointerId:3,...extra});
@@ -94,6 +94,7 @@ await test('Draw tool buttons run the ported pixel functions: brush size, shapes
   const btn=label=>[...panels.querySelectorAll('button')].find(b=>b.textContent===label||b.getAttribute('aria-label')===label);
   try{
     assert(['draw','erase','fill','select','rect','circle','line','tri','text','pattern','wand','pick'].every(t=>panels.querySelector('[data-tool='+t+']')),'A ported tool has no button');
+    assert(['Move earlier','Move later','Configure','Use selection as part','Add part','Remove part','Set keyframe','Apply tool'].every(btn),'A Draw control is created but not mounted in any panel');
     const size=panels.querySelector('[aria-label="Brush size"]');size.value='3';size.dispatchEvent(new Event('input'));
     drag([5,5],[5,5]);assert(px()[4*16+4]===0xff3366ff&&px()[6*16+6]===0xff3366ff&&px()[3*16+3]===0,'Brush size did not stamp a 3×3 square');
     size.value='1';size.dispatchEvent(new Event('input'));
@@ -109,6 +110,7 @@ await test('Draw tool buttons run the ported pixel functions: brush size, shapes
     btn('Add layer').click();assert(session.snapshot.document.layers?.length===2,'Add layer did not create a layer');
     panels.querySelector('[data-tool=draw]').click();drag([15,15],[15,15]);
     const doc=session.snapshot.document;assert(doc.frames[0].layers[1][255]===0xff3366ff&&doc.frames[0].layers[0][255]===0,'Drawing did not target the active layer');
+    const activeRow=panels.querySelector('.draw-layer-row.active');activeRow.click();assert(activeRow.isConnected,'Clicking the active layer replaced its row, which breaks double-click rename');
     panels.querySelector('[aria-label^="Show Layer 2"]').click();assert(session.snapshot.document.frames[0].pixels[255]===0,'Hiding a layer did not hide its pixels');
     btn('Add frame').click();assert(session.snapshot.document.frames.length===2&&panels.querySelectorAll('[aria-label="Frames"] button').length===2,'Frame strip did not show the new frame');
     btn('Undo').click();assert(session.snapshot.document.frames.length===1,'Undo did not remove the added frame');

@@ -50,3 +50,23 @@ export function resizePanelRect(rect,edge,dx,dy,bounds,{minWidth=160,minHeight=8
  if(edge.includes('s'))bottom=clamp(bottom+dy,top+Math.min(minHeight,bounds.bottom-top),bounds.bottom);
  return {x:left,y:top,width:right-left,height:bottom-top};
 }
+
+/**
+ * Place a window inside a region without covering `occupied` windows: full size first, then smaller
+ * (keeping `width`:`height` body proportions, `chrome` excluded). When nothing fits, cascade inside the region.
+ */
+export function placeInRegion(region,{width,height,chrome=0},occupied=[],{gap=24,minScale=.5,cascade=32}={}){
+ const right=region.x+region.width,bottom=region.y+region.height;
+ const fit=Math.min(1,region.width/width,Math.max(1,region.height-chrome)/height);
+ const sized=scale=>({width:Math.floor(width*scale),height:Math.floor(height*scale)+chrome});
+ const xs=[region.x,...occupied.map(r=>r.x+r.width+gap)],ys=[region.y,...occupied.map(r=>r.y+r.height+gap)];
+ for(let scale=fit;scale>=minScale;scale-=.02){
+  const size=sized(scale);
+  for(const y of [...ys].sort((a,b)=>a-b))for(const x of [...xs].sort((a,b)=>a-b)){
+   if(x<region.x||y<region.y||x+size.width>right||y+size.height>bottom)continue;
+   if(occupied.every(r=>x>=r.x+r.width||x+size.width<=r.x||y>=r.y+r.height||y+size.height<=r.y))return {x,y,...size};
+  }
+ }
+ const size=sized(fit),step=occupied.length*cascade;
+ return {x:region.x+Math.min(step,Math.max(0,right-region.x-size.width)),y:region.y+Math.min(step,Math.max(0,bottom-region.y-size.height)),...size};
+}

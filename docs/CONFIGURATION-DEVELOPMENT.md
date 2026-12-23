@@ -161,21 +161,21 @@ Use this when the configuration copies a working app (the owner's own code, for 
 | Pattern (P) | `patternPoints` (10 patterns) | Tools · pattern icon + Pattern select | Verified |
 | Wand (W) | `region` as selection | Tools · wand icon | Verified (unit) |
 | Pick colour | frame pixel → `rgbaToHex` | Tools · pick icon, Color · Pick from canvas | Wired |
-| Brush size | `stamp(size)` | Color · Brush size slider | Verified |
+| Brush size | `stamp(size)` | Tools · Brush size slider | Verified |
 | Copy / Cut / Paste / Delete / Select all / Deselect | `copyPixels`, `pasteCells` | Hotkeys only: Ctrl+C/X/V/A, Delete, Esc (listed in Selection panel) | Verified |
 | Arrow nudge | `shiftPixels` → `shift` op | Keyboard arrows | Verified |
 | Undo / Redo / Save, Zoom in/out/Fit, Rotate/Flip | draft history, view scale, `transform` op | Each canvas header (icons; overflow into “⋯” when the window is narrow), Ctrl+Z/Y/S | Verified |
 | Grid, Duplicate, Clear | render option, `createDocument` copy, `set-pixels` 0 | Canvas header icons | Verified |
 | Layers (add/delete/visibility/move/merge/rename) | layer ops in `core/sprites.js` | Layers panel | Verified |
 | Frames (add copy/blank/remove/move/duration/fps), play, onion skin | frame ops, `all-frame-durations` | Animation panel frame strip | Verified |
-| Moving parts | `animation`/`part`/`keyframe` ops | Animation · Advanced accordion | Existing |
+| Moving parts | `animation`/`part`/`keyframe` ops | Preview · Advanced accordion | Verified |
 | Editing canvas chooser, New canvas, Export PNG / sheet | `spriteSheet`, `rasterPNG` | Canvases panel (keyboard drawing under an accordion) | Existing |
 
 ## Artwork-shaped windows and multiple sprites — 2026-12-19
 
 Owner correction: fitting a square into a wide, maximized panel leaves unwanted blank sides. New sprite windows now use the document's aspect ratio and a normal opening size (16×16 opens with a 320×320 drawing body when space permits). Existing oversized screen-fit arrangements receive a one-time layout correction; later saved manual geometry is retained. No automatic maximize is applied.
 
-Each opened sprite keeps its own ordinary Canvas panel, draft, undo history and version-bound Save. Creating or opening another sprite leaves earlier canvases mounted and visible. New canvas remains available in Tools, with an explicit Editing canvas selector. Drawing in a canvas selects that document's existing controls without rebinding any other draft. Window identities, saved asset references and geometry reopen on reload; unsaved edits still require Save. Closing hides a window and retains its session draft.
+Each opened sprite keeps its own ordinary Canvas panel, draft, undo history and version-bound Save. Creating or opening another sprite leaves earlier canvases mounted and visible. New canvas remains available in Tools, with an explicit Editing canvas selector. Drawing in a canvas selects that document's existing controls without rebinding any other draft. New windows open inside the Canvas area of Draw's layout, clear of the tool panels, shrinking to as little as half size to avoid other canvases before cascading. Window identities, saved asset references and geometry reopen on reload; unsaved edits still require Save. Closing hides a window and retains its session draft.
 
 Each header shows a clickable width × height control. Apply size changes the actual sprite pixel dimensions (1–256 per side), preserves pixels at the top-left across all frames, and participates in the existing draft Undo/Redo and explicit Save. Shrinking that would discard painted pixels or invalidate animation parts rejects without changing the document. Window proportions update with the dimensions. Town import is deferred at the owner's request; the multi-sprite workflow remains its future context.
 

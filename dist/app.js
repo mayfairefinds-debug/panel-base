@@ -6,6 +6,7 @@ import './components/panels.js';
 import {userFunctionArea} from './components/user-functions.js';
 import {workspaceSettings} from './components/workspace-settings.js';
 import {panelLayout,workspacePreferences} from './core/panel-settings.js';
+import {placeInRegion} from './core/panel-geometry.js';
 import {defaultConfigurationLayout,applyMembership,withMissingPanels,layoutChanged,layoutStatus,applyLayoutPreset} from './core/configuration-layouts.js';
 import {TOOL_ENTRIES} from './registry/tools/index.js';
 import {SPACE_ENTRIES} from './registry/spaces/index.js';
@@ -138,6 +139,13 @@ function resizeDrawCanvasPanel(panel,artwork){
   panel.style.setProperty('--w',Math.round(artwork.width*scale)+'px');panel.style.setProperty('--h',(Math.round(artwork.height*scale)+header)+'px');
   defaults.set(panel.id,defaultPanelState(panel));workspaceController.layout();adoptBaselinePanel(panel.id);save();
 }
+// Other sprite windows in workspace pixels. Skips windows the user closed; other configurations only hide them.
+function otherDrawCanvasRects(panel){
+  const shown=configurations.get(activeConfiguration).tools,size={'--x':workspace.clientWidth,'--w':workspace.clientWidth,'--y':workspace.clientHeight,'--h':workspace.clientHeight};
+  const px=(node,token)=>{const value=node.style.getPropertyValue(token),number=Number.parseFloat(value)||0;return value.trim().endsWith('%')?number*size[token]/100:number;};
+  return [...workspace.querySelectorAll('base-panel[data-draw-canvas]')].filter(node=>node!==panel&&node.querySelector('.draw-surface')&&!(node.hidden&&shown.includes(node.id)))
+    .map(node=>({x:px(node,'--x'),y:px(node,'--y'),width:px(node,'--w'),height:px(node,'--h')}));
+}
 // Application housing only; each document retains its own existing draft/editor.
 function createDrawCanvasPanel({reference,document:artwork,index}){
   const saved=drawCanvases.find(row=>row.reference.assetId===reference.assetId&&row.reference.versionId===reference.versionId);
@@ -149,11 +157,10 @@ function createDrawCanvasPanel({reference,document:artwork,index}){
   const availableHeight=Math.max(1,wsHeight-bar-72),header=26;
   const maxDim=Math.min(availableWidth*0.44,availableHeight*0.82);
   const scale=Math.max(.1,Math.min(28,maxDim/artwork.width,maxDim/artwork.height,availableWidth/artwork.width,Math.max(1,availableHeight-header)/artwork.height));
-  const width=Math.round(artwork.width*scale),height=Math.round(artwork.height*scale)+header;
-  const startX=Math.round(wsWidth*0.15);
-  const across=Math.max(1,Math.floor(availableWidth/(width+24)));
-  const x=Math.min(startX+(index%across)*(width+24),Math.max(0,wsWidth-width-36));
-  const y=Math.min(bar+24+Math.floor(index/across)*32,Math.max(bar,wsHeight-height-28));
+  // Canvases share the Canvas area of Draw's shipped layout, so they never open over the tool panels.
+  const area=CONFIGURATION_LAYOUTS.draw.panels['draw-canvas-panel'],top=bar+24;
+  const region={x:Math.round(wsWidth*area.x/100),y:top,width:Math.round(wsWidth*area.w/100),height:Math.max(1,Math.round(wsHeight*(area.y+area.h)/100)-top)};
+  const {x,y,width,height}=placeInRegion(region,{width:artwork.width*scale,height:artwork.height*scale,chrome:header},otherDrawCanvasRects(panel),{gap:40});
   for(const [token,value]of Object.entries({'--x':x,'--y':y,'--w':width,'--h':height}))panel.style.setProperty(token,value+'px');
   defaults.set(panel.id,defaultPanelState(panel));
   configurationToolIds.add(panel.id);const draw=configurations.get('draw');if(!draw.tools.includes(panel.id))draw.tools.push(panel.id);
@@ -327,6 +334,9 @@ function defaultLayoutFor(id){
   const preset=CONFIGURATION_LAYOUTS[id];
   if(preset){
     layout=applyLayoutPreset(layout,preset,{bars:TOOL_CONFIGURATION_BARS,hasTools:configurations.get(id).tools.length>0});
+    // The preset's Canvas area is for the empty state; an open sprite keeps its artwork-shaped window.
+    const own=$('#draw-canvas-panel').querySelector('.draw-surface')?defaults.get('draw-canvas-panel'):null;
+    if(own)layout={...layout,panels:layout.panels.map(panel=>panel.id==='draw-canvas-panel'?{...panel,x:own.x,y:own.y,w:own.w,h:own.h}:panel)};
   }
   return layout;
 }
