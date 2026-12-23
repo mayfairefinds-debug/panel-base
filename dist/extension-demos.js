@@ -1,4 +1,3 @@
-import { createStudio } from './tools/music/studio.js';
 import {createAssetBrowser} from './tools/assets/asset-browser.js';
 import {createSpriteEditor} from './tools/assets/sprite-editor.js';
 import {createSpriteDraft} from './tools/assets/sprite-draft.js';
@@ -199,8 +198,28 @@ export function extensionDemo(entry) {
   if (entry.id === 'device-picker') return { node: devicePicker({ kind: 'audioinput', devices: [{ kind: 'audioinput', deviceId: 'example', label: 'Example device (fixture)' }] }), dispose() {} };
   if (entry.id === 'capture-status') { const status = captureStatus(), states = ['idle', 'requesting', 'recording', 'preview', 'processing']; let i = 0; return { node: stack([status, button('Next example state', { onClick: () => status.update({ state: states[++i % states.length], detail: 'UI fixture; no hardware active' }) })]), dispose() {} }; }
   if (entry.id === 'music-studio') {
-    const studio = createStudio();
-    return { node: studio, dispose: () => studio.dispose() };
+    // Catalog discovery is not a request to import or instantiate the studio.
+    // Keep the existing synchronous {node, dispose} demo contract for every host.
+    const notice=element('p',{role:'status'},'Open the session-only studio example to try its controls.');
+    let studio=null,disposed=false,pending=false;
+    const open=button('Open Music studio example',{onClick:async()=>{
+      if(disposed||pending||studio)return;
+      pending=true;open.disabled=true;node.setAttribute('aria-busy','true');
+      notice.textContent='Loading Music studio…';
+      try{
+        const {createStudio}=await import('./tools/music/studio.js');
+        if(disposed)return;
+        studio=createStudio();
+        node.replaceChildren(...Object.values(studio.sections));
+      }catch(error){
+        if(!disposed)notice.textContent='Music studio unavailable: '+error.message+'. Reload to retry.';
+      }finally{
+        pending=false;
+        if(!disposed)node.removeAttribute('aria-busy');
+      }
+    }});
+    const node=stack([notice,open]);
+    return {node,dispose(){if(disposed)return;disposed=true;studio?.dispose();}};
   }
   return { node: stack([text(entry.description), link(entry.id === 'note-widget' ? 'Open the note program →' : entry.demoPage ? 'Try information & input →' : 'Try in the input lab →', entry.demoPage || (entry.id === 'note-widget' ? 'notes.html' : 'peripherals.html'))]), dispose() {} };
 }
