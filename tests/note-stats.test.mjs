@@ -6,7 +6,8 @@ import { notebookStats } from '../dist/core/note-stats.js';
 function makeBook(options = {}) {
   const id = options.id || crypto.randomUUID();
   const book = createNotebook({ id, title: options.title || 'Test' });
-  const notebook = new Notebook(book);
+  const nowOpts = options.now ? { now: () => options.now } : {};
+  const notebook = new Notebook(book, nowOpts);
   if (options.tags) notebook.tag(options.tags);
   if (options.entries) {
     for (const entry of options.entries) {
@@ -103,8 +104,8 @@ describe('notebookStats', () => {
   });
 
   it('computes notebook summaries sorted by updated', () => {
-    const book1 = makeBook({ title: 'Old', entries: [{ text: 'x' }] });
-    const book2 = makeBook({ title: 'New', entries: [{ text: 'y z' }] });
+    const book1 = makeBook({ title: 'Old', entries: [{ text: 'x' }], now: '2024-01-01T00:00:00.000Z' });
+    const book2 = makeBook({ title: 'New', entries: [{ text: 'y z' }], now: '2024-01-02T00:00:00.000Z' });
     const stats = notebookStats([book1, book2]);
     assert.equal(stats.notebooks.length, 2);
     assert.equal(stats.notebooks[0].title, 'New');
