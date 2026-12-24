@@ -8,6 +8,7 @@ import {workspaceSettings} from './components/workspace-settings.js';
 import {panelLayout,workspacePreferences} from './core/panel-settings.js';
 import {placeInRegion} from './core/panel-geometry.js';
 import {defaultConfigurationLayout,applyMembership,withMissingPanels,layoutChanged,layoutStatus,applyLayoutPreset} from './core/configuration-layouts.js';
+import {switchSpace,saveLayout,resetLayout,workspaceState,OUTCOMES} from './core/workspace-commands.js';
 import {TOOL_ENTRIES} from './registry/tools/index.js';
 import {SPACE_ENTRIES} from './registry/spaces/index.js';
 import {Registry} from './registry/loader.js';
@@ -514,7 +515,45 @@ function switchConfiguration(next) {
   refreshPanelList(); refreshLaunchers(); refreshToolMembership(); refreshLayoutStatus(); save();
   $('#announcement').textContent = 'Configuration: ' + configurationSelect.selectedOptions[0].textContent;
 }
-configurationSelect.addEventListener('change', () => switchConfiguration(configurationSelect.value));
+// --- Workspace command host interface (WAPI) ---
+let workspaceRevision = 1;
+const workspaceHost = {
+  hasSpace: id => configurationIds.has(id),
+  activeSpace: () => activeConfiguration,
+  isRestoring: () => restoring,
+  revision: () => workspaceRevision,
+  layoutStatus: () => currentLayoutStatus(),
+  hasSavedLayout: () => savedLayouts.has(activeConfiguration),
+  persistenceStatus: () => !$('#save-status').textContent.includes('unavailable'),
+  listSpaces: () => [...configurations].map(([id, cfg]) => ({
+    id, name: configurationSelect.querySelector(`[value="${id}"]`)?.textContent || id,
+    isCustom: customConfigurations.has(id), toolCount: cfg.tools?.length || 0,
+  })),
+  applySwitch(id) { switchConfiguration(id); workspaceRevision++; },
+  applySave() {
+    const layout = workspaceController.snapshot();
+    savedLayouts.set(activeConfiguration, {...layout, panels: layout.panels.filter(panel => !ignoredForLayout(panel.id))});
+    workingLayouts.delete(activeConfiguration);
+    layoutBaseline = layout; resetArmed = false;
+    refreshLayoutStatus(); save();
+    workspaceRevision++;
+  },
+  applyReset() {
+    restoring = true;
+    try {
+      savedLayouts.delete(activeConfiguration);
+      workingLayouts.delete(activeConfiguration);
+      applyReferenceLayout(activeConfiguration);
+    } finally { restoring = false; }
+    requestOptionalConfiguration();
+    refreshPanelList(); refreshLaunchers(); refreshLayoutStatus(); save();
+    workspaceRevision++;
+  },
+};
+configurationSelect.addEventListener('change', () => {
+  const r = switchSpace(workspaceHost, configurationSelect.value);
+  if (r.status !== OUTCOMES.APPLIED) configurationSelect.value = activeConfiguration;
+});
 $('#configuration-create').addEventListener('click',()=>{
   if(restoring)return;
   try{
@@ -696,29 +735,21 @@ workspace.addEventListener('panel-change', event => {
 });
 
 $('#layout-save').addEventListener('click', () => {
-  if (restoring || currentLayoutStatus() !== 'changed') return;
-  const layout = workspaceController.snapshot();
-  // Notes keep their own autosaved placement; they are not part of a configuration layout.
-  savedLayouts.set(activeConfiguration, {...layout, panels: layout.panels.filter(panel => !ignoredForLayout(panel.id))});
-  workingLayouts.delete(activeConfiguration);
-  layoutBaseline = layout; resetArmed = false;
-  refreshLayoutStatus(); save();
-  $('#announcement').textContent = configurationSelect.selectedOptions[0].textContent + ' layout saved.';
+  const r = saveLayout(workspaceHost);
+  if (r.status === OUTCOMES.APPLIED) {
+    $('#announcement').textContent = configurationSelect.selectedOptions[0].textContent + ' layout saved.' + (r.reason ? ' ' + r.reason : '');
+  }
 });
 $('#reset').addEventListener('click', () => {
-  if (restoring) return;
   // Replacing a saved layout is a second, deliberate click.
   if (savedLayouts.has(activeConfiguration) && !resetArmed) { resetArmed = true; refreshLayoutStatus(); return; }
+  const r = resetLayout(workspaceHost, { confirmed: resetArmed });
   resetArmed = false;
-  restoring = true;
-  try {
-    savedLayouts.delete(activeConfiguration);
-    workingLayouts.delete(activeConfiguration);
-    applyReferenceLayout(activeConfiguration);
-  } finally { restoring = false; }
-  requestOptionalConfiguration();
-  refreshPanelList(); refreshLaunchers(); refreshLayoutStatus(); save();
-  $('#announcement').textContent = configurationSelect.selectedOptions[0].textContent + ' default layout restored. Notes and artwork preserved.';
+  if (r.status === OUTCOMES.APPLIED) {
+    requestOptionalConfiguration();
+    refreshPanelList(); refreshLaunchers();
+    $('#announcement').textContent = configurationSelect.selectedOptions[0].textContent + ' default layout restored. Notes and artwork preserved.';
+  }
 });
 $('#embed-form').addEventListener('submit', event => {
   event.preventDefault();

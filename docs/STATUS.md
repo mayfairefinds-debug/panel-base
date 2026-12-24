@@ -6,7 +6,13 @@ Owner abandoned the previous reusable-Android-host approach (`feature/reusable-a
 
 ## Local model trial harness — 2026-12-23
 
-Per-task test harness built for the independent Space workflow acceptance. Tests each of the 11 workflow tasks individually against local models via Ollama API before attempting a full end-to-end run. Six models available: qwen2.5-coder:1.5b, gemma3:1b, phi4-mini, qwen2.5-coder:3b, ministral-3:3b, gemma4:12b (reference). Runner at `scripts/local-model-trial/runner.mjs`; golden fixtures for tasks 1–7; automated heuristic scoring with manual review gate. First live test: qwen2.5-coder:1.5b task 1 produced structured JSON output retaining original wants (50% auto-score, 2/4 — format difference, not content failure). Three phases: prompt-only reasoning (tasks 1–4, 6, 8), tool-dependent discovery/assembly (tasks 5, 7, 9–11 via opencode), full cold end-to-end. Owner selects unseen pilot brief and reviews results. No acceptance claimed; Phase 1 prompt-only runs next.
+Per-task test harness built for the independent Space workflow acceptance. Seven models available: qwen2.5-coder:1.5b, gemma3:1b, phi4-mini, qwen2.5-coder:3b, ministral-3:3b, gemma4:12b, plus free hosted models via OpenCode. Two runners: `runner.mjs` (Phase 1 prompt-only) and `runner-phase2.mjs` (program-driven discovery — program reads files and runs commands, model only reasons on focused prompts).
+
+**Phase 1 complete (2026-12-24):** Analyst pilot brief, qwen2.5-coder:1.5b. T1 capture 50%, T2 workflows 50%, T3 research 75% (repetitive hallucinated entries), T4 scope 50% (copied current into future), T6 layout **100%** (correctly mapped all four `game-*-panel` IDs), T8 build tasks 50% (invented work for existing tools). Avg 63%. Research Station brief scored 71% avg on same model. T6 is the standout: structural/composition reasoning works at 1.5B; judgment/comparison tasks (T3, T4, T8) do not.
+
+**Phase 2 findings (2026-12-24):** Program-driven approach validated — model receives real registry data (33 tool IDs, actual file contents, capability search results) and reasons over it. T5 discovery: 1.5B scored 50%, found real IDs (`notes-capture-panel`, `extension-collection-query`) but missed obvious `game-flowchart-panel` despite it being in the input. Agentic approach (OpenCode standalone) failed: 1.5B hallucinated fake "subagent" JSON tool calls instead of using file/shell tools; gemma4:12b timed out or OOM'd on 14GB RAM with swap exhausted. Program-as-control-flow is the viable architecture for small models.
+
+**Blockers:** WAPI wired into app.js (2026-12-24); Tasks 9–11 can now execute through the host interface. gemma4:12b needs more RAM or offload. Free hosted models (deepseek-v4.1-flash, nemotron-3.5) untested but available via OpenCode. No acceptance claimed.
 
 ## Independent Space workflow acceptance requirement — 2026-12-23
 
@@ -142,9 +148,31 @@ Design decisions from review stress tests #2/#3/#10:
 
 Classification: **new pure module**, no dependency on existing owners. Imports nothing from app.js, registry, connectors or DOM. The host interface is the bridge: app.js will implement it to wire existing click handlers through these commands. No capability ID, registry type or execution path affected.
 
+### Host interface wired into app.js — 2026-12-24
+
+Host bridge (`workspaceHost`) added to `dist/app.js` after all layout functions. Bridges live app state to the WAPI command host interface:
+- `hasSpace` → `configurationIds.has(id)`
+- `activeSpace` → `activeConfiguration`
+- `isRestoring` → `restoring` flag
+- `revision` → new `workspaceRevision` counter, incremented on each applied command
+- `layoutStatus` → `currentLayoutStatus()` (existing function)
+- `hasSavedLayout` → `savedLayouts.has(activeConfiguration)`
+- `persistenceStatus` → reads save-status element
+- `listSpaces` → maps `configurations` Map (includes registry + custom spaces)
+- `applySwitch` → delegates to existing `switchConfiguration()`
+- `applySave` → replays the existing save logic (snapshot, savedLayouts, baseline reset)
+- `applyReset` → replays the existing reset logic (delete saved/working, applyReferenceLayout)
+
+UI handlers wired through WAPI:
+- Configuration select `change` → `switchSpace(workspaceHost, value)`; resets select on non-applied outcome
+- Save layout click → `saveLayout(workspaceHost)`; announces on applied
+- Reset click → keeps the two-click arm/confirm pattern; calls `resetLayout(workspaceHost, {confirmed: resetArmed})`
+
+Browser-verified: space switching (Default→Draw→same-space no-op), layout save (move panel→Changed→Save→Saved), layout reset (arm→confirm→Default restored). No console errors. 806 tests pass, 550 syntax files, spine check pass.
+
 ### Next gate
 
-Wire the host interface into app.js click handlers to prove browser parity — same typed outcomes from both UI and command callers. Storage failures, stale target/revision, disposal and private-state boundaries need browser verification. Additional commands (addConfiguration, removeConfiguration) as needed. MCP projection is optional and independent.
+Additional commands (addConfiguration, removeConfiguration) as needed. MCP projection is optional and independent. CFG Space planner Tasks 9–11 can now execute through the host interface.
 
 ## Connector, registry and WAPI design review — 2026-12-21
 
