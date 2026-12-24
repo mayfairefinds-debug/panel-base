@@ -39,13 +39,11 @@ Run syntax/core tests; run verify.html for title width, content continuity, all 
 
 `--panel-bar` controls the compact title handle height; `--panel-cut` controls the clipped corner; `--flyout-duration` controls travel and closing visibility delay. Existing shell/header/body/tab parts remain available. The title row stays visually continuous with the content surface; controls are always available. Desktop workspace overflow uses clip to prevent an off-canvas flyout from creating a scrollable canvas.
 
-## Content adaptation — panel displays what it has at whatever size (owner direction 2026-12-24)
+## Content adaptation
 
-A panel knows its content — buttons, swatches, tools, whatever is inside it. The content adapts to the panel's actual size, not to a mode or a flag. Big panel: content spreads out and fills the space. Small panel: content condenses — fewer items visible, scroll for the rest if there are more than fit, no scroll if everything fits. A color swatch panel at full screen shows all the colors. The same panel as a small bar shows 4 swatches and scrolls. If there are only 4, it doesn't scroll. The panel just displays what it has.
+Panels display what they have at whatever size. No compact mode, no phone mode, no breakpoint flag. The panel body is a CSS container (`container: panel / inline-size`) with automatic scroll (`data-atom="scroll"`). Layout atoms (`grid()`, `stack()`) reflow content to fit. Tools put atoms in a panel; the panel/atom CSS layer handles adaptation. No tool checks its own size or hides its own elements.
 
-The panel contract already provides `.layoutContext` with `{width, height, placement, visible, size}` and CSS container queries with width buckets (compact < 480px, regular < 800px, wide). The bones exist. This work is about making every tool's content properly responsive to its own container size — not a phone mode, not a compact mode, just displaying correctly at any size. This is what makes phone layout not a separate problem: the panel is whatever size it is, and it handles it.
-
-This is core panel-base architecture. It applies to desktop resizing, bar placement, flyout widths and phone viewports equally. Each tool's content owns its own adaptation; the panel system does not guess or override.
+This is core panel-base architecture — desktop resizing, bar placement, flyout widths and phone viewports are all the same thing. Full concept, implementation details, rules for tools and atoms: [CONTENT-ADAPTATION.md](CONTENT-ADAPTATION.md).
 
 ## Atom/workspace extraction
 
