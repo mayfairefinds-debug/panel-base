@@ -1,41 +1,66 @@
-# Reusable Android packaging — development starting point
+# Android packaging — Space-as-app direction
 
-Work ID APK; Merchant Base is MB, its first commercial consumer. Inherits PANELBASE, ARCHITECTURE, DISTRIBUTION, PROGRAMS and FEATURE-CONTRACT. This is a local source inspection and implementation path, not Android implementation acceptance or a second work router. Start at [SPINE](SPINE.md).
+Work ID APK. Inherits [PANELBASE](../PANELBASE.md), [ARCHITECTURE](ARCHITECTURE.md), [REGISTRY](REGISTRY.md), [PANELS-FLYOUTS](PANELS-FLYOUTS.md). Start at [SPINE](SPINE.md).
 
-Trigger: package a selected existing Panel-Base configuration as an installable Android app. Expected result: the same kit, configuration and scoped data contracts in a small native host, with explicit host-owned permissions and lifecycle. Preserve original application sources, storage ownership, context identity, explicit Apply, revision checks and independent admissions. No Merchant-specific application architecture, universal replacement manifest, parallel registry or workspace engine.
+## Owner direction — 2026-12-24
 
-## Inspected local identities
+A Space already is an app. The APK track packages a selected Space as a standalone phone app, not a wrapper around the full desktop workspace. Export Music → get a music app. Export Draw → get a drawing app. Export Merchant → get the merchant app.
 
-- Corrected candidate: `11f7338047c2918eb4d48cb289c2c3ac8b8724bb`, `review/recovery-architecture-acceptance`, `/tmp/panel-base-architecture-acceptance`. Owner admission completed at `c238a9948b4f43a6729ee4c291d2b7172ce7d3ae` on local `integration/recovery-accepted`; final regression evidence is in the owner-admission packet. Browser distribution content identity `fb611a003055545ec2e5c2087738d419cfbce9ece434d0edcebb7e6c40893a28` verified; this is not an APK.
-- AIC: `f013a486eadff7385a463878f37b588aec957ff3`, `/tmp/panel-base-ai-chat-builder`, clean at inspection; implementation `b666f728c65e0281d05ba6df3f88d5766687174a`. Android source and its debug APK exist independently. Its receipt reports build/signature/host inference verification and leaves physical phone acceptance open. No AIC runtime or admission is integrated here.
-- Central product direction: `d78944bad340014bc96f8166ebcd96565c723894`; four documentation changes reconciled without replacing newer local recovery documents. Target introductory Merchant Base price approximately $0.99; implementation/release/charging remains separate.
+Previous approach (shared Android host wrapping the whole program, `feature/reusable-android-host` at `55ad6d1`) is abandoned. That branch forked before Spaces, the registry restructure and responsive layouts; none of it applies. Do not reconcile or continue from it.
 
-## Reuse assessment
+### Core ideas
 
-| Concern | Existing owner / actual evidence | Smallest continuation |
-|---|---|---|
-| Portable payload | `scripts/package-panel-base.mjs`, `apps/panel-base/serve.mjs`, `scripts/release/verify.mjs`: explicit Base asset selection, relative dependency closure, hashes, immutable artifacts | Feed selected trusted configuration entry and its existing dependencies to the same closure/hash checks. Do not package `dist/` indiscriminately or modify the Base-only distribution to include private Merchant services. |
-| Android build | AIC `android/ai-chat/{build.gradle,app/build.gradle,README.md}` and `scripts/build-ai-chat.mjs`: pinned build and original-byte asset copy, source manifest, optional native inference dependency | Reuse host/build patterns in one shared host with small per-package identity/entry/build settings. This is build metadata, not a new runtime configuration schema. Inference/JNI/model storage stays optional and AIC-owned; a plain Base/Merchant package must not require model weights or NDK inference. |
-| Trusted asset host | AIC `MainActivity.java`: `https://panel.invalid`, intercepted bundled GET assets, blocked navigation/file/content access, narrow bridge, native file picker and insets | Preserve trusted-origin boundary; adapt only operations needed by the packaged configuration. Do not copy the whole chat Activity as a Merchant host. External authorized pages must not receive a privileged bridge. No local HTTP server required. |
-| Configuration | `dist/app.js`: existing configuration selector, DataChannel source defaults, saved per-configuration layout; `feature-workspace.js`, FeatureHost and capability registry | Select existing configuration and same PanelWorkspace; do not turn the current bounded selector into an arbitrary installable bundle loader. CFG membership gaps remain independent. Prove a second simple non-Merchant configuration using the same host. |
-| Layout and local records | `platform/storage.js`, `platform/panel-settings.js`, existing Notes/blob IndexedDB, domain project repository | Maintain stable per-application origin and application ID, existing keys/revisions/owners. AIC sets DOM storage **off** and saves conversation via AtomicFile; it cannot be used unchanged for Base localStorage/IndexedDB. Enable and verify the existing browser repository path for trusted Base content; do not replace it with chat JSON or merge notebook/assets/game owners. Explicit import/export across applications; no automatic cross-app sharing. |
-| Permissions/files/camera | Existing Notes/peripheral adapters; AIC scoped ACTION_OPEN_DOCUMENT/CREATE_DOCUMENT pickers, no broad storage or network permission | Initial Base proof needs no broad permissions. Host-mediated file import/export and user-requested camera require separate wiring/actual device checks. Request only needed permissions at use time; unsupported operations fail visibly. Do not claim camera support from browser fixtures. |
-| Lifecycle/mobile | Existing native Chrome desktop/phone scenarios; AIC insets, keyboard resize, background cancellation, bridge cleanup | Verify Android Back, keyboard/insets, orientation, pause/resume, recreation/force-stop, draft preservation, pending-request disposal and stable content identity. Desktop Chrome phone emulation does not certify WebView. |
-| Merchant UI/services | `apps/merchant-corner/serve.mjs`, `dist/merchant/startup.js`, `workspace.js`, `server/merchant/router.mjs`: shared kit; backend `/api/merchant/`, HttpOnly/SameSite sessions, explicit public origin, membership and encrypted session store | Preserve service authority. A bundled local page has no Node backend and a different origin; relative API routes/cookie origin checks will not work merely by copying UI assets. First isolate and verify the host-to-existing-service boundary using fixtures, then review actual deployment-origin/auth decisions. Do not bypass origin checks or embed server secrets. |
-| Shopify and marketplace actions | `core/connectors.js`, `server/merchant/marketplace-manager.mjs`, existing Shopify wrapper and connection/publication routes; owning CONNECTORS and MARKETPLACE-ARCHITECTURE | Retain current supported Shopify operations and explicit approval/version checks. No new connector registry. Etsy transfer is product direction, not implemented support. Independent authorization and provider IDs; draft creation and live publishing stay separate. No live actions during APK preparation. |
+1. **Panel-base on Android = same runtime, phone-shaped.** Flyouts are the primary layout — one or two panels visible at a time, edge-docked, with the existing flyout travel/inert/focus system. No free-floating multi-panel desktop arrangement on a phone screen.
+2. **Export Space → APK.** Take the Space's registered tool set and package it as a standalone installable app. The registry already knows every tool a Space contains; that's the manifest.
+3. **Config portability.** Build or customize a Space on desktop, export configuration, run it on the phone. Same tools, phone layout.
+4. **Get a bad version running first.** Prove the runtime works in a WebView with flyout-only navigation before polishing layout or solving every permission. Ship ugly, iterate.
 
-## Minimal subsequent implementation sequence
+### Phone layout model
 
-1. Acceptance prerequisite complete: explicit owner approval, exact admission patch applied, all final architecture/spine/syntax/Node/native/package checks pass. That baseline is now merged into `development/consolidated`. Steps 2–3 have an unmerged candidate on `feature/reusable-android-host`; continue from it after reconciling with current development, rather than starting again. See the APK row in [SPINE](SPINE.md).
-2. From that baseline, reuse the AIC Android asset-serving/build approach for one small shared host. Keep AIC branch and its app identity untouched. Package Base's existing configuration with current kit bytes; no inference dependency or new runtime registry. Record source SHA, asset hashes, build settings, tool/dependency identities and signing-certificate identity without committing a private key.
-3. Prove host reuse with two existing simple configuration selections through the same source/build path. Verify isolated package identity, persistent layout/Notes/assets using existing repositories, restart/update continuity and dependency/privacy checks. This establishes reusable packaging before Merchant services enter the proof.
-4. Make Merchant Base the first commercial configuration. Reuse capture/intake, inventory, research/listing preparation, review, Shopify and other implemented features; simplify default mobile navigation. Audit API/session origin assumptions first. A hosted-service WebView composition may preserve same-origin backend contracts, but any privileged bridge must remain restricted to trusted bundled content. Choose the service/origin adapter through contract review before changing auth, cookies or persistence; no silent cross-origin workaround.
-5. Verify owner-device install, Back/keyboard/camera/files, offline local-data behavior, service-unavailable retention, process death and same-signature update. Confirm signing/key custody, package identity and distribution channel before commercial release. AIC's debug signing identity is not automatically Merchant's commercial signing identity. No billing, provider registration, publication or deploy is authorized by this preparation.
+Desktop Panel-Base uses floating panels, bar placement, flyouts and canvas workspaces. On a phone:
 
-## Start gate and limits
+- **Flyouts are primary.** Each tool is an edge flyout. Swipe or tab to switch between tools. The existing flyout system already handles inert states, focus return and animation.
+- **Maybe split-screen panels** — two flyouts open side by side in landscape or on a tablet. Not required for the first version.
+- **No free drag, no bar, no canvas workspace** in the initial phone layout. Those are desktop affordances.
+- **The Space's tool list determines what's in the app.** Music's nine tools become nine flyouts. Draw's six tools become six flyouts.
 
-Accepted baseline and bounded shared-host development starting point are ready; no implementation requested beyond preparation in this task. Owner decisions are required only when implementing unresolved public/data/permission behavior, not to continue read-only discovery. Exact Merchant launch feature scope and Android/service authorization flow remain subsequent requirements, not assumptions settled here.
+### Packaging model
 
-Tool availability inspected in this recovery environment: `adb` is on PATH; Java and Gradle are not on PATH. AIC has prior completed build receipts; that does not establish current SDK/JDK availability. Locate/reuse its toolchain before installing another. No new dependency download or APK build was performed.
+A Space entry in `dist/registry/spaces/` already declares its tool membership. The APK build:
 
-Order: accepted baseline → reusable Android host/packaging → Merchant Base → resume preserved World Development/game → CraveWave later. RR-05/06/10 reference-only, RR-11 deferred. Preserve scoped context, Dataset Explorer, Flowchart, map editing, independent assets, sprite/animation tools and separately routed AIC/efficiency work.
+1. Reads the Space's registered tools.
+2. Collects the tool source, shared core dependencies and kit assets (the same closure the existing `package-panel-base.mjs` builder computes).
+3. Wraps them in a WebView host with phone-layout composition instead of desktop composition.
+4. Builds an APK with the Space's name, identity and icon.
+
+Each exported Space is its own app with its own package ID, storage and identity. No shared "Panel-Base app" that switches Spaces — that's the website.
+
+### What exists and what doesn't
+
+| Exists | Doesn't exist yet |
+|---|---|
+| Registry with Space → tool membership | Phone-layout composition (flyout-only workspace) |
+| Flyout system with travel/inert/focus | WebView host shell (Android project) |
+| Responsive %-based layouts | Export/build pipeline (Space → APK) |
+| Package builder with closure/hash checks | Config export/import between desktop and phone |
+| Six Spaces with tool content | Any running APK |
+
+### Sequence
+
+1. **Phone-layout workspace composition.** A variant of `PanelWorkspace` that renders all tools as flyouts with tab switching. Test in a narrow browser viewport first — this is web code, not Android code.
+2. **Minimal WebView host.** Android project that loads the phone-layout workspace for one hardcoded Space. No permissions, no bridge, no services. Prove the runtime runs.
+3. **Space selection at build time.** The build reads a Space name, pulls its tools from the registry, assembles the payload, sets the package ID and builds the APK.
+4. **Config export/import.** Desktop exports a Space configuration (tool list, layout, settings); phone imports and applies it.
+5. **Per-Space polish.** Each Space may need phone-specific layout tweaks, permissions (camera for Merchant, audio for Music) and service connections. These come after the runtime works.
+
+### Limits
+
+- No live provider/service connections in the first version. Local-only data, existing IndexedDB/localStorage.
+- No app store distribution planning until a real APK runs on a real phone.
+- No commercial pricing decisions here. Merchant Base (MB) remains a separate work row with its own authorization.
+- The old `feature/reusable-android-host` branch and AIC's Android host are reference only — patterns to look at, not code to merge.
+- Phone layout does not replace desktop layout. Both compositions exist; the host picks one.
+
+## Verification
+
+Phone-layout composition: narrow-viewport browser scenarios (flyout navigation, tool switching, content continuity, touch targets) before any Android work. WebView host: install on a physical device, verify lifecycle (back, pause/resume, orientation, keyboard), confirm tool content renders and flyout navigation works. Each subsequent Space export: verify the correct tools appear and local data persists across restart.

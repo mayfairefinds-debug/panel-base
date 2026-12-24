@@ -1,5 +1,9 @@
 # Current status
 
+## APK direction reset — 2026-12-24
+
+Owner abandoned the previous reusable-Android-host approach (`feature/reusable-android-host` at `55ad6d1`, forked from recovery baseline `4331428`). That branch predates Spaces, the registry restructure and responsive layouts; none of it applies. Fresh direction: a Space is already an app — package a selected Space as a standalone phone APK with flyout-only navigation. Phone layout renders each tool as an edge flyout (one or two visible at a time); no free-floating panels, bar placement or canvas workspace on phone. Config portability: build/customize on desktop, export, run on phone. First goal: get a bad version running. Sequence: phone-layout composition in narrow browser → minimal WebView host → Space-selection build pipeline → config export/import → per-Space permissions/polish. [Updated contract](ANDROID-PACKAGING.md). Documentation only; no source edits, no APK built. Spine work row, branch ledger and term routing updated.
+
 ## Local model trial harness — 2026-12-23
 
 Per-task test harness built for the independent Space workflow acceptance. Tests each of the 11 workflow tasks individually against local models via Ollama API before attempting a full end-to-end run. Six models available: qwen2.5-coder:1.5b, gemma3:1b, phi4-mini, qwen2.5-coder:3b, ministral-3:3b, gemma4:12b (reference). Runner at `scripts/local-model-trial/runner.mjs`; golden fixtures for tasks 1–7; automated heuristic scoring with manual review gate. First live test: qwen2.5-coder:1.5b task 1 produced structured JSON output retaining original wants (50% auto-score, 2/4 — format difference, not content failure). Three phases: prompt-only reasoning (tasks 1–4, 6, 8), tool-dependent discovery/assembly (tasks 5, 7, 9–11 via opencode), full cold end-to-end. Owner selects unseen pilot brief and reviews results. No acceptance claimed; Phase 1 prompt-only runs next.
