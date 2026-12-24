@@ -13,7 +13,7 @@ const KNOWN_TYPES = new Set([
 
 describe('Tool registry', () => {
   it('loads all entries', () => {
-    assert.ok(TOOL_ENTRIES.length >= 33, `Expected at least 33 tools, got ${TOOL_ENTRIES.length}`);
+    assert.ok(TOOL_ENTRIES.length >= 36, `Expected at least 36 tools, got ${TOOL_ENTRIES.length}`);
   });
 
   it('builds a Registry without errors', () => {

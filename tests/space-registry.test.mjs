@@ -8,12 +8,12 @@ const REQUIRED_FIELDS = ['id', 'name', 'sourceId', 'description', 'tools', 'tags
 
 describe('Space registry', () => {
   it('loads all entries', () => {
-    assert.equal(SPACE_ENTRIES.length, 6);
+    assert.equal(SPACE_ENTRIES.length, 7);
   });
 
   it('builds a Registry without errors', () => {
     const reg = new Registry(SPACE_ENTRIES);
-    assert.equal(reg.size, 6);
+    assert.equal(reg.size, 7);
   });
 
   it('has no duplicate ids', () => {
@@ -82,5 +82,6 @@ describe('Space registry', () => {
     assert.equal(reg.get('game').tools.length, 12);
     assert.equal(reg.get('music').tools.length, 9);
     assert.equal(reg.get('draw').tools.length, 9);
+    assert.equal(reg.get('notes').tools.length, 3);
   });
 });

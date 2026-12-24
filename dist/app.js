@@ -236,7 +236,22 @@ const musicDemand=demandMount(Object.values(musicMounts),'Music',
     for(const [key,id] of Object.entries(musicMounts))$('#'+id).append(studio.sections[key]);
     return studio;
   });
-const optionalMounts=[featureDemand,musicDemand];
+const notesMounts={capture:'notes-capture-panel',explorer:'notes-explorer-panel',stats:'notes-stats-panel'};
+const notesDemand=demandMount(Object.values(notesMounts),'Notes',
+  ()=>import('./tools/notes/notes-studio.js'),
+  ()=>import('./tools/notes/notes-studio.js?v=mount-retry'),
+  ({createNotesStudio})=>{
+    const studio=createNotesStudio({activeSpaceKey:activeConfiguration||'notes'});
+    if(studio.widget)$('#notes-capture-panel').append(studio.widget);
+    $('#notes-explorer-panel').append(studio.sections.explorer);
+    $('#notes-stats-panel').append(studio.sections.stats);
+    studio.init().then(()=>{
+      if(studio.widget)$('#notes-capture-panel').replaceChildren(studio.widget);
+      $('#notes-capture-panel').summary=studio.summary;
+    }).catch(e=>console.error('[notes-studio]',e));
+    return studio;
+  });
+const optionalMounts=[featureDemand,musicDemand,notesDemand];
 function requestOptionalPanel(id){
   optionalMounts.find(mount=>mount.ids.includes(id))?.request();
 }
@@ -331,7 +346,7 @@ function publishConfigurationContext(){
   configurationSource.update({id:activeConfiguration,sourceId:configurations.get(activeConfiguration).sourceId});
 }
 function addConfiguration(id,label,sourceId,tools){
-  if(!/^custom-[a-f0-9-]{36}$/.test(id)||configurationIds.has(id)||typeof label!=='string'||!label.trim()||label.length>60||customConfigurations.size>=20||!['base-demo','kit-catalog','local-features','game-project','music-studio','draw-studio'].includes(sourceId))throw new TypeError('Invalid configuration reference');
+  if(!/^custom-[a-f0-9-]{36}$/.test(id)||configurationIds.has(id)||typeof label!=='string'||!label.trim()||label.length>60||customConfigurations.size>=20||!['base-demo','kit-catalog','local-features','game-project','music-studio','draw-studio','notes-studio'].includes(sourceId))throw new TypeError('Invalid configuration reference');
   const toolList=Array.isArray(tools)?tools.filter(t=>configurationToolIds.has(t)):[...configurations.get(activeConfiguration).tools];
   const record={label:label.trim(),sourceId,tools:toolList};
   customConfigurations.set(id,record); configurations.set(id,{tools:toolList,sourceId});configurationIds.add(id);

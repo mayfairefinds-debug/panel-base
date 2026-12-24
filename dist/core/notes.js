@@ -24,7 +24,7 @@ function settings(value) {
 }
 export function createNotebook({ id, title = 'Untitled note', now = new Date().toISOString() } = {}) {
   if (!id) throw new TypeError('Notebook ID required');
-  return freeze({ schema: 1, id, title, createdAt: now, updatedAt: now, settings: { ...NOTE_SETTINGS }, draft: { text: '', ink: { width: 1000, height: 360, strokes: [] }, revisions: {} }, entries: [], outputs: [] });
+  return freeze({ schema: 1, id, title, createdAt: now, updatedAt: now, settings: { ...NOTE_SETTINGS }, draft: { text: '', ink: { width: 1000, height: 360, strokes: [] }, revisions: {} }, entries: [], outputs: [], tags: [] });
 }
 export function validateNotebook(input) {
   if (!input || input.schema !== 1 || typeof input.id !== 'string' || !input.id || !Array.isArray(input.entries) || input.entries.length > 10000) throw new TypeError('Invalid notebook');
@@ -32,6 +32,7 @@ export function validateNotebook(input) {
   book.settings = settings(book.settings);
   book.outputs ||= [];
   if (!Array.isArray(book.outputs) || book.outputs.some(output => typeof output.text !== 'string' || !Array.isArray(output.sources))) throw new TypeError('Invalid output history');
+  book.tags = Array.isArray(book.tags) ? [...new Set(book.tags.map(tag => String(tag).trim().toLowerCase()).filter(Boolean))].slice(0, 100) : [];
   book.title = String(book.title || 'Untitled note').slice(0, 200);
   book.draft = { text: String(book.draft?.text || ''), ink: normalizeInk(book.draft?.ink || { width: 1000, height: 360, strokes: [] }), revisions: book.draft?.revisions || {}, views: book.draft?.views || {} };
   if (typeof book.draft.revisions !== 'object' || Array.isArray(book.draft.revisions) || Object.values(book.draft.revisions).some(draft => !draft || typeof draft.text !== 'string')) throw new TypeError('Invalid revision drafts');
@@ -140,6 +141,10 @@ export class Notebook extends DataChannel {
     this.#commit({ entries: next.entries, structure: next.structure }); return id;
   }
   title(value) { this.#commit({ title: String(value).slice(0, 200) }); }
+  tag(tags) {
+    if (!Array.isArray(tags)) throw new TypeError('Tags must be an array');
+    this.#commit({ tags: freeze([...new Set(tags.map(tag => String(tag).trim().toLowerCase()).filter(Boolean))].slice(0, 100)) });
+  }
   configure(patch) { this.#commit({ settings: freeze(settings({ ...this.snapshot.settings, ...patch })) }); }
   draft(patch) {
     this.#commit({ draft: freeze({ ...this.snapshot.draft, text: patch.text === undefined ? this.snapshot.draft.text : String(patch.text), ink: patch.ink === undefined ? this.snapshot.draft.ink : normalizeInk(patch.ink) }) });

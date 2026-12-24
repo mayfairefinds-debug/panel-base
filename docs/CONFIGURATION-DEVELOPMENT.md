@@ -124,6 +124,26 @@ An external review of the planning outputs alone is useful intermediate evidence
 
 The next action is for the owner to nominate an unseen pilot brief and select the independent local runner/model and resource limits. The test may reveal the need for shorter task instructions, deterministic discovery, tighter context routing or an authorized tool interface; do not assume an MCP server, new workflow UI or additional automation must be built before the trial. No trial has been run by this session. No source, storage, AI integration or permission change is authorized here.
 
+### Space planner tool — idea (2026-12-24)
+
+Owner direction: Tasks 1–4 of the planning workflow should be a visual, interactive tool panel in Panel-Base — not a document process. The panel presents AI-researched capability breakdowns as an editable, selectable list with a computed diff against existing tools.
+
+**Workflow inside the panel:**
+
+1. User describes what they want ("something like FL Studio Mobile," or any program/idea).
+2. AI researches the reference program independently and returns a structured capability breakdown — each capability with its name, purpose, UI type and category.
+3. The panel presents this as a visual diff against existing registered tools: direct matches (green), partial matches (amber), new concepts (blue). Same structure as the comparison graphic the pipeline produces.
+4. Each item is selectable (check/uncheck) and annotatable — the user picks the ones they want for their Space, marks others as future scope, and adds per-item notes ("make this a flyout," "combine with X," "defer this").
+5. The annotated selection saves as a persistent record — the scoped, owner-decided input for Tasks 5–11 (discovery, layout, build, assembly).
+
+**Key observation (2026-12-24):** A real FL Studio Mobile breakdown was produced in a separate conversation where the AI had zero Panel-Base knowledge. The user asked a normal question ("what can I use on Android to make music"), it evolved into "break down FL Studio Mobile for me," and the result — a complete UI/tool/control inventory — slots directly into this panel as a Task 3 research input. The document's format matches naturally because "list every tool, what it does, where it is, what kind of control" is how people think about app breakdowns. The pipeline's input format is natural, not artificial.
+
+**Implications for the fresh-AI trial:** The research step (Task 3) does not require project awareness — any AI in any conversation can produce usable input. The diff step (Task 4) is mechanical structured-list comparison against registry query output. This supports the feasibility of the small local model gate: the model needs to compare two lists and classify the delta, not perform creative design.
+
+**What this tool is:** A Space planner — picking tools for a program the same way you pick items from a catalog. AI does research and structures it; the user makes decisions visually; the output is a scoped annotated tool list. **What it is not:** a workflow engine, MCP transport, registry mutation surface, or replacement for owner scope decisions and architecture review.
+
+This is an idea, not an approved implementation. No panel, registry entry, source, atom, host change, AI integration or automation is authorized. The existing documented planning procedure and independent acceptance gates remain unchanged.
+
 ## Steps to create or update a configuration
 
 ### 1. Define the configuration
@@ -321,6 +341,7 @@ Draw starts without an open artwork document. Its panels explain that state and 
 | `game` | Game Developer | 12 game/asset/research tools | `game-project` |
 | `music` | Music | 9 audio/MIDI/mixing tools | `music-studio` |
 | `draw` | Draw | Canvas, Tools, Color, Layers, Animation, Assets | `draw-studio` |
+| `notes` | Notes | Capture, Explorer, Stats | `notes-studio` |
 
 Custom configurations copy an existing config's tool list, start from the default layout, and allow user editing via toggle switches in the inspector panel.
 

@@ -38,6 +38,10 @@ import drawAssetsPanel from './draw-assets-panel.js';
 import drawCanvasesPanel from './draw-canvases-panel.js';
 import drawSelectionPanel from './draw-selection-panel.js';
 
+import notesCapturePanel from './notes-capture-panel.js';
+import notesExplorerPanel from './notes-explorer-panel.js';
+import notesStatsPanel from './notes-stats-panel.js';
+
 export const TOOL_ENTRIES = Object.freeze([
   featureLibrary,
   featureCapabilities,
@@ -75,4 +79,8 @@ export const TOOL_ENTRIES = Object.freeze([
   drawAssetsPanel,
   drawCanvasesPanel,
   drawSelectionPanel,
+
+  notesCapturePanel,
+  notesExplorerPanel,
+  notesStatsPanel,
 ]);
