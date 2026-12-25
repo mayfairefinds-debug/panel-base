@@ -1,5 +1,19 @@
 # Current status
 
+## Spine Space cold trial and project dictionary idea — 2026-12-25
+
+Third cold brief through the local model trial harness: "Spine Space" — a development dashboard for navigating spine work items as flowcharts with progress. Model: qwen2.5-coder:1.5b. The Spine brief was never seen by the model before this run.
+
+**Phase 1 (prompt-only):** T1 100%, T2 100%, T3 100%, T4 25%, T6 100%, T8 100%. T4 (compare scope) repeated the brief instead of producing two reconciled lists — same failure mode as Research Station and Analyst briefs. Pattern confirmed across three independent briefs: judgment/comparison breaks at 1.5B, structural/composition reasoning works.
+
+**Phase 2 (program-driven):** T5 100%, T7 100%, T9 100%, T10 100%, T11 100% — all auto-checks pass. Content review shows the semantic gap: the program's keyword search for "spine" and "work items" returned `no_match` from the capabilities API (those terms exist in SPINE.md's term routing table but not in the capability catalog). The program fell back to substring matching tool IDs, matched draw-* and game-* panels instead of the 4 tools the Space actually needs. T10 produced a valid registry entry with 22 tools from every Space instead of the right 4. T10 description said "spine animations" — model confused project spine with Spine animation software.
+
+**Root cause:** The Phase 2 program searches `capabilities.mjs` and tool ID substrings. Neither knows project-specific terms like "spine" (development index), "gate" (next acceptance step), or "work item" (spine row). The term routing table in SPINE.md maps these but the program doesn't consult it. The model can't compensate because it doesn't understand the project's vocabulary at 1.5B.
+
+**Proposed fix — project dictionary:** A term-to-capability lookup the program consults before the capabilities API. When a want mentions "spine", the dictionary says "that means development index → use tree display, flowchart, task-progress, dataset-explorer patterns." Two options: (1) Easy: a static JSON/JS dictionary file the program loads, manually maintained alongside the spine term routing table. (2) Win: the spine term routing table itself becomes the dictionary — the program parses it and routes terms to tools/capabilities automatically. Option 2 means the dictionary is always current because it IS the spine.
+
+**Frost task progress bar for Spine Space:** The existing `atoms/task-progress.js` (frost blue pipe fill, crystalline sparkles, green on completion, monospace label with step count rotation) maps directly to work item progress visualization. Each spine work item becomes a frost bar showing its state/completion.
+
 ## Task queue panel tool — 2026-12-25
 
 TQUEUE Phase 2 implemented. Panel tool wrapper (`dist/tools/task-queue-tool.js`) mounts the task queue component in the workspace via demandMount. Tool registry entry (`dist/registry/tools/task-queue-panel.js`) with flyout/right-edge preferred display. Tasks button in navigation bar. `<base-panel id="task-queue-panel">` added to index.html. WAPI `taskQueue()` method returns data adapter: `add`, `update`, `remove`, `clear`, `list`, `on(fn)`. localStorage persistence (`panel-base-task-queue` key) survives reload — serializes all tasks, restores parents first then children. Event system emits `{type, detail}` to registered listeners. Panel header shows progress label and flyout tab indicator strip. Browser-verified: panel opens, mounts content, no console errors. 807 tests (806 pass, 1 skipped), 554 syntax files, spine valid. Next: connect real agent/workflow event sources, expose adapter through MCP/external interface, add to specific spaces.
@@ -12,7 +26,9 @@ Export panel tool (`dist/tools/apk-export-tool.js`) mounts via demandMount, read
 
 Build script (`scripts/package-space.mjs`): takes a space ID, traces each tool's implementation imports transitively, collects the full file closure including shared foundation, app.js and startup.js. Produces a directory and ZIP. CLI: `node scripts/package-space.mjs draw --name "Draw Studio"`.
 
-Single Space Generator: build script generates an entry point with `data-single-space` attribute on the workspace element. app.js reads this, disables the Space switcher, and locks to that Space. The full site's HTML is preserved (no stripped panels) so app.js finds all its DOM references. Defensive null guards added for elements that may not exist in future stripped builds. Browser-verified: Draw Studio boots standalone at localhost:4175 with all 9 tools in the Space layout; full site at localhost:4174 unaffected, zero errors. 557 syntax, 806/806 tests, spine valid. Next: phone flag, Android app shell, wire Export panel to build script.
+Single Space Generator: entry point with `data-single-space` attribute; app.js reads this, disables the Space switcher, locks to that Space. Defensive null guards for absent DOM elements.
+
+Inline export button: phone+arrow icon button in brand bar next to Space dropdown (`#bar-export-apk`). Hover tooltip "Export to APK". Click triggers in-browser export (`dist/tools/browser-export.js`): traces JS imports from tool implementations via fetch, collects CSS imports, shared foundation layers, generates single-space entry point, builds ZIP blob client-side (store method, CRC32), triggers download. Browser-verified: click on Draw triggers `draw.zip` download; switch to Music updates context. 558 syntax, 806/806 tests, spine valid. Next: phone flag, Android app shell, encryption checkbox.
 
 ## APK direction reset — 2026-12-24
 

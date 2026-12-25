@@ -273,6 +273,19 @@ const apkExportDemand=demandMount(['apk-export-panel'],'Export',
     return tool;
   });
 const optionalMounts=[featureDemand,musicDemand,notesDemand,taskQueueDemand,apkExportDemand];
+const barExportBtn=$('#bar-export-apk');
+if(barExportBtn)barExportBtn.addEventListener('click',async()=>{
+  barExportBtn.disabled=true;
+  try{
+    const {exportSpaceZip}=await import('./tools/browser-export.js');
+    const space=workspaceHost.activeSpace();
+    const spaces=workspaceHost.listSpaces();
+    const name=spaces.find(s=>s.id===space)?.name||space;
+    await exportSpaceZip(space,name,workspaceHost.toolsForSpace,msg=>{barExportBtn.title=msg;});
+    barExportBtn.title='Export to APK';
+  }catch(err){barExportBtn.title='Export failed: '+err.message;console.error('[APK Export]',err);}
+  finally{barExportBtn.disabled=false;}
+});
 function requestOptionalPanel(id){
   optionalMounts.find(mount=>mount.ids.includes(id))?.request();
 }
