@@ -220,6 +220,74 @@ export function extensionDemo(entry) {
     }, 30);
     return { node: stack([text('Frost task progress — dark surface demo. The bar is the item; all data inside.'), demoWrap]), dispose() { if (disposed) return; disposed = true; clearInterval(timer); bar.dispose(); } };
   }
+  if (entry.id === 'task-queue') {
+    let disposed = false, queue = null;
+    const notice = element('p', { role: 'status' }, 'Loading task queue…');
+    const host = element('div', {}, notice);
+    const demoWrap = element('div', { style: { background: '#080c16', padding: '20px 16px', borderRadius: '10px' } }, [host]);
+    const node = stack([text('Task queue — fractal expanding bars. Click a process to see its steps. Completed tasks drop to the bin.'), demoWrap]);
+
+    import('./components/task-queue.js').then(({ createTaskQueue, flyoutTabIndicator }) => {
+      if (disposed) return;
+      const tab = flyoutTabIndicator();
+      queue = createTaskQueue({ flyoutTab: tab });
+      let elapsed = 0, demoId = 0;
+
+      const DEMO_PROCESSES = [
+        { label: 'Build draw configuration', steps: ['Parse tool definitions', 'Generate palette atoms', 'Register canvas bindings', 'Wire event handlers', 'Verify atom catalog'] },
+        { label: 'Compile shader pipeline', steps: ['Load vertex sources', 'Compile fragment shaders', 'Link programs', 'Validate uniforms'] },
+        { label: 'Sync workspace state', steps: ['Snapshot panels', 'Serialize layout', 'Write to storage', 'Confirm integrity'] },
+      ];
+
+      let processIdx = 0;
+      function startProcess() {
+        if (disposed || processIdx >= DEMO_PROCESSES.length) {
+          if (processIdx >= DEMO_PROCESSES.length) {
+            setTimeout(() => { if (!disposed) { processIdx = 0; queue.clear(); startProcess(); } }, 2500);
+          }
+          return;
+        }
+        const proc = DEMO_PROCESSES[processIdx];
+        const pid = 'p' + (++demoId);
+        queue.add({ id: pid, label: proc.label, state: 'active', progress: 0, stepTotal: proc.steps.length, stepCurrent: 0 });
+        let stepIdx = 0, stepProgress = 0;
+        const stepTimer = setInterval(() => {
+          if (disposed) { clearInterval(stepTimer); return; }
+          if (stepIdx >= proc.steps.length) {
+            clearInterval(stepTimer);
+            queue.update(pid, { state: 'done', progress: 100 });
+            processIdx++;
+            setTimeout(() => startProcess(), 1200);
+            return;
+          }
+          const sid = pid + '-s' + stepIdx;
+          if (!document.querySelector(`[data-tq-id="${sid}"]`)) {
+            queue.add({ id: sid, label: proc.steps[stepIdx], parent: pid, state: 'active', progress: 0 });
+          }
+          stepProgress += 2 + Math.random() * 4;
+          elapsed += 0.1;
+          if (stepProgress >= 100) {
+            queue.update(sid, { state: 'done', progress: 100 });
+            stepIdx++;
+            stepProgress = 0;
+          } else {
+            queue.update(sid, { progress: stepProgress, elapsed });
+          }
+        }, 60);
+      }
+
+      host.replaceChildren(
+        element('div', { style: { marginBottom: '10px' } }, [
+          element('span', { style: { color: 'rgba(79,195,247,0.5)', fontSize: '10px', letterSpacing: '1.5px', textTransform: 'uppercase' } }, 'flyout tab indicator'),
+          tab,
+        ]),
+        queue.node,
+      );
+      startProcess();
+    }).catch(err => { if (!disposed) notice.textContent = 'Task queue unavailable: ' + err.message; });
+
+    return { node, dispose() { if (disposed) return; disposed = true; queue?.dispose(); } };
+  }
   if (entry.id === 'music-studio') {
     // Catalog discovery is not a request to import or instantiate the studio.
     // Keep the existing synchronous {node, dispose} demo contract for every host.

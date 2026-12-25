@@ -69,6 +69,49 @@
 @keyframes tp-sparkle{0%,100%{opacity:0;transform:scale(0.4)}50%{opacity:1;transform:scale(1.3)}}
 @media(prefers-reduced-motion:reduce){[data-atom=task-progress-icon]{animation:none}[data-atom=task-progress-crystal]{animation:none;opacity:.5}[data-atom=task-progress-fill]{transition:none}[data-atom=task-progress-glow]{transition:none}[data-atom=task-progress-edge]{transition:none}[data-atom=task-progress-rotator-inner]{transition:none}}
 
+/* Task queue component */
+[data-tq=queue]{display:flex;flex-direction:column;gap:0;width:100%;font-family:ui-monospace,'SF Mono','Fira Code','Cascadia Code',monospace}
+[data-tq=active-list]{display:flex;flex-direction:column;gap:3px}
+[data-tq=entry]{position:relative;border-radius:4px}
+[data-tq=entry] [data-atom=task-progress]{cursor:pointer}
+[data-tq=entry][data-tq-depth="1"]{padding-left:16px}
+[data-tq=entry][data-tq-depth="2"]{padding-left:32px}
+[data-tq=entry][data-tq-depth="3"]{padding-left:48px}
+[data-tq=children]{display:flex;flex-direction:column;gap:2px;padding-top:2px}
+[data-tq=entry][data-tq-expanded=true]>[data-atom=task-progress] [data-atom=task-progress-bar]{border-radius:10px 10px 4px 4px}
+[data-tq=entry][data-tq-expanded=true]>[data-tq=children]{border-left:2px solid rgba(79,195,247,0.2);margin-left:10px;padding-left:6px}
+
+/* Slide-in animation */
+.tq-slide-in{animation:tq-slide-in .35s cubic-bezier(.22,1,.36,1) both}
+@keyframes tq-slide-in{from{opacity:0;transform:translateX(-40px) scale(.96)}to{opacity:1;transform:translateX(0) scale(1)}}
+
+/* Complete-out: flash green, shrink and fade */
+.tq-complete-out{animation:tq-complete-out .5s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes tq-complete-out{0%{opacity:1;transform:scale(1);filter:brightness(1)}30%{filter:brightness(1.6) saturate(1.4)}100%{opacity:0;transform:scale(.92) translateY(-8px);filter:brightness(1)}}
+
+/* Complete-in: drop into bin */
+.tq-complete-in{animation:tq-complete-in .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes tq-complete-in{from{opacity:0;transform:translateY(-12px) scale(.94)}to{opacity:.6;transform:translateY(0) scale(1)}}
+
+/* Completed bin */
+[data-tq=bin]{margin-top:8px}
+[data-tq=bin][hidden]{display:none}
+[data-tq=bin-toggle]{display:flex;align-items:center;gap:6px;width:100%;background:none;border:1px solid rgba(56,200,160,0.15);border-radius:6px;padding:5px 10px;color:rgba(56,200,160,0.6);font-size:10.5px;font-family:inherit;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:border-color .15s}
+[data-tq=bin-toggle]:hover{border-color:rgba(56,200,160,0.35)}
+[data-tq=bin-toggle][aria-expanded=true]{border-radius:6px 6px 0 0;border-bottom-color:transparent}
+[data-tq=bin-count]{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9px;background:rgba(56,200,160,0.12);font-size:10px;font-variant-numeric:tabular-nums;padding:0 5px}
+[data-tq=bin-list]{display:flex;flex-direction:column;gap:2px;padding:6px;border:1px solid rgba(56,200,160,0.15);border-top:0;border-radius:0 0 6px 6px}
+[data-tq=bin-list] [data-tq=entry]{opacity:.55}
+[data-tq=bin-list] [data-tq=entry] [data-atom=task-progress-crystal]{display:none}
+[data-tq=bin-list] [data-tq=entry] [data-atom=task-progress-glow]{display:none}
+
+/* Flyout tab indicator */
+[data-tq=tab-indicator]{display:block;width:100%;height:4px;border-radius:2px;background:rgba(12,22,42,0.6);overflow:hidden;position:relative}
+[data-tq=tab-fill]{display:block;height:100%;width:var(--tq-tab-progress,0%);border-radius:2px;background:linear-gradient(90deg,rgba(79,195,247,0.5),rgba(130,225,255,0.9));box-shadow:0 0 8px rgba(100,210,255,0.3);transition:width .2s linear}
+[data-tq=tab-indicator][data-tq-done=true] [data-tq=tab-fill]{background:linear-gradient(90deg,rgba(56,200,160,0.5),rgba(70,220,170,0.9));box-shadow:0 0 8px rgba(56,200,160,0.3);width:100%}
+
+@media(prefers-reduced-motion:reduce){.tq-slide-in{animation:none}.tq-complete-out{animation:none}.tq-complete-in{animation:none}[data-tq=tab-fill]{transition:none}}
+
 [data-ui=collection-search]{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:var(--radius);padding:6px;background:var(--surface)}
 [data-ui=collection-search]>input{flex:1;min-width:160px;border:0}
 [data-collection-tags]{display:contents}

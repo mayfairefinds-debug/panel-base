@@ -1,5 +1,9 @@
 # Current status
 
+## Task queue component — 2026-12-25
+
+TQUEUE Phase 1 implemented. Task queue component (`dist/components/task-queue.js`) composes the existing `taskProgress` frost bar atom into a fractal expanding queue. The bar IS the item — all info inside; click a process bar to expand and see its child step bars. Parent progress is the weighted aggregate of children. Slide-in animation for new tasks, green flash and drop animation to a completed bin at the bottom. Flyout tab indicator strip shows overall progress and turns green when all done. Data model: `add({id, label, state, progress, parent?, ...})`, `update(id, values)`, `remove(id)`, `clear()`. Registered in extensions with animated dark-surface demo on /library.html. No errors in console; 806/806 tests pass; 552 syntax files checked. Next: wire into real agent/workflow data, persistence, panel tool registration in a space.
+
 ## APK direction reset — 2026-12-24
 
 Owner abandoned the previous reusable-Android-host approach (`feature/reusable-android-host` at `55ad6d1`, forked from recovery baseline `4331428`). That branch predates Spaces, the registry restructure and responsive layouts; none of it applies. Fresh direction: a Space is already an app — package a selected Space as a standalone phone APK with flyout-only navigation. Phone layout renders each tool as an edge flyout (one or two visible at a time); no free-floating panels, bar placement or canvas workspace on phone. Config portability: build/customize on desktop, export, run on phone. First goal: get a bad version running. Sequence: phone-layout composition in narrow browser → minimal WebView host → Space-selection build pipeline → config export/import → per-Space permissions/polish. [Updated contract](ANDROID-PACKAGING.md). Documentation only; no source edits, no APK built. Spine work row, branch ledger and term routing updated.
