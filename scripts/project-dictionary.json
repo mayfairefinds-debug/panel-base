@@ -4,50 +4,72 @@
     "spine": {
       "meaning": "Development index — single entry point for all project work items, term routing and branch tracking",
       "tools": ["tree", "table", "flowchart", "task-progress", "dataset-explorer"],
+      "panelIds": ["spine-list-panel", "spine-detail-panel", "spine-flowchart-panel", "spine-search-panel", "dictionary-panel"],
       "capabilities": ["display-collections-1", "display-collections-3", "extension-task-progress", "extension-item-collection"],
       "source": "docs/SPINE.md"
     },
     "work item": {
       "meaning": "A tracked unit of work in the spine work index — has an ID, name, aliases, state, owning contract and next gate",
       "tools": ["table", "information-row", "task-progress"],
+      "panelIds": ["spine-list-panel", "spine-detail-panel"],
       "capabilities": ["display-collections-1", "extension-task-progress", "extension-information-row"],
       "source": "docs/SPINE.md#work-index"
     },
     "gate": {
       "meaning": "Next acceptance step for a work item — the condition that moves it to its next state",
       "tools": ["information-row", "task-progress"],
+      "panelIds": ["spine-detail-panel"],
       "capabilities": ["extension-information-row", "extension-task-progress"],
       "source": "docs/SPINE.md#work-index"
     },
     "work state": {
       "meaning": "Lifecycle state of a work item: idea, planned, active, candidate, verified, integrated",
       "tools": ["task-progress", "kanban"],
+      "panelIds": ["spine-list-panel"],
       "capabilities": ["extension-task-progress"],
       "source": "docs/SPINE.md#work-index"
     },
     "term routing": {
       "meaning": "Deterministic lookup table mapping aliases and domain terms to owning contracts and source files",
       "tools": ["table", "search", "tree"],
+      "panelIds": ["spine-search-panel", "dictionary-panel"],
       "capabilities": ["display-collections-1", "ui-inputs-2", "extension-collection-query"],
       "source": "docs/SPINE.md#term-routing"
     },
     "branch ledger": {
       "meaning": "Tracked branches with inspected revision, merge state and relationship to development line",
       "tools": ["table", "tree"],
+      "panelIds": ["spine-detail-panel"],
       "capabilities": ["display-collections-1", "display-collections-3"],
       "source": "docs/SPINE.md#branch-ledger"
     },
     "owning contract": {
       "meaning": "The authoritative document that defines behavior for a work area — linked from work items and term routes",
       "tools": ["information-row", "tree"],
+      "panelIds": ["spine-detail-panel"],
       "capabilities": ["extension-information-row", "display-collections-3"],
       "source": "docs/SPINE.md"
     },
     "development dashboard": {
       "meaning": "Visual overview of project work items, their states, relationships and routing — the Spine View Space",
       "tools": ["table", "flowchart", "task-progress", "search", "tree"],
+      "panelIds": ["spine-list-panel", "spine-detail-panel", "spine-flowchart-panel", "spine-search-panel", "dictionary-panel"],
       "capabilities": ["display-collections-1", "display-collections-3", "extension-task-progress", "extension-collection-query"],
       "source": "docs/SPINE.md"
+    },
+    "frost": {
+      "meaning": "Frost task-progress bars — visual state progression indicator for work items",
+      "tools": ["task-progress"],
+      "panelIds": ["spine-list-panel"],
+      "capabilities": ["extension-task-progress"],
+      "source": "dist/atoms/task-progress.js"
+    },
+    "flowchart": {
+      "meaning": "Node graph showing relationships between work items, contracts or dependencies",
+      "tools": ["flowchart"],
+      "panelIds": ["spine-flowchart-panel", "game-flowchart-panel"],
+      "capabilities": [],
+      "source": "dist/components/flowchart.js"
     },
     "project dictionary": {
       "meaning": "This file — term-to-capability bridge for domain-specific vocabulary not in the atom capability catalog",

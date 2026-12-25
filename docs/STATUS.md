@@ -1,5 +1,22 @@
 # Current status
 
+## findToolsForWant over-matching fix — 2026-12-25
+
+**Problem:** `findToolsForWant` in `runner-phase2.mjs` returned 20–26 tools per want for Spine View instead of the correct 4–5. Layer 3 (tag/purpose match) matched single common words like "item", "work", "name", "state" against every tool entry's full text.
+
+**Root cause:** Two issues. (1) Dictionary mapped domain terms to display type names (`table`, `tree`, `flowchart`) not to actual panel tool IDs (`spine-list-panel`), so fuzzy matching pulled in unrelated panels. (2) Fallback search had no stop word filtering and accepted a single keyword hit as a match.
+
+**Fix:**
+1. Added `panelIds` field to dictionary entries — exact tool IDs the program already knows. `dictionaryLookup` prefers `panelIds` over fuzzy `tools` matching.
+2. `findToolsForWant` now short-circuits when the dictionary has hits — no fallback search needed for known domain terms.
+3. Fallback search (for novel/ambiguous input) adds stop word filtering and requires 2+ keyword hits in layer 3 (purpose match).
+4. Added "frost" and "flowchart" dictionary entries for coverage of all Spine View wants.
+
+**Result:** All 5 Spine View wants now resolve through the dictionary, returning 1–6 relevant tools per want (combined: exactly the correct 5). Before: 20–26 per want. The model receives focused candidates to classify, not the full registry.
+
+**Files changed:** `scripts/local-model-trial/runner-phase2.mjs`, `scripts/project-dictionary.json`.
+**Verification:** 824 pass / 0 fail / 1 skip; spine valid. No live runner test (Ollama not verified running).
+
 ## Spine View Phase 3 cold e2e and flowchart read-only fix — 2026-12-25
 
 **Flowchart read-only fix:** `createFlowchart` in `dist/components/flowchart.js` now accepts `readOnly` option — hides editing controls (Add node, label/position inputs, edge picker, Disconnect, Save) and disables drag-to-move on nodes. `spine-flowchart.js` passes `readOnly: true`. Browser-verified: Spine View flowchart shows 29 nodes with 16 edges, no editing controls visible. 824 pass / 0 fail / 1 skip; 572 syntax; spine valid.

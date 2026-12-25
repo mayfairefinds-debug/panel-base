@@ -103,9 +103,14 @@ function dictionaryLookup(want, allTools) {
   const hits = [];
   for (const [term, entry] of Object.entries(dict.terms)) {
     if (wantLower.includes(term)) {
-      for (const tool of entry.tools || []) {
-        const matched = allTools.filter(id => id.includes(tool));
-        hits.push(...matched);
+      // Prefer panelIds (exact tool IDs) over fuzzy tools matching
+      if (entry.panelIds?.length) {
+        hits.push(...entry.panelIds.filter(id => allTools.includes(id)));
+      } else {
+        for (const tool of entry.tools || []) {
+          const matched = allTools.filter(id => id.includes(tool));
+          hits.push(...matched);
+        }
       }
     }
   }
@@ -416,10 +421,30 @@ function extractWants(brief) {
 }
 
 async function findToolsForWant(want, allTools) {
-  const keywords = want.toLowerCase().split(/\s+/).filter(w => w.length > 3);
-  // 0. Project dictionary
+  // Dictionary first — if the program already knows the domain, use it directly
   const dictHits = dictionaryLookup(want, allTools);
-  // 1. Capabilities API
+  if (dictHits.length > 0) return dictHits;
+
+  // Fallback: search layers for terms the dictionary doesn't cover
+  // (deciphering ambiguous or novel user input)
+  const STOP = new Set([
+    'with', 'from', 'that', 'this', 'they', 'them', 'their', 'have',
+    'been', 'were', 'will', 'would', 'could', 'should', 'about',
+    'into', 'over', 'each', 'when', 'where', 'what', 'which',
+    'more', 'most', 'some', 'than', 'then', 'also', 'just',
+    'like', 'make', 'made', 'does', 'done', 'such', 'only',
+    'very', 'even', 'back', 'give', 'take', 'come', 'keep',
+    'show', 'showing', 'using', 'full', 'next', 'work', 'item',
+    'items', 'name', 'type', 'state', 'view', 'list', 'select',
+    'record', 'related', 'browse', 'nodes', 'edges', 'bars',
+    'owning', 'resolve',
+  ]);
+  const keywords = want.toLowerCase().split(/\s+/)
+    .filter(w => w.length > 3 && !STOP.has(w));
+
+  if (keywords.length === 0) return [];
+
+  // 1. Capabilities API — semantic search
   const capHits = [];
   for (const kw of keywords.slice(0, 2)) {
     const raw = searchCapabilities(kw);
@@ -432,20 +457,22 @@ async function findToolsForWant(want, allTools) {
       }
     } catch {}
   }
-  // 2. ID substring
+  // 2. ID substring — structural match
   const idMatches = allTools.filter(id =>
     keywords.some(kw => id.includes(kw.slice(0, 5)))
   );
-  // 3. Tag/purpose match
+  // 3. Tag/purpose — require 2+ keyword hits to avoid single-word noise
   const purposeMatches = [];
   for (const id of allTools) {
     const entry = await readToolEntry(id);
     if (!entry) continue;
-    if (keywords.some(kw => entry.toLowerCase().includes(kw))) {
+    const lower = entry.toLowerCase();
+    const hitCount = keywords.filter(kw => lower.includes(kw)).length;
+    if (hitCount >= 2 || (keywords.length === 1 && hitCount === 1)) {
       purposeMatches.push(id);
     }
   }
-  return [...new Set([...dictHits, ...capHits, ...idMatches, ...purposeMatches])];
+  return [...new Set([...capHits, ...idMatches, ...purposeMatches])];
 }
 
 function extractSpaceName(brief) {
