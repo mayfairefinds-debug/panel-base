@@ -30,7 +30,7 @@ Full Space planning workflow (Tasks 1–8 of CONFIGURATION-DEVELOPMENT.md) compl
 - `spine-detail.js` — selected item detail with key-value rows, tree display for owning contracts/related items/branches/term routes
 - `spine-flowchart.js` — read-only flowchart using `workItemGraph()` projection to existing `createFlowchart` component
 - `spine-search.js` — term search flyout with debounced input, `findTermRoute` matching, result list with kind badges
-- `spine-studio.js` — orchestrator: fetches `docs/SPINE.md`, calls `parseSpine()`, creates all four tool sections, exports `{sections, init, dispose}`
+- `spine-studio.js` — orchestrator: accepts spine source text via `init(source)`, calls `parseSpine()`, creates all four tool sections, exports `{sections, init, dispose}`
 
 **B4 registry + Space registration delivered:**
 - 4 tool registry entries: `spine-list-panel`, `spine-detail-panel`, `spine-flowchart-panel`, `spine-search-panel`
@@ -39,9 +39,15 @@ Full Space planning workflow (Tasks 1–8 of CONFIGURATION-DEVELOPMENT.md) compl
 - `dist/app.js`: `spineViewDemand` demandMount added to `optionalMounts` array; `spine-data` added to allowed sourceIds
 - Registry test updates: space count 7→8, tool data types `spine-data` and `selection` added to KNOWN_TYPES
 
-**Verification:** `npm run spine:check` passes. `npm run check` passes (570 files). `npm test` 824/0/1. Browser verification is the next gate.
+**Data route:** Spine source served at `/data/spine.md` via custom handler in `apps/panel-base/serve.mjs` — reads `docs/SPINE.md` from filesystem, no symlinks or file duplication. Studio accepts text via `init(source)`, app.js fetches and passes it.
 
-**Limitations:** Browser verification not yet performed — Space switch cycle, panel rendering, search interaction need testing. The project dictionary is manually maintained; automated generation from spine term routing is future scope. Phase 3 cold e2e trial not yet run. The flowchart component still shows its full editor UI (Add node, etc.) — may need attention to hide editing controls for the read-only Spine View use case.
+**Bug fix:** `defaultLayoutFor` in app.js crashed on `$('#draw-canvas-panel').querySelector(...)` when draw panels weren't in the DOM (pre-existing — affects any Space switch when Draw hasn't been activated). Fixed with optional chaining: `drawPanel?.querySelector(...)`.
+
+**Browser verification (2026-12-25):** Space switch from Default → Spine View activates correctly. All 4 panels render at planned positions (list top-left 55×50%, detail top-right 40×50%, flowchart bottom 97×40%, search flyout right edge). Work item list shows 29/29 items with frost progress bars and state percentages. Click-to-select populates detail panel with full work item record (ID, name, state, progress, contracts tree, next gate). Flowchart renders 29 nodes with 16 relationship edges. No console errors from spine code.
+
+**Verification:** `npm run spine:check` passes. `npm run check` passes (570 files). `npm test` 824/0/1.
+
+**Limitations:** The project dictionary is manually maintained; automated generation from spine term routing is future scope. Phase 3 cold e2e trial not yet run. The flowchart component still shows its full editor UI (Add node, etc.) — may need attention to hide editing controls for the read-only Spine View use case.
 
 ## Brain engine research convergence — 2026-12-25
 

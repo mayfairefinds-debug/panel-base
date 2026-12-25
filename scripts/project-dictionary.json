@@ -1,0 +1,59 @@
+{
+  "_description": "Project-specific term-to-capability mapping. Bridges the semantic gap where capabilities.mjs (which indexes the atom/display/chart catalog) does not know project-domain terms from SPINE.md's term routing table. Used by the Phase 2 local model trial runner and future MCP/CLI discovery. Manually maintained alongside the spine term routing table until BRAIN provides automated resolution.",
+  "terms": {
+    "spine": {
+      "meaning": "Development index — single entry point for all project work items, term routing and branch tracking",
+      "tools": ["tree", "table", "flowchart", "task-progress", "dataset-explorer"],
+      "capabilities": ["display-collections-1", "display-collections-3", "extension-task-progress", "extension-item-collection"],
+      "source": "docs/SPINE.md"
+    },
+    "work item": {
+      "meaning": "A tracked unit of work in the spine work index — has an ID, name, aliases, state, owning contract and next gate",
+      "tools": ["table", "information-row", "task-progress"],
+      "capabilities": ["display-collections-1", "extension-task-progress", "extension-information-row"],
+      "source": "docs/SPINE.md#work-index"
+    },
+    "gate": {
+      "meaning": "Next acceptance step for a work item — the condition that moves it to its next state",
+      "tools": ["information-row", "task-progress"],
+      "capabilities": ["extension-information-row", "extension-task-progress"],
+      "source": "docs/SPINE.md#work-index"
+    },
+    "work state": {
+      "meaning": "Lifecycle state of a work item: idea, planned, active, candidate, verified, integrated",
+      "tools": ["task-progress", "kanban"],
+      "capabilities": ["extension-task-progress"],
+      "source": "docs/SPINE.md#work-index"
+    },
+    "term routing": {
+      "meaning": "Deterministic lookup table mapping aliases and domain terms to owning contracts and source files",
+      "tools": ["table", "search", "tree"],
+      "capabilities": ["display-collections-1", "ui-inputs-2", "extension-collection-query"],
+      "source": "docs/SPINE.md#term-routing"
+    },
+    "branch ledger": {
+      "meaning": "Tracked branches with inspected revision, merge state and relationship to development line",
+      "tools": ["table", "tree"],
+      "capabilities": ["display-collections-1", "display-collections-3"],
+      "source": "docs/SPINE.md#branch-ledger"
+    },
+    "owning contract": {
+      "meaning": "The authoritative document that defines behavior for a work area — linked from work items and term routes",
+      "tools": ["information-row", "tree"],
+      "capabilities": ["extension-information-row", "display-collections-3"],
+      "source": "docs/SPINE.md"
+    },
+    "development dashboard": {
+      "meaning": "Visual overview of project work items, their states, relationships and routing — the Spine View Space",
+      "tools": ["table", "flowchart", "task-progress", "search", "tree"],
+      "capabilities": ["display-collections-1", "display-collections-3", "extension-task-progress", "extension-collection-query"],
+      "source": "docs/SPINE.md"
+    },
+    "project dictionary": {
+      "meaning": "This file — term-to-capability bridge for domain-specific vocabulary not in the atom capability catalog",
+      "tools": [],
+      "capabilities": [],
+      "source": "scripts/project-dictionary.json"
+    }
+  }
+}
