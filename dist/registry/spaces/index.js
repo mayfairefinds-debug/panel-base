@@ -8,6 +8,7 @@ import game from './game.js';
 import music from './music.js';
 import draw from './draw.js';
 import notes from './notes.js';
+import spineView from './spine-view.js';
 
 export const SPACE_ENTRIES = Object.freeze([
   defaultSpace,
@@ -17,4 +18,5 @@ export const SPACE_ENTRIES = Object.freeze([
   music,
   draw,
   notes,
+  spineView,
 ]);

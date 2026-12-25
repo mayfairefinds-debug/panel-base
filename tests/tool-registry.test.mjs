@@ -9,6 +9,7 @@ const KNOWN_TYPES = new Set([
   'sprite-document', 'game-source', 'audio-clip', 'asset-collection',
   'game-module', 'layout-state', 'artwork', 'asset-reference',
   'audio-stream', 'midi-stream',
+  'spine-data', 'selection',
 ]);
 
 describe('Tool registry', () => {

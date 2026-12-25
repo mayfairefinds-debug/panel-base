@@ -45,6 +45,11 @@ import notesStatsPanel from './notes-stats-panel.js';
 import taskQueuePanel from './task-queue-panel.js';
 import apkExportPanel from './apk-export-panel.js';
 
+import spineListPanel from './spine-list-panel.js';
+import spineDetailPanel from './spine-detail-panel.js';
+import spineFlowchartPanel from './spine-flowchart-panel.js';
+import spineSearchPanel from './spine-search-panel.js';
+
 export const TOOL_ENTRIES = Object.freeze([
   featureLibrary,
   featureCapabilities,
@@ -89,4 +94,9 @@ export const TOOL_ENTRIES = Object.freeze([
 
   taskQueuePanel,
   apkExportPanel,
+
+  spineListPanel,
+  spineDetailPanel,
+  spineFlowchartPanel,
+  spineSearchPanel,
 ]);

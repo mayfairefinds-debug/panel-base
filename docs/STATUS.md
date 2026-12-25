@@ -1,5 +1,79 @@
 # Current status
 
+## Spine View Space planning — 2026-12-25
+
+Full Space planning workflow (Tasks 1–8 of CONFIGURATION-DEVELOPMENT.md) completed for the Spine View development dashboard. Branch: `main` at `36010da` (d54e7d7 content).
+
+**Trigger:** SPINE-VIEW work row (idea state) with cold trial results showing 100% Phase 2 auto-checks but semantic gap in content — capabilities.mjs doesn't know "spine", "work item", "gate" etc.
+
+**Planning outputs:**
+- Space brief: `scripts/local-model-trial/fixtures/spine-view.md` (original, unchanged)
+- Full plan: `scripts/local-model-trial/fixtures/spine-view-plan.md` (Tasks 1–8 output)
+- Project dictionary: `scripts/project-dictionary.json` (semantic gap fix — 9 terms mapped to capabilities)
+
+**Discovery results (Task 5):** All 6 wants satisfied by composing existing capabilities. No new atoms or components needed.
+- Table display (`display-collections-1`), Tree (`display-collections-3`), Frost task-progress (`extension-task-progress`), Flowchart (`components/flowchart.js` + `core/descriptive-graph.js`), Dataset Explorer (`components/dataset-explorer.js`), Collection search (`extension-collection-query`, `extension-collection-search`), Item collection (`extension-item-collection`), Information row (`extension-information-row`), Timeline (`display/collections.js#timeline`).
+- One gap: browser-side spine Markdown parser (pure core module, no DOM/IO — port logic from `spine-check.mjs`).
+
+**Scope decision (Task 4):** 4 tools in current scope (Spine List, Spine Detail, Spine Flowchart, Spine Term Search). History timeline deferred to future scope pending BRAIN. Work item state mapped to frost progress: idea→10%, planned→25%, active→50%, candidate→70%, verified→85%, integrated→100%.
+
+**Build tasks (Task 8):** 5 ordered slices: B1 spine data parser, B2 project dictionary (delivered), B3 tool sources, B4 registry/Space registration, B5 docs update.
+
+**Project dictionary:** Static JSON at `scripts/project-dictionary.json` — 9 spine-domain terms mapped to tool and capability IDs. Addresses the semantic gap from the cold trial: when a Space brief mentions "spine" or "work item", the program consults the dictionary before capabilities.mjs and gets the right tool references. This is option (1) from the proposed fix; option (2) — spine term routing table as automated dictionary — is future work connected to BRAIN.
+
+**BRAIN connection:** SPINE-VIEW is BRAIN's first visual consumer. The parsed-Markdown query API shape (list work items, resolve terms, get relationships, filter by state) becomes BRAIN's query contract spec. When BRAIN delivers SQLite stores, this Space switches data source without changing display composition. They share the spine data model but have independent implementations and admission gates.
+
+**B1 spine data parser delivered:** `dist/core/spine-data.js` — pure functions (no fs, DOM or process), ported from `spine-check.mjs`. Exports: `parseSpine(text)` → `{workItems, terms, branches}` with typed frozen fields; `findTermRoute(parsed, query)` replicating `findSpineRoutes` logic; `workItemGraph(parsed)` projecting work items to a `descriptive-graph.js`-compatible node/edge graph; `STATE_PROGRESS` mapping (idea→10%, planned→25%, active→50%, candidate→70%, verified→85%, integrated→100%). 18 targeted tests in `tests/spine-data.test.mjs` — parses actual SPINE.md, verifies 20+ work items, 15+ term routes, known IDs present, state mapping, findTermRoute exact/alias/case-insensitive/empty, graph structure, minimal spine, invalid input rejection. 824 Node passes / 0 failures / 1 skip; 559 syntax files; spine valid.
+
+**B3 tool sources delivered:** 5 files in `dist/tools/spine-view/`:
+- `spine-list.js` — work item list with frost task-progress bars per row, text search, state dropdown filter, click-to-select
+- `spine-detail.js` — selected item detail with key-value rows, tree display for owning contracts/related items/branches/term routes
+- `spine-flowchart.js` — read-only flowchart using `workItemGraph()` projection to existing `createFlowchart` component
+- `spine-search.js` — term search flyout with debounced input, `findTermRoute` matching, result list with kind badges
+- `spine-studio.js` — orchestrator: fetches `docs/SPINE.md`, calls `parseSpine()`, creates all four tool sections, exports `{sections, init, dispose}`
+
+**B4 registry + Space registration delivered:**
+- 4 tool registry entries: `spine-list-panel`, `spine-detail-panel`, `spine-flowchart-panel`, `spine-search-panel`
+- 1 space entry: `spine-view` (order 8, sourceId `spine-data`, 4-panel layout)
+- `dist/index.html`: 4 `<base-panel>` elements with responsive % positions
+- `dist/app.js`: `spineViewDemand` demandMount added to `optionalMounts` array; `spine-data` added to allowed sourceIds
+- Registry test updates: space count 7→8, tool data types `spine-data` and `selection` added to KNOWN_TYPES
+
+**Verification:** `npm run spine:check` passes. `npm run check` passes (570 files). `npm test` 824/0/1. Browser verification is the next gate.
+
+**Limitations:** Browser verification not yet performed — Space switch cycle, panel rendering, search interaction need testing. The project dictionary is manually maintained; automated generation from spine term routing is future scope. Phase 3 cold e2e trial not yet run. The flowchart component still shows its full editor UI (Add node, etc.) — may need attention to hide editing controls for the read-only Spine View use case.
+
+## Brain engine research convergence — 2026-12-25
+
+Three independent sources converged on the same architecture for a model-independent knowledge/context engine:
+
+1. **Phase 2 local model trial** (this repo, `scripts/local-model-trial/runner-phase2.mjs`): proved program-driven control flow gets 1.5B models to 100% — program searches per-want, strips exclusions, feeds focused context, validates output. Every failure traced to giving the model too much or trusting its output instead of program data.
+2. **Claude research session** (this conversation): surveyed claude-brain, claude-mem, memvid, toroleapinc, Khoj, Karpathy LLM Wiki, Recall, memsearch, Supermemory, Mem0, forum discussions. All append-only brain tools hit the same wall: too many notes, stale data, context pollution. The missing piece everywhere is the program layer between the store and the AI.
+3. **GPT architectural analysis** (separate conversation): independently arrived at SQLite, program-owned operations (AI vs Program responsibility split matching Phase 2 principles), three-tool interface (`search`, `read`, `propose_change`), multiple scoped databases, spine-as-generated-view.
+
+**Converged architecture:**
+- SQLite store(s) for structured knowledge, program-owned (not AI-owned)
+- Multiple small databases by ownership/portability: work, decisions, knowledge, preferences
+- Program layer does search/filter/validate/assemble — same pattern as `runner-phase2.mjs`
+- MCP + CLI as universal interface (extends existing `spine:find`, `capabilities.mjs`)
+- Any AI is a swappable reasoning engine — 1.5B model acceptance gate applies
+- Markdown stays as human-readable generated view, not source of truth
+- Existing Panel-Base tools (Dataset Explorer, Flowchart, Notebook, Inspector, AI Chat Builder) form the UI layer
+
+**Key design principles (from Phase 2, confirmed by all three sources):**
+- Program searches per-want and feeds model only matched candidates
+- Program strips what the model doesn't need
+- Program validates model output against its own data
+- One job per prompt
+- AI never owns or writes directly to the store
+- Old doesn't mean irrelevant — records get explicit states (active/superseded/rejected/deferred), not time-based decay
+
+**What exists:** runner-phase2.mjs pattern, spine:find/spine:check, capabilities.mjs discovery, registry system, WAPI command pattern, Panel-Base tool suite, AI Chat Builder branch.
+
+**What doesn't exist:** SQLite store(s), brain program layer, migration from spine-as-file to spine-as-view.
+
+**Next gate:** Test three storage versions (existing Markdown, structured JSON, SQLite) with identical queries against the same 1.5B model. Measure retrieval accuracy, stale data handling, token consumption, update correctness. Use existing Phase 2 harness pattern.
+
 ## Spine Space cold trial and project dictionary idea — 2026-12-25
 
 Third cold brief through the local model trial harness: "Spine Space" — a development dashboard for navigating spine work items as flowcharts with progress. Model: qwen2.5-coder:1.5b. The Spine brief was never seen by the model before this run.
@@ -51,6 +125,20 @@ Owner approved a trial but explicitly excluded the authoring AI and Panel-Base s
 ## Space planning workflow review — 2026-12-23
 
 Owner's handwritten new-config notes expanded in [Configuration development](CONFIGURATION-DEVELOPMENT.md#from-idea-to-assembled-space--proposed-repeatable-workflow-2026-12-23): retain user-derived and research-derived tool lists, owner scope/future decisions, discover/reuse existing tools before auditing atoms, plan housing/context, create bounded tasks only for evidenced gaps, assemble and verify. Individual task handoffs distinguish owner, AI, current CLI and future MCP; no new ticket owner, registry or workflow engine. Proposed manual/AI pilot before automation; choice of pilot, in-workspace planning storage and MCP operations remain open. Reviewed development/consolidated HEAD `400d561a99ef7c0527a1d19b5a78dada1b1db2e9` with pre-existing uncommitted changes; cached named shared ref `aa8ab70c46afdcedaa785dcfbc3b98546b18dc77` (one commit behind HEAD), MCP candidate `923e45f32f1787e90bccaf35cfb410d51d72ae48`; live remote lookup failed DNS. Registry CLI returned existing Dataset Explorer and its source/Space membership; capability search returned existing collection candidates, not proof of compatibility. Spine structural checks and diff whitespace check passed. Documentation-only; no runtime/source changes by this task, no browser execution or new independent admission. Existing PERF/PROJ work preserved.
+
+## Workspace startup PERF Steps 2b–6 — 2026-12-25
+
+Step 2b: Draw (9 panels), Game+Research (10 panels), and standalone Assets (2 panels) wrapped in `demandMount` with shared lazy `AssetRepository` via `loadAssetModules()`/`ensureAssets()`. Both Draw and Game load asset modules in parallel with their own tool imports; `ensureAssets()` constructs the repository and mounts asset tools exactly once. Research loads as a chain after Game mounts. Host state variables (`drawReference`, `drawCanvases`, `drawCanvasLayoutVersion`, `savedDrawCanvasLayouts`) remain top-level for `snapshot()` serialization before Draw loads. `asset-reference-open` event handler made lazy.
+
+Step 3: State/restore boundary verified safe — `snapshot()` uses `drawTools?.canvases ?? drawCanvases`; `save()` guarded by `restoring || drawRestoring`; host state hydrated from localStorage before any demand mount runs. No code changes needed.
+
+Step 4: Conditional file extraction deferred per plan — demand boundary handles the performance goal; extraction adds complexity without clear benefit at this stage.
+
+Step 5: 42 tool panel `<base-panel>` elements removed from `index.html`. Panel definitions stored in `TOOL_PANEL_DEFS` Map in `app.js`. Panels created in DOM on demand via `ensurePanel(id)` / `ensureSpacePanels(spaceId)`. Called before `applyReferenceLayout` in `switchConfiguration` and initial restore. `openPanel` creates panels via `ensurePanel` for nav-bar/tray access. `demandMount` resolves panel hosts lazily. `defaults` Map seeded from both DOM panels (shell) and JS definitions (tools). `index.html` reduced from 24910→19667 bytes (−21%). `app.js` grew +7961 bytes for definitions + infrastructure.
+
+Step 6: Transition safety verified — `switchConfiguration` has try/catch rollback, `restoring` flag prevents save during switch, `demandMount` has `optionalDisposed` guard, panel mounts are idempotent, `ensurePanel` checks for existing elements. No additional guards needed.
+
+Verification: `npm run check` passes (570 files syntax, spine valid). `npm test` 829 pass / 0 fail / 1 skip. Browser: Default/Draw/Game/Music/Notes/Spine View spaces all load with zero console errors; A→B→C→A space switching works; nav-bar "Assets" button creates and opens panel on demand from Default space; "＋ Panel" creates custom notes. Remaining: full browser regression on all spaces, cold-load performance measurement, Step 4 extraction.
 
 ## Workspace startup Step 2a correction — 2026-12-23
 

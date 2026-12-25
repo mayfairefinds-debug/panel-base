@@ -11,7 +11,7 @@ test('PanelBase main workspace owns separate Library, Capability and Feature pan
  const script=await read('feature-workspace.js');
  const ids=['feature-library','feature-capabilities','feature-host'];
  for(const id of ids){
-  assert.match(html,new RegExp('<base-panel id="'+id+'"'));
+  assert.match(app,new RegExp("\\['"+id+"'"));
   assert.match(html,new RegExp('data-open="'+id+'"'));
   assert.match(app,new RegExp("'#"+id+"'"));
  }
