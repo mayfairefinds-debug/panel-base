@@ -13,7 +13,7 @@ export function createSpineFlowchart({ parsed }) {
       notice.textContent = 'No work items to display';
       root.append(notice);
     } else {
-      const chart = createFlowchart(graph);
+      const chart = createFlowchart(graph, { readOnly: true });
       notice.textContent = graph.nodes.length + ' work items, ' + graph.edges.length + ' relationships (read-only)';
       root.append(notice, chart);
     }

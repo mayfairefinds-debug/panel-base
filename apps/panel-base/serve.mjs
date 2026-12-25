@@ -17,6 +17,12 @@ export function createBaseServer(){
     const text=await readFile(docsRoot+'SPINE.md','utf8').catch(()=>null);
     if(text!==null){response.writeHead(200,{'Content-Type':'text/markdown; charset=utf-8','Cache-Control':'no-cache'});response.end(text);return true;}
    }
+   if(path==='/data/dictionary.json'){
+    const {readFile}=await import('node:fs/promises');
+    const scriptsRoot=fileURLToPath(new URL('../../scripts/',import.meta.url));
+    const text=await readFile(scriptsRoot+'project-dictionary.json','utf8').catch(()=>null);
+    if(text!==null){response.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-cache'});response.end(text);return true;}
+   }
    if(path!=='/api/local-recognition')return false;await recognitionRoute(request,response,server.address()?.port);return true;
   },
  });return server;

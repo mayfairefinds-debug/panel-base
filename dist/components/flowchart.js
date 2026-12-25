@@ -4,7 +4,7 @@ import {button,input,select,field} from '../atoms/inputs.js';
 import {svg,svgElement} from '../atoms/svg.js';
 
 // Graph is a host-owned document; edits are local until explicit Save.
-export function createFlowchart(initial,{save,revision=null,makeId=()=>crypto.randomUUID()}={}){
+export function createFlowchart(initial,{save,revision=null,makeId=()=>crypto.randomUUID(),readOnly=false}={}){
  let graph=validateGraph(initial),selected='',dirty=false,disposed=false,saving=false;
  const lifetime=new AbortController();
  const root=element('section',{'aria-label':'Flowchart'}),notice=element('p',{role:'status'});
@@ -43,9 +43,9 @@ export function createFlowchart(initial,{save,revision=null,makeId=()=>crypto.ra
   for(const n of graph.nodes){
    const node=button(n.label||'Unnamed node',{'aria-pressed':String(selected===n.id),style:{position:'absolute',left:n.x+'px',top:n.y+'px',width:'130px',minHeight:'36px',touchAction:'none'},onClick:()=>choose(n.id)});
    let start=null;
-   node.addEventListener('pointerdown',e=>{if(e.button!==0)return;start={x:e.clientX,y:e.clientY};node.setPointerCapture(e.pointerId);});
+   if(!readOnly){node.addEventListener('pointerdown',e=>{if(e.button!==0)return;start={x:e.clientX,y:e.clientY};node.setPointerCapture(e.pointerId);});
    node.addEventListener('pointercancel',()=>{start=null;});
-   node.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)+Math.abs(dy)>4){selected=n.id;apply({type:'move',id:n.id,x:Math.max(0,n.x+dx),y:Math.max(0,n.y+dy)});}});
+   node.addEventListener('pointerup',e=>{if(!start)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;start=null;if(Math.abs(dx)+Math.abs(dy)>4){selected=n.id;apply({type:'move',id:n.id,x:Math.max(0,n.x+dx),y:Math.max(0,n.y+dy)});};});}
    surface.append(node);
   }
   canvas.replaceChildren(surface);
@@ -57,7 +57,7 @@ export function createFlowchart(initial,{save,revision=null,makeId=()=>crypto.ra
  button('Remove node',{onClick:()=>apply({type:'remove',id:selected})}),
  target,edgeLabel,button('Connect',{onClick:()=>apply({type:'connect',edge:{id:makeId(),from:selected,to:target.value,label:edgeLabel.value}})}),
  edgePicker,button('Disconnect',{onClick:()=>apply({type:'disconnect',id:edgePicker.value})}),saveButton);
- root.append(canvas,controls,notice);render();
+ if(readOnly){root.append(canvas,notice);}else{root.append(canvas,controls,notice);}render();
  root.snapshot=()=>structuredClone(graph);root.isDirty=()=>dirty;
  root.dispose=()=>{if(disposed)return;disposed=true;lifetime.abort();root.remove();};
  return root;

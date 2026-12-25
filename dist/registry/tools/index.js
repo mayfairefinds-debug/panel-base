@@ -49,6 +49,7 @@ import spineListPanel from './spine-list-panel.js';
 import spineDetailPanel from './spine-detail-panel.js';
 import spineFlowchartPanel from './spine-flowchart-panel.js';
 import spineSearchPanel from './spine-search-panel.js';
+import dictionaryPanel from './dictionary-panel.js';
 
 export const TOOL_ENTRIES = Object.freeze([
   featureLibrary,
@@ -99,4 +100,5 @@ export const TOOL_ENTRIES = Object.freeze([
   spineDetailPanel,
   spineFlowchartPanel,
   spineSearchPanel,
+  dictionaryPanel,
 ]);

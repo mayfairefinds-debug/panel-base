@@ -1,6 +1,6 @@
 // Keep startup failure visible even when a module cannot load or link.
 const startupStatus = document.querySelector('#startup-status');
-import('./app.js?v=config-tools-1').then(() => {
+import('./app.js?v=dictionary-1').then(() => {
   startupStatus.hidden = true;
 }).catch(error => {
   console.error('Workspace startup failed:', error);

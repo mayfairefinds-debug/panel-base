@@ -77,6 +77,7 @@ const TOOL_PANEL_DEFS=new Map([
   ['spine-detail-panel',{title:'Item Detail',x:'58%',y:'5%',w:'40%',h:'50%'}],
   ['spine-flowchart-panel',{title:'Relationships',x:'1%',y:'57%',w:'97%',h:'40%'}],
   ['spine-search-panel',{title:'Term Search',x:'72%',y:'5%',w:'28%',h:'90%',edge:'right',tab:'Search'}],
+  ['dictionary-panel',{title:'Dictionary',x:'0%',y:'5%',w:'28%',h:'90%',edge:'left',tab:'Dictionary'}],
 ]);
 function ensurePanel(id){
   const existing=document.getElementById(id);if(existing&&existing.localName==='base-panel')return existing;
@@ -364,11 +365,11 @@ const apkExportDemand=demandMount(['apk-export-panel'],'Export',
     $('#apk-export-panel').append(tool.node);
     return tool;
   });
-const spineViewPanelIds=['spine-list-panel','spine-detail-panel','spine-flowchart-panel','spine-search-panel'];
+const spineViewPanelIds=['spine-list-panel','spine-detail-panel','spine-flowchart-panel','spine-search-panel','dictionary-panel'];
 const spineViewDemand=demandMount(spineViewPanelIds,'Spine View',
-  ()=>import('./tools/spine-view/spine-studio.js'),
-  ()=>import('./tools/spine-view/spine-studio.js?v=mount-retry'),
-  ({createSpineStudio})=>{
+  ()=>Promise.all([import('./tools/spine-view/spine-studio.js'),import('./tools/spine-view/dictionary-panel.js')]),
+  ()=>Promise.all([import('./tools/spine-view/spine-studio.js?v=mount-retry'),import('./tools/spine-view/dictionary-panel.js?v=mount-retry')]),
+  ([{createSpineStudio},{createDictionaryPanel}])=>{
     const studio=createSpineStudio();
     fetch('data/spine.md').then(r=>{if(!r.ok)throw new Error('SPINE.md '+r.status);return r.text();}).then(text=>studio.init(text)).then(()=>{
       if(studio.sections.list)$('#spine-list-panel').append(studio.sections.list);
@@ -376,6 +377,11 @@ const spineViewDemand=demandMount(spineViewPanelIds,'Spine View',
       if(studio.sections.flowchart)$('#spine-flowchart-panel').append(studio.sections.flowchart);
       if(studio.sections.search)$('#spine-search-panel').append(studio.sections.search);
     }).catch(e=>console.error('[spine-view]',e));
+    fetch('data/dictionary.json').then(r=>{if(!r.ok)throw new Error('dictionary '+r.status);return r.json();}).then(data=>{
+      const dict=createDictionaryPanel(data.terms||data);
+      if(dict.section)$('#dictionary-panel').append(dict.section);
+      studio._dictionary=dict;
+    }).catch(e=>console.error('[dictionary]',e));
     return studio;
   });
 const optionalMounts=[featureDemand,drawDemand,gameDemand,assetDemand,musicDemand,notesDemand,taskQueueDemand,apkExportDemand,spineViewDemand];
