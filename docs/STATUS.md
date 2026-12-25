@@ -6,9 +6,11 @@ TQUEUE Phase 2 implemented. Panel tool wrapper (`dist/tools/task-queue-tool.js`)
 
 Phase 1 (same date): Task queue component (`dist/components/task-queue.js`) — fractal expanding bars, slide-in/completion-drop animations, completed bin, flyout tab indicator. Registered in extensions with animated demo on /library.html.
 
-## APK export panel — 2026-12-25
+## APK export panel and build script — 2026-12-25
 
-Export panel tool implemented. `dist/tools/apk-export-tool.js` mounts via demandMount, reads active Space from workspaceHost, lists tools from registry. Tool registry entry (`dist/registry/tools/apk-export-panel.js`) with flyout/right-edge display. Export button in navigation bar. `<base-panel id="apk-export-panel">` in index.html. Panel shows Space name, tool count, scrollable tool list, app name input and Export APK button. Clicking Export generates a manifest (spaceId, appName, toolCount, tool IDs) logged to console. Panel refreshes on space switch via config select listener. `toolsForSpace(id)` added to workspaceHost WAPI. Browser-verified: Draw (9 tools) and Music (9 tools) with live switch. 806/806 tests pass, 556 syntax, spine valid, zero console errors. Next: build script that takes the manifest and produces a packaged output.
+Export panel tool (`dist/tools/apk-export-tool.js`) mounts via demandMount, reads active Space from workspaceHost, lists tools from registry. Registry entry, Export button in nav bar, `<base-panel>` in index.html. Shows Space name, tool count, scrollable tool list, app name input, Export APK button. Generates manifest on click. Refreshes on space switch. `toolsForSpace(id)` added to WAPI.
+
+Build script (`scripts/package-space.mjs`): takes a space ID, reads its tools from the registry, traces each tool's implementation imports transitively, collects the full file closure including shared foundation (atoms, core, platform, components, CSS). Produces a directory and ZIP. CLI: `node scripts/package-space.mjs draw --name "Draw Studio"`. Verified all spaces: Draw 54 files/342KB, Music 47/268KB, Notes 62/357KB, Game Developer 129/779KB. 557 syntax, 806/806 tests, spine valid. Next: generate an index.html entry point for the Space, phone flag, actual APK wrapping.
 
 ## APK direction reset — 2026-12-24
 
