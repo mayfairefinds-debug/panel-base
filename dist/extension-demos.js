@@ -2,6 +2,7 @@ import {createAssetBrowser} from './tools/assets/asset-browser.js';
 import {createSpriteEditor} from './tools/assets/sprite-editor.js';
 import {createSpriteDraft} from './tools/assets/sprite-draft.js';
 import {newSprite} from './core/sprites.js';
+import { taskProgress } from './atoms/task-progress.js';
 import { createPublicShare } from './components/public-share.js';
 import { createConditionalCalculation, createConditionalSubscriptions } from './components/conditional-calculation.js';
 import { CONDITIONAL_SUBSCRIPTION_EXAMPLES, createSyntheticSubscriptionHost } from './presets/conditional-subscription-examples.js';
@@ -197,6 +198,28 @@ export function extensionDemo(entry) {
   if (entry.id === 'ink-pad') { const pad = element('base-ink-pad'); const output = element('output', {}, '0 strokes'); pad.addEventListener('ink-change', event => output.value = `${event.detail.strokes.length} strokes retained in this draft`); return { node: stack([pad, button('Undo', { onClick: () => pad.undo() }), output]), dispose() {} }; }
   if (entry.id === 'device-picker') return { node: devicePicker({ kind: 'audioinput', devices: [{ kind: 'audioinput', deviceId: 'example', label: 'Example device (fixture)' }] }), dispose() {} };
   if (entry.id === 'capture-status') { const status = captureStatus(), states = ['idle', 'requesting', 'recording', 'preview', 'processing']; let i = 0; return { node: stack([status, button('Next example state', { onClick: () => status.update({ state: states[++i % states.length], detail: 'UI fixture; no hardware active' }) })]), dispose() {} }; }
+  if (entry.id === 'task-progress') {
+    const DEMO_TASKS = ['initialize workspace', 'compile shaders', 'build draw configuration', 'generate palette atoms', 'register canvas bindings', 'sync layer state'];
+    let taskIdx = 0, progress = 0, elapsed = 0, disposed = false;
+    const bar = taskProgress({ label: DEMO_TASKS[0], stepCurrent: 1, stepTotal: DEMO_TASKS.length, elapsed: 0, progress: 0, state: 'active' });
+    const demoWrap = element('div', { style: { background: '#080c16', padding: '24px 16px', borderRadius: '10px' } }, [bar]);
+    let timer = setInterval(() => {
+      if (disposed) return;
+      elapsed += 0.3;
+      progress += 0.5 + Math.random() * 1.0;
+      if (progress >= 100) {
+        if (taskIdx >= DEMO_TASKS.length - 1) {
+          bar.update({ progress: 100, state: 'done', elapsed });
+          setTimeout(() => { if (!disposed) { taskIdx = 0; progress = 0; elapsed = 0; bar.update({ label: DEMO_TASKS[0], stepCurrent: 1, progress: 0, state: 'active', elapsed: 0 }); } }, 2500);
+          progress = 0; taskIdx = 0;
+          return;
+        }
+        taskIdx++; progress = 0;
+      }
+      bar.update({ label: DEMO_TASKS[taskIdx], stepCurrent: taskIdx + 1, progress, elapsed });
+    }, 30);
+    return { node: stack([text('Frost task progress — dark surface demo. The bar is the item; all data inside.'), demoWrap]), dispose() { if (disposed) return; disposed = true; clearInterval(timer); bar.dispose(); } };
+  }
   if (entry.id === 'music-studio') {
     // Catalog discovery is not a request to import or instantiate the studio.
     // Keep the existing synchronous {node, dispose} demo contract for every host.
