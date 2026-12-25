@@ -252,7 +252,17 @@ const notesDemand=demandMount(Object.values(notesMounts),'Notes',
     }).catch(e=>console.error('[notes-studio]',e));
     return studio;
   });
-const optionalMounts=[featureDemand,musicDemand,notesDemand];
+let taskQueueAdapter = null;
+const taskQueueDemand=demandMount(['task-queue-panel'],'Task Queue',
+  ()=>import('./tools/task-queue-tool.js'),
+  ()=>import('./tools/task-queue-tool.js?v=mount-retry'),
+  ({createTaskQueueTool})=>{
+    const tool=createTaskQueueTool();
+    $('#task-queue-panel').append(tool.node);
+    taskQueueAdapter=tool.adapter;
+    return tool;
+  });
+const optionalMounts=[featureDemand,musicDemand,notesDemand,taskQueueDemand];
 function requestOptionalPanel(id){
   optionalMounts.find(mount=>mount.ids.includes(id))?.request();
 }
@@ -529,6 +539,7 @@ const workspaceHost = {
     id, name: configurationSelect.querySelector(`[value="${id}"]`)?.textContent || id,
     isCustom: customConfigurations.has(id), toolCount: cfg.tools?.length || 0,
   })),
+  taskQueue() { taskQueueDemand.request(); return taskQueueAdapter; },
   applySwitch(id) { switchConfiguration(id); workspaceRevision++; },
   applySave() {
     const layout = workspaceController.snapshot();

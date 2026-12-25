@@ -1,8 +1,10 @@
 # Current status
 
-## Task queue component — 2026-12-25
+## Task queue panel tool — 2026-12-25
 
-TQUEUE Phase 1 implemented. Task queue component (`dist/components/task-queue.js`) composes the existing `taskProgress` frost bar atom into a fractal expanding queue. The bar IS the item — all info inside; click a process bar to expand and see its child step bars. Parent progress is the weighted aggregate of children. Slide-in animation for new tasks, green flash and drop animation to a completed bin at the bottom. Flyout tab indicator strip shows overall progress and turns green when all done. Data model: `add({id, label, state, progress, parent?, ...})`, `update(id, values)`, `remove(id)`, `clear()`. Registered in extensions with animated dark-surface demo on /library.html. No errors in console; 806/806 tests pass; 552 syntax files checked. Next: wire into real agent/workflow data, persistence, panel tool registration in a space.
+TQUEUE Phase 2 implemented. Panel tool wrapper (`dist/tools/task-queue-tool.js`) mounts the task queue component in the workspace via demandMount. Tool registry entry (`dist/registry/tools/task-queue-panel.js`) with flyout/right-edge preferred display. Tasks button in navigation bar. `<base-panel id="task-queue-panel">` added to index.html. WAPI `taskQueue()` method returns data adapter: `add`, `update`, `remove`, `clear`, `list`, `on(fn)`. localStorage persistence (`panel-base-task-queue` key) survives reload — serializes all tasks, restores parents first then children. Event system emits `{type, detail}` to registered listeners. Panel header shows progress label and flyout tab indicator strip. Browser-verified: panel opens, mounts content, no console errors. 807 tests (806 pass, 1 skipped), 554 syntax files, spine valid. Next: connect real agent/workflow event sources, expose adapter through MCP/external interface, add to specific spaces.
+
+Phase 1 (same date): Task queue component (`dist/components/task-queue.js`) — fractal expanding bars, slide-in/completion-drop animations, completed bin, flyout tab indicator. Registered in extensions with animated demo on /library.html.
 
 ## APK direction reset — 2026-12-24
 

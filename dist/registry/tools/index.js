@@ -42,6 +42,8 @@ import notesCapturePanel from './notes-capture-panel.js';
 import notesExplorerPanel from './notes-explorer-panel.js';
 import notesStatsPanel from './notes-stats-panel.js';
 
+import taskQueuePanel from './task-queue-panel.js';
+
 export const TOOL_ENTRIES = Object.freeze([
   featureLibrary,
   featureCapabilities,
@@ -83,4 +85,6 @@ export const TOOL_ENTRIES = Object.freeze([
   notesCapturePanel,
   notesExplorerPanel,
   notesStatsPanel,
+
+  taskQueuePanel,
 ]);
