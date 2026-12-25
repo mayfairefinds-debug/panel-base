@@ -262,7 +262,15 @@ const taskQueueDemand=demandMount(['task-queue-panel'],'Task Queue',
     taskQueueAdapter=tool.adapter;
     return tool;
   });
-const optionalMounts=[featureDemand,musicDemand,notesDemand,taskQueueDemand];
+const apkExportDemand=demandMount(['apk-export-panel'],'Export',
+  ()=>import('./tools/apk-export-tool.js'),
+  ()=>import('./tools/apk-export-tool.js?v=mount-retry'),
+  ({createAPKExportTool})=>{
+    const tool=createAPKExportTool({workspaceHost});
+    $('#apk-export-panel').append(tool.node);
+    return tool;
+  });
+const optionalMounts=[featureDemand,musicDemand,notesDemand,taskQueueDemand,apkExportDemand];
 function requestOptionalPanel(id){
   optionalMounts.find(mount=>mount.ids.includes(id))?.request();
 }
@@ -539,6 +547,11 @@ const workspaceHost = {
     id, name: configurationSelect.querySelector(`[value="${id}"]`)?.textContent || id,
     isCustom: customConfigurations.has(id), toolCount: cfg.tools?.length || 0,
   })),
+  toolsForSpace(id) {
+    const cfg = configurations.get(id);
+    if (!cfg) return [];
+    return cfg.tools.map(tid => toolRegistry.get(tid)).filter(Boolean);
+  },
   taskQueue() { taskQueueDemand.request(); return taskQueueAdapter; },
   applySwitch(id) { switchConfiguration(id); workspaceRevision++; },
   applySave() {

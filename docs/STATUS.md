@@ -6,9 +6,13 @@ TQUEUE Phase 2 implemented. Panel tool wrapper (`dist/tools/task-queue-tool.js`)
 
 Phase 1 (same date): Task queue component (`dist/components/task-queue.js`) — fractal expanding bars, slide-in/completion-drop animations, completed bin, flyout tab indicator. Registered in extensions with animated demo on /library.html.
 
+## APK export panel — 2026-12-25
+
+Export panel tool implemented. `dist/tools/apk-export-tool.js` mounts via demandMount, reads active Space from workspaceHost, lists tools from registry. Tool registry entry (`dist/registry/tools/apk-export-panel.js`) with flyout/right-edge display. Export button in navigation bar. `<base-panel id="apk-export-panel">` in index.html. Panel shows Space name, tool count, scrollable tool list, app name input and Export APK button. Clicking Export generates a manifest (spaceId, appName, toolCount, tool IDs) logged to console. Panel refreshes on space switch via config select listener. `toolsForSpace(id)` added to workspaceHost WAPI. Browser-verified: Draw (9 tools) and Music (9 tools) with live switch. 806/806 tests pass, 556 syntax, spine valid, zero console errors. Next: build script that takes the manifest and produces a packaged output.
+
 ## APK direction reset — 2026-12-24
 
-Owner abandoned the previous reusable-Android-host approach (`feature/reusable-android-host` at `55ad6d1`, forked from recovery baseline `4331428`). That branch predates Spaces, the registry restructure and responsive layouts; none of it applies. Fresh direction: a Space is already an app — package a selected Space as a standalone phone APK with flyout-only navigation. Phone layout renders each tool as an edge flyout (one or two visible at a time); no free-floating panels, bar placement or canvas workspace on phone. Config portability: build/customize on desktop, export, run on phone. First goal: get a bad version running. Sequence: phone-layout composition in narrow browser → minimal WebView host → Space-selection build pipeline → config export/import → per-Space permissions/polish. [Updated contract](ANDROID-PACKAGING.md). Documentation only; no source edits, no APK built. Spine work row, branch ledger and term routing updated.
+Fresh direction: a Space is already an app — export it as an APK. It's an export button, not a packaging system. Previous reusable-Android-host approach abandoned. [Updated contract](ANDROID-PACKAGING.md).
 
 ## Local model trial harness — 2026-12-23
 

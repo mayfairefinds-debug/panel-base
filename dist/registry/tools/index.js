@@ -43,6 +43,7 @@ import notesExplorerPanel from './notes-explorer-panel.js';
 import notesStatsPanel from './notes-stats-panel.js';
 
 import taskQueuePanel from './task-queue-panel.js';
+import apkExportPanel from './apk-export-panel.js';
 
 export const TOOL_ENTRIES = Object.freeze([
   featureLibrary,
@@ -87,4 +88,5 @@ export const TOOL_ENTRIES = Object.freeze([
   notesStatsPanel,
 
   taskQueuePanel,
+  apkExportPanel,
 ]);
