@@ -10,7 +10,9 @@ Phase 1 (same date): Task queue component (`dist/components/task-queue.js`) — 
 
 Export panel tool (`dist/tools/apk-export-tool.js`) mounts via demandMount, reads active Space from workspaceHost, lists tools from registry. Registry entry, Export button in nav bar, `<base-panel>` in index.html. Shows Space name, tool count, scrollable tool list, app name input, Export APK button. Generates manifest on click. Refreshes on space switch. `toolsForSpace(id)` added to WAPI.
 
-Build script (`scripts/package-space.mjs`): takes a space ID, reads its tools from the registry, traces each tool's implementation imports transitively, collects the full file closure including shared foundation (atoms, core, platform, components, CSS). Produces a directory and ZIP. CLI: `node scripts/package-space.mjs draw --name "Draw Studio"`. Verified all spaces: Draw 54 files/342KB, Music 47/268KB, Notes 62/357KB, Game Developer 129/779KB. 557 syntax, 806/806 tests, spine valid. Next: generate an index.html entry point for the Space, phone flag, actual APK wrapping.
+Build script (`scripts/package-space.mjs`): takes a space ID, traces each tool's implementation imports transitively, collects the full file closure including shared foundation, app.js and startup.js. Produces a directory and ZIP. CLI: `node scripts/package-space.mjs draw --name "Draw Studio"`.
+
+Single Space Generator: build script generates an entry point with `data-single-space` attribute on the workspace element. app.js reads this, disables the Space switcher, and locks to that Space. The full site's HTML is preserved (no stripped panels) so app.js finds all its DOM references. Defensive null guards added for elements that may not exist in future stripped builds. Browser-verified: Draw Studio boots standalone at localhost:4175 with all 9 tools in the Space layout; full site at localhost:4174 unaffected, zero errors. 557 syntax, 806/806 tests, spine valid. Next: phone flag, Android app shell, wire Export panel to build script.
 
 ## APK direction reset — 2026-12-24
 

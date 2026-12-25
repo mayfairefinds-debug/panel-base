@@ -58,6 +58,29 @@ async function collectCSSImports(cssPath, collected = new Map()) {
   return collected;
 }
 
+function generateEntryPoint(sourceHtml, space, tools, appName) {
+  const toolIds = new Set(tools.map(t => t.id));
+  let html = sourceHtml;
+
+  // Lock workspace to this Space
+  html = html.replace(
+    /id="workspace"/,
+    `id="workspace" data-single-space="${space.id}"`
+  );
+
+  // Replace title
+  const name = appName || space.name;
+  html = html.replace(/<title>[^<]*<\/title>/, `<title>${name}</title>`);
+
+  // Pre-populate the Space switcher with just this Space (disabled in app.js)
+  html = html.replace(
+    /(<select[^>]*id="workspace-configuration"[^>]*>)<\/select>/,
+    `$1<option value="${space.id}" selected>${name}</option></select>`
+  );
+
+  return html;
+}
+
 export async function collectSpacePayload(spaceId, { appName } = {}) {
   const space = spaceRegistry.get(spaceId);
   if (!space) throw Error(`Unknown space: ${spaceId}`);
@@ -103,6 +126,15 @@ export async function collectSpacePayload(spaceId, { appName } = {}) {
     const toolFile = `registry/tools/${tool.id}.js`;
     try { files.set(toolFile, await readFile(join(dist, toolFile))); } catch {}
   }
+
+  // Generate Single Space entry point
+  const sourceHtml = (await readFile(join(dist, 'index.html'))).toString('utf8');
+  const entryHtml = generateEntryPoint(sourceHtml, space, tools, appName);
+  files.set('index.html', Buffer.from(entryHtml));
+
+  // Include startup loader and the full app module
+  await traceImports('startup.js', files);
+  await traceImports('app.js', files);
 
   // Build manifest
   const name = appName || space.name;

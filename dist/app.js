@@ -48,7 +48,7 @@ function renderAtomSample(label, progress) {
   );
   $('#atom-showcase').summary = { label: 'Try the atoms', icon: 'grid', items: [{ id: 'progress', label, value: progress, format: 'number' }] };
 }
-sampleForm.addEventListener('submit', event => {
+sampleForm?.addEventListener('submit', event => {
   event.preventDefault();
   const values = new FormData(sampleForm), label = String(values.get('label')).trim(), progress = Number(values.get('progress'));
   if (!sampleForm.reportValidity()) return;
@@ -59,20 +59,22 @@ sampleForm.addEventListener('submit', event => {
   renderAtomSample(label, progress);
   $('#atom-sample-feedback').value = `Applied ${label}: ${progress} of 100. Sample only; resets on reload.`;
 });
-renderAtomSample('Studio project', 64);
+if ($('#atom-sample-display')) renderAtomSample('Studio project', 64);
 registerIcon('account', 'M13 6a3 3 0 1 1-6 0a3 3 0 0 1 6 0M4 17v-2a6 6 0 0 1 12 0v2Z');
 registerIcon('communication', 'M3 3h14v10H8l-5 4V3Zm3 4h8M6 10h5');
 registerIcon('wallet', 'M3 5h13v12H3V5Zm0 0V3h11v2M13 9h4v5h-4V9Zm2 2v1');
 const profileEditor = createProfileEditor();
 const communicationMethods = createCommunicationMethods();
-$('#profile-host').append(profileEditor);
-$('#communications-host').append(communicationMethods);
+$('#profile-host')?.append(profileEditor);
+$('#communications-host')?.append(communicationMethods);
 profileEditor.addEventListener('profile-change', event => {
   const name = event.detail.value.name;
-  $('#account-launcher').setAttribute('aria-label', name ? `Open profile for ${name}` : 'Open player profile');
-  const initials = $('#account-launcher .profile-initials');
+  const launcher = $('#account-launcher');
+  if (!launcher) return;
+  launcher.setAttribute('aria-label', name ? `Open profile for ${name}` : 'Open player profile');
+  const initials = launcher.querySelector('.profile-initials');
   initials.textContent = name.split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join('').toUpperCase();
-  initials.hidden = !name; $('#account-launcher base-icon').hidden = Boolean(name);
+  initials.hidden = !name; launcher.querySelector('base-icon').hidden = Boolean(name);
 });
 const workspaceController = new PanelWorkspace(workspace);
 // Host-local demand boundaries. Existing registered panels and content owners stay intact.
@@ -281,9 +283,9 @@ function requestOptionalConfiguration(){
   }
 }
 const panelSettingsView=workspaceSettings(workspaceController,workspace);
-$('#inspector .section-content').prepend(panelSettingsView);
+$('#inspector .section-content')?.prepend(panelSettingsView);
 workspace.addEventListener('workspace-settings-change',()=>save());
-const functionView=userFunctionArea();$('#user-functions-host').append(functionView);
+const functionView=userFunctionArea();$('#user-functions-host')?.append(functionView);
 const panels = () => workspaceController.panels;
 const repository = createLocalRepository();
 function defaultPanelState(panel) {
@@ -327,15 +329,20 @@ let counter = 0;
 let restoring = true;
 // Base-host arrangement preferences; not a second workspace or feature registry.
 const configurationSelect = $('#workspace-configuration');
+const singleSpaceId = workspace.dataset.singleSpace || null;
 // Host-owned references to existing tools; presentation is not authorization.
 // Configurations (spaces) and tools are driven by the registry.
 const toolRegistry = new Registry(TOOL_ENTRIES);
 const spaceRegistry = new Registry(SPACE_ENTRIES);
-for (const space of spaceRegistry.list().sort((a, b) => a.order - b.order)) {
-  const option = document.createElement('option');
-  option.value = space.id;
-  option.textContent = space.name;
-  configurationSelect.append(option);
+if (singleSpaceId) {
+  configurationSelect.disabled = true;
+} else {
+  for (const space of spaceRegistry.list().sort((a, b) => a.order - b.order)) {
+    const option = document.createElement('option');
+    option.value = space.id;
+    option.textContent = space.name;
+    configurationSelect.append(option);
+  }
 }
 // Bars are workspace-global; per-space bars are a future capability.
 const TOOL_CONFIGURATION_BARS = Object.freeze(['bar-brand', 'bar-live', 'bar-clock', 'bar-navigation', 'bar-personal', 'bar-controls']);
@@ -358,7 +365,7 @@ let layoutBaseline = null;
 const SHELL_PANEL_IDS = new Set(['inspector','activity','help','tray','account-panel','communications-panel','user-functions','monetization-panel']);
 const isShellPanel = id => id.startsWith('bar-') || SHELL_PANEL_IDS.has(id);
 const ignoredForLayout = id => document.getElementById(id)?.dataset.custom === 'true';
-let activeConfiguration = 'default';
+let activeConfiguration = singleSpaceId || 'default';
 const configurationSource = new DataChannel({id:'default',sourceId:'base-demo'});
 function publishConfigurationContext(){
   drawTools?.closeSurfaces();
@@ -402,7 +409,7 @@ function refreshToolMembership(){
     label.prepend(toggle);configurationToolsHost.append(label);
   }
 }
-configurationSource.subscribe(context=>{$('#configuration-source').textContent=context.sourceId;});
+configurationSource.subscribe(context=>{const el=$('#configuration-source');if(el)el.textContent=context.sourceId;});
 function membershipFor(id){return {tools:configurations.get(id).tools,toolIds:configurationToolIds,isShell:isShellPanel};}
 function defaultLayoutFor(id){
   const current=workspaceController.snapshot(),notes=current.panels.filter(state=>document.getElementById(state.id)?.dataset.custom==='true');
@@ -575,6 +582,7 @@ const workspaceHost = {
   },
 };
 configurationSelect.addEventListener('change', () => {
+  if (singleSpaceId) { configurationSelect.value = singleSpaceId; return; }
   const r = switchSpace(workspaceHost, configurationSelect.value);
   if (r.status !== OUTCOMES.APPLIED) configurationSelect.value = activeConfiguration;
 });
@@ -806,7 +814,8 @@ try {
     for(const record of Array.isArray(saved.customConfigurations)?saved.customConfigurations.slice(0,20):[]){
       try{addConfiguration(record.id,record.label,record.sourceId,record.tools);}catch{configurationFeedback.textContent='An invalid saved configuration was skipped.';}
     }
-    if (configurationIds.has(saved.configuration)) activeConfiguration = saved.configuration;
+    if (singleSpaceId) activeConfiguration = singleSpaceId;
+    else if (configurationIds.has(saved.configuration)) activeConfiguration = saved.configuration;
     if(saved.drawReference)try{drawReference=validateAssetReference(saved.drawReference);}catch{configurationFeedback.textContent='The saved artwork reference was invalid; artwork is still available in Assets.';}
     if (saved.layoutRevision === 1) for (const id of configurationIds) {
       if (!saved.savedLayouts?.[id]) continue;
