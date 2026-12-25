@@ -49,11 +49,11 @@ test('state progress mapping covers all base states', () => {
   }
 });
 
-test('SPINE-VIEW is in active state', () => {
+test('SPINE-VIEW is in candidate state', () => {
   const sv = parsed.workItems.find(w => w.id === 'SPINE-VIEW');
   assert.ok(sv);
-  assert.equal(sv.state.base, 'active');
-  assert.equal(sv.progress, STATE_PROGRESS.active);
+  assert.equal(sv.state.base, 'candidate');
+  assert.equal(sv.progress, STATE_PROGRESS.candidate);
 });
 
 test('work items have owner links with label and href', () => {

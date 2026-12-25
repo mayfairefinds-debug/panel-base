@@ -1,0 +1,23 @@
+{
+  "taskId": 7,
+  "taskName": "Determine missing pieces",
+  "model": "qwen2.5-coder:1.5b",
+  "phase": 2,
+  "timestamp": "2026-12-25T19:15:49.709Z",
+  "promptTokens": 677,
+  "outputTokens": 7,
+  "elapsedMs": 5083,
+  "tokensPerSecond": "1.4",
+  "evaluation": {
+    "checks": {
+      "correct_gap_count": "pass",
+      "no_hallucinated_tools": "pass",
+      "concise": "pass",
+      "actionable": "pass"
+    },
+    "score": 100,
+    "passed": 4,
+    "total": 4
+  },
+  "response": "No gaps — all wants satisfied"
+}

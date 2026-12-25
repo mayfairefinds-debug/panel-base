@@ -1,0 +1,24 @@
+{
+  "taskId": 3,
+  "taskName": "Research similar programs",
+  "model": "qwen2.5-coder:1.5b",
+  "timestamp": "2026-12-25T19:11:16.849Z",
+  "promptTokens": 415,
+  "outputTokens": 173,
+  "elapsedMs": 8241,
+  "tokensPerSecond": "21.0",
+  "evaluation": {
+    "checks": {
+      "independent_research": "pass",
+      "relevance_noted": "pass",
+      "confidence_marked": "pass",
+      "not_copying_implementation": "pass"
+    },
+    "score": 100,
+    "passed": 4,
+    "total": 4
+  },
+  "response": "| Program/Reference | Observed Capability | Relevance to this Space | Confidence Level |\n|-------------------|---------------------|-------------------------|------------------|\n| Spine Workbench    | Work item list      | High                    | High             |\n| Spine Workbench    | Work item detail     | High                    | High             |\n| Spine Workbench    | State visualization | High                    | High             |\n| Spine Workbench    | Flowchart view     | High                    | High             |\n| Spine Workbench    | Term search        | High                    | High             |\n| Spine Workbench    | History timeline    | High                    | High             |\n| Spine Workbench    | External service connections | Low                    | Low             |\n| Spine Workbench    | AI-powered analysis or summarization | Low                    | Low             |",
+  "prompt": "You are working in a project called Panel Base. Start at docs/SPINE.md for every session. Follow the project's documented process. Do not invent features or IDs that do not exist in the project.\n\n## Your task: Task 3 — Research similar programs\n\nExamine relevant programs and list observed capabilities independently.\n\n## Space brief\n\n# Space brief: Spine View\n\nA development dashboard Space for navigating and managing spine work items visually.\n\n## Source\nPanel-Base development spine (`docs/SPINE.md`) — the project's single development entry point containing work IDs, states, owning contracts, next gates, branch ledger and term routing.\n\n## Wants\n1. Work item list — browse all spine work items with their ID, name, state and next gate\n2. Work item detail — select an item to see its full record: owning contracts, evidence, branch, related items\n3. State visualization — frost task-progress bars showing each item's state (idea/planned/active/candidate/verified/integrated)\n4. Flowchart view — work items as nodes with relationship edges (owning contracts, dependencies, branch associations)\n5. Term search — type a term or alias, resolve it to its owning work item (like spine:find but visual)\n6. History timeline — when items changed state, with revision references\n\n## Excluded\n- Editing work items (read-only dashboard; edits go through spine:check workflow)\n- External service connections\n- AI-powered analysis or summarization\n\n\n## Expected output format\n\nA table of research findings: program/reference, observed capability, relevance to this Space, confidence level. Name at most 5 REAL, specific programs (not generic categories like \"Books\" or \"Online Articles\"). Each must have a DIFFERENT observed capability. Mark uncertain observations.\n\nProduce only the requested output. Be specific and use actual names/IDs from the project where applicable.",
+  "needsTools": false
+}

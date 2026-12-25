@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program-Driven Small Model Architecture</title>
+<meta name="claude:search" content="Research findings from local model trials with qwen2.5-coder 1.5B. Covers program-driven control flow architecture for small language models, failure patterns, design principles, and score progression from 0% to 98%. A practical guide to what works and what breaks when running AI planning workflows on sub-2B parameter models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Palette: industrial/technical — slate blues, signal colors for data */
+:root {
+  --bg: #f6f7f9;
+  --bg-card: #fff;
+  --bg-code: #eef0f4;
+  --fg: #1a1d23;
+  --fg-muted: #5a6072;
+  --fg-dim: #8990a3;
+  --accent: #2563eb;
+  --accent-muted: #93b4f6;
+  --border: #d8dbe3;
+  --good: #16a34a;
+  --warn: #d97706;
+  --bad: #dc2626;
+  --good-bg: #dcfce7;
+  --warn-bg: #fef3c7;
+  --bad-bg: #fee2e2;
+  --font-display: 'IBM Plex Mono', 'Menlo', monospace;
+  --font-body: 'IBM Plex Sans', -apple-system, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1117;
+    --bg-card: #1a1d27;
+    --bg-code: #22252f;
+    --fg: #e4e6ed;
+    --fg-muted: #9ba1b3;
+    --fg-dim: #6b7189;
+    --accent: #5b8def;
+    --accent-muted: #3a5a9e;
+    --border: #2e3240;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --good-bg: #14291e;
+    --warn-bg: #2a2210;
+    --bad-bg: #2d1515;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1117;
+  --bg-card: #1a1d27;
+  --bg-code: #22252f;
+  --fg: #e4e6ed;
+  --fg-muted: #9ba1b3;
+  --fg-dim: #6b7189;
+  --accent: #5b8def;
+  --accent-muted: #3a5a9e;
+  --border: #2e3240;
+  --good: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --good-bg: #14291e;
+  --warn-bg: #2a2210;
+  --bad-bg: #2d1515;
+  color-scheme: dark;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 16px; }
+body {
+  font-family: var(--font-body);
+  color: var(--fg);
+  background: var(--bg);
+  line-height: 1.6;
+  padding: 2rem 1rem;
+}
+.wrap { max-width: 760px; margin: 0 auto; }
+
+h1 {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  margin-bottom: 0.25rem;
+}
+.subtitle {
+  font-size: 0.95rem;
+  color: var(--fg-muted);
+  margin-bottom: 2.5rem;
+}
+h2 {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 2.5rem 0 1rem;
+  text-wrap: balance;
+}
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 1.5rem 0 0.5rem;
+}
+p { margin-bottom: 0.75rem; max-width: 65ch; }
+ul, ol { margin: 0.5rem 0 1rem 1.25rem; max-width: 65ch; }
+li { margin-bottom: 0.35rem; }
+strong { font-weight: 600; }
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin: 1rem 0;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.score-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: center;
+}
+.score-tile .label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.score-tile .value {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.score-tile .value.good { color: var(--good); }
+.score-tile .value.warn { color: var(--warn); }
+.score-tile .value.bad { color: var(--bad); }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+th, td { padding: 0.5rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+th { font-weight: 600; font-size: 0.8rem; color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+td { color: var(--fg); }
+
+.tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-family: var(--font-display);
+}
+.tag-good { background: var(--good-bg); color: var(--good); }
+.tag-warn { background: var(--warn-bg); color: var(--warn); }
+.tag-bad { background: var(--bad-bg); color: var(--bad); }
+
+code {
+  font-family: var(--font-display);
+  font-size: 0.85em;
+  background: var(--bg-code);
+  padding: 0.15em 0.4em;
+  border-radius: 3px;
+}
+pre {
+  background: var(--bg-code);
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-x: auto;
+  margin: 0.75rem 0 1rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+pre code { background: none; padding: 0; }
+
+.quote {
+  border-left: 3px solid var(--accent);
+  padding: 0.5rem 0 0.5rem 1rem;
+  margin: 0.75rem 0;
+  color: var(--fg-muted);
+  font-style: italic;
+}
+
+.progression {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+.progression .step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.progression .arrow {
+  color: var(--fg-dim);
+  margin: 0 0.5rem;
+  font-size: 1.1rem;
+}
+.progression .pct {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+.toc { margin: 1.5rem 0; }
+.toc a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+.toc a:hover { text-decoration: underline; }
+.toc li { margin-bottom: 0.25rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Program-Driven Small Model Architecture</h1>
+<p class="subtitle">What works, what breaks, and why — running an 11-task planning workflow on a 1.5B parameter model. December 2024.</p>
+
+<nav class="toc">
+<ol>
+  <li><a href="#problem">The problem</a></li>
+  <li><a href="#setup">Setup and constraints</a></li>
+  <li><a href="#progression">Score progression</a></li>
+  <li><a href="#failures">Failure catalog</a></li>
+  <li><a href="#principles">Design principles</a></li>
+  <li><a href="#assumptions">Wrong assumptions</a></li>
+  <li><a href="#evidence">Evidence</a></li>
+  <li><a href="#unknown">Open questions</a></li>
+</ol>
+</nav>
+
+<h2 id="problem">The problem</h2>
+
+<p>Panel Base has an 11-task workflow for creating workspace Spaces — from an owner's natural-language idea ("I want a research workspace") to a registered, switchable configuration with real tools, layouts, and verification.</p>
+
+<p>The requirement: this workflow must be independently executable by a small, free, local model. Not as a nice-to-have — as a <strong>gate</strong>. If the workflow can't be followed by a 1.5B model running on modest hardware, the workflow itself isn't well-specified enough.</p>
+
+<p>The question was never "can small models do AI tasks." It was: <strong>can we design a system where they can.</strong></p>
+
+<h2 id="setup">Setup and constraints</h2>
+
+<div class="card">
+<strong>Model:</strong> qwen2.5-coder:1.5b (986 MB)<br>
+<strong>Hardware:</strong> Modest consumer machine — 3B+ models run at 2–8 tok/s, unusable for multi-step work. The 1.5B runs at 15–20 tok/s.<br>
+<strong>Runner:</strong> Ollama (local), custom Node.js harness<br>
+<strong>Workflow:</strong> 11 tasks split into Phase 1 (prompt-only reasoning, tasks 1–4, 6, 8) and Phase 2 (program-driven discovery, tasks 5, 7, 9–11)<br>
+<strong>Validation:</strong> 4 automated checks per task, 3+ independent briefs per test
+</div>
+
+<p>The 11 tasks, in order:</p>
+
+<div style="overflow-x:auto">
+<table>
+<tr><th>#</th><th>Task</th><th>What it does</th><th>Phase</th></tr>
+<tr><td>1</td><td>Capture idea</td><td>Organize the brief into a structured Space proposal</td><td>1</td></tr>
+<tr><td>2</td><td>Extract workflows</td><td>Derive action→input→result workflow table</td><td>1</td></tr>
+<tr><td>3</td><td>Research similar</td><td>Find real programs with similar capabilities</td><td>1</td></tr>
+<tr><td>4</td><td>Compare scope</td><td>Reconcile wants into approved/future lists</td><td>1</td></tr>
+<tr><td>5</td><td>Discover tools</td><td>Search registry for existing tools per want</td><td>2</td></tr>
+<tr><td>6</td><td>Plan layout</td><td>Assign housing types, positions, open states</td><td>1</td></tr>
+<tr><td>7</td><td>Find gaps</td><td>Identify unsatisfied requirements</td><td>2</td></tr>
+<tr><td>8</td><td>Build tasks</td><td>Plan implementation for gaps (or: nothing to build)</td><td>1</td></tr>
+<tr><td>9</td><td>Execute work</td><td>Implement authorized tasks (or: nothing needed)</td><td>2</td></tr>
+<tr><td>10</td><td>Assemble entry</td><td>Build the Space registry object</td><td>2</td></tr>
+<tr><td>11</td><td>Verify</td><td>Check wants coverage, switch feasibility, browser tests</td><td>2</td></tr>
+</table>
+</div>
+
+<h2 id="progression">Score progression</h2>
+
+<p>Four architectural iterations, measured on automated checks:</p>
+
+<div class="progression">
+  <span class="step"><span class="pct" style="color:var(--bad)">0%</span></span>
+  <span class="arrow">→</span>
+  <span class="step"><span class="pct" style="color:var(--bad)">60%</span></span>
+  <span class="arrow">→</span>
+  <span class="step"><span class="pct" style="color:var(--warn)">85%</span></span>
+  <span class="arrow">→</span>
+  <span class="step"><span class="pct" style="color:var(--good)">98%</span></span>
+</div>
+
+<div style="overflow-x:auto">
+<table>
+<tr><th>Version</th><th>Approach</th><th>Score</th><th>What changed</th></tr>
+<tr><td>v0</td><td>Agentic (OpenCode)</td><td><span class="tag tag-bad">0%</span></td><td>Model given file/shell tools, told to discover and plan. Hallucinated fake subagent calls from training data. Never completed a task.</td></tr>
+<tr><td>v1</td><td>Big prompts</td><td><span class="tag tag-bad">60%</span></td><td>Custom runner sends focused prompts per task. Model reasons but gets full tool lists, full brief, all context. Drops requirements silently.</td></tr>
+<tr><td>v2</td><td>Per-want search</td><td><span class="tag tag-warn">85%</span></td><td>Program searches registry per want, feeds model only matched candidates. Still gave model exclusions and parsed model output for downstream tasks.</td></tr>
+<tr><td>v3–v4</td><td>Program-driven</td><td><span class="tag tag-good">98%</span></td><td>Strip exclusions. Program owns all data flow. One job per prompt. Model only classifies/formats focused inputs.</td></tr>
+</table>
+</div>
+
+<h3>Final scores: cold end-to-end on Research brief</h3>
+
+<div class="score-grid">
+  <div class="score-tile"><div class="label">T1</div><div class="value good">100%</div></div>
+  <div class="score-tile"><div class="label">T2</div><div class="value good">100%</div></div>
+  <div class="score-tile"><div class="label">T3</div><div class="value good">100%</div></div>
+  <div class="score-tile"><div class="label">T4</div><div class="value good">100%</div></div>
+  <div class="score-tile"><div class="label">T5</div><div class="value good">100%</div></div>
+  <div class="score-tile"><div class="label">T6</div><div class="value good">100%</div></div>
+  <div class="score-tile"><div class="label">T7</div><div class="value good">100%</div></div>
+  <div class="score-tile"><div class="label">T8</div><div class="value good">100%</div></div>
+  <div class="score-tile"><div class="label">T9</div><div class="value good">100%</div></div>
+  <div class="score-tile"><div class="label">T10</div><div class="value good">100%</div></div>
+  <div class="score-tile"><div class="label">T11</div><div class="value good">100%</div></div>
+</div>
+
+<p>Confirmed on three independent briefs (Analyst, Notes, Research) — not overfitted to one shape. T1 is the remaining 75% spot on some runs; model recommends external software (Zotero, Trello) despite framing the brief as project tool requirements.</p>
+
+<h2 id="failures">Failure catalog</h2>
+
+<p>Every failure we encountered, what caused it, and what fixed it. Each one traces to the same root: <strong>the program gave the model too much, or trusted the model's output instead of its own data.</strong></p>
+
+<div class="card">
+<h3>T5: Model put tool names in the Classification column</h3>
+<p><strong>Score:</strong> 25% → 100%</p>
+<p><strong>Cause:</strong> Model saw "Classification" and "extension-collection-query" in the same prompt. Couldn't distinguish column headers from cell values. Put extension names where compose/extend/gap should go.</p>
+<p><strong>Fix:</strong> Added to prompt: "Classification MUST be one of these three words: compose, extend, gap. Nothing else." Explicit constraint on the one decision the model makes.</p>
+</div>
+
+<div class="card">
+<h3>T7: Hallucinated tool IDs, dropped context</h3>
+<p><strong>Score:</strong> 25% → 100%</p>
+<p><strong>Cause:</strong> Two problems. (1) Model given a full tool list invented <code>extension-note-board</code> from training data. (2) T7 originally parsed T5's model output to find gaps — when T5's format changed, T7 broke.</p>
+<p><strong>Fix:</strong> Program strips exclusions. Program re-runs its own keyword search for T7 — never parses model text. Model only says "gap" or "no gap."</p>
+</div>
+
+<div class="card">
+<h3>T10: Hardcoded space name, invented fake tool IDs</h3>
+<p><strong>Score:</strong> 50% → 100%</p>
+<p><strong>Cause:</strong> Two problems. (1) Prompt said "Analyst Space" but brief was for Notes — model wrote <code>id: 'analyst'</code> anyway. (2) Model given the full 33-tool list invented fake IDs like <code>data-dataset-panel</code>.</p>
+<p><strong>Fix:</strong> Dynamic space name from brief. Program assembles the tools list via its own search — model only writes the layout section. Split "assemble and register" into two jobs.</p>
+<div class="quote">"assemble and register is 2 things" — owner, after T10 scored 50%</div>
+</div>
+
+<div class="card">
+<h3>T11: Listed exclusions as uncovered wants</h3>
+<p><strong>Score:</strong> 75% → 100%</p>
+<p><strong>Cause:</strong> Brief said "No code execution." Model read this as a want it should satisfy, then reported it as uncovered.</p>
+<p><strong>Fix:</strong> <code>stripExclusions(brief)</code> removes the exclusions section before the model sees it. Don't explain what to ignore — just don't send it.</p>
+<div class="quote">"i question why tell it about an exclusion" — owner</div>
+</div>
+
+<div class="card">
+<h3>T1: Recommends external software (Zotero, Trello)</h3>
+<p><strong>Score:</strong> 75% → 100%</p>
+<p><strong>Cause:</strong> Model sees "Collect and organize source materials" and fills in recommendations from training data. Saying "Do NOT recommend external tools" didn't work — negative instructions are more context to drop.</p>
+<p><strong>Fix:</strong> Changed prompt to say what things ARE: "Wants are requirements for Panel Base project tools, not recommendations for external software." Tell the model the identity of what it's working with.</p>
+</div>
+
+<div class="card">
+<h3>T8: Invented build tasks for working tools</h3>
+<p><strong>Score:</strong> 50% → 100%</p>
+<p><strong>Cause:</strong> Model couldn't tell whether tools already existed. Without T7's gap analysis (Phase 2), it assumed everything needed building.</p>
+<p><strong>Fix:</strong> Two changes. (1) Prompt now says: "If Task 7 found no gaps, say 'No build tasks — registry entry only' and stop." (2) Evaluators recognize "no build tasks" as a correct answer, not a missing one.</p>
+</div>
+
+<div class="card">
+<h3>v0: Agentic approach — total failure</h3>
+<p><strong>Score:</strong> 0%</p>
+<p><strong>Cause:</strong> OpenCode gave the 1.5B model file/shell access and told it to discover tools. Model invented fake "subagent" tool calls from its training data (it had seen multi-agent prompts). Never actually read a file or ran a command.</p>
+<p><strong>Fix:</strong> Abandon the agentic approach entirely. The model doesn't use tools — the program uses tools, the model reasons.</p>
+</div>
+
+<h2 id="principles">Design principles</h2>
+
+<p>Four rules, discovered empirically. Each one was proven by a failure that it fixed.</p>
+
+<div class="card">
+<h3>1. Program searches, model classifies</h3>
+<p>The program reads the registry, runs the capabilities API, matches keywords to tool IDs. The model receives only the matched candidates and chooses between them.</p>
+<p><strong>Wrong way:</strong> Give the model 33 tool IDs and ask it to find the right ones.<br>
+<strong>Right way:</strong> Give it 3–5 candidates the program already found and ask: compose, extend, or gap?</p>
+</div>
+
+<div class="card">
+<h3>2. Don't send what shouldn't be processed</h3>
+<p>If the model shouldn't act on something, don't include it. Exclusions, negative constraints, irrelevant context — strip them before the prompt is built.</p>
+<p><strong>Wrong way:</strong> "Here are the exclusions. Do not treat these as requirements."<br>
+<strong>Right way:</strong> <code>stripExclusions(brief)</code> — the model never sees them.</p>
+</div>
+
+<div class="card">
+<h3>3. Program owns all data flow</h3>
+<p>Never parse model output to feed a downstream task. The program already has the data (it did the search). Re-use the program's data, not the model's reformulation of it.</p>
+<p><strong>Wrong way:</strong> T7 reads T5's model output to find which tools were classified as gaps.<br>
+<strong>Right way:</strong> T7 re-runs the same search the program did for T5, using program data.</p>
+</div>
+
+<div class="card">
+<h3>4. One job per prompt</h3>
+<p>Each model call makes exactly one decision. Compound tasks ("assemble the tools list AND write the registry entry") fail because the model focuses on one and drops the other.</p>
+<p><strong>Wrong way:</strong> "Assemble the tools and register the Space."<br>
+<strong>Right way:</strong> Program assembles the tools. Model writes the layout. Two steps, one decision each.</p>
+</div>
+
+<h2 id="assumptions">Wrong assumptions</h2>
+
+<p>Things that seemed obvious going in and turned out to be wrong.</p>
+
+<div class="card">
+<h3>"Small models need better prompts"</h3>
+<p><strong>Reality:</strong> They need <em>less</em> prompt. Every word is potential confusion. The fix is never "add more instructions" — it's "remove everything the model doesn't need for this one decision." Bigger prompts made scores worse, not better.</p>
+</div>
+
+<div class="card">
+<h3>"Telling the model what NOT to do prevents mistakes"</h3>
+<p><strong>Reality:</strong> Negative instructions are extra context the model can drop or misinterpret. "Do NOT recommend external tools" became a cue to recommend external tools. "These are exclusions, not requirements" made the model treat exclusions as requirements. If you don't want it processed, don't send it.</p>
+</div>
+
+<div class="card">
+<h3>"Agentic is the way to use AI for multi-step work"</h3>
+<p><strong>Reality:</strong> At 1.5B parameters, agentic is a 0% approach. The model can't maintain tool-use protocols, can't track multi-step state, and hallucinates tool calls from training data. Program-driven control flow — where code does everything except the reasoning step — went from 0% to 98%.</p>
+</div>
+
+<div class="card">
+<h3>"Model output is reliable enough to chain"</h3>
+<p><strong>Reality:</strong> When T5's output format changed slightly, T7 (which parsed T5's output) broke completely. Model output is for humans to read, not programs to parse. The program should use its own data for downstream tasks.</p>
+</div>
+
+<div class="card">
+<h3>"85% is close enough to iterate on"</h3>
+<div class="quote">"i argue 85 is bad. I shoot for 98. so uhm. why" — owner</div>
+<p><strong>Reality:</strong> 85% meant 2 out of 11 tasks were unreliable. Each fix that pushed toward 98% revealed a design principle. The difference between 85% and 98% was the difference between "mostly works" and "architecturally sound." The last 13% taught more than the first 85%.</p>
+</div>
+
+<h2 id="evidence">Evidence</h2>
+
+<h3>Briefs tested</h3>
+
+<div style="overflow-x:auto">
+<table>
+<tr><th>Brief</th><th>Wants</th><th>Tool families</th><th>Phase 1</th><th>Phase 2</th></tr>
+<tr><td>Analyst (pilot)</td><td>4</td><td>game</td><td>83%</td><td>100%</td></tr>
+<tr><td>Notes</td><td>3</td><td>notes</td><td>—</td><td>100%</td></tr>
+<tr><td>Research</td><td>4</td><td>notes, game, draw</td><td>98%</td><td>100%</td></tr>
+</table>
+</div>
+
+<h3>Key code: findToolsForWant()</h3>
+
+<p>The shared search function that replaced "give the model the full list." Three-layer search: capabilities API, ID substring, tag/purpose match.</p>
+
+<pre><code>async function findToolsForWant(want, allTools) {
+  const keywords = want.toLowerCase().split(/\s+/)
+    .filter(w => w.length > 3);
+
+  // 1. Capabilities API — semantic search
+  const capHits = [];
+  for (const kw of keywords.slice(0, 2)) {
+    const raw = searchCapabilities(kw);
+    const parsed = JSON.parse(raw);
+    if (parsed.results)
+      for (const r of parsed.results)
+        if (allTools.includes(r.id) && !capHits.includes(r.id))
+          capHits.push(r.id);
+  }
+
+  // 2. ID substring — structural match
+  const idMatches = allTools.filter(id =>
+    keywords.some(kw => id.includes(kw.slice(0, 5))));
+
+  // 3. Tag/purpose — read the tool entry
+  const purposeMatches = [];
+  for (const id of allTools) {
+    const entry = await readToolEntry(id);
+    if (entry && keywords.some(kw =>
+      entry.toLowerCase().includes(kw)))
+      purposeMatches.push(id);
+  }
+
+  return [...new Set([
+    ...capHits, ...idMatches, ...purposeMatches
+  ])];
+}</code></pre>
+
+<h3>Key code: stripExclusions()</h3>
+
+<pre><code>function stripExclusions(brief) {
+  const lines = brief.split('\n');
+  const out = [];
+  let inExclusions = false;
+  for (const line of lines) {
+    if (/^exclusions:/i.test(line.trim())) {
+      inExclusions = true; continue;
+    }
+    if (inExclusions && line.trim().startsWith('-'))
+      continue;
+    if (inExclusions && line.trim()
+      && !line.trim().startsWith('-'))
+      inExclusions = false;
+    if (!inExclusions) out.push(line);
+  }
+  return out.join('\n');
+}</code></pre>
+
+<h3>Hardware and speed</h3>
+
+<div style="overflow-x:auto">
+<table>
+<tr><th>Model</th><th>Size</th><th>tok/s</th><th>Usable?</th></tr>
+<tr><td>qwen2.5-coder:1.5b</td><td>986 MB</td><td>15–20</td><td><span class="tag tag-good">Yes</span></td></tr>
+<tr><td>gemma3:1b</td><td>806 MB</td><td>21–25</td><td><span class="tag tag-warn">8K context limit</span></td></tr>
+<tr><td>qwen2.5-coder:3b</td><td>1.9 GB</td><td>5–8</td><td><span class="tag tag-warn">Slow</span></td></tr>
+<tr><td>ministral-3:3b</td><td>3.0 GB</td><td>2–3</td><td><span class="tag tag-bad">Timeouts</span></td></tr>
+<tr><td>gemma4:12b</td><td>8.0 GB</td><td>—</td><td><span class="tag tag-bad">OOM on 14 GB</span></td></tr>
+</table>
+</div>
+
+<h2 id="unknown">Open questions</h2>
+
+<ul>
+<li><strong>What triggers the context drop?</strong> Prompt length? Number of items? Negations specifically? Structural formatting? The Phase 2 fixes show that <em>type</em> of content matters as much as amount — exclusions (negations) confuse more than equivalent positive statements. But we don't have a threshold.</li>
+
+<li><strong>Does this generalize beyond planning workflows?</strong> The principles were discovered on a Space planning workflow. The pattern — program does control flow, model reasons on focused inputs — should apply to any multi-step AI pipeline. But it hasn't been tested on other domains.</li>
+
+<li><strong>Where is the model size floor?</strong> gemma3:1b (806 MB) has an 8K context limit that makes it risky. Below 1B parameters, can the same architecture work, or does quality collapse?</li>
+
+<li><strong>Can the program learn which searches work?</strong> Right now <code>findToolsForWant()</code> uses a fixed three-layer search. A project dictionary was built for Spine-View's domain gap. Could the program build dictionaries automatically from past successful runs?</li>
+
+<li><strong>How does this compare to larger models?</strong> We proved a 1.5B model can reach 98% with program-driven architecture. A 70B model running agentic might also reach 98%. The question isn't which scores higher — it's which architecture is more reliable, testable, and transparent.</li>
+</ul>
+
+<hr>
+
+<p style="color:var(--fg-dim);font-size:0.85rem;">Built during the Panel Base CFG acceptance trial, December 2024. Source: <code>scripts/local-model-trial/</code> in the Panel Base repository. The workflow, all briefs, all results, and both runners are in the repo.</p>
+
+</div>
+</body>
+</html>

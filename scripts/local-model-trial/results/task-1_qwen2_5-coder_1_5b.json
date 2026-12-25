@@ -1,0 +1,24 @@
+{
+  "taskId": 1,
+  "taskName": "Capture idea",
+  "model": "qwen2.5-coder:1.5b",
+  "timestamp": "2026-12-25T19:10:45.795Z",
+  "promptTokens": 414,
+  "outputTokens": 382,
+  "elapsedMs": 19483,
+  "tokensPerSecond": "19.6",
+  "evaluation": {
+    "checks": {
+      "retains_wants": "pass",
+      "unknowns_explicit": "pass",
+      "no_invented_scope": "pass",
+      "organized": "pass"
+    },
+    "score": 100,
+    "passed": 4,
+    "total": 4
+  },
+  "response": "## Space brief: Spine View\n\n### Proposed Name/Key\n- **spine-view**\n\n### Description\nA development dashboard Space for navigating and managing spine work items visually.\n\n### Original Wants\n1. **Work item list** — browse all spine work items with their ID, name, state, and next gate\n2. **Work item detail** — select an item to see its full record: owning contracts, evidence, branch, related items\n3. **State visualization** — frost task-progress bars showing each item's state (idea/planned/active/candidate/verified/integrated)\n4. **Flowchart view** — work items as nodes with relationship edges (owning contracts, dependencies, branch associations)\n5. **Term search** — type a term or alias, resolve it to its owning work item (like spine:find but visual)\n6. **History timeline** — when items changed state, with revision references\n\n### Excluded\n- **Editing work items** (read-only dashboard; edits go through spine:check workflow)\n- **External service connections**\n- **AI-powered analysis or summarization**\n\n### Expected Output Format\n\n| Proposed Name/Key | Description | Original Wants (numbered) | Host | Source/Data Ownership | Exclusions | Unknowns |\n|------------------|------------|------------------------|------|------------------------|------------|----------|\n| spine-view        | Development dashboard Space for navigating and managing spine work items visually. | 1, 2, 3, 4, 5, 6 | Panel-Base development spine (`docs/SPINE.md`) | The project's single development entry point containing work IDs, states, owning contracts, next gates, branch ledger and term routing. | Editing work items (read-only dashboard; edits go through spine:check workflow), External service connections, AI-powered analysis or summarization | None",
+  "prompt": "You are working in a project called Panel Base. Start at docs/SPINE.md for every session. Follow the project's documented process. Do not invent features or IDs that do not exist in the project.\n\n## Your task: Task 1 — Capture idea\n\nOrganize a Space brief from owner notes without changing intent.\n\n## Space brief\n\n# Space brief: Spine View\n\nA development dashboard Space for navigating and managing spine work items visually.\n\n## Source\nPanel-Base development spine (`docs/SPINE.md`) — the project's single development entry point containing work IDs, states, owning contracts, next gates, branch ledger and term routing.\n\n## Wants\n1. Work item list — browse all spine work items with their ID, name, state and next gate\n2. Work item detail — select an item to see its full record: owning contracts, evidence, branch, related items\n3. State visualization — frost task-progress bars showing each item's state (idea/planned/active/candidate/verified/integrated)\n4. Flowchart view — work items as nodes with relationship edges (owning contracts, dependencies, branch associations)\n5. Term search — type a term or alias, resolve it to its owning work item (like spine:find but visual)\n6. History timeline — when items changed state, with revision references\n\n## Excluded\n- Editing work items (read-only dashboard; edits go through spine:check workflow)\n- External service connections\n- AI-powered analysis or summarization\n\n\n## Expected output format\n\nA structured Space brief with: proposed name/key, description, original wants (numbered), host, source/data ownership, exclusions, and unknowns. Retain the owner's intent exactly. Wants are requirements for Panel Base project tools, not recommendations for external software.\n\nProduce only the requested output. Be specific and use actual names/IDs from the project where applicable.",
+  "needsTools": false
+}

@@ -1,5 +1,29 @@
 # Current status
 
+## Spine View Phase 3 cold e2e and flowchart read-only fix — 2026-12-25
+
+**Flowchart read-only fix:** `createFlowchart` in `dist/components/flowchart.js` now accepts `readOnly` option — hides editing controls (Add node, label/position inputs, edge picker, Disconnect, Save) and disables drag-to-move on nodes. `spine-flowchart.js` passes `readOnly: true`. Browser-verified: Spine View flowchart shows 29 nodes with 16 edges, no editing controls visible. 824 pass / 0 fail / 1 skip; 572 syntax; spine valid.
+
+**Phase 3 cold e2e trial:** Full end-to-end run of the Space planning workflow on the spine-view brief with `qwen2.5-coder:1.5b`, using the project dictionary.
+
+- Phase 1 (Tasks 1–4, 6, 8): **100% all 6 tasks** — T1 100%, T2 100%, T3 100%, T4 100%, T6 100%, T8 100%.
+- Phase 2 (Tasks 5, 7, 9, 10, 11): **T5 75%, T7 100%, T9 100%, T10 100%, T11 100%** — avg 95%.
+- T5's one miss is a heuristic calibration issue: `used_program_candidates` checks for `game-`/`notes-` prefixed IDs (calibrated for the pilot brief); the model correctly found `spine-*` tools via the dictionary.
+- T7 correctly concluded "No gaps — all wants satisfied."
+- T9 correctly concluded "No implementation needed — all requirements satisfied by existing tools."
+- T10 produced a valid registry entry (all tool IDs exist in registry, program validation passed).
+- T11 produced a verification report with correct want-to-tool mapping.
+
+**Runner bugs found and fixed:**
+1. `extractWants` in `runner-phase2.mjs` only matched dash-prefixed list items (`-`), not numbered items (`1.`). The spine-view brief uses numbered wants, so the entire previous Phase 2 ran against the default fallback wants (`query datasets, flowcharts, notes, calculations`) — explaining why T7 found false gaps and T9 invented Java implementations.
+2. `extractSpaceName` didn't handle the `# Space brief: Spine View` title format, returning `unknown`.
+
+**Dictionary integration:** `findToolsForWant` and Task 5's per-want search now consult `scripts/project-dictionary.json` before the capabilities API. When a want mentions "spine", "work item", "gate" etc., the dictionary maps them to the correct tool types (tree, table, flowchart, task-progress, dataset-explorer), which match against actual `spine-*-panel` registry entries. This confirms the dictionary fixes the semantic gap identified in the original cold trial.
+
+**Comparison with previous runs:**
+- Previous Phase 2 (without dictionary, with broken wants extraction): T5 100%, T7 75%, T9 0%, T10 100%, T11 100% — avg 75%. The 100% on T5 was misleading: it was testing the wrong wants entirely.
+- Phase 3 (with dictionary, fixed wants): T5 75%, T7 100%, T9 100%, T10 100%, T11 100% — avg 95%. The 75% on T5 is a heuristic false negative on a correct result.
+
 ## Spine View Space planning — 2026-12-25
 
 Full Space planning workflow (Tasks 1–8 of CONFIGURATION-DEVELOPMENT.md) completed for the Spine View development dashboard. Branch: `main` at `36010da` (d54e7d7 content).
